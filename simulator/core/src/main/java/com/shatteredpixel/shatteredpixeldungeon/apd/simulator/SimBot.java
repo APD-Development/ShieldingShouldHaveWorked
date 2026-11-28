@@ -330,6 +330,7 @@ final class SimBot {
 			restStartTurn = -1;
 			searchesThisFloor = 0;
 			secretSearches = 0;
+			altarWaited = 0;
 			shortBans.clear();
 			checkedWalls.clear();
 			secretSpots.clear();
@@ -701,6 +702,10 @@ final class SimBot {
 			return "rest until healed (" + restTurnsThisFloor + " of " + restBudget + " rest turns used on this floor)";
 		}
 
+		//Play like Chris: a crystal mimic is always fought (he wins about 99 times in 100) before the key is spent
+		String mimic = crystalMimic(nav);
+		if (mimic != null) return mimic;
+
 		String loot = loot(nav);
 		if (loot != null) return loot;
 
@@ -748,6 +753,9 @@ final class SimBot {
 				explore = explore(nav);
 				if (explore != null) return explore;
 			}
+			//Play like Chris: with the floor explored and the altar still burning, stand on it and let them come
+			String altar = waitAtAltar(nav);
+			if (altar != null) return altar;
 			//nothing left to explore: trample the grass if that is this bot's habit, then look for hidden doors
 			String grass = trampleGrass(nav);
 			if (grass != null) return grass;
@@ -950,6 +958,10 @@ final class SimBot {
 
 		//the fight plan (Smart and better): read the arena, read the enemies, look for a corridor to take them one at a
 		//time, compare the cost with the health left, then fight here, reposition, use an item or flee (see FightPlan)
+		//Play like Chris: fight on the sacrificial altar when one is burning nearby, so the kills count
+		String onAltar = fightAtAltar(foes);
+		if (onAltar != null) return onAltar;
+
 		//Fight positioning: Open never repositions; Corridor and Doorway use the plan at any intelligence above Clueless;
 		//Doorway also waits beside doors for a surprise hit. Auto: the plan for Smart and better, as before.
 		boolean usePlan = habits.is("positioning", "Open") ? false : habits.auto("positioning") ? smart() : !clueless();
@@ -1664,6 +1676,7 @@ final class SimBot {
 		int bestDist = Integer.MAX_VALUE;
 		for (Heap heap : level().heaps.valueList()){
 			if (!wantHeap(heap)) continue;
+			if (heap.type == Heap.Type.CRYSTAL_CHEST && liveCrystalMimic() != null) continue;
 			if (!(level().visited[heap.pos] || level().mapped[heap.pos] || level().heroFOV[heap.pos])) continue;
 			if (attempts.getOrDefault("heap" + heap.pos + ":" + heap.size(), 0) >= 3) continue;
 			//loot in or beside a piranha's water is bait: left alone until the careful rules are relaxed
@@ -1951,6 +1964,73 @@ final class SimBot {
 		String step = stepToward(nav, best, "to trample tall grass");
 		if (step == null) attempts.put("grass" + best, 2);
 		return step == null ? trampleGrass(nav) : step;
+	}
+
+	//---- Play like Chris: the crystal mimic and the sacrificial altar ---------------------------------------------
+
+	private boolean chris(){ return habits.is("playLikeChris", "On"); }
+
+	//a crystal mimic the hero has seen (it sits on a pedestal looking like a crystal chest until touched)
+	private Mob liveCrystalMimic(){
+		if (!chris()) return null;
+		for (Mob m : level().mobs){
+			if (m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalMimic && m.isAlive()
+					&& (level().visited[m.pos] || level().heroFOV[m.pos])) return m;
+		}
+		return null;
+	}
+
+	//walk up to a crystal mimic that is still pretending and touch it, which starts the fight; once it is an enemy the
+	//ordinary fight rules take over
+	private String crystalMimic(SimNav nav){
+		Mob m = liveCrystalMimic();
+		if (m == null || m.alignment == Char.Alignment.ENEMY || tried("mimic" + m.id(), 12)) return null;
+		if (level().adjacent(m.pos, hero().pos)) return tap(m.pos, "wake the crystal mimic to fight it at");
+		int goal = nav.approach(level(), m.pos);
+		return goal >= 0 ? stepToward(nav, goal, "to the crystal mimic, to fight it") : null;
+	}
+
+	//the tile of a sacrificial fire that is still burning and that the hero has seen, or -1
+	private int altarCell(){
+		if (!chris()) return -1;
+		com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob fire =
+				level().blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire.class);
+		if (fire == null || fire.volume <= 0 || fire.cur == null) return -1;
+		for (int c = 0; c < level().length(); c++) if (fire.cur[c] > 0 && (level().visited[c] || level().mapped[c])) return c;
+		return -1;
+	}
+
+	//A kill only counts for the altar if the enemy dies on it or next to it. Standing on the altar itself puts every
+	//enemy that comes to fight within reach of it. So with enemies in view, the altar within 8 steps and health to
+	//spare, walk onto it and fight from there; ranged enemies will not come, so not for them.
+	private String fightAtAltar(List<Mob> foes){
+		int altar = altarCell();
+		if (altar < 0 || foes.isEmpty()) return null;
+		Hero h = hero();
+		if (h.pos == altar) return null;                       //already there: the ordinary rules fight from here
+		if (h.HP < h.HT * 0.5f) return null;
+		for (Mob m : foes) if (FightPlan.ranged(m) || level().adjacent(m.pos, h.pos) && level().distance(m.pos, altar) <= 1) return null;
+		SimNav nav = nav(false);
+		if (!nav.reachable(altar) || nav.dist[altar] > 8 || tried("altarwalk", 60)) return null;
+		return stepToward(nav, altar, "onto the sacrificial altar so the kill counts");
+	}
+
+	private int altarWaited;
+
+	//floor explored, altar still burning: stand on it for a while. Wandering enemies find the hero, and the altar
+	//itself calls more when the floor is empty. Not while hungry, 150 turns at most a floor.
+	private String waitAtAltar(SimNav nav){
+		int altar = altarCell();
+		if (altar < 0 || altarWaited >= 150) return null;
+		Hunger hg = hero().buff(Hunger.class);
+		if (hg != null && hg.isHungry()) return null;
+		if (hero().pos != altar){
+			if (!nav.reachable(altar)) return null;
+			return stepToward(nav, altar, "to the sacrificial altar to wait for enemies");
+		}
+		altarWaited++;
+		hero().rest(false);
+		return "wait on the sacrificial altar for something to sacrifice (" + altarWaited + " of 150 turns)";
 	}
 
 	private com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room crystalPathRoom(){
