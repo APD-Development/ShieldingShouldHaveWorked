@@ -123,9 +123,9 @@ public final class BotSettings {
 	//hazards, greed, mistake rate. Selling is set but the bot cannot sell yet.
 	public static final String CHRIS = "exploration=Explorer;hungryExploring=Finish floor;wallSearch=Every room;turnBudget=No limit;"
 			+ "subclass=First;armorAbility=Third;talent1=Utility;talent2=Offense;talent3=Offense;upgrades=Spread out;"
-			+ "curseRisk=Equip if it looks better;itemUse=Spender;identifying=Normal;retreat=20;ranged=Dangerous enemies only;"
+			+ "curseRisk=Equip if it looks better;itemUse=Spender;identifying=Cautious;greed=Always;retreat=20;ranged=Dangerous enemies only;"
 			+ "resting=Never;eating=At Starving;quests=All;shopping=Everything it can afford;selling=Everything unused;"
-			+ "favorite=Armor;superstition=None;positioning=Corridor;grass=Trample all of it";
+			+ "favorite=Armor;superstition=Scrolls;positioning=Corridor;grass=Trample all of it";
 	//with the class left on "Rotate all" he plays the Duelist; his play style is Aggressive
 	public static final String CHRIS_CLASS = "DUELIST";
 	public static final String CHRIS_PLAY_STYLE = "AGGRESSIVE";

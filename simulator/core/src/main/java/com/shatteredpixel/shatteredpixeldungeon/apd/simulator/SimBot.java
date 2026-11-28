@@ -331,6 +331,7 @@ final class SimBot {
 			searchesThisFloor = 0;
 			secretSearches = 0;
 			altarWaited = 0;
+			chrisRestTurns = 0;
 			shortBans.clear();
 			checkedWalls.clear();
 			secretSpots.clear();
@@ -371,7 +372,11 @@ final class SimBot {
 			if (m.invisible > 0) continue;
 			//passive enemies (statues) are an optional fight: only bold simulators start it
 			//(walking past one does not wake it, so being next to it is no reason to start)
-			if (m.state == m.PASSIVE
+			//(Play like Chris kills every monster on a floor, statues included, until about floor 21)
+			boolean everyFight = habits.is("playLikeChris", "On") && Dungeon.depth < 21;
+			//...when the gear allows: a statue is only woken if the fight should cost under 60 percent of the health left
+			if (m.state == m.PASSIVE && everyFight && FightJudge.enabled && FightJudge.judge(m).cost >= hero().HP * 0.6f) continue;
+			if (m.state == m.PASSIVE && !everyFight
 					&& !(optionalFights && aggression.ordinal() >= SimProfile.Aggression.AGGRESSIVE.ordinal())) continue;
 			if (m instanceof Mimic && m.alignment != Char.Alignment.ENEMY) continue;
 			//a red sentry cannot be killed and only fires at whoever stands on its room's floor: nothing to fight,
@@ -379,7 +384,7 @@ final class SimBot {
 			if (m instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SentryRoom.Sentry && !clueless()) continue;
 			//the Great Crab blocks every hit from whoever it is chasing and walks slowly: a fight the hero can't win head on,
 			//so anyone but a Clueless bot keeps moving instead of trading blows with it
-			if (m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GreatCrab && !clueless()) continue;
+			if (m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GreatCrab && !clueless() && !everyFight) continue;
 			//a piranha in water can't be reached; only fight it when it is right next to the hero
 			if (m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha && !clueless() && !Dungeon.level.adjacent(m.pos, hero().pos)) continue;
 			out.add(m);
@@ -632,7 +637,7 @@ final class SimBot {
 		//Eating: Auto and "At Hungry" eat once hungry (a Clueless bot only when starving), "At Starving" waits for that,
 		//"Early" eats at half way to hungry
 		boolean eatNow = hunger != null && (hunger.isStarving()
-				|| (habits.is("eating", "At Starving") ? false
+				|| (habits.is("eating", "At Starving") ? (chris() && foodCount() >= 3 && hunger.isHungry() && foes.isEmpty())
 				: habits.is("eating", "Early") ? hunger.hungerPoints() >= Hunger.HUNGRY / 2 && foes.isEmpty()
 				: habits.is("eating", "At Hungry") ? hunger.isHungry() && foes.isEmpty()
 				: !clueless() && hunger.isHungry() && foes.isEmpty()));
@@ -659,7 +664,8 @@ final class SimBot {
 			restStartTurn = -1;
 		}
 		//dew in the waterskin heals for free: drink before resting (not Clueless)
-		if (foes.isEmpty() && h.HP < h.HT * 0.6f){
+		//(Play like Chris keeps the dew for emergencies: under a quarter health)
+		if (foes.isEmpty() && h.HP < h.HT * (chris() ? 0.25f : 0.6f)){
 			String dew = drinkDew();
 			if (dew != null) return dew;
 		}
@@ -689,6 +695,16 @@ final class SimBot {
 			restBudget = Math.max(restBudget, 900);
 			tooHurtForThisFloor = true;
 		}
+		//Play like Chris does not rest to explore, but low on health with no healing potion and nothing around he
+		//rests somewhere safe: below 30 percent, back up to half, 300 turns a floor at most, not while starving
+		if (chris() && foes.isEmpty() && !restUnsafe && h.HP < h.HT * (chrisResting ? 0.5f : 0.3f) && find(PotionOfHealing.class) == null
+				&& chrisRestTurns < 300 && (hunger == null || !hunger.isStarving())){
+			chrisResting = true;
+			chrisRestTurns++;
+			h.rest(false);
+			return "rest somewhere safe, low on health with no healing potion (" + h.HP + " of " + h.HT + ")";
+		}
+		chrisResting = false;
 		if (foes.isEmpty() && !restUnsafe && (h.HP < h.HT * restBelow || tooHurtForThisFloor) && restTurnsThisFloor < restBudget
 				//hungry is no reason to face a boss hurt: health still comes back until the hero is starving
 				&& (hunger == null || !hunger.isHungry() || (bossNext && h.HP < h.HT * 0.9f && !hunger.isStarving()))){
@@ -732,7 +748,9 @@ final class SimBot {
 		String tier = habits.get("exploration");
 		//Play style has no say in exploring any more (owner's decision): only the Exploration tier, Hungry exploring
 		//and the turn budget do. Reckless no longer dives and Aggressive no longer gives a floor 300 turns.
-		boolean tierDive = tier.equals("Diver");
+		boolean tierDive = tier.equals("Diver")
+				//Play like Chris: boss floors and the Halls do not get a full explore
+				|| (chris() && (Dungeon.depth % 5 == 0 || Dungeon.depth >= 21));
 		//Turn budget per floor: stop exploring after this many turns on the floor
 		int budget = habits.auto("turnBudget") || habits.is("turnBudget", "No limit") ? -1 : habits.number("turnBudget", -1);
 		float onFloor = Actor.now() - floorStartTurn;
@@ -740,6 +758,13 @@ final class SimBot {
 				: "";
 		boolean skipExplore = !skipWhy.isEmpty();
 		if (!skipExplore){
+			//Play like Chris: with the room clear, search it before moving on (only walls that could hide a door)
+			if (chris() && foes.isEmpty()){
+				searchNearOnly = true;
+				String here = searchForSecrets(nav);
+				searchNearOnly = false;
+				if (here != null) return here;
+			}
 			String explore = explore(nav);
 			if (explore != null) return explore;
 			//Explorer: before calling the floor done, one more pass over the corners it gave up on. (Wading through water
@@ -917,6 +942,8 @@ final class SimBot {
 		boolean couldDieNow = !clueless() && h.HP <= worstNow;
 		boolean losing = !clueless() && h.HP < h.HT * 0.6f && fightCost >= h.HP;
 		boolean healNow = !FightJudge.enabled ? h.HP < h.HT * healAt : smart() ? (couldDieNow || losing) : (h.HP < h.HT * healAt || couldDieNow);
+		//Play like Chris: a healing potion only when the next hits could kill
+		if (chris() && FightJudge.enabled) healNow = couldDieNow;
 		if (healNow){
 			String dew = drinkDew();
 			if (dew != null) return dew;
@@ -994,7 +1021,8 @@ final class SimBot {
 
 		//armor ability when crowded or against a boss
 		ClassArmor armor = h.belongings.armor() instanceof ClassArmor ? (ClassArmor) h.belongings.armor() : null;
-		if (armor != null && h.armorAbility != null && (foes.size() >= 2 || Char.hasProp(near, Char.Property.BOSS))
+		//(Play like Chris never uses the armor ability)
+		if (armor != null && !chris() && h.armorAbility != null && (foes.size() >= 2 || Char.hasProp(near, Char.Property.BOSS))
 				&& armor.charge >= h.armorAbility.chargeUse(h) && !tried("ability@" + (int) Actor.now(), 1)){
 			return use(armor, "ABILITY");
 		}
@@ -1467,6 +1495,12 @@ final class SimBot {
 
 	//---- items -----------------------------------------------------------------------------------------------
 
+	private int foodCount(){
+		int n = 0;
+		for (Item i : items()) if (i instanceof Food) n += i.quantity();
+		return n;
+	}
+
 	private Food bestFood(){
 		Food best = null;
 		for (Item i : items()){
@@ -1475,6 +1509,19 @@ final class SimBot {
 			if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit
 					&& ((com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit) i).potionAttrib == null) continue;
 			if (best == null || ((Food) i).energy > best.energy) best = (Food) i;
+		}
+		//Play like Chris: mystery meat only when it is the only food and the hero is starving
+		if (chris()){
+			Food other = null;
+			for (Item i : items()){
+				if (!(i instanceof Food) || i instanceof com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat) continue;
+				if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit
+						&& ((com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit) i).potionAttrib == null) continue;
+				if (other == null || ((Food) i).energy > other.energy) other = (Food) i;
+			}
+			if (other != null) return other;
+			Hunger hg = hero().buff(Hunger.class);
+			if (best instanceof com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat && (hg == null || !hg.isStarving())) return null;
 		}
 		return best;
 	}
@@ -1564,6 +1611,8 @@ final class SimBot {
 		for (Item i : items()){
 			//Item use: a Hoarder keeps them all, a Spender reads even the last one; Balanced and Auto read only spares
 			if (habits.is("itemUse", "Hoarder")) break;
+			//Play like Chris: magic mapping only after floor 5
+			if (chris() && i instanceof com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping && Dungeon.depth <= 5) continue;
 			if (i instanceof Scroll && ((Scroll) i).isKnown() && !(i instanceof ScrollOfUpgrade) && i.quantity() > (habits.is("itemUse", "Spender") ? 0 : 1) && has(i, Scroll.AC_READ)
 					&& !tried("surplus" + i.getClass().getName() + i.quantity(), 1)) return use(i, Scroll.AC_READ);
 		}
@@ -1581,6 +1630,9 @@ final class SimBot {
 				|| top instanceof com.shatteredpixel.shatteredpixeldungeon.items.journal.GuidePage) return false;
 		switch (heap.type){
 			case TOMB:
+				//Play like Chris opens every chest, tomb and skeleton, but a tomb or skeleton can let a wraith out, so he
+				//does it at 90 percent health or better (and comes back to it otherwise: it stays on the list)
+				if (chris()) return hero().HP >= hero().HT * 0.9f;
 				//opening a tomb wakes wraiths: an optional fight, for bold bots in good health only (Clueless opens everything)
 				return clueless() || (optionalFights && aggression.ordinal() >= SimProfile.Aggression.AGGRESSIVE.ordinal()
 						&& hero().HP >= hero().HT * 0.8f);
@@ -1590,6 +1642,7 @@ final class SimBot {
 				//a wraith dodges about nine melee swings in ten, so a weak hero loses that fight: Normal bots wait until
 				//they have some health to spend (level 5 and up, nearly full health); bold bots just need to be healthy
 				if (clueless()) return true;
+				if (chris()) return hero().HP >= hero().HT * 0.9f;
 				if (aggression == SimProfile.Aggression.CAUTIOUS) return false;
 				if (aggression == SimProfile.Aggression.NORMAL) return hero().lvl >= 5 && hero().HP >= hero().HT * 0.9f;
 				return hero().HP >= hero().HT * 0.6f;
@@ -1677,6 +1730,7 @@ final class SimBot {
 		for (Heap heap : level().heaps.valueList()){
 			if (!wantHeap(heap)) continue;
 			if (heap.type == Heap.Type.CRYSTAL_CHEST && liveCrystalMimic() != null) continue;
+			if (heap.type == Heap.Type.CRYSTAL_CHEST && chris() && betterCrystalChest(heap)) continue;
 			if (!(level().visited[heap.pos] || level().mapped[heap.pos] || level().heroFOV[heap.pos])) continue;
 			if (attempts.getOrDefault("heap" + heap.pos + ":" + heap.size(), 0) >= 3) continue;
 			//loot in or beside a piranha's water is bait: left alone until the careful rules are relaxed
@@ -1880,6 +1934,8 @@ final class SimBot {
 
 	//walls already covered by a search on purpose (a search reveals what is next to the hero, two tiles for a Rogue)
 	private final Set<Integer> checkedWalls = new HashSet<>();
+	//only spots in the room the hero is standing in (within 4 steps)
+	private boolean searchNearOnly;
 	private final Set<Integer> secretSpots = new HashSet<>();
 	private boolean explorerSecondPass;
 	private int secretSearches;
@@ -1929,6 +1985,7 @@ final class SimBot {
 				if (!possible) possible = doorPossible(c, d);
 			}
 			if (!possible || (mode.equals("deadends") && walls < 3)) continue;
+			if (searchNearOnly && nav.dist[c] > 4) continue;
 			if (nav.dist[c] < bestDist){ bestDist = nav.dist[c]; best = c; }
 		}
 		if (best < 0) return null;
@@ -1969,6 +2026,27 @@ final class SimBot {
 	//---- Play like Chris: the crystal mimic and the sacrificial altar ---------------------------------------------
 
 	private boolean chris(){ return habits.is("playLikeChris", "On"); }
+	private boolean chrisResting;
+	private int chrisRestTurns;
+
+	//Two crystal chests and one key: a ring until two rings are worn, after that the artifact first.
+	//true when another crystal chest in view holds something he would rather have than this one.
+	private boolean betterCrystalChest(Heap mine){
+		for (Heap other : level().heaps.valueList()){
+			if (other == mine || other.type != Heap.Type.CRYSTAL_CHEST || other.isEmpty()) continue;
+			if (!(level().visited[other.pos] || level().mapped[other.pos] || level().heroFOV[other.pos])) continue;
+			if (crystalChoice(other.peek()) > crystalChoice(mine.peek())) return true;
+		}
+		return false;
+	}
+
+	private int crystalChoice(Item i){
+		int rings = 0;
+		for (Item e : hero().belongings) if (e instanceof Ring && e.isEquipped(hero())) rings++;
+		if (i instanceof Ring) return rings < 2 ? 3 : 1;
+		if (i instanceof Artifact) return rings < 2 ? 2 : 3;
+		return 0;
+	}
 
 	//a crystal mimic the hero has seen (it sits on a pedestal looking like a crystal chest until touched)
 	private Mob liveCrystalMimic(){
@@ -2196,7 +2274,14 @@ final class SimBot {
 			if (up.equals("Weapon first")) chosen = weaponNow != null ? weaponNow : armorNow;
 			else if (up.equals("Armor first")) chosen = armorNow != null ? armorNow : weaponNow;
 			else if (up.equals("All into one")) chosen = weaponNow == null ? armorNow : armorNow == null ? weaponNow : weaponNow.level() > armorNow.level() ? weaponNow : armorNow;
-			else if (up.equals("Spread out")) chosen = weaponNow == null ? armorNow : armorNow == null ? weaponNow : weaponNow.level() < armorNow.level() ? weaponNow : armorNow;
+			else if (up.equals("Spread out")){
+				chosen = weaponNow == null ? armorNow : armorNow == null ? weaponNow : weaponNow.level() < armorNow.level() ? weaponNow : armorNow;
+				//Play like Chris spreads them over worn rings too: whichever of weapon, armor and rings is furthest behind
+				if (chris()) for (Item r : hero().belongings){
+					if (r instanceof Ring && r.isEquipped(hero()) && !(r.cursedKnown && r.cursed) && ok.contains(r)
+							&& (chosen == null || r.level() < chosen.level())) chosen = r;
+				}
+			}
 			if (chosen != null && ok.contains(chosen)) return chosen;
 			if (target != null && ok.contains(target)) return target;
 		}
