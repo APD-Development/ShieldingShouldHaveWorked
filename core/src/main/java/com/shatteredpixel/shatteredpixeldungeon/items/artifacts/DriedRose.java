@@ -911,7 +911,6 @@ public class DriedRose extends Artifact {
 						if (!rose.weapon.doPickUp(Dungeon.hero)){
 							Dungeon.level.drop( rose.weapon, Dungeon.hero.pos);
 						}
-						com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAllyGear(rose.weapon, "weapon taken back");
 						rose.weapon = null;
 					} else {
 						GameScene.selectItem(new WndBag.ItemSelector() {
@@ -954,7 +953,6 @@ public class DriedRose extends Artifact {
 										item.detach(Dungeon.hero.belongings.backpack);
 									}
 									rose.weapon = (MeleeWeapon) item;
-									com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAllyGear(item, "weapon given");
 									item(rose.weapon);
 								}
 								
@@ -988,7 +986,6 @@ public class DriedRose extends Artifact {
 						if (!rose.armor.doPickUp(Dungeon.hero)){
 							Dungeon.level.drop( rose.armor, Dungeon.hero.pos);
 						}
-						com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAllyGear(rose.armor, "armor taken back");
 						rose.armor = null;
 					} else {
 						GameScene.selectItem(new WndBag.ItemSelector() {
@@ -1031,7 +1028,6 @@ public class DriedRose extends Artifact {
 										item.detach(Dungeon.hero.belongings.backpack);
 									}
 									rose.armor = (Armor) item;
-									com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAllyGear(item, "armor given");
 									item(rose.armor);
 								}
 								

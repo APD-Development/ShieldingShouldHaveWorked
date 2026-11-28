@@ -87,10 +87,6 @@ public final class RunFactsBuilder {
 		LifecycleEvents.RunEnd end = null;
 		boolean endDetails = false;
 		boolean started = false;
-		//telemetry 1.17 (spec items 62, 64): why the run ended, the clock when it ended, and foreground time as running totals per session
-		String endReason = null;
-		long endWall = -1, startMillis = -1, fgTotal = 0, fgPrev = -1, idleTotal = 0, idlePrev = -1;
-		boolean haveFg = false;
 
 		for (ApdEvent e : events){
 			try {
@@ -126,7 +122,6 @@ public final class RunFactsBuilder {
 						}
 						CustomRuleFacts.record(f, s);
 						f.num(FactKeys.START_MILLIS, s.realTimeMillis, Fact.PROV_RECORDED);
-						startMillis = s.realTimeMillis;
 						break;
 					}
 					case EventTypes.RUN_END:
@@ -225,22 +220,6 @@ public final class RunFactsBuilder {
 						}
 						break;
 					default:
-						if (FactEvents.isFactEvent(e.type)){
-							for (FactEvents.Observation o : FactEvents.decode(e, r)){
-								if ("run.endReason".equals(o.key)){
-									if (o.tags.length > 0) endReason = o.tags[0];
-									if (o.values.length > 0) endWall = o.values[0];
-								} else if ("time.foreground".equals(o.key) && o.values.length >= 2){
-									//each session counts from zero again: a lower value than the one before is a new session
-									long a = o.values[0], i = o.values[1];
-									fgTotal += fgPrev >= 0 && a >= fgPrev ? a - fgPrev : a;
-									idleTotal += idlePrev >= 0 && i >= idlePrev ? i - idlePrev : i;
-									fgPrev = a;
-									idlePrev = i;
-									haveFg = true;
-								}
-							}
-						}
 				}
 			} catch (RuntimeException bad){
 				//an event this reader cannot decode contributes nothing; the facts stay lower bounds
@@ -248,13 +227,6 @@ public final class RunFactsBuilder {
 			}
 		}
 
-		if (endReason != null) f.text("run.endReason", endReason, Fact.PROV_RECORDED);
-		if (end != null && endWall > 0 && startMillis > 0 && endWall >= startMillis) f.num("run.realMinutes", (endWall - startMillis) / 600, Fact.PROV_RECORDED);
-		if (haveFg){
-			int p = end == null ? Fact.PROV_INCOMPLETE : countProv;
-			f.num("run.playedMinutes", fgTotal / 600, p);
-			f.num("run.idleMinutes", idleTotal / 600, p);
-		}
 		if (end != null){
 			f.num(FactKeys.OUTCOME, end.outcome, Fact.PROV_RECORDED);
 			if (end.ascendedKnown) f.num("run.ascended", end.ascended ? 1 : 0, Fact.PROV_RECORDED);

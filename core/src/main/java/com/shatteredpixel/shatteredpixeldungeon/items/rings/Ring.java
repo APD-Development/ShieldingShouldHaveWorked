@@ -356,7 +356,6 @@ public class Ring extends KindofMisc {
 				}
 				setIDReady();
 			} else {
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("worn until known");
 				identify();
 				GLog.p(Messages.get(Ring.class, "identify"));
 				Badges.validateItemLevelAquired(this);

@@ -75,7 +75,6 @@ public class WndImpOld extends Window {
 		
 		tokens.detachAll( Dungeon.hero.belongings.backpack );
 		if (reward == null) return;
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onChoice("Imp reward", reward.name(), java.util.Collections.singletonList(reward.name()));
 
 		reward.identify(false);
 		com.shatteredpixel.shatteredpixeldungeon.apd.qol.ItemOrigins.recordSource(reward, Dungeon.level, imp.pos, com.shatteredpixel.shatteredpixeldungeon.apd.stats.GenerationEvents.C_QUEST_REWARD);

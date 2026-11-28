@@ -135,7 +135,7 @@ public final class RowBuilders {
 		int countProv = gaps ? Fact.PROV_INCOMPLETE : Fact.PROV_RECORDED;
 
 		out.of(Datasets.RUNS).add(runRow(facts, meta, v));
-		if (atLeast(v, 1, 2)) out.rows.put(Datasets.ITEMS, itemRows(events, r, meta, endClock >= 0 ? endClock : lastClock, endClock >= 0, countProv, atLeast(v, 1, 17)));
+		if (atLeast(v, 1, 2)) out.rows.put(Datasets.ITEMS, itemRows(events, r, meta, endClock >= 0 ? endClock : lastClock, endClock >= 0, countProv));
 		if (atLeast(v, 1, 3)) out.rows.put(Datasets.ENEMIES, enemyRows(events, r, meta, v, countProv));
 		if (atLeast(v, 1, 1)) out.rows.put(Datasets.DEATHS, deathRows(events, r, meta, v));
 		if (atLeast(v, 1, 1)) EventDatasets.addRows(out, events, r, meta, v, countProv);
@@ -165,12 +165,6 @@ public final class RowBuilders {
 		final String uid;
 		ItemEvents.VisibleState last;
 		boolean seen, acquired, equipped;
-		//telemetry 1.17 re-reader: acquired only as a piece picked up into a stack (rebuilt from the merge), derived from old log
-		boolean acquiredDerived;
-		//how it last left the hero's hands, and whether that was rebuilt from an old log ("derived")
-		String leftHow;
-		boolean leftDerived;
-		long leftClock = -1;
 		//in the hero's hands as of the last record: acquired and not since left, merged away or turned into something else
 		boolean held;
 		int firstSeenDepth = -1, acquiredDepth = -1;
@@ -235,15 +229,12 @@ public final class RowBuilders {
 		if (a.firstSeenDepth < 0 || depth < a.firstSeenDepth) a.firstSeenDepth = depth;
 	}
 
-	private static List<Row> itemRows( List<ApdEvent> events, ReadResult r, LogMeta meta, long endClock, boolean ended, int countProv, boolean v117 ){
+	private static List<Row> itemRows( List<ApdEvent> events, ReadResult r, LogMeta meta, long endClock, boolean ended, int countProv ){
 		Map<String, ItemAcc> items = new LinkedHashMap<>();
 		Set<ItemAcc> open = new HashSet<>();
 		//kinds of unidentified items (ring gems, potion colours, scroll runes) the player has learned so far, from ITEM_CLASS_KNOWN
 		Set<String> knownKinds = new HashSet<>();
 		int curDepth = 0;
-		//re-reader (spec item 65): exits with no recorded reason in a log from before 1.17, and the shop sales of the same log
-		List<ItemAcc> unknownExits = new ArrayList<>();
-		List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation> sales = new ArrayList<>();
 		PublicItemOrigins publicOrigins = new PublicItemOrigins(ended);
 		for (ApdEvent e : events){
 			try {
@@ -257,11 +248,6 @@ public final class RowBuilders {
 					if (uid != null){
 						ItemAcc a = acc(items, uid);
 						if (a.firstPublic < 0) a.firstPublic = e.index;
-					}
-				}
-				if (!v117 && com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.isFactEvent(e.type)){
-					for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation o : com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.decode(e, r)){
-						if ("economy.trade".equals(o.key) && o.tags.length > 0 && "sell".equals(o.tags[0])) sales.add(o);
 					}
 				}
 				switch (e.type){
@@ -336,10 +322,6 @@ public final class RowBuilders {
 						ItemAcc a = acc(items, l.uid);
 						a.last = l.state;
 						a.held = false;
-						a.leftHow = leftLabel(l);
-						a.leftDerived = false;
-						a.leftClock = e.clock;
-						if (l.reason == ItemEvents.LEFT_UNKNOWN && !v117) unknownExits.add(a);
 						break;
 					}
 					case EventTypes.ITEM_LINEAGE: {
@@ -348,21 +330,6 @@ public final class RowBuilders {
 						//only items that already have rows: lineage alone never makes an item row
 						ItemEvents.Lineage l = ItemEvents.decodeLineage(e, r);
 						ItemAcc to = items.get(l.to);
-						if (l.kind == ItemEvents.LIN_MERGE && !v117 && to != null && to.acquired){
-							//spec item 65: before 1.17 a piece picked up into a stack the hero held was never written as acquired. The merge
-							//into a held stack says it reached the hero's hands: rebuilt here, marked derived from old log.
-							for (String uid : l.from){
-								ItemAcc f = items.get(uid);
-								if (f != null && !f.acquired){
-									f.acquired = true;
-									f.acquiredDerived = true;
-									f.acquiredDepth = curDepth;
-									f.acquiredTurn = e.clock;
-									f.leftHow = "merged into a stack";
-									f.leftDerived = true;
-								}
-							}
-						}
 						if (l.kind == ItemEvents.LIN_MERGE || l.kind == ItemEvents.LIN_CRAFT){
 							for (String uid : l.from){ ItemAcc f = items.get(uid); if (f != null) f.held = false; }
 						} else if (l.kind == ItemEvents.LIN_TRANSFORM && l.from.size() == 1){
@@ -410,20 +377,6 @@ public final class RowBuilders {
 			}
 		}
 		for (ItemAcc a : open) a.turnsEquipped += Math.max(0, endClock - a.openSince);
-		//likely sales: an exit with no reason at the very turn a sale of an item with that shown name was recorded (selling takes no time).
-		//Each sale explains at most one exit. Marked derived from old log; an exit no sale explains stays unknown.
-		for (ItemAcc a : unknownExits){
-			if (a.last == null || a.leftClock < 0) continue;
-			for (int k = 0; k < sales.size(); k++){
-				com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation o = sales.get(k);
-				if (o.clock == a.leftClock && o.subject.equals(a.last.name)){
-					a.leftHow = "sold";
-					a.leftDerived = true;
-					sales.remove(k);
-					break;
-				}
-			}
-		}
 
 		List<ItemAcc> ordered = new ArrayList<>(items.values());
 		java.util.Collections.sort(ordered, new java.util.Comparator<ItemAcc>(){
@@ -463,14 +416,12 @@ public final class RowBuilders {
 			int fate = a.equipped ? Datasets.FATE_EQUIPPED : a.acquired ? Datasets.FATE_NEVER_EQUIPPED : a.seen ? Datasets.FATE_LEFT_BEHIND : Datasets.FATE_NEVER_SEEN;
 			put(row, "item.fate", fate, countProv);
 			put(row, "item.seen", a.seen || a.acquired ? 1 : 0, countProv);
-			put(row, "item.acquired", a.acquired ? 1 : 0, a.acquiredDerived ? Fact.PROV_DERIVED : countProv);
-			if (a.leftHow != null && !a.leftHow.isEmpty()) put(row, "item.leftHow", a.leftHow, a.leftDerived ? Fact.PROV_DERIVED : Fact.PROV_RECORDED);
+			put(row, "item.acquired", a.acquired ? 1 : 0, countProv);
 			put(row, "item.equipped", a.equipped ? 1 : 0, countProv);
 			if (a.firstSeenDepth >= 0) put(row, "item.firstSeenDepth", a.firstSeenDepth, Fact.PROV_RECORDED);
 			if (a.acquired){
-				int aprov = a.acquiredDerived ? Fact.PROV_DERIVED : Fact.PROV_RECORDED;
-				put(row, "item.acquiredDepth", a.acquiredDepth, aprov);
-				put(row, "item.acquiredTurn", a.acquiredTurn, aprov);
+				put(row, "item.acquiredDepth", a.acquiredDepth, Fact.PROV_RECORDED);
+				put(row, "item.acquiredTurn", a.acquiredTurn, Fact.PROV_RECORDED);
 			}
 			if (a.acquired) put(row, "item.heldAtEnd", a.held ? 1 : 0, countProv);
 			//where the player found it, as the item's own window says, and how it came into their hands
@@ -509,20 +460,6 @@ public final class RowBuilders {
 			rows.add(row);
 		}
 		return rows;
-	}
-
-	//how an item left the hero's hands, in words, from what the exit recorded
-	static String leftLabel( ItemEvents.Left l ){
-		switch (l.reason){
-			case ItemEvents.LEFT_DROPPED: return "dropped";
-			case ItemEvents.LEFT_THROWN: return "thrown";
-			case ItemEvents.LEFT_USED: return l.action == null || l.action.isEmpty() ? "used" : "used (" + l.action.toLowerCase(java.util.Locale.ENGLISH) + ")";
-			case ItemEvents.LEFT_SOLD: return "sold";
-			case ItemEvents.LEFT_RECONCILED: return "gone while the game was away";
-			case ItemEvents.LEFT_TRANSFORMED: return "turned into something else";
-			case ItemEvents.LEFT_CRAFTED: return "used in alchemy";
-			default: return "not known";
-		}
 	}
 
 	private static boolean isItemEvent( int type ){

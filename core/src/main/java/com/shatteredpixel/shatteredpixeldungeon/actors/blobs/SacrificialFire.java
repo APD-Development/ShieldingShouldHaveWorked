@@ -179,7 +179,6 @@ public class SacrificialFire extends Blob {
 			}
 
 			if (exp > 0) {
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onFeatureUse( "Sacrificial fire", firePos, cur[firePos] - exp > 0 ? "sacrifice" : "sacrifice, reward given" );
 
 				int volumeLeft = cur[firePos] - exp;
 				if (volumeLeft > 0) {

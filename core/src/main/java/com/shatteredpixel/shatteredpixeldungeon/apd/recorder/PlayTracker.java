@@ -46,25 +46,16 @@ import java.util.List;
 final class PlayTracker {
 
 	private final FactTracker facts;
-	//telemetry 1.17: exploring, searching, fights, items, survival and the app (see TraceTracker)
-	final TraceTracker trace;
 
 	private int lastGold;
 	private long lastNano;
 	private long activeNanos;
-	//telemetry 1.17, kept apart so TIME_ACTIVE above keeps its meaning: foreground time between pause and resume, split into active
-	//(gaps of up to MAX_GAP_NANOS between hero turns) and idle (longer gaps with the game open)
-	private long fgLastNano = System.nanoTime();
-	private long fgActiveNanos;
-	private long idleNanos;
-	private boolean paused;
 	//idle gaps (the app in the background, a long pause) are not play time
 	private static final long MAX_GAP_NANOS = 30_000_000_000L;
 	private static final long NANOS_PER_MILLI = 1_000_000L;
 
 	PlayTracker( FactTracker facts ){
 		this.facts = facts;
-		this.trace = new TraceTracker(facts);
 		baseline();
 	}
 
@@ -85,13 +76,6 @@ final class PlayTracker {
 		long gap = now - lastNano;
 		lastNano = now;
 		if (gap > 0 && gap <= MAX_GAP_NANOS) activeNanos += gap;
-		long fg = now - fgLastNano;
-		fgLastNano = now;
-		if (paused){
-			//a resume the game did not report: the gap is not known to be foreground time
-			paused = false;
-		} else if (fg > 0 && fg <= MAX_GAP_NANOS) fgActiveNanos += fg;
-		else if (fg > MAX_GAP_NANOS) idleNanos += fg;
 		pollGold("other");
 		Hero h = Dungeon.hero;
 		if (h != null){
@@ -99,32 +83,6 @@ final class PlayTracker {
 			facts.record(GameFacts.HERO_STATE, GameSnapshot.turn(), "", "", new long[]{ h.HP, h.HT, h.shielding(), hunger == null ? 0 : hunger.hunger() }, null);
 		}
 		recordActors();
-		trace.onHeroTurn();
-	}
-
-	//the app went to the background (or was closed): the time since the last turn is counted, then nothing until it comes back
-	void onAppPaused( String why ){
-		if (!paused){
-			long now = System.nanoTime();
-			long gap = now - fgLastNano;
-			if (gap > 0 && gap <= MAX_GAP_NANOS) fgActiveNanos += gap;
-			else if (gap > MAX_GAP_NANOS) idleNanos += gap;
-			fgLastNano = now;
-			paused = true;
-		}
-		trace.onAppState(why);
-		recordTime(why);
-	}
-
-	void onAppResumed(){
-		fgLastNano = System.nanoTime();
-		paused = false;
-		trace.onAppState("resumed");
-	}
-
-	void recordTime( String why ){
-		recordTime();
-		trace.recordTime(fgActiveNanos / NANOS_PER_MILLI, idleNanos / NANOS_PER_MILLI, why);
 	}
 
 	//the last creature snapshot written, per floor in this session, so an unchanged turn writes nothing
@@ -169,7 +127,6 @@ final class PlayTracker {
 
 	void onHeroMoved( Hero hero, int to, boolean travelling ){
 		facts.record(GameFacts.MOVE_STEP, GameSnapshot.turn(), "", "", new long[]{ to, Dungeon.level.width(), travelling ? 1 : 0 }, null);
-		trace.onHeroMoved(to);
 	}
 
 	//floors already mapped in this session (key: depth * 1000 + branch)
@@ -182,11 +139,6 @@ final class PlayTracker {
 		if (cells == null) return;
 		facts.record(GameFacts.FLOOR_MAP, GameSnapshot.turn(), "", "", new long[]{ depth, branch, level.width(), level.height() }, new String[]{ cells });
 		lastActors.remove(depth * 1000L + branch);
-	}
-
-	//every floor entry, reloads included (onFloorEntered above writes the map once per session)
-	void floorArrived(){
-		trace.onFloorEntered();
 	}
 
 	void onMoveCommand( int destination, String mode ){
@@ -202,7 +154,6 @@ final class PlayTracker {
 
 	void onHeroRested( boolean full ){
 		facts.record(GameFacts.REST, GameSnapshot.turn(), "", "", new long[]{ full ? 1 : 0 }, null);
-		trace.onHeroRested(full);
 	}
 
 	void onHeroSearched( boolean intentional, boolean found ){
@@ -217,7 +168,6 @@ final class PlayTracker {
 	void onTrapTriggered( Trap trap, Char who ){
 		if (trap == null) return;
 		boolean byHero = who == Dungeon.hero;
-		trace.onTrapTriggered(trap, who);
 		if (!byHero && !CombatTracker.visible(who) && !(Dungeon.level.heroFOV != null && trap.pos >= 0 && trap.pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[trap.pos])) return;
 		facts.record(GameFacts.TRAP, GameSnapshot.turn(), name(trap.getClass()), byHero || who == null ? "" : CombatTracker.nameOf(who), new long[]{ byHero ? 1 : 0 }, null);
 	}
@@ -233,13 +183,11 @@ final class PlayTracker {
 				: terrainBefore == com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.SECRET_TRAP ? "Secret trap" : "";
 		if (what.isEmpty()) return;
 		facts.record(GameFacts.DISCOVER, GameSnapshot.turn(), what, "", new long[]{ cell }, null);
-		trace.onSecretRevealed(terrainBefore, cell);
 	}
 
 	void onWellUsed( Object well ){
 		if (well == null) return;
 		facts.record(GameFacts.WELL, GameSnapshot.turn(), name(well.getClass()), "", new long[0], null);
-		trace.onFeatureUse(TraceTracker.readable(well.getClass()), Dungeon.hero == null ? -1 : Dungeon.hero.pos);
 	}
 
 	// ---- journal ----
@@ -269,7 +217,6 @@ final class PlayTracker {
 
 	void onQuest( String npc, String step ){
 		facts.record(GameFacts.QUEST, GameSnapshot.turn(), npc, "", new long[]{ Dungeon.depth }, new String[]{ step });
-		trace.onQuest(npc, step);
 	}
 
 	void onKey( com.shatteredpixel.shatteredpixeldungeon.items.Item key, int depth, int quantity, boolean added ){
@@ -292,7 +239,6 @@ final class PlayTracker {
 		long charges = -1;
 		if (item instanceof Wand) charges = ((Wand) item).curCharges;
 		facts.record(GameFacts.ITEM_USE_TRUTH, clock, name(item.getClass()), "", new long[]{ item.level(), charges }, new String[]{ action == null ? "" : action });
-		trace.onItemAction(item, action);
 	}
 
 	void onAlchemyCrafted( List<Item> ingredients, Item result, int totalEnergy, int carriedEnergy, int toolkitEnergy ){
@@ -322,7 +268,6 @@ final class PlayTracker {
 
 	void onBuff( Buff buff, Char target, boolean began ){
 		if (buff == null || target == null) return;
-		trace.onBuff(buff, target, began);
 		if (target != Dungeon.hero && !CombatTracker.visible(target)) return;
 		float turns = -1;
 		if (buff instanceof FlavourBuff){
@@ -368,20 +313,10 @@ final class PlayTracker {
 
 	void onSubclass( Object subclass ){
 		facts.record(GameFacts.SUBCLASS, GameSnapshot.turn(), String.valueOf(subclass), "", null, null);
-		java.util.List<String> options = new java.util.ArrayList<>();
-		try {
-			for (Object o : Dungeon.hero.heroClass.subClasses()) options.add(String.valueOf(o));
-		} catch (Throwable ignored){}
-		trace.onChoice("Subclass", String.valueOf(subclass), options);
 	}
 
 	void onAbilityChosen( Object ability ){
 		facts.record(GameFacts.ABILITY_CHOOSE, GameSnapshot.turn(), ability == null ? "" : name(ability.getClass()), "", null, null);
-		java.util.List<String> options = new java.util.ArrayList<>();
-		try {
-			for (Object o : com.shatteredpixel.shatteredpixeldungeon.apd.mods.HeroModRun.armorAbilities(Dungeon.hero.heroClass)) options.add(name(o.getClass()));
-		} catch (Throwable ignored){}
-		trace.onChoice("Armor ability", ability == null ? "" : name(ability.getClass()), options);
 	}
 
 	void onSpell( Object spell, float cost ){

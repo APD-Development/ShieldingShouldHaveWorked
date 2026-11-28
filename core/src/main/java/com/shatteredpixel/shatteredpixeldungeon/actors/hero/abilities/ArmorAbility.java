@@ -50,7 +50,6 @@ public abstract class ArmorAbility implements Bundlable {
 				@Override
 				public void onSelect(Integer cell) {
 					ApdPlay.onAbilityUsed( ArmorAbility.this, chargeUse(hero) );
-					ApdPlay.onAbilityTarget( ArmorAbility.this, cell == null ? -1 : cell );
 					activate(armor, hero, cell);
 				}
 

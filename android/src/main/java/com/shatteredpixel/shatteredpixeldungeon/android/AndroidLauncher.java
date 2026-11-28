@@ -90,8 +90,6 @@ public class AndroidLauncher extends AndroidApplication {
 			}
 			try {
 				Game.versionCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.buildCommit = BuildConfig.APD_COMMIT;
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.deviceModel = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
 			} catch (PackageManager.NameNotFoundException e) {
 				Game.versionCode = 0;
 			}

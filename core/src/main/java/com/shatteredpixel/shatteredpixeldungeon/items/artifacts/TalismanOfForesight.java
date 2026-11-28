@@ -87,7 +87,6 @@ public class TalismanOfForesight extends Artifact {
 		if (hero.buff(MagicImmune.class) != null) return;
 
 		if (action.equals(AC_SCRY)){
-			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteRevealCause("Talisman of Foresight");
 			if (!isEquipped(hero))  GLog.i( Messages.get(Artifact.class, "need_to_equip") );
 			else if (charge < 5)    GLog.i( Messages.get(this, "low_charge") );
 			else                    GameScene.selectCell(scry);

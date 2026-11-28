@@ -70,13 +70,6 @@ public final class Datasets {
 		d.add(ColumnDef.num(FactKeys.TURNS, "Turns").shown().merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.num(FactKeys.DEPTH, "Ended on floor").merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.text(FactKeys.CAUSE, "Ended by").merge(Merge.LAST).format(ColumnDef.Format.CLASS_NAME).group("Result"));
-		d.add(ColumnDef.text("run.endReason", "Why it ended").since(1, 17).merge(Merge.LAST).group("Result")
-				.describe("Died, won, erased by the player, replaced by a new game in the same slot, the save went missing, or not known. Runs recorded before 1.17 show ?."));
-		d.add(ColumnDef.num("run.realMinutes", "Real time (minutes)").format(ColumnDef.Format.HUNDREDTHS).since(1, 17).merge(Merge.LAST).group("Result")
-				.describe("Clock time from the start of the run to its end, breaks included. Only for runs that ended on this build or later."));
-		d.add(ColumnDef.num("run.playedMinutes", "Played (minutes)").format(ColumnDef.Format.HUNDREDTHS).since(1, 17).merge(Merge.SUM).group("Result")
-				.describe("Time with the game open and being played, idle stretches over 30 seconds left out. >= for a run still going."));
-		d.add(ColumnDef.num("run.idleMinutes", "Idle with the game open (minutes)").format(ColumnDef.Format.HUNDREDTHS).since(1, 17).merge(Merge.SUM).group("Result"));
 		d.add(ColumnDef.enumeration("run.source", "Source").label(1, "Recorded").label(2, "Imported ranking").group("Run"));
 		d.add(ColumnDef.text(FactKeys.STATUS, "Status").merge(Merge.LAST).group("Run"));
 		d.add(ColumnDef.num("run.segments", "Recording parts").merge(Merge.SUM).group("Run")
@@ -184,9 +177,7 @@ public final class Datasets {
 				{"legacy.itemTypesDiscovered", "Item types discovered"}, {"legacy.armorTier", "Armor tier"}, {"legacy.rankDepth", "Ranking depth"},
 				{"legacy.experience", "Experience"}, {"loadout.packItems", "Items kept in pack"}};
 		for (String[] n : legacy) d.add(ColumnDef.num(n[0], n[1]).group(l));
-		d.add(ColumnDef.num("legacy.durationMilli", "Duration (turns)").format(ColumnDef.Format.THOUSANDTHS).group(l)
-				.describe("Game turns, not time: the rankings file keeps the turn count times 1000 under the name duration. Real play time is "
-						+ "recorded separately for runs played on this build or later (time in the foreground, and the clock time when the run ended)."));
+		d.add(ColumnDef.num("legacy.durationMilli", "Duration (turns)").format(ColumnDef.Format.THOUSANDTHS).group(l));
 		d.add(yesNo(ColumnDef.enumeration("legacy.amuletObtained", "Amulet obtained")).group(l));
 		d.add(yesNo(ColumnDef.enumeration("legacy.gameWon", "Game won")).group(l));
 		d.add(yesNo(ColumnDef.enumeration("legacy.ascended", "Ascended (stats)")).group(l));
@@ -253,9 +244,6 @@ public final class Datasets {
 		d.add(ColumnDef.num("item.foundFloor", "Found on floor").group("Journey"));
 		d.add(ColumnDef.text("item.acquiredHow", "How you got it").group("Journey")
 				.describe("How it first came into your hands: picked up, bought, starting kit, crafted, transmuted or other."));
-		d.add(ColumnDef.text("item.leftHow", "How it left your hands").group("Journey")
-				.describe("The last time it left your hands: dropped, thrown, used, sold, merged into a stack, turned into something else, or not known. "
-						+ "Runs recorded before 1.17 had no sale reason: an exit at the turn of a recorded sale of the same item is shown as sold, derived from old log."));
 		d.add(ColumnDef.num("item.equipCount", "Times equipped").shown().merge(Merge.SUM).group("Equipment"));
 		d.add(ColumnDef.num("item.turnsEquipped", "Turns equipped").shown().merge(Merge.SUM).group("Equipment")
 				.describe("Time spent equipped. If the run was still going, only up to the last recorded moment (a lower bound)."));

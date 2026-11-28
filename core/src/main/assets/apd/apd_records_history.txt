@@ -8,16 +8,6 @@ APD game version, and every recorded run keeps the telemetry version that record
 tied to a version of the recorded data. Minor versions only add things, a new major version changes what existing
 data means.
 
-telemetry-1.17-step-by-step | telemetry 1.17 | APD 4.0.9-apd | 2026-11-28
-- Records exploring step by step: each tile first seen (and how: sight, magic mapping, clairvoyance, another effect), each tile first walked, rooms entered and left, and a summary when a floor is left (seen and walked share, rooms entered and never entered, items left behind, secrets never found, turns, starvation).
-- Records searches with where, how long, how much they covered and what they found, passive finds, doors opened, stairs and features seen and used.
-- Records choices with the options offered, fights, retreats, kiting, surprise attacks, creatures' charm, fear, sleep and corruption, ally actions and the ghost's gear, wand zaps, weapon abilities and armor ability targets.
-- Records item changes, identification and how, unknown items used, upgrades, curses, a full bag, bags in order, thrown items, sales as sales, and a piece picked up into a stack as acquired.
-- Records each Healing effect as a whole, escapes, rest spans, revivals, boss fights, plants, mimics, traps seen, alchemy energy, settings at start and on every change, foreground and idle time, pause and resume, the build, commit and device, and why a run ended.
-- Also records: creatures lured into traps and hazards, what became of every trap seen (avoided or set off), hunger per floor, what was taken from or left in special rooms, each status effect on the hero with its likely cause and damage, throws hit, missed and picked back up, why gear was equipped or taken off, quest progress and quests abandoned when a run ends, seeds planted, pedestals, sacrificial fire and alchemy used, and why a run ended (died, won, erased, replaced by a new game, or its save went missing), with real and played time per run.
-- Every new observation carries the floor, branch and hero cell. A cause the game does not know is written as unknown, never as zero or never.
-- Runs recorded before 1.17 never get these. Where an older log allows it, the reader rebuilds a value and marks it derived from old log: a reload no longer splits a floor visit, a stack pickup is found from its merge, a sale from the shop record, a damage source from the hidden detail, and a Healing effect's total from its ticks.
-
 custom-rules-provisional-v26r | - | APD 4.0.8-apd | 2026-10-16
 - New runs record the exact provisional v2.6R scoring multiplier and its version, alongside original and adjusted scores.
 - Existing runs retain their previously recorded scoring authority and earned scores.

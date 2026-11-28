@@ -299,17 +299,6 @@ final class ItemTracker {
 		String su = ensureUid(survivor, ItemEvents.ORIGIN_OBSERVED);
 		String au = ensureUid(absorbed, ItemEvents.ORIGIN_OBSERVED);
 		if (su == null || au == null || su.equals(au)) return;
-		//telemetry 1.17: a piece picked up into a stack the hero already holds never reached the hero's hands as an item of its own,
-		//so the poll never saw it arrive. It is written as acquired here, before it is merged away.
-		if (held.containsKey(su) && !held.containsKey(au) && !retired.contains(au)){
-			ItemEvents.Acquired a = new ItemEvents.Acquired();
-			a.uid = au;
-			a.where = here(heroPos());
-			a.context = acquireHint == ItemEvents.ACQ_OTHER ? ItemEvents.ACQ_PICKUP : acquireHint;
-			a.state = ItemFacts.visible(absorbed);
-			ItemEvents.emitAcquired(w, clock(), 0, a);
-			ApdPlay.onPickedUp(absorbed, heroPos());
-		}
 		lineage(ItemEvents.LIN_MERGE, new String[]{au}, su, amount, "merge");
 		retired.add(au);
 		held.remove(au);
@@ -331,9 +320,6 @@ final class ItemTracker {
 				d.reason = ItemEvents.LEFT_DROPPED;
 			} else if (a.equals(ApdItems.ACTION_THROW)){
 				d.reason = ItemEvents.LEFT_THROWN;
-			} else if (a.equals(ApdItems.ACTION_SELL)){
-				d.reason = ItemEvents.LEFT_SOLD;
-				d.action = "sold";
 			} else if (a.equals("EQUIP") || a.equals("UNEQUIP")){
 				d.equipMove = true;
 			} else {
@@ -448,7 +434,6 @@ final class ItemTracker {
 				a.context = reconciled ? ItemEvents.ACQ_RECONCILED : (startKit ? ItemEvents.ACQ_START_KIT : acquireHint);
 				a.state = vis;
 				ItemEvents.emitAcquired(w, clock, flags, a);
-				if (!reconciled && !startKit) ApdPlay.onPickedUp(item, heroPos());
 				h = new Held();
 				h.visible = vis;
 				h.truth = truth;
@@ -462,8 +447,6 @@ final class ItemTracker {
 				k.where = here(heroPos());
 				k.state = vis;
 				ItemEvents.emitKnowledge(w, clock, flags, k);
-				//telemetry 1.17 (spec item 36): a curse the player just learned of
-				if (!reconciled && vis.visiblyCursed && (h.visible == null || !h.visible.visiblyCursed)) ApdPlay.onCurse(item, "curse revealed", "");
 			}
 			if (h.truth != null && !h.truth.sameAs(truth)){
 				ItemEvents.TruthChanged t = new ItemEvents.TruthChanged();
@@ -476,8 +459,6 @@ final class ItemTracker {
 				t.oldEnchant = h.truth.enchant;
 				t.newEnchant = truth.enchant;
 				ItemEvents.emitTruthChanged(w, clock, flags, t);
-				//telemetry 1.17 (spec item 36): a curse added or removed, by whatever did it this turn
-				if (!reconciled && h.truth.cursed != truth.cursed) ApdPlay.onCurse(item, truth.cursed ? "became cursed" : "curse removed", "");
 			}
 			h.visible = vis;
 			h.truth = truth;
@@ -556,14 +537,6 @@ final class ItemTracker {
 				q.state = still != null ? ItemFacts.visible(still) : (h != null && h.visible != null ? h.visible : new ItemEvents.VisibleState());
 				ItemEvents.emitEquip(w, clock, flags, false, q);
 				equipped[s] = null;
-				if (!reconciled){
-					String why;
-					if ("UNEQUIP".equals(q.action)) why = "you took it off";
-					else if (still == null) why = "it left your hands";
-					else if (nowUid[s] != null) why = "swapped for " + ItemFacts.visible(now[s]).name;
-					else { String c = ApdPlay.causeNow(); why = c.isEmpty() ? "unknown" : "changed by " + c; }
-					ApdPlay.onEquipChange(q.state.name, s, false, why);
-				}
 			}
 		}
 		for (int s = 0; s < now.length; s++){
@@ -577,12 +550,6 @@ final class ItemTracker {
 				q.state = ItemFacts.visible(now[s]);
 				ItemEvents.emitEquip(w, clock, flags, true, q);
 				equipped[s] = nowUid[s];
-				if (!reconciled){
-					String why;
-					if ("EQUIP".equals(q.action)) why = "you equipped it";
-					else { String c = ApdPlay.causeNow(); why = c.isEmpty() ? "unknown" : "changed by " + c; }
-					ApdPlay.onEquipChange(q.state.name, s, true, why);
-				}
 			}
 		}
 	}

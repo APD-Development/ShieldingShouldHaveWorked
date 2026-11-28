@@ -159,7 +159,6 @@ public abstract class KindofMisc extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onCurse(this, "equipped cursed", "equipped");
 				GLog.n( Messages.get(this, "equip_cursed", this) );
 			}
 

@@ -253,7 +253,6 @@ public class Armor extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onCurse(this, "equipped cursed", "equipped");
 				GLog.n( Messages.get(Armor.class, "equip_cursed") );
 			}
 			
@@ -554,7 +553,6 @@ public class Armor extends EquipableItem {
 					}
 					setIDReady();
 				} else {
-					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("worn until known");
 					identify();
 					GLog.p(Messages.get(Armor.class, "identify"));
 					Badges.validateItemLevelAquired(this);

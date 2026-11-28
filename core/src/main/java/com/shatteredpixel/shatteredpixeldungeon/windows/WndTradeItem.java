@@ -248,7 +248,6 @@ public class WndTradeItem extends WndInfoItem {
 		if (item.isEquipped( hero ) && !((EquipableItem)item).doUnequip( hero, false )) {
 			return;
 		}
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdItems.noteAction( item, com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdItems.ACTION_SELL );
 		item.detachAll( hero.belongings.backpack );
 
 		if (item instanceof MissileWeapon && item.isUpgradable()){
@@ -283,7 +282,6 @@ public class WndTradeItem extends WndInfoItem {
 			
 			Hero hero = Dungeon.hero;
 			
-			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdItems.noteAction( item, com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdItems.ACTION_SELL );
 			item = item.detach( hero.belongings.backpack );
 
 			//selling items in the sell interface doesn't spend time

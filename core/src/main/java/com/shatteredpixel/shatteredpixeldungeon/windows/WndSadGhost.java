@@ -115,7 +115,6 @@ public class WndSadGhost extends Window {
 		hide();
 		
 		if (reward == null) return;
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onChoice("Ghost reward", reward.name(), java.util.Arrays.asList((Ghost.Quest.weapon == null ? "" : Ghost.Quest.weapon.name()), (Ghost.Quest.armor == null ? "" : Ghost.Quest.armor.name())));
 
 		if (reward instanceof Weapon && Ghost.Quest.enchant != null){
 			((Weapon) reward).enchant(Ghost.Quest.enchant);

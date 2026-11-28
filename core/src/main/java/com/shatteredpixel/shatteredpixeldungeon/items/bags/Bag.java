@@ -109,7 +109,6 @@ public class Bag extends Item implements Iterable<Item> {
 		if (super.collect( container )) {
 			
 			owner = container.owner;
-			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onBagGained( this, "collected" );
 			
 			Badges.validateAllBagsBought( this );
 			

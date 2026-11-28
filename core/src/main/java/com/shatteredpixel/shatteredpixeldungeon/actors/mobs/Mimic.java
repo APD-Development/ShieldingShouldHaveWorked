@@ -103,7 +103,6 @@ public class Mimic extends Mob {
 		if (super.add(buff)) {
 			if (buff.type == Buff.buffType.NEGATIVE && alignment == Alignment.NEUTRAL) {
 				alignment = Alignment.ENEMY;
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onMimic(this, "an effect");
 				stopHiding();
 				if (sprite != null) sprite.idle();
 			}
@@ -160,7 +159,6 @@ public class Mimic extends Mob {
 		if (alignment != Alignment.NEUTRAL || c != Dungeon.hero){
 			return super.interact(c);
 		}
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onMimic(this, "hero opened it");
 		stopHiding();
 
 		Dungeon.hero.busy();
@@ -191,7 +189,6 @@ public class Mimic extends Mob {
 	public int defenseProc(Char enemy, int damage) {
 		if (state == PASSIVE){
 			alignment = Alignment.ENEMY;
-			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onMimic(this, enemy == Dungeon.hero ? "hero attacked it" : "attacked");
 			stopHiding();
 		}
 		return super.defenseProc(enemy, damage);
@@ -201,7 +198,6 @@ public class Mimic extends Mob {
 	public void damage(int dmg, Object src) {
 		if (state == PASSIVE){
 			alignment = Alignment.ENEMY;
-			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onMimic(this, "damaged");
 			stopHiding();
 		}
 		super.damage(dmg, src);
@@ -211,7 +207,6 @@ public class Mimic extends Mob {
 	public void die(Object cause) {
 		if (state == PASSIVE){
 			alignment = Alignment.ENEMY;
-			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onMimic(this, "killed while hidden");
 			stopHiding();
 		}
 		super.die(cause);

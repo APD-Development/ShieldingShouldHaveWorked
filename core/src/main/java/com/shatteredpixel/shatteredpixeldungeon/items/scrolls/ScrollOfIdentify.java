@@ -78,7 +78,6 @@ public class ScrollOfIdentify extends InventoryScroll {
 			}
 		}
 
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("Scroll of Identify");
 		item.identify();
 		GLog.i(Messages.get(ScrollOfIdentify.class, "it_is", item.title()));
 		Badges.validateItemLevelAquired( item );

@@ -95,7 +95,7 @@ public final class WallSearchSession {
         if(hero.visibleEnemies()>0)return "An enemy is visible. Your search position is still remembered.";
         if(hero.rooted||hero.paralysed>0||l.locked)return "You cannot return to the search position right now.";
         if(!StairNavigation.safeStep(l,hero,anchor))return "The saved search position is blocked or unsafe.";
-        if(hero.pos==anchor){hero.interrupt();hero.lastAction=null;com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteSearchMode("wall");hero.search(true);return null;}
+        if(hero.pos==anchor){hero.interrupt();hero.lastAction=null;hero.search(true);return null;}
         boolean[] passable=new boolean[l.length()];for(int p=0;p<passable.length;p++)passable[p]=StairNavigation.safeStep(l,hero,p);
         passable[hero.pos]=true;
         PathFinder.Path path=Dungeon.findPath(hero,anchor,passable,hero.fieldOfView,true);

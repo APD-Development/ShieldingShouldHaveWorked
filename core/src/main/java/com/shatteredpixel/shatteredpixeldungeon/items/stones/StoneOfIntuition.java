@@ -120,7 +120,6 @@ public class StoneOfIntuition extends InventoryStone {
 							((Ring) item).setKnown();
 							Item.updateQuickslot();
 						} else {
-							com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("Stone of Intuition");
 							item.identify();
 						}
 						GLog.p( Messages.get(WndGuess.class, "correct") );
