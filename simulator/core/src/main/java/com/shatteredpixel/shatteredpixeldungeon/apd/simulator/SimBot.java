@@ -375,7 +375,7 @@ final class SimBot {
 			//(Play like Chris kills every monster on a floor, statues included, until about floor 21)
 			boolean everyFight = habits.is("playLikeChris", "On") && Dungeon.depth < 21;
 			//...when the gear allows: a statue is only woken if the fight should cost under 60 percent of the health left
-			if (m.state == m.PASSIVE && everyFight && FightJudge.enabled && FightJudge.judge(m).cost >= hero().HP * 0.6f) continue;
+			if (m.state == m.PASSIVE && everyFight && (x("statue") || FightJudge.enabled && FightJudge.judge(m).cost >= hero().HP * 0.6f)) continue;
 			if (m.state == m.PASSIVE && !everyFight
 					&& !(optionalFights && aggression.ordinal() >= SimProfile.Aggression.AGGRESSIVE.ordinal())) continue;
 			if (m instanceof Mimic && m.alignment != Char.Alignment.ENEMY) continue;
@@ -697,7 +697,7 @@ final class SimBot {
 		}
 		//Play like Chris does not rest to explore, but low on health with no healing potion and nothing around he
 		//rests somewhere safe: below 30 percent, back up to half, 300 turns a floor at most, not while starving
-		if (chris() && foes.isEmpty() && !restUnsafe && h.HP < h.HT * (chrisResting ? 0.5f : 0.3f) && find(PotionOfHealing.class) == null
+		if (chris() && foes.isEmpty() && !restUnsafe && h.HP < h.HT * (chrisResting ? (x("rest") ? 0.8f : 0.5f) : (x("rest") ? 0.5f : 0.3f)) && (x("rest") || find(PotionOfHealing.class) == null)
 				&& chrisRestTurns < 300 && (hunger == null || !hunger.isStarving())){
 			chrisResting = true;
 			chrisRestTurns++;
@@ -739,7 +739,8 @@ final class SimBot {
 		//hungry with nothing to eat: food is deeper, so stop wandering and take the stairs (a Clueless bot only when starving)
 		boolean starvingNoFood = hunger != null && bestFood() == null && (hunger.isStarving() || (!clueless() && hunger.isHungry()));
 		//Hungry exploring: when hunger makes the bot leave a floor (Auto = the rule above)
-		if (habits.is("hungryExploring", "Finish floor")) starvingNoFood = false;
+		if (habits.is("hungryExploring", "Finish floor") && !x("hungry")) starvingNoFood = false;
+		else if (x("hungry")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
 		else if (habits.is("hungryExploring", "Leave when starving")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
 		else if (habits.is("hungryExploring", "Leave when hungry")) starvingNoFood = hunger != null && bestFood() == null && hunger.isHungry();
 		//Exploration. Explorer: eyes on every tile it can reach before the stairs. Diver: stairs as soon as they are known.
@@ -943,7 +944,7 @@ final class SimBot {
 		boolean losing = !clueless() && h.HP < h.HT * 0.6f && fightCost >= h.HP;
 		boolean healNow = !FightJudge.enabled ? h.HP < h.HT * healAt : smart() ? (couldDieNow || losing) : (h.HP < h.HT * healAt || couldDieNow);
 		//Play like Chris: a healing potion only when the next hits could kill
-		if (chris() && FightJudge.enabled) healNow = couldDieNow;
+		if (chris() && FightJudge.enabled && !x("heal")) healNow = couldDieNow;
 		if (healNow){
 			String dew = drinkDew();
 			if (dew != null) return dew;
@@ -1632,7 +1633,7 @@ final class SimBot {
 			case TOMB:
 				//Play like Chris opens every chest, tomb and skeleton, but a tomb or skeleton can let a wraith out, so he
 				//does it at 90 percent health or better (and comes back to it otherwise: it stays on the list)
-				if (chris()) return hero().HP >= hero().HT * 0.9f;
+				if (chris()) return !x("tomb") && hero().HP >= hero().HT * 0.9f;
 				//opening a tomb wakes wraiths: an optional fight, for bold bots in good health only (Clueless opens everything)
 				return clueless() || (optionalFights && aggression.ordinal() >= SimProfile.Aggression.AGGRESSIVE.ordinal()
 						&& hero().HP >= hero().HT * 0.8f);
@@ -2026,6 +2027,9 @@ final class SimBot {
 	//---- Play like Chris: the crystal mimic and the sacrificial altar ---------------------------------------------
 
 	private boolean chris(){ return habits.is("playLikeChris", "On"); }
+	//experiments on PC only (-Dapd.sim.x=name,name): switch single Play like Chris rules to measure what each costs
+	private static final String X = String.valueOf(System.getProperty("apd.sim.x", ""));
+	private static boolean x(String name){ return ("," + X + ",").contains("," + name + ","); }
 	private boolean chrisResting;
 	private int chrisRestTurns;
 
