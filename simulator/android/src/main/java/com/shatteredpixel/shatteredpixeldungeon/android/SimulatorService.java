@@ -16,6 +16,7 @@ import android.os.PowerManager;
 public class SimulatorService extends Service {
 
 	static final int NOTIFICATION = 7001;
+	static final String ACTION_STOP = "com.charltonchris29.adhdpixeldungeon.simulator.STOP";
 	private PowerManager.WakeLock wakeLock;
 
 	static void start(Context c){
@@ -56,11 +57,20 @@ public class SimulatorService extends Service {
 		b.setSmallIcon(android.R.drawable.stat_notify_sync).setContentTitle("APD Simulator is running")
 				.setContentText(first).setStyle(new Notification.BigTextStyle().bigText(text == null ? "" : text))
 				.setContentIntent(pi).setOngoing(true).setOnlyAlertOnce(true);
+		//a Stop button on the notification: ends the runs without opening the app
+		Intent stop = new Intent(c, SimulatorService.class).setAction(ACTION_STOP);
+		b.addAction(new Notification.Action.Builder(null, "Stop", PendingIntent.getService(c, 2, stop, PendingIntent.FLAG_IMMUTABLE)).build());
 		return b.build();
 	}
 
 	@Override
 	public int onStartCommand(Intent intent, int flags, int startId){
+		if (intent != null && ACTION_STOP.equals(intent.getAction())){
+			//the game stops playing at its next frame; the background loop then sees nothing to play and ends this service
+			com.shatteredpixel.shatteredpixeldungeon.apd.simulator.SimRuntime r = com.shatteredpixel.shatteredpixeldungeon.apd.simulator.SimRuntime.get();
+			if (r != null) r.stopRequested = true;
+			return START_NOT_STICKY;
+		}
 		Notification n = build(this, "Running with the screen away");
 		//34 = Android 14, where the kind of foreground service must be named (1 << 30 is "special use")
 		if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION, n, 1 << 30);

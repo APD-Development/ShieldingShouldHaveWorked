@@ -22,7 +22,8 @@ public class DesktopSimLauncher {
 
 	public static void main(String[] args){
 		//two programs from the same code: APD-Sim-Headless and APD-Sim-Visual (their start scripts set apd.sim.app)
-		SimRuntime.app = "headless".equals(System.getProperty("apd.sim.app")) ? "headless" : "visual";
+com.shatteredpixel.shatteredpixeldungeon.apd.simulator.SimGame.noGraphics = System.getProperty("apd.sim.nographics") != null;
+				SimRuntime.app = "headless".equals(System.getProperty("apd.sim.app")) ? "headless" : "visual";
 		File dir = new File(System.getProperty("apd.sim.dir", System.getProperty("user.home") + File.separator
 				+ (SimRuntime.headlessApp() ? "APD-Sim-Headless" : "APD-Sim-Visual"))).getAbsoluteFile();
 		dir.mkdirs();

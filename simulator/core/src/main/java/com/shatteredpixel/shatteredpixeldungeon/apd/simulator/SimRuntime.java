@@ -291,6 +291,11 @@ public final class SimRuntime {
 			if (waitingSince != 0) waitingSince += away;
 		}
 		lastFrameAt = nowMs;
+		if (stopRequested){
+			stopRequested = false;
+			setPlaying(false);
+			if (runActive) endRun("stopped");
+		}
 		if (!settingsLoaded){
 			settingsLoaded = true;
 			loadSettings();
@@ -1429,6 +1434,16 @@ public final class SimRuntime {
 				+ " | tall grass walked " + bot.grassWalked + ", seen and left standing " + bot.grassLeft
 				+ " | settings: play style=" + bot.aggression.title + ", intelligence=" + p.intelligence.title + ", " + bot.habits.describe();
 	}
+
+	//Headless on a phone: only the status line and the buttons are drawn
+	void drawStatusOnly(){
+		try {
+			if (hud != null && Game.scene() instanceof GameScene && hudScene == Game.scene()) hud.draw();
+		} catch (Throwable ignored){}
+	}
+
+	//asked for from outside the game (the notification's Stop button): stop playing at the next frame
+	public volatile boolean stopRequested;
 
 	//public for the HUD
 	public boolean runActive(){ return runActive; }

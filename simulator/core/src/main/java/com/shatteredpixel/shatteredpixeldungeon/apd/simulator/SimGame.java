@@ -60,6 +60,8 @@ public class SimGame extends ShatteredPixelDungeon {
 	//machine with no graphics card a refresh can cost most of a second, so unattended PC runs ask for much longer
 	//(-Dapd.sim.batchms). The game frames are the same either way; only how often the screen is touched changes.
 	public static long headlessBatchMillis = 200;
+	//PC testing of the phone's no-graphics headless screen (-Dapd.sim.nographics)
+	public static boolean noGraphics;
 	//how many times faster the clock runs on the screens between floors in headless mode
 	public static float headlessScreenSpeed = 40f;
 
@@ -69,7 +71,13 @@ public class SimGame extends ShatteredPixelDungeon {
 		//Leaving frames undrawn is only for the PC program, where drawing is the slow part. On a phone every frame
 		//reaches the screen whether it was drawn or not, so an undrawn frame shows as black and the screen flashes.
 		if (r != null && r.headless && r.lockstep() && !r.paused && !com.watabou.utils.DeviceCompat.isAndroid()
-				&& ++skippedDraws % 20 != 0) return;
+				&& !noGraphics && ++skippedDraws % 20 != 0) return;
+		//The Headless phone app shows no game graphics at all: a black screen with the status line and the buttons.
+		//(Every frame is still sent to the screen, so nothing flashes; the dungeon is simply never drawn.)
+		if (r != null && r.headless && r.runActive() && (com.watabou.utils.DeviceCompat.isAndroid() || noGraphics)){
+			r.drawStatusOnly();
+			return;
+		}
 		super.draw();
 	}
 

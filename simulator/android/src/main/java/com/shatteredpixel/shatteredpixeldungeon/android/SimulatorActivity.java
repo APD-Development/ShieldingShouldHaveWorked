@@ -159,6 +159,7 @@ public class SimulatorActivity extends AndroidLauncher {
 				SimGame.adoptThread();
 				SimGame game = (SimGame) Game.instance;
 				long shown = 0, frames = 0, last = System.nanoTime();
+				int idle = 0;
 				java.lang.reflect.Field delta = deltaField();
 				while (backgroundOn){
 					long before = System.nanoTime();
@@ -180,8 +181,11 @@ public class SimulatorActivity extends AndroidLauncher {
 					}
 					//nothing to play (paused by battery or heat, or the run list is done): do not spin
 					if (!SimGame.wantsBackground()){
+						//stopped for good (the notification's Stop button, or the run list is done): after a few seconds
+						//of nothing to play the service and its notification go away
+						if (++idle > 20){ SimulatorService.stop(app); break; }
 						try { Thread.sleep(250); } catch (InterruptedException e){ break; }
-					} else if (System.nanoTime() - before < 2_000_000L){
+					} else if ((idle = 0) == 0 && System.nanoTime() - before < 2_000_000L){
 						try { Thread.sleep(2); } catch (InterruptedException e){ break; }
 					}
 				}
