@@ -253,6 +253,7 @@ public class Armor extends EquipableItem {
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
+				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onCurse(this, "equipped cursed", "equipped");
 				GLog.n( Messages.get(Armor.class, "equip_cursed") );
 			}
 			

@@ -38,6 +38,8 @@ public final class ApdItems {
 	//the actions the game does not name itself
 	public static final String ACTION_DROP = "DROP";
 	public static final String ACTION_THROW = "THROW";
+	//telemetry 1.17: the item is being sold to a shopkeeper (WndTradeItem), so its exit is a sale, not "left for an unknown reason"
+	public static final String ACTION_SELL = "SELL";
 
 	//true while a run is being recorded with item tracking. Written by ApdRecorder only.
 	static volatile boolean active;
@@ -74,6 +76,10 @@ public final class ApdItems {
 			if (newItem != null) newItem.apdGenerationRange = oldItem.apdGenerationRange;
 		}
 		if (active) ApdRecorder.itemTransformed(oldItem, newItem, cause);
+		//telemetry 1.17 (spec item 32): what it was and what it became, as the player saw them
+		try {
+			ApdPlay.onItemChange(oldItem == null ? "" : oldItem.name(), newItem == null ? "" : newItem.name(), cause);
+		} catch (Throwable ignored){}
 	}
 
 	//alchemy made 'result' out of 'ingredients'

@@ -432,6 +432,7 @@ public class WndBlacksmith extends Window {
 		@Override
 		public void onSelect(Item item) {
 			if (item != null) {
+				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("Blacksmith");
 				item.upgrade();
 				int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
 				Blacksmith.Quest.favor -= upgradeCost;
@@ -526,6 +527,11 @@ public class WndBlacksmith extends Window {
 						}
 
 						com.shatteredpixel.shatteredpixeldungeon.apd.qol.ItemOrigins.recordSource(item, Dungeon.level, troll.pos, com.shatteredpixel.shatteredpixeldungeon.apd.stats.GenerationEvents.C_QUEST_REWARD);
+						try {
+							java.util.List<String> apdOptions = new java.util.ArrayList<>();
+							if (Blacksmith.Quest.smithRewards != null) for (Item o : Blacksmith.Quest.smithRewards) apdOptions.add(o.name());
+							com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onChoice("Blacksmith reward", item.name(), apdOptions);
+						} catch (Throwable ignored){}
 						item.identify(false);
 						Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 						Item.evoke( Dungeon.hero );

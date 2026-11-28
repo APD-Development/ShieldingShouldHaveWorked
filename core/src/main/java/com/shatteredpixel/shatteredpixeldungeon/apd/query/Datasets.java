@@ -177,7 +177,9 @@ public final class Datasets {
 				{"legacy.itemTypesDiscovered", "Item types discovered"}, {"legacy.armorTier", "Armor tier"}, {"legacy.rankDepth", "Ranking depth"},
 				{"legacy.experience", "Experience"}, {"loadout.packItems", "Items kept in pack"}};
 		for (String[] n : legacy) d.add(ColumnDef.num(n[0], n[1]).group(l));
-		d.add(ColumnDef.num("legacy.durationMilli", "Duration (turns)").format(ColumnDef.Format.THOUSANDTHS).group(l));
+		d.add(ColumnDef.num("legacy.durationMilli", "Duration (turns)").format(ColumnDef.Format.THOUSANDTHS).group(l)
+				.describe("Game turns, not time: the rankings file keeps the turn count times 1000 under the name duration. Real play time is "
+						+ "recorded separately for runs played on this build or later (time in the foreground, and the clock time when the run ended)."));
 		d.add(yesNo(ColumnDef.enumeration("legacy.amuletObtained", "Amulet obtained")).group(l));
 		d.add(yesNo(ColumnDef.enumeration("legacy.gameWon", "Game won")).group(l));
 		d.add(yesNo(ColumnDef.enumeration("legacy.ascended", "Ascended (stats)")).group(l));
@@ -244,6 +246,9 @@ public final class Datasets {
 		d.add(ColumnDef.num("item.foundFloor", "Found on floor").group("Journey"));
 		d.add(ColumnDef.text("item.acquiredHow", "How you got it").group("Journey")
 				.describe("How it first came into your hands: picked up, bought, starting kit, crafted, transmuted or other."));
+		d.add(ColumnDef.text("item.leftHow", "How it left your hands").group("Journey")
+				.describe("The last time it left your hands: dropped, thrown, used, sold, merged into a stack, turned into something else, or not known. "
+						+ "Runs recorded before 1.17 had no sale reason: an exit at the turn of a recorded sale of the same item is shown as sold, derived from old log."));
 		d.add(ColumnDef.num("item.equipCount", "Times equipped").shown().merge(Merge.SUM).group("Equipment"));
 		d.add(ColumnDef.num("item.turnsEquipped", "Turns equipped").shown().merge(Merge.SUM).group("Equipment")
 				.describe("Time spent equipped. If the run was still going, only up to the last recorded moment (a lower bound)."));

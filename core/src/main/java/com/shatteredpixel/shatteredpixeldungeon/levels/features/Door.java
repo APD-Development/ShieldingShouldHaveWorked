@@ -33,6 +33,7 @@ import com.watabou.noosa.audio.Sample;
 public class Door {
 
 	public static void enter( int pos ) {
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onDoorOpened( pos );
 		Level.set( pos, Terrain.OPEN_DOOR );
 		GameScene.updateMap( pos );
 

@@ -133,13 +133,17 @@ final class CombatTracker {
 				s.label = String.valueOf(((Buff) src).name());
 			} else if (src instanceof Blob){
 				s.kind = CombatEvents.SRC_BLOB;
+				//telemetry 1.17: every damage event names its source (the spec found 16,699 HP with no source)
+				s.label = TraceTracker.readable(src.getClass());
 			} else if (src instanceof Trap){
 				s.kind = CombatEvents.SRC_TRAP;
+				s.label = String.valueOf(((Trap) src).name());
 			} else if (src instanceof Item){
 				s.kind = CombatEvents.SRC_ITEM;
 				s.label = String.valueOf(((Item) src).name());
 			} else if (src instanceof Weapon.Enchantment || src instanceof Armor.Glyph){
 				s.kind = CombatEvents.SRC_ENCHANT;
+				s.label = TraceTracker.readable(src.getClass());
 			} else if (src instanceof Class){
 				s.kind = CombatEvents.SRC_CLASS;
 				s.label = ((Class<?>) src).getSimpleName();
@@ -231,6 +235,7 @@ final class CombatTracker {
 		Char srcChar = src instanceof Char ? (Char) src : null;
 		boolean show = target == Dungeon.hero || srcChar == Dungeon.hero || visible(target) || visible(srcChar);
 		boolean killed = target.HP <= 0;
+		ApdPlay.onDamage(target, src, hpLost + absorbed, killed);
 		int shieldAfter = 0;
 		try {
 			shieldAfter = target.shielding();

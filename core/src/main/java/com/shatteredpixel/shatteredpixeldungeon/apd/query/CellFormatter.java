@@ -50,6 +50,7 @@ public final class CellFormatter {
 		switch (prov){
 			case Fact.PROV_INCOMPLETE: return new CellText(">=" + body, CellText.LOWER);
 			case Fact.PROV_INFERRED: return new CellText("~" + body, CellText.INFERRED);
+			case Fact.PROV_DERIVED: return new CellText("~" + body, CellText.INFERRED);
 			case Fact.PROV_LEGACY: return new CellText(body, CellText.LEGACY);
 			default: return new CellText(body, CellText.EXACT);
 		}
@@ -149,7 +150,7 @@ public final class CellFormatter {
 	public static String explain( int state ){
 		switch (state){
 			case CellText.LOWER: return "at least this much: the real value may be higher, because the recording has gaps or an older version could not count all of it";
-			case CellText.INFERRED: return "worked out, not recorded exactly";
+			case CellText.INFERRED: return "worked out, not recorded exactly, or derived from an old log (rebuilt from a run recorded before this was recorded directly)";
 			case CellText.LEGACY: return "taken from an imported ranking record, so only what that record holds";
 			case CellText.UNKNOWN: return "unknown: it was never recorded (this is not zero)";
 			case CellText.HIDDEN: return "hidden: the run is not finished, or hidden information is off";

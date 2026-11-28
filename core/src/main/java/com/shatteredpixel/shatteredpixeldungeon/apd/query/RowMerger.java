@@ -48,6 +48,7 @@ public final class RowMerger {
 		switch (prov){
 			case Fact.PROV_INCOMPLETE: return 4;
 			case Fact.PROV_INFERRED: return 3;
+			case Fact.PROV_DERIVED: return 3;
 			case Fact.PROV_LEGACY: return 2;
 			default: return 1;
 		}

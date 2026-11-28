@@ -836,6 +836,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public void destroy() {
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAppPaused("left the game screen");
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
 		if (!waitForActorThread( 4500, true )){
@@ -879,12 +880,20 @@ public class GameScene extends PixelScene {
 	public synchronized void onPause() {
 		try {
 			if (!Dungeon.hero.ready) waitForActorThread(500, false);
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAppPaused("background");
 			Dungeon.saveAll();
 			Badges.saveGlobal();
 			Journal.saveGlobal();
 		} catch (IOException e) {
 			ShatteredPixelDungeon.reportException(e);
 		}
+	}
+
+	//APD telemetry 1.17: the app came back to the foreground
+	@Override
+	public void onResume() {
+		super.onResume();
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onAppResumed();
 	}
 
 	private static Thread actorThread;
@@ -1906,6 +1915,9 @@ public class GameScene extends PixelScene {
 		}
 
 		ArrayList<Object> objects = getObjectsAtCell(cell);
+		try {
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onExamine(cell, objects.isEmpty() ? Dungeon.level.tileName(Dungeon.level.map[cell]) : String.join(";", getObjectNames(objects)));
+		} catch (Throwable ignored){}
 
 		if (objects.isEmpty()) {
 			GameScene.show(new WndInfoCell(cell));

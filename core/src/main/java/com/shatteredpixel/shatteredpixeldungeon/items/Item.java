@@ -455,10 +455,13 @@ public class Item implements Bundlable {
 	}
 	
 	public Item upgrade() {
+		int apdBefore = this.level;
+		boolean apdKnown = levelKnown;
 		
 		this.level++;
 
 		updateQuickslot();
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onUpgrade(this, apdBefore, apdKnown, "");
 		
 		return this;
 	}
@@ -515,6 +518,7 @@ public class Item implements Bundlable {
 	}
 
 	public Item identify( boolean byHero ) {
+		boolean apdWasKnown = isIdentified();
 
 		if (byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
 			Catalog.setSeen(getClass());
@@ -524,6 +528,7 @@ public class Item implements Bundlable {
 		levelKnown = true;
 		cursedKnown = true;
 		Item.updateQuickslot();
+		if (byHero && !apdWasKnown) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onIdentified(this);
 		
 		return this;
 	}
@@ -720,6 +725,7 @@ public class Item implements Bundlable {
         final com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.OffensiveDamageOrigin captured=com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.OffensiveDamageOrigin.capture(user,null);
 		
 		final int cell = throwPos( user, dst );
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onThrow( this, cell );
 		user.sprite.zap( cell );
 		user.busy();
 

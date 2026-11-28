@@ -299,6 +299,16 @@ final class ItemTracker {
 		String su = ensureUid(survivor, ItemEvents.ORIGIN_OBSERVED);
 		String au = ensureUid(absorbed, ItemEvents.ORIGIN_OBSERVED);
 		if (su == null || au == null || su.equals(au)) return;
+		//telemetry 1.17: a piece picked up into a stack the hero already holds never reached the hero's hands as an item of its own,
+		//so the poll never saw it arrive. It is written as acquired here, before it is merged away.
+		if (held.containsKey(su) && !held.containsKey(au) && !retired.contains(au)){
+			ItemEvents.Acquired a = new ItemEvents.Acquired();
+			a.uid = au;
+			a.where = here(heroPos());
+			a.context = acquireHint == ItemEvents.ACQ_OTHER ? ItemEvents.ACQ_PICKUP : acquireHint;
+			a.state = ItemFacts.visible(absorbed);
+			ItemEvents.emitAcquired(w, clock(), 0, a);
+		}
 		lineage(ItemEvents.LIN_MERGE, new String[]{au}, su, amount, "merge");
 		retired.add(au);
 		held.remove(au);
@@ -320,6 +330,9 @@ final class ItemTracker {
 				d.reason = ItemEvents.LEFT_DROPPED;
 			} else if (a.equals(ApdItems.ACTION_THROW)){
 				d.reason = ItemEvents.LEFT_THROWN;
+			} else if (a.equals(ApdItems.ACTION_SELL)){
+				d.reason = ItemEvents.LEFT_SOLD;
+				d.action = "sold";
 			} else if (a.equals("EQUIP") || a.equals("UNEQUIP")){
 				d.equipMove = true;
 			} else {

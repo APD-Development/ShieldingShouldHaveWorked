@@ -41,6 +41,16 @@ final class SyntheticLog {
 		return this;
 	}
 
+	//the floor entered again with an entry mode, as a reload writes it ("CONTINUE")
+	SyntheticLog enterAs( int d, String mode ){
+		depth = d;
+		LifecycleEvents.LevelEnter l = new LifecycleEvents.LevelEnter();
+		l.depth = d;
+		l.entryMode = mode;
+		LifecycleEvents.emitLevelEnter(w, clock++, l);
+		return this;
+	}
+
 	//leaves the current floor (the game writes this when the hero goes up or down, saves aside)
 	SyntheticLog leave(){
 		LifecycleEvents.LevelExit x = new LifecycleEvents.LevelExit();
@@ -105,6 +115,14 @@ final class SyntheticLog {
 		g.where = new GenerationEvents.Where();
 		g.where.depth = depth;
 		GenerationEvents.emitItemGenerated(w, clock, g);
+		return this;
+	}
+
+	//one item lineage step (a merge, a split...), from one item to another
+	SyntheticLog lineage( int kind, String from, String to ){
+		ItemEvents.Lineage l = new ItemEvents.Lineage();
+		l.kind = kind; l.from.add(from); l.to = to; l.where = iw(); l.cause = "merge";
+		ItemEvents.emitLineage(w, clock++, l);
 		return this;
 	}
 

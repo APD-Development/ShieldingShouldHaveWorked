@@ -65,6 +65,8 @@ final class RunRecorder {
 	FactTracker facts;
 	PlayTracker play;
 	boolean ended;
+	//why the run is ending, when it is not a death or a win the game reports (telemetry 1.17): set just before end()
+	String endReason;
 
 	private boolean levelOpen;
 	private int curDepth, curBranch;
@@ -146,6 +148,8 @@ final class RunRecorder {
 		r.facts = new FactTracker(r.writer);
 		r.play = new PlayTracker(r.facts);
 		r.play.recordTime();
+		r.play.trace.setResumed(startKind != LifecycleEvents.START_NEW_RUN);
+		r.play.trace.recordRunInfo();
 		return r;
 	}
 
@@ -225,6 +229,8 @@ final class RunRecorder {
 			r.generation = new GenerationTracker(r.writer, r.items);
 			r.facts = new FactTracker(r.writer);
 			r.play = new PlayTracker(r.facts);
+			r.play.trace.setResumed(true);
+			r.play.trace.recordRunInfo();
 			return r;
 		}
 		RunTimeline timeline = RunTimeline.of(log.events);
@@ -298,6 +304,8 @@ final class RunRecorder {
 		r.facts = new FactTracker(w);
 		r.play = new PlayTracker(r.facts);
 		r.play.recordTime();
+		r.play.trace.setResumed(true);
+		r.play.trace.recordRunInfo();
 		store.refreshIndex(logId);
 		return r;
 	}
@@ -329,7 +337,7 @@ final class RunRecorder {
 		long clock = GameSnapshot.turn();
 		if (combat != null) combat.poll();
 		if (items != null) items.poll(false, false);
-		if (play != null){ play.pollGold("other"); play.recordTime(); }
+		if (play != null){ play.pollGold("other"); play.recordTime("save"); try { play.trace.store(); } catch (Throwable ignored){} }
 		if (facts != null) facts.flushAll();
 		//the checkpoint first, the SAVE marker last: the marker is the final event of a save
 		checkRuleset(clock);
@@ -365,7 +373,13 @@ final class RunRecorder {
 		long clock = GameSnapshot.turn();
 		if (combat != null) combat.poll();
 		if (items != null) items.poll(false, false);
-		if (play != null){ play.pollGold("other"); play.recordTime(); }
+		if (play != null){
+			play.pollGold("other");
+			play.recordTime("level change");
+			if (levelOpen){
+				try { play.trace.onFloorLeft(false, InterlevelScene.mode == null ? "" : InterlevelScene.mode.name().toLowerCase(java.util.Locale.ENGLISH)); } catch (Throwable ignored){}
+			}
+		}
 		if (facts != null) facts.flushAll();
 
 		if (levelOpen){
@@ -393,6 +407,7 @@ final class RunRecorder {
 		checkpoint(LifecycleEvents.CP_LEVEL_ENTER);
 		if (play != null){
 			try { play.onFloorEntered(Dungeon.level, Dungeon.depth, Dungeon.branch); } catch (Throwable ignored){}
+			try { play.floorArrived(); } catch (Throwable ignored){}
 		}
 
 		levelOpen = true;
@@ -411,7 +426,15 @@ final class RunRecorder {
 		long clock = GameSnapshot.turn();
 		if (combat != null) combat.poll();
 		if (items != null) items.poll(false, false);
-		if (play != null){ play.pollGold("other"); play.recordTime(); }
+		if (play != null){
+			play.pollGold("other");
+			play.recordTime("run ended");
+			try {
+				play.trace.endBoss(outcome == LifecycleEvents.OUTCOME_WON ? "won" : outcome == LifecycleEvents.OUTCOME_DIED ? "hero died" : "run ended");
+				play.trace.onFloorLeft(true, null);
+				play.trace.recordEndReason(outcome, endReason);
+			} catch (Throwable ignored){}
+		}
 		if (facts != null) facts.flushAll();
 		if (levelOpen){
 			LifecycleEvents.LevelExit x = new LifecycleEvents.LevelExit();
