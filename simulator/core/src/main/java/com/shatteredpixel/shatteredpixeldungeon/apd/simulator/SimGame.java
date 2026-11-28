@@ -66,7 +66,10 @@ public class SimGame extends ShatteredPixelDungeon {
 	@Override
 	protected void draw(){
 		SimRuntime r = SimRuntime.get();
-		if (r != null && r.headless && r.lockstep() && !r.paused && ++skippedDraws % 20 != 0) return;
+		//Leaving frames undrawn is only for the PC program, where drawing is the slow part. On a phone every frame
+		//reaches the screen whether it was drawn or not, so an undrawn frame shows as black and the screen flashes.
+		if (r != null && r.headless && r.lockstep() && !r.paused && !com.watabou.utils.DeviceCompat.isAndroid()
+				&& ++skippedDraws % 20 != 0) return;
 		super.draw();
 	}
 
@@ -119,7 +122,7 @@ public class SimGame extends ShatteredPixelDungeon {
 	//true when a headless run is playing and should carry on with the screen away
 	public static boolean wantsBackground(){
 		SimRuntime r = SimRuntime.get();
-		return r != null && r.headless && r.playing && !r.paused;
+		return r != null && r.playing && !r.paused && r.runInBackground;
 	}
 
 	//one frame without drawing; called on the thread that took over

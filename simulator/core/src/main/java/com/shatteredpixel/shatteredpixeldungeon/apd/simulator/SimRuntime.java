@@ -73,6 +73,9 @@ public final class SimRuntime {
 	public static boolean autostart;
 	public static int exitAfterRuns;
 	public static int forcedSpeed = -1;
+	//Keep playing when the app is off the screen or the screen is off (phone). On by default in the Headless app.
+	public boolean runInBackground = headlessApp();
+	public void setRunInBackground(boolean on){ runInBackground = on; GameSettings.put("apdsim_background", on); }
 	public static String forcedAggression, forcedIntelligence;
 	//desktop testing: habit settings as "key=value,key=value" (see BotSettings)
 	public static String forcedSettings;
@@ -233,6 +236,7 @@ public final class SimRuntime {
 		speed = GameSettings.getInt("apdsim_speed", 0, 0, SPEED_LABELS.length - 1);
 		headless = headlessApp() || forcedHeadless;
 		benchResult = GameSettings.getString("apdsim_bench", "");
+		runInBackground = GameSettings.getBoolean("apdsim_background", headlessApp());
 		run = GameSettings.getInt("apdsim_run", 0);
 		rotation = run; //the class rotation carries on where the run counter is (a restarted copy keeps its order)
 		newBugsTotal = GameSettings.getInt("apdsim_bugs", 0);

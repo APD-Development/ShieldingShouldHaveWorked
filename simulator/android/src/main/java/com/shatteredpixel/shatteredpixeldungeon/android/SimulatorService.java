@@ -53,7 +53,7 @@ public class SimulatorService extends Service {
 		Notification.Builder b = Build.VERSION.SDK_INT >= 26
 				? new Notification.Builder(c, SimulatorActivity.CHANNEL_RUNNING) : new Notification.Builder(c);
 		String first = text == null || text.isEmpty() ? "Running" : text.split("\n")[0];
-		b.setSmallIcon(android.R.drawable.stat_notify_sync).setContentTitle("APD Sim Headless is running")
+		b.setSmallIcon(android.R.drawable.stat_notify_sync).setContentTitle("APD Simulator is running")
 				.setContentText(first).setStyle(new Notification.BigTextStyle().bigText(text == null ? "" : text))
 				.setContentIntent(pi).setOngoing(true).setOnlyAlertOnce(true);
 		return b.build();

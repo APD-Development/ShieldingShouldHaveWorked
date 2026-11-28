@@ -70,6 +70,8 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton(sim.playing ? "Keep playing" : "Start", 8){ @Override protected void onClick(){ sim.paused = false; sim.setPlaying(true); sim.resetStopClock(); sim.startRun(); } });
 		if (SimRuntime.headlessApp())
 			buttons.add(new RedButton("Benchmark (10 fixed seeds)", 7){ @Override protected void onClick(){ sim.startBenchmark(); } });
+		buttons.add(new RedButton("Run in the background: " + (sim.runInBackground ? "always" : "off"), 7){ @Override protected void onClick(){
+			sim.setRunInBackground(!sim.runInBackground); refresh(); } });
 		buttons.add(new RedButton("Speed: " + sim.speedLabel(), 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } });
 		buttons.add(new RedButton("Class: " + p.classTitle(), 7){ @Override protected void onClick(){
 			p.heroClass = p.heroClass + 1 >= HeroClass.values().length ? -1 : p.heroClass + 1; save(p); } });

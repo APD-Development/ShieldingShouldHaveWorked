@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+def simCommit() {
+    try { return ['git', 'rev-parse', 'HEAD'].execute(null, rootDir).text.trim() ?: 'unknown' } catch (Exception e) { return 'unknown' }
+}
+
 //APD Simulator for Android: its own app (own ID, name and icon) that installs next to APD. Never published anywhere.
 //It contains the whole current game (from :core), so it always plays real APD, plus the simulator (:simulator:core).
 android {
@@ -14,7 +18,10 @@ android {
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK
         manifestPlaceholders = [appName: 'APD Simulator']
+        //the game's own launcher reads the commit it was built from; the simulator records the same in its run logs
+        buildConfigField "String", "APD_COMMIT", "\"" + (System.getenv('GITHUB_SHA') ?: simCommit()) + "\""
     }
+    buildFeatures { buildConfig true }
 
     //Two apps from the same code, installable side by side, same version on both:
     //APD Sim Headless (no graphics mode, benchmark, export) and APD Sim Visual (watchable runs).
