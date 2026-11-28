@@ -456,6 +456,27 @@ final class SimBot {
 			}
 		}
 
+		//A pool room or an aquarium is recognisable at a glance and always has piranhas in it: its water is off limits
+		//from the moment any of it is seen, without waiting to spot a fish (not Clueless)
+		if (!clueless() && level() instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel){
+			for (com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room room : ((com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel) level()).rooms()){
+				if (!(room instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.PoolRoom)
+						&& !(room instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.AquariumRoom)) continue;
+				boolean seenIt = false;
+				for (int y = room.top; y <= room.bottom && !seenIt; y++) for (int x = room.left; x <= room.right; x++){
+					int c = x + y * level().width();
+					if (level().map[c] == Terrain.WATER && (level().visited[c] || level().mapped[c])){ seenIt = true; break; }
+				}
+				if (!seenIt) continue;
+				if (piranhaWater == null) piranhaWater = new boolean[level().length()];
+				piranhaFloor = true;
+				for (int y = room.top; y <= room.bottom; y++) for (int x = room.left; x <= room.right; x++){
+					int c = x + y * level().width();
+					if (level().map[c] == Terrain.WATER) piranhaWater[c] = true;
+				}
+			}
+		}
+
 		//On fire (not Clueless). Water puts it out at once. With no water in reach the fire burns out by itself in a few
 		//turns, unless the hero keeps walking through grass, which catches and sets them alight again: so stand on
 		//bare floor and wait it out.
@@ -616,8 +637,9 @@ final class SimBot {
 		//hungry with nothing to eat: food is deeper, so stop wandering and take the stairs (a Clueless bot only when starving)
 		boolean starvingNoFood = hunger != null && bestFood() == null && (hunger.isStarving() || (!clueless() && hunger.isHungry()));
 		//Hungry exploring: when hunger makes the bot leave a floor (Auto = the rule above)
-		//(an Explorer on Auto finishes the floor: "eyes on every tile" comes first)
-		if (habits.is("hungryExploring", "Finish floor") || (habits.auto("hungryExploring") && habits.is("exploration", "Explorer"))) starvingNoFood = false;
+		//(an Explorer on Auto keeps exploring while hungry but not while starving: it explores what is safe to explore)
+		if (habits.is("hungryExploring", "Finish floor")) starvingNoFood = false;
+		else if (habits.auto("hungryExploring") && habits.is("exploration", "Explorer")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
 		else if (habits.is("hungryExploring", "Leave when starving")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
 		else if (habits.is("hungryExploring", "Leave when hungry")) starvingNoFood = hunger != null && bestFood() == null && hunger.isHungry();
 		//Exploration. Explorer: eyes on every tile it can reach before the stairs. Diver: stairs as soon as they are known.
