@@ -39,7 +39,8 @@ import java.util.List;
 //  count <files> <total bytes>
 //  check <sha256 of every line above, each with its newline>
 //
-//Only raw evidence travels: run logs (runs/) and imported record files (legacy/). The index and the derived caches are rebuilt by the
+//Only evidence travels: run logs (runs/), imported record files (legacy/) and the upgrades of runs recorded before 1.17 (upgrades/,
+//rebuilt from those runs' own logs, which travel unchanged beside them). The index and the derived caches are rebuilt by the
 //importing app, so they are never trusted from an archive.
 public final class ArchiveManifest {
 
@@ -52,6 +53,8 @@ public final class ArchiveManifest {
 	private static final int MAX_DAMAGED_LINE_DETAIL_CHARS = 160;
 	public static final String KIND_RUN = "run";
 	public static final String KIND_IMPORTED = "legacy";
+	//the upgrade of a run recorded before telemetry 1.17 (stats.RunUpgrade): travels with the run, the original log is kept as it is
+	public static final String KIND_UPGRADE = "upgrade";
 
 	public static final class Entry {
 		public String path = "";
@@ -93,6 +96,8 @@ public final class ArchiveManifest {
 			folder = "runs/";
 		} else if (path.startsWith("legacy/")){
 			folder = "legacy/";
+		} else if (path.startsWith("upgrades/")){
+			folder = "upgrades/";
 		} else {
 			return false;
 		}

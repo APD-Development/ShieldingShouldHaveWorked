@@ -584,4 +584,23 @@ public final class GameFacts {
 			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
 			.since(1, 17).build());
 
+	//rebuilt for runs recorded before 1.17 (written into their upgrade file, never by a live recording)
+	public static final FactKind PICKUP_INTO_STACK = FactKinds.register(FactKind.builder("item.pickupIntoStack", "Picked up into a stack").plural("Picked up into a stack").area("Items")
+			.description("A piece picked up into a stack the hero already held. Runs before 1.17 never wrote these as pickups; rebuilt from the merge.").subject("Item")
+			.tag("uid", "Item id", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind SOLD = FactKinds.register(FactKind.builder("item.sold", "Item sold").plural("Items sold").area("Economy")
+			.description("An item that left the hero's hands on the very turn a sale of an item with that name was recorded. Runs before 1.17 did not mark sales on the item.").subject("Item")
+			.value("price", "Price", "", FactKind.PLAIN).tag("uid", "Item id", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind DAMAGE_SOURCE = FactKinds.register(FactKind.builder("damage.source", "Damage source").plural("Damage sources").area("Character")
+			.description("Damage that was recorded with no source name, with its source taken from the recorded detail (the true kind of what dealt it).").subject("Target").actor().internal()
+			.value("amount", "Damage", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
 }

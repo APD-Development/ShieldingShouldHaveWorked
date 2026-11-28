@@ -182,4 +182,52 @@ public final class FactDatasets {
 			}
 		}
 	}
+
+	//The observations of a run's upgrade file (stats.RunUpgrade): everything rebuilt for a run recorded before 1.17. Every value is marked
+	//derived from old log; a value the old log never recorded (-1, or the text "not recorded") is left blank, so it shows as not recorded.
+	static void addDerivedRows( LogRows out, List<ApdEvent> events, ReadResult r, LogMeta meta ){
+		Map<String, Integer> counts = new HashMap<>();
+		for (ApdEvent e : events){
+			if (!FactEvents.isFactEvent(e.type)) continue;
+			List<FactEvents.Observation> obs;
+			try {
+				obs = FactEvents.decode(e, r);
+			} catch (RuntimeException bad){
+				continue;
+			}
+			for (FactEvents.Observation o : obs){
+				FactKind k = FactKinds.get(o.key);
+				if (k == null) continue;
+				DatasetDef d = def(k);
+				List<Row> rows = out.of(idOf(k));
+				int n = counts.containsKey(k.key) ? counts.get(k.key) : 0;
+				counts.put(k.key, n + 1);
+				Row row = new Row(meta.runId + "/u/" + k.key + "/" + n + "@" + meta.logId, null, meta.runId, d.size());
+				row.finished = meta.hasRunEnd;
+				row.ruleset = meta.ruleset;
+				row.telemetry = meta.telemetry;
+				row.publicRow = !k.isInternal();
+				row.setText(d.indexOf(RUN), meta.runId, Fact.PROV_RECORDED);
+				row.setNum(d.indexOf(TURN), o.clock, Fact.PROV_DERIVED);
+				int si = d.indexOf(SUBJECT);
+				if (si >= 0 && !o.subject.isEmpty()) row.setText(si, o.subject, Fact.PROV_DERIVED);
+				int ai = d.indexOf(ACTOR);
+				if (ai >= 0 && !o.actor.isEmpty()) row.setText(ai, o.actor, Fact.PROV_DERIVED);
+				List<FactKind.Field> vs = k.values();
+				for (int i = 0; i < vs.size() && i < o.values.length; i++){
+					if (o.values[i] == -1) continue;
+					String key = vs.get(i).key;
+					if (key.equals("floor")) row.setNum(d.indexOf(DEPTH), o.values[i], Fact.PROV_DERIVED);
+					else if (key.equals("branch")) row.setNum(d.indexOf(BRANCH), o.values[i], Fact.PROV_DERIVED);
+					row.setNum(d.indexOf(valueColumn(vs.get(i))), o.values[i], Fact.PROV_DERIVED);
+				}
+				List<FactKind.Field> ts = k.tags();
+				for (int i = 0; i < ts.size() && i < o.tags.length; i++){
+					if (o.tags[i] == null || o.tags[i].isEmpty() || o.tags[i].equals("not recorded")) continue;
+					row.setText(d.indexOf(tagColumn(ts.get(i))), o.tags[i], Fact.PROV_DERIVED);
+				}
+				rows.add(row);
+			}
+		}
+	}
 }

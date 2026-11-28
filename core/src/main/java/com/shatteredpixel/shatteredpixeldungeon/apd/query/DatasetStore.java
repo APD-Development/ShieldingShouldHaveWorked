@@ -130,6 +130,8 @@ public final class DatasetStore {
     public Catalog loadRun(String runId){return load(() -> false, runId == null ? "" : runId);}
     private Catalog load(Cancellation cancelled, String onlyRun){
         checkCancelled(cancelled);
+		//runs recorded before 1.17 get their upgrade file first (written once; Chris, Nov 28)
+		if (!new File(root, DEMO_MARKER_FILE).isFile()) upgradeOldRuns(root);
 		long t0 = System.nanoTime();
 		Catalog cat = new Catalog();
 		Map<String, DatasetDef> defs = defs();
@@ -172,11 +174,47 @@ public final class DatasetStore {
         if(cancelled.cancelled())throw new java.util.concurrent.CancellationException("Catalog load retired for gameplay");
     }
 
+	//the logs already checked for an upgrade in this app session (path -> length), so a load does not read every old log again
+	private static final java.util.concurrent.ConcurrentHashMap<String, Long> upgradeChecked = new java.util.concurrent.ConcurrentHashMap<>();
+
+	public static void upgradeOldRuns( File root ){
+		File[] logs = new File(root, "runs").listFiles();
+		if (logs == null) return;
+		boolean any = false;
+		for (File f : logs){
+			Long seen = upgradeChecked.get(f.getAbsolutePath());
+			if (seen != null && seen == f.length()) continue;
+			any = true;
+		}
+		if (!any) return;
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.upgradeAll(root);
+		for (File f : logs) upgradeChecked.put(f.getAbsolutePath(), f.length());
+	}
+
+	//the upgrade file of a recorded run's log, or null for an imported ranking record
+	private File upgradeOf( File log, boolean legacy ){
+		return legacy ? null : com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.fileFor(root, idOf(log));
+	}
+
 	private LogRows rowsFor( File log, boolean legacy, Map<String, DatasetDef> defs, Catalog cat, byte[] fingerprintBuffer ){
 		String id = idOf(log);
 		long length = log.length();
 		byte[] sourceFingerprint = null;
 		try { sourceFingerprint = fingerprint(log, fingerprintBuffer); } catch (IOException ignored) { }
+		byte[] rawFingerprint = sourceFingerprint;
+		//a run's upgrade is part of its rows: the cache is only valid for this original and this upgrade together
+		File upgrade = upgradeOf(log, legacy);
+		if (sourceFingerprint != null && upgrade != null && upgrade.isFile()){
+			try {
+				byte[] up = fingerprint(upgrade, fingerprintBuffer);
+				java.security.MessageDigest d = java.security.MessageDigest.getInstance("SHA-256");
+				d.update(sourceFingerprint);
+				d.update(up);
+				sourceFingerprint = d.digest();
+			} catch (IOException | java.security.NoSuchAlgorithmException e){
+				sourceFingerprint = null;
+			}
+		}
 		// Recorded and ranking-import logs may legitimately share a filename.
 		File cache = new File(rowsDir(), (legacy ? "legacy-" : "runs-") + id + ".apdr");
 		if (sourceFingerprint != null && cache.isFile()){
@@ -199,11 +237,12 @@ public final class DatasetStore {
 		try {
 			ReadResult r = RunLogReader.read(log);
 			LogRows lr = legacy ? RowBuilders.fromLegacyLog(r, id) : RowBuilders.fromLog(r, id);
+			if (upgrade != null) RowBuilders.addUpgrade(lr, upgrade);
 			cat.logsRebuilt++;
 			// Do not bind rows to a different snapshot if the raw log changed while being read.
 			try {
 				if (sourceFingerprint != null && length == log.length()
-						&& Arrays.equals(sourceFingerprint, fingerprint(log, fingerprintBuffer)))
+						&& Arrays.equals(rawFingerprint, fingerprint(log, fingerprintBuffer)))
 					writeCache(cache, gzip(RowCodec.encode(lr, length, defs, sourceFingerprint)));
 			} catch (IOException ignored) { /* The cache is optional; retain the actual parsed rows. */ }
 			remember(lr, log, id, legacy, sourceFingerprint, length);
@@ -547,6 +586,7 @@ public final class DatasetStore {
 			try {
 				ReadResult r = RunLogReader.read(lr.source);
 				LogRows built = lr.legacy ? RowBuilders.fromLegacyLog(r, lr.fileId) : RowBuilders.fromLog(r, lr.fileId);
+				if (!lr.legacy) RowBuilders.addUpgrade(built, com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.fileFor(lr.source.getParentFile().getParentFile(), lr.fileId));
 				List<Row> l = built.rows.get(def.id);
 				return l == null ? new ArrayList<Row>() : l;
 			} catch (IOException | RuntimeException unreadable){

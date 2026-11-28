@@ -918,6 +918,43 @@ public final class RowBuilders {
 			return Long.MIN_VALUE;
 		}
 	}
+
+	//Adds a run's upgrade (stats.RunUpgrade) to the rows of its original log: the rebuilt observations, and on the run's row why it ended and
+	//the time played, all marked derived from old log. Nothing happens when the log has no upgrade.
+	public static void addUpgrade( LogRows out, java.io.File upgrade ){
+		if (upgrade == null || !upgrade.isFile()) return;
+		ReadResult u;
+		try {
+			u = com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunLogReader.read(upgrade);
+		} catch (java.io.IOException | RuntimeException unreadable){
+			return;
+		}
+		if (u.header == null || u.header.writerBuild == null || !u.header.writerBuild.startsWith(com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.WRITER_PREFIX)) return;
+		List<ApdEvent> events = u.events;
+		FactDatasets.addDerivedRows(out, events, u, out.meta);
+		String reason = null;
+		long played = 0, prev = -1;
+		boolean havePlayed = false;
+		for (ApdEvent e : events){
+			if (!com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.isFactEvent(e.type)) continue;
+			try {
+				for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation o : com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.decode(e, u)){
+					if (o.key.equals("run.endReason") && o.tags.length > 0) reason = o.tags[0];
+					else if (o.key.equals("time.foreground") && o.values.length > 0 && o.values[0] >= 0){
+						long a = o.values[0];
+						played += prev >= 0 && a >= prev ? a - prev : a;
+						prev = a;
+						havePlayed = true;
+					}
+				}
+			} catch (RuntimeException unreadable){
+				//adds nothing
+			}
+		}
+		List<Row> runs = out.rows.get(Datasets.RUNS);
+		if (runs == null || runs.isEmpty()) return;
+		Row run = runs.get(0);
+		if (reason != null && !run.isKnown(RUNS.indexOf("run.endReason"))) run.setText(RUNS.indexOf("run.endReason"), reason, Fact.PROV_DERIVED);
+		if (havePlayed && !run.isKnown(RUNS.indexOf("run.playedMinutes"))) run.setNum(RUNS.indexOf("run.playedMinutes"), played / 600, Fact.PROV_DERIVED);
+	}
 }
-
-

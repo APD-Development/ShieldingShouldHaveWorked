@@ -68,6 +68,8 @@ public final class ArchiveExporter {
 		public int runLogs;
 		public int redactedRunLogs;
 		public int importedFiles;
+		//upgrades of runs recorded before 1.17 that travel with them
+		public int upgradeFiles;
 		public int skippedDamagedTails;
 		public int skippedUnreadable;
 		public int skippedDemo;
@@ -79,6 +81,8 @@ public final class ArchiveExporter {
 			StringBuilder b = new StringBuilder();
 			b.append("Exported ").append(runLogs).append(runLogs == 1 ? " run log" : " run logs").append(" and ").append(importedFiles)
 					.append(importedFiles == 1 ? " imported-record file" : " imported-record files").append(" (").append(Size.text(bytes)).append(" in the archive).");
+			if (upgradeFiles > 0) b.append("\n").append(upgradeFiles).append(upgradeFiles == 1 ? " older run carries its upgrade" : " older runs carry their upgrades")
+					.append(" (what was rebuilt from their logs, marked derived from old log). The original logs are included unchanged.");
 			if (redactedRunLogs > 0){
 				b.append("\n").append(redactedRunLogs).append(redactedRunLogs == 1 ? " log belongs to a run" : " logs belong to runs").append(" that ")
 						.append(redactedRunLogs == 1 ? "is" : "are").append(" not finished: they are exported without their hidden information, which stays protected until the run is over.");
@@ -126,6 +130,8 @@ public final class ArchiveExporter {
 				report.problem = "this folder holds demo data, which is never exported.";
 				return report;
 			}
+			//runs recorded before 1.17 are upgraded first, so the export carries their upgrades (Chris, Nov 28)
+			DatasetStore.upgradeOldRuns(root);
 			List<LogInfo> logs = new ArrayList<>();
 			collect(new File(root, "runs"), false, logs, report);
 			collect(new File(root, "legacy"), true, logs, report);
@@ -164,6 +170,29 @@ public final class ArchiveExporter {
 				e.events = l.events;
 				e.status = l.status;
 				plans.add(p);
+				//the run's upgrade goes with it. For a run still going it holds nothing hidden (RunUpgrade leaves hidden truth out until the run ends)
+				File up = com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.fileFor(root, l.logId);
+				if (!l.imported && up.isFile() && isDirectHistoryFile(up)){
+					try {
+						ReadResult ur = RunLogReader.parse(readAll(up));
+						if (ur.header != null && l.logId.equals(ur.header.runId) && ur.header.writerBuild != null
+								&& ur.header.writerBuild.startsWith(com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.WRITER_PREFIX)){
+							Plan u = new Plan();
+							u.file = up;
+							u.entry.path = com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.FOLDER + "/" + l.logId + ArchiveManifest.SUFFIX;
+							u.entry.kind = ArchiveManifest.KIND_UPGRADE;
+							u.entry.runId = l.runId;
+							u.entry.telemetry = ur.header.telemetryVersion.toString();
+							u.entry.sealed = ur.sealed;
+							u.entry.redacted = false;
+							u.entry.events = ur.eventCount;
+							u.entry.status = ur.status.name();
+							plans.add(u);
+						}
+					} catch (Throwable unreadable){
+						//the run is exported without its upgrade; the importing app makes it again
+					}
+				}
 			}
 			Collections.sort(plans, new Comparator<Plan>(){
 				@Override
@@ -198,7 +227,7 @@ public final class ArchiveExporter {
 			if (report.redactedRunLogs == 0){
 				for (Plan p : included) if (p.redact) report.redactedRunLogs++;
 			}
-			manifest.notes.add("Raw evidence only. The index and the derived caches are rebuilt by the app that imports this.");
+			manifest.notes.add("Raw evidence, plus the upgrades of runs recorded before 1.17 (the original logs are included unchanged). The index and the derived caches are rebuilt by the app that imports this.");
 			if (report.skippedDamagedTails > 0) manifest.notes.add(report.skippedDamagedTails + (report.skippedDamagedTails == 1 ? " saved damaged tail was not exported." : " saved damaged tails were not exported."));
 
 			//second pass: write
@@ -216,6 +245,7 @@ public final class ArchiveExporter {
 					put(zip, p.entry.path, bytes, nowMillis);
 					// Report the number of ZIP bytes actually written, not this entry's uncompressed size.
 					if (p.entry.kind.equals(ArchiveManifest.KIND_IMPORTED)) report.importedFiles++;
+					else if (p.entry.kind.equals(ArchiveManifest.KIND_UPGRADE)) report.upgradeFiles++;
 					else report.runLogs++;
 				}
 				zip.finish();

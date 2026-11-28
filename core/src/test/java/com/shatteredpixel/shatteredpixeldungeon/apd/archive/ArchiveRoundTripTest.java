@@ -163,7 +163,7 @@ public class ArchiveRoundTripTest {
 		Map<String, byte[]> once = files(b);
 		ArchiveImporter.Report again = importInto(b, archive);
 		assertEquals(0, again.imported);
-		assertEquals(6, again.skippedAlreadyHere);
+		assertEquals(7, again.skippedAlreadyHere);   //six logs and the upgrade of the 1.1 run
 		assertEquals(0, again.keptDifferentExisting);
 		Map<String, byte[]> twice = files(b);
 		assertEquals(once.keySet(), twice.keySet());
@@ -180,7 +180,7 @@ public class ArchiveRoundTripTest {
 			ArchiveImporter.Report report = importInto(root, archive);
 			assertTrue(report.summary(), report.ok);
 			assertEquals(0, report.imported);
-			assertEquals(5, report.skippedAlreadyHere);
+			assertEquals(6, report.skippedAlreadyHere);   //five logs and the upgrade of the 1.1 run
 			assertEquals(1, report.keptDifferentExisting);
 			assertEquals(1, report.redactedDifferentExisting);
 			assertTrue(report.summary().contains("hidden information removed"));
@@ -227,7 +227,9 @@ public class ArchiveRoundTripTest {
 		Map<String, byte[]> before = files(a);
 		export(a);
 		Map<String, byte[]> after = files(a);
-		assertEquals(before.keySet(), after.keySet());
+		//every original file is untouched; the only addition is the upgrade of a run recorded before 1.17 (Chris, Nov 28)
+		assertTrue(after.keySet().containsAll(before.keySet()));
+		for (String k : after.keySet()) if (!before.containsKey(k)) assertTrue(k, k.startsWith("upgrades/"));
 		for (String k : before.keySet()) assertArrayEquals(k, before.get(k), after.get(k));
 	}
 
@@ -313,7 +315,8 @@ public class ArchiveRoundTripTest {
 		assertEquals(ArchiveManifest.ENTRY_NAME, z.getNextEntry().getName());
 		Map<String, byte[]> parts = entries(archive);
 		ArchiveManifest m = ArchiveManifest.parse(parts.get(ArchiveManifest.ENTRY_NAME));
-		assertEquals(6, m.files.size());
+		assertEquals(7, m.files.size());   //six logs and the upgrade of the run recorded with 1.1 (Chris, Nov 28)
+		assertEquals(ArchiveManifest.KIND_UPGRADE, m.find("upgrades/old.apdlog").kind);
 		for (ArchiveManifest.Entry e : m.files){
 			assertEquals(e.path, e.size, parts.get(e.path).length);
 			assertEquals(e.path, e.sha256, ArchiveManifest.sha256Hex(parts.get(e.path)));
@@ -322,8 +325,8 @@ public class ArchiveRoundTripTest {
 		assertTrue(m.find("runs/open.apdlog").redacted);
 		assertFalse(m.find("runs/fin.apdlog").redacted);
 		assertEquals("1.1", m.find("runs/old.apdlog").telemetry);
-		//derived data is not exported
-		for (String name : parts.keySet()) assertTrue(name, name.equals(ArchiveManifest.ENTRY_NAME) || name.startsWith("runs/") || name.startsWith("legacy/"));
+		//derived caches are not exported; the upgrade of an older run is
+		for (String name : parts.keySet()) assertTrue(name, name.equals(ArchiveManifest.ENTRY_NAME) || name.startsWith("runs/") || name.startsWith("legacy/") || name.startsWith("upgrades/"));
 	}
 
 	@Test

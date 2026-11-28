@@ -83,6 +83,8 @@ public final class ArchiveImporter {
 		public boolean ok;
 		public String problem = "";
 		public int imported;
+		//upgrades of older runs placed beside them (not counted as logs)
+		public int upgrades;
 		public int skippedAlreadyHere;
 		public int keptDifferentExisting;
 		public int rejected;
@@ -99,6 +101,7 @@ public final class ArchiveImporter {
 			}
 			StringBuilder b = new StringBuilder();
 			b.append("Imported ").append(imported).append(imported == 1 ? " log" : " logs").append(".");
+			if (upgrades > 0) b.append("\n").append(upgrades).append(upgrades == 1 ? " older run came with its upgrade." : " older runs came with their upgrades.");
 			if (skippedAlreadyHere > 0) b.append("\n").append(skippedAlreadyHere).append(" already here (identical), skipped.");
 			if (keptDifferentExisting > 0) b.append("\n").append(keptDifferentExisting).append(" differ from a log already here: yours was kept, nothing was replaced.");
 			if (redactedDifferentExisting > 0) b.append("\n").append(redactedDifferentExisting)
@@ -168,7 +171,8 @@ public final class ArchiveImporter {
 					report.problem = "the archive lists a file it is not allowed to write: " + excerpt;
 						return report;
 					}
-					String expectedKind = e.path.startsWith("runs/") ? ArchiveManifest.KIND_RUN : ArchiveManifest.KIND_IMPORTED;
+					String expectedKind = e.path.startsWith("runs/") ? ArchiveManifest.KIND_RUN
+							: e.path.startsWith("upgrades/") ? ArchiveManifest.KIND_UPGRADE : ArchiveManifest.KIND_IMPORTED;
 					if (!expectedKind.equals(e.kind)){
 						report.problem = "the archive gives a history file the wrong kind: " + e.path;
 						return report;
@@ -378,8 +382,11 @@ public final class ArchiveImporter {
 		// segments), but the log header identifies this individual file. Both
 		// identities must survive import, or RunIndex later marks the copied
 		// history file unreadable under its on-disk filename.
-		boolean headerMatchesFilename = !e.kind.equals(ArchiveManifest.KIND_RUN)
+		boolean headerMatchesFilename = !(e.kind.equals(ArchiveManifest.KIND_RUN) || e.kind.equals(ArchiveManifest.KIND_UPGRADE))
 				|| e.logId().equals(r.header.runId);
+		//an upgrade file is only ever one APD wrote itself
+		if (e.kind.equals(ArchiveManifest.KIND_UPGRADE) && (r.header.writerBuild == null
+				|| !r.header.writerBuild.startsWith(com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.WRITER_PREFIX))) headerMatchesFilename = false;
 		if (!StatsStore.isValidRunId(r.header.runId) || r.header.runId.startsWith(DatasetStore.DEMO_LOG_PREFIX)
 				|| (startedRun != null && startedRun.startsWith(DatasetStore.DEMO_LOG_PREFIX))
 				|| r.header.writerBuild.contains("SYNTHETIC-DEMO") || !runMatches || !headerMatchesFilename){
@@ -398,7 +405,7 @@ public final class ArchiveImporter {
 		// has no traversal components.
 		File canonicalRoot = root.getCanonicalFile();
 		List<File> placed = new ArrayList<>();
-		int imported = 0, already = 0, kept = 0, redacted = 0, redactedKept = 0, newer = 0;
+		int imported = 0, already = 0, kept = 0, redacted = 0, redactedKept = 0, newer = 0, upgradesPlaced = 0;
 		List<String> notes = new ArrayList<>();
 		// A history archive can encounter many occupied filenames. Reuse these
 		// scratch bytes for comparisons and the rare rename fallback.
@@ -436,7 +443,8 @@ public final class ArchiveImporter {
 					copy(st.tmp, target, localBuffer);
 					st.tmp.delete();
 				}
-				imported++;
+				if (st.entry.kind.equals(ArchiveManifest.KIND_UPGRADE)) upgradesPlaced++;
+				else imported++;
 				if (st.entry.redacted) redacted++;
 				if (st.newerThanReader) newer++;
 			}
@@ -446,6 +454,7 @@ public final class ArchiveImporter {
 			throw new IOException(report.problem);
 		}
 		report.imported = imported;
+		report.upgrades = upgradesPlaced;
 		report.skippedAlreadyHere = already;
 		report.keptDifferentExisting = kept;
 		report.redactedImported = redacted;

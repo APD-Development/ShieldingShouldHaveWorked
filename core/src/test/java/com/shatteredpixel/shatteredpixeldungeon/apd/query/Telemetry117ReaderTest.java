@@ -104,10 +104,12 @@ public class Telemetry117ReaderTest {
 	}
 
 	@Test
-	public void anOldRunHasNoEndReasonOrRealTime(){
+	public void anOldRunGetsADerivedEndReasonButNoRealTime(){
 		log("g", OLD).enter(1).leave().end(LifecycleEvents.OUTCOME_DIED, "rat", 1, 1, 10).close(true);
 		Dataset runs = catalog().dataset(Datasets.RUNS);
-		assertFalse(runs.rows.get(0).isKnown(runs.def.indexOf("run.endReason")));
+		//the upgrade rebuilds why it ended from the old log, marked derived; the real time was never recorded and stays blank
+		assertEquals("died", runs.rows.get(0).text(runs.def.indexOf("run.endReason")));
+		assertEquals(Fact.PROV_DERIVED, runs.rows.get(0).prov(runs.def.indexOf("run.endReason")));
 		assertFalse(runs.rows.get(0).isKnown(runs.def.indexOf("run.realMinutes")));
 	}
 }

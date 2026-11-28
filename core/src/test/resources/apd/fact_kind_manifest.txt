@@ -88,3 +88,6 @@ item.throwOutcome|P|-|turns,floor,branch,hero|outcome
 quest.step|P|-|quantity,floor,branch,hero|step
 item.equipReason|P|-|slot,floor,branch,hero|change,reason
 dungeon.seed|P|-|cell,width,floor,branch,hero|how
+item.pickupIntoStack|P|-|floor,branch,hero|uid
+item.sold|P|-|price,floor,branch,hero|uid
+damage.source|I|-|amount,floor,branch,hero|
