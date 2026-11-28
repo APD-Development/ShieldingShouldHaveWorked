@@ -51,4 +51,9 @@ public class DotForecastTest {
         assertNull(DotForecast.of(new Haste()));
         assertNull(DotForecast.of(null));
     }
+    @Test public void durationWordingIsSingularForOneTurn(){
+        assertEquals("~1.0 turn",DotForecast.approx(1f));
+        assertEquals("~2.5 turns",DotForecast.approx(2.5f));
+        assertEquals("unknown",DotForecast.approx(-1f));
+    }
 }
