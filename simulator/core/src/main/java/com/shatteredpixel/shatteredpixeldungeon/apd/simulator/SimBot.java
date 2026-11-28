@@ -91,31 +91,124 @@ final class SimBot {
 	final SimProfile.Aggression aggression;
 	final SimProfile.Intelligence intelligence;
 	//what the settings mean for play (all hand-written rules)
-	final float healAt, backOffAt, tryUnknownChance, restTo;
+	final float healAt, backOffAt, tryUnknownChance;
 	//rest only below this share of health, and at most this many turns per floor
 	final float restBelow;
 	final int restBudget;
 	final boolean fullExplore, dive, optionalFights, avoidKnownTraps, wearUnidentified;
+	//the habit settings; "Auto" leaves the value play style and intelligence gave above
+	final BotSettings habits;
+	//never relax the trap rule, even when the careful rules are being loosened (Traps: Avoid all)
+	private final boolean neverRelaxTraps;
+	//rest by single waits and stop at this share of health (Resting: To half); 0 = rest the game's way, until healed
+	private final float restStopAt;
+	//chance that a decision is a sloppy move instead (Mistake rate)
+	private final float mistakeChance;
 
 	SimBot(long seed, SimProfile.Aggression aggression, SimProfile.Intelligence intelligence){
+		this(seed, aggression, intelligence, new BotSettings());
+	}
+
+	SimBot(long seed, SimProfile.Aggression aggression, SimProfile.Intelligence intelligence, BotSettings habits){
 		rng = new Random(seed);
 		FightJudge.reset();
 		FightJudge.enabled = !SimRuntime.forcedNoJudge;
 		this.aggression = aggression;
 		this.intelligence = intelligence;
+		this.habits = habits == null ? new BotSettings() : habits;
+		float healAt, backOffAt, tryUnknownChance, restBelow;
+		int restBudget;
+		boolean fullExplore, dive, optionalFights, wearUnidentified;
 		switch (aggression){
-			case CAUTIOUS:   restTo = 0.95f; healAt = 0.50f; backOffAt = 0.40f; tryUnknownChance = 0.15f; fullExplore = true;  dive = false; optionalFights = false; wearUnidentified = false; break;
-			case AGGRESSIVE: restTo = 0.50f; healAt = 0.25f; backOffAt = 0f;    tryUnknownChance = 0.85f; fullExplore = false; dive = false; optionalFights = true;  wearUnidentified = true;  break;
-			case RECKLESS:   restTo = 0.30f; healAt = 0.12f; backOffAt = 0f;    tryUnknownChance = 1.00f; fullExplore = false; dive = true;  optionalFights = true;  wearUnidentified = true;  break;
-			default:         restTo = 0.80f; healAt = 0.35f; backOffAt = 0.20f; tryUnknownChance = 0.50f; fullExplore = true;  dive = false; optionalFights = true;  wearUnidentified = false; break;
+			case CAUTIOUS:   healAt = 0.50f; backOffAt = 0.40f; tryUnknownChance = 0.15f; fullExplore = true;  dive = false; optionalFights = false; wearUnidentified = false; break;
+			case AGGRESSIVE: healAt = 0.25f; backOffAt = 0f;    tryUnknownChance = 0.85f; fullExplore = false; dive = false; optionalFights = true;  wearUnidentified = true;  break;
+			case RECKLESS:   healAt = 0.12f; backOffAt = 0f;    tryUnknownChance = 1.00f; fullExplore = false; dive = true;  optionalFights = true;  wearUnidentified = true;  break;
+			default:         healAt = 0.35f; backOffAt = 0.20f; tryUnknownChance = 0.50f; fullExplore = true;  dive = false; optionalFights = true;  wearUnidentified = false; break;
 		}
-		avoidKnownTraps = intelligence != SimProfile.Intelligence.CLUELESS;
+		boolean avoidKnownTraps = intelligence != SimProfile.Intelligence.CLUELESS;
 		switch (aggression){
 			case CAUTIOUS:   restBelow = 0.70f; restBudget = 250; break;
 			case AGGRESSIVE: restBelow = 0.30f; restBudget = 80;  break;
 			case RECKLESS:   restBelow = 0f;    restBudget = 0;   break;
 			default:         restBelow = 0.50f; restBudget = 150; break;
 		}
+		//---- habit settings: anything not Auto replaces the value above
+		BotSettings hb = this.habits;
+		float restStopAt = 0f;
+		if (hb.is("resting", "To full")){ restBelow = 0.95f; restBudget = Math.max(restBudget, 900); }
+		else if (hb.is("resting", "To half")){ restBelow = 0.50f; restBudget = Math.max(restBudget, 400); restStopAt = 0.50f; }
+		else if (hb.is("resting", "Never")){ restBelow = 0f; restBudget = 0; }
+		if (!hb.auto("retreat")) backOffAt = hb.number("retreat", 20) / 100f;
+		if (hb.is("identifying", "Cautious")) tryUnknownChance = 0.15f;
+		else if (hb.is("identifying", "Normal")) tryUnknownChance = 0.50f;
+		else if (hb.is("identifying", "Gambler")) tryUnknownChance = 1.00f;
+		if (hb.is("curseRisk", "Never equip unknown")) wearUnidentified = false;
+		else if (hb.is("curseRisk", "Equip if it looks better") || hb.is("curseRisk", "Equip anything")) wearUnidentified = true;
+		boolean neverRelax = false;
+		if (hb.is("traps", "Avoid all")){ avoidKnownTraps = true; neverRelax = true; }
+		else if (hb.is("traps", "Avoid known")) avoidKnownTraps = true;
+		else if (hb.is("traps", "Ignore")) avoidKnownTraps = false;
+		this.healAt = healAt; this.backOffAt = backOffAt; this.tryUnknownChance = tryUnknownChance;
+		this.restBelow = restBelow; this.restBudget = restBudget; this.restStopAt = restStopAt;
+		this.fullExplore = fullExplore; this.dive = dive; this.optionalFights = optionalFights;
+		this.avoidKnownTraps = avoidKnownTraps; this.wearUnidentified = wearUnidentified; this.neverRelaxTraps = neverRelax;
+		this.mistakeChance = hb.number("mistakes", 0) / 100f;
+	}
+
+	//---- what the run summary records about exploring and the run (see SimRuntime) --------------------------------
+	//percent of each floor's walkable ground seen when the hero left it (floor number, percent), in the order visited
+	final List<int[]> seenPerFloor = new ArrayList<>();
+	//why the bot stopped exploring each floor it left ("explored", "hungry", "turn budget", "diver", ...)
+	final List<String> leftBecause = new ArrayList<>();
+	int itemsLeftBehind, searchesOnPurpose, enemiesSeen, damageDealt;
+	private final Set<Integer> seenEnemyIds = new HashSet<>();
+	private final Map<Integer, Integer> enemyHp = new HashMap<>();
+	private int floorSeenNow = -1, floorLeftNow, floorDepthNow = -1, statTick;
+	private String whyLeaving = "";
+
+	//called every decision: keeps the current floor's numbers fresh, so they are right whichever way the floor is left
+	private void trackFloor(boolean force){
+		for (Mob m : level().mobs){
+			if (m == null || m.alignment != Char.Alignment.ENEMY || m.pos < 0 || m.pos >= level().length()) continue;
+			if (level().heroFOV[m.pos] && m.isAlive() && seenEnemyIds.add(m.id())) enemiesSeen++;
+			Integer before = enemyHp.get(m.id());
+			if (before != null && m.HP < before) damageDealt += before - m.HP;
+			enemyHp.put(m.id(), m.HP);
+		}
+		if (!force && ++statTick % 15 != 0) return;
+		floorSeenNow = exploredPercent();
+		floorDepthNow = Dungeon.depth;
+		int left = 0;
+		for (com.shatteredpixel.shatteredpixeldungeon.items.Heap heap : level().heaps.valueList()){
+			if (heap != null && heap.seen && heap.type == com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type.HEAP) left += heap.items.size();
+		}
+		floorLeftNow = left;
+	}
+
+	//the floor just left (or the last floor of the run) goes into the record
+	void closeFloor(){
+		if (floorDepthNow < 0) return;
+		seenPerFloor.add(new int[]{floorDepthNow, floorSeenNow});
+		leftBecause.add(whyLeaving.isEmpty() ? "other" : whyLeaving);
+		itemsLeftBehind += floorLeftNow;
+		floorDepthNow = -1;
+		whyLeaving = "";
+		enemyHp.clear();
+	}
+
+	String seenSummary(){
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < seenPerFloor.size(); i++){
+			if (b.length() > 0) b.append(' ');
+			b.append('F').append(seenPerFloor.get(i)[0]).append(':').append(seenPerFloor.get(i)[1]).append('%');
+		}
+		return b.toString();
+	}
+
+	String exploration(){
+		String e = habits.get("exploration");
+		if (!e.equals(BotSettings.AUTO)) return e;
+		return dive ? "Auto (dives, from play style)" : fullExplore ? "Auto (explores)" : "Auto (300 turns, from play style)";
 	}
 
 	boolean smart(){ return intelligence.ordinal() >= SimProfile.Intelligence.SMART.ordinal(); }
@@ -131,7 +224,7 @@ final class SimBot {
 		SimNav.avoidSentries = !clueless() && aggression != SimProfile.Aggression.RECKLESS;
 		SimNav.avoidWater = desperation < 1;
 		SimNav.piranhaWater = piranhaWater;
-		SimNav n = new SimNav(level(), hero().pos, throughMobs, avoidKnownTraps && desperation < 2, refused);
+		SimNav n = new SimNav(level(), hero().pos, throughMobs, avoidKnownTraps && (desperation < 2 || neverRelaxTraps), refused);
 		n.careful = avoidKnownTraps;
 		return n;
 	}
@@ -169,6 +262,7 @@ final class SimBot {
 	private void newFloorCheck(){
 		int key = Dungeon.depth * 100 + Dungeon.branch;
 		if (key != levelKey){
+			closeFloor();
 			if (Dungeon.depth == 5 && gearAtFirstBoss.isEmpty()) gearAtFirstBoss = gearSummary();
 			levelKey = key;
 			attempts.clear();
@@ -187,6 +281,9 @@ final class SimBot {
 			floorFightCost = 0;
 			restStartTurn = -1;
 			searchesThisFloor = 0;
+			secretSearches = 0;
+			secretSpots.clear();
+			explorerSecondPass = false;
 			searchGoal = exploreGoal = -1;
 			floorStartTurn = Actor.now();
 		}
@@ -321,6 +418,20 @@ final class SimBot {
 		String free = freeActions();
 		if (free != null) return free;
 		markBossDanger();
+		trackFloor(false);
+		//Mistake rate: now and then a sloppy move instead of the considered one (a wasted turn or a step the wrong way)
+		if (mistakeChance > 0 && rng.nextFloat() < mistakeChance){
+			List<Integer> steps = new ArrayList<>();
+			for (int d : PathFinder.NEIGHBOURS8){
+				int n = h.pos + d;
+				if (n >= 0 && n < level().length() && level().passable[n] && Actor.findChar(n) == null) steps.add(n);
+			}
+			if (steps.isEmpty() || rng.nextInt(3) == 0){
+				h.rest(false);
+				return "sloppy: waits a turn (mistake rate)";
+			}
+			return tap(steps.get(rng.nextInt(steps.size())), "sloppy: steps the wrong way (mistake rate) to");
+		}
 
 		List<Mob> foes = hostiles();
 		Hunger hunger = h.buff(Hunger.class);
@@ -417,7 +528,14 @@ final class SimBot {
 			if (fight != null) return fight;
 		}
 
-		if (hunger != null && (hunger.isStarving() || (!clueless() && hunger.isHungry() && foes.isEmpty()))){
+		//Eating: Auto and "At Hungry" eat once hungry (a Clueless bot only when starving), "At Starving" waits for that,
+		//"Early" eats at half way to hungry
+		boolean eatNow = hunger != null && (hunger.isStarving()
+				|| (habits.is("eating", "At Starving") ? false
+				: habits.is("eating", "Early") ? hunger.hungerPoints() >= Hunger.HUNGRY / 2 && foes.isEmpty()
+				: habits.is("eating", "At Hungry") ? hunger.isHungry() && foes.isEmpty()
+				: !clueless() && hunger.isHungry() && foes.isEmpty()));
+		if (eatNow){
 			Food food = bestFood();
 			if (food != null) return use(food, Food.AC_EAT);
 		}
@@ -474,6 +592,11 @@ final class SimBot {
 				//hungry is no reason to face a boss hurt: health still comes back until the hero is starving
 				&& (hunger == null || !hunger.isHungry() || (bossNext && h.HP < h.HT * 0.9f && !hunger.isStarving()))){
 			restStartTurn = com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn();
+			if (restStopAt > 0){
+				//Resting: To half. One turn at a time, so the bot stops as soon as it is back at half health.
+				h.rest(false);
+				return "rest a turn, up to half health (" + restTurnsThisFloor + " of " + restBudget + " rest turns used on this floor)";
+			}
 			h.rest(true);
 			return "rest until healed (" + restTurnsThisFloor + " of " + restBudget + " rest turns used on this floor)";
 		}
@@ -492,11 +615,42 @@ final class SimBot {
 		boolean exitKnown = exitReachable(nav);
 		//hungry with nothing to eat: food is deeper, so stop wandering and take the stairs (a Clueless bot only when starving)
 		boolean starvingNoFood = hunger != null && bestFood() == null && (hunger.isStarving() || (!clueless() && hunger.isHungry()));
-		boolean skipExplore = exitKnown && (dive || starvingNoFood || (!fullExplore && Actor.now() - floorStartTurn > 300));
+		//Hungry exploring: when hunger makes the bot leave a floor (Auto = the rule above)
+		//(an Explorer on Auto finishes the floor: "eyes on every tile" comes first)
+		if (habits.is("hungryExploring", "Finish floor") || (habits.auto("hungryExploring") && habits.is("exploration", "Explorer"))) starvingNoFood = false;
+		else if (habits.is("hungryExploring", "Leave when starving")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
+		else if (habits.is("hungryExploring", "Leave when hungry")) starvingNoFood = hunger != null && bestFood() == null && hunger.isHungry();
+		//Exploration. Explorer: eyes on every tile it can reach before the stairs. Diver: stairs as soon as they are known.
+		//Thorough, Normal and Hasty are not built yet (waiting for the owner's choice of rule) and play as Auto.
+		//Auto: play style decides, as before (Reckless dives, Aggressive gives a floor 300 turns).
+		String tier = habits.get("exploration");
+		boolean tierDive = tier.equals("Diver") || (!tier.equals("Explorer") && dive);
+		boolean tierTimed = !tier.equals("Explorer") && !tier.equals("Diver") && !fullExplore;
+		//Turn budget per floor: stop exploring after this many turns on the floor
+		int budget = habits.auto("turnBudget") || habits.is("turnBudget", "No limit") ? -1 : habits.number("turnBudget", -1);
+		float onFloor = Actor.now() - floorStartTurn;
+		String skipWhy = !exitKnown ? "" : tierDive ? "diver" : starvingNoFood ? "hungry with no food" : budget > 0 && onFloor > budget ? "turn budget"
+				: tierTimed && onFloor > 300 ? "play style time limit" : "";
+		boolean skipExplore = !skipWhy.isEmpty();
 		if (!skipExplore){
 			String explore = explore(nav);
 			if (explore != null) return explore;
+			//Explorer: before calling the floor done, one more pass over the corners it gave up on. (Wading through water
+			//to reach more was tried and dropped: unseen piranhas killed a third of the runs.)
+			if (tier.equals("Explorer") && !explorerSecondPass){
+				explorerSecondPass = true;
+				doneFrontier.clear();
+				for (String k : new ArrayList<>(attempts.keySet())) if (k.startsWith("front")) attempts.remove(k);
+				exploreGoal = -1;
+				nav = nav(false);
+				explore = explore(nav);
+				if (explore != null) return explore;
+			}
+			//nothing left to explore: look for hidden doors, as much as the settings ask for
+			String hidden = searchForSecrets(nav);
+			if (hidden != null) return hidden;
 		}
+		if (whyLeaving.isEmpty() || skipExplore) whyLeaving = skipExplore ? skipWhy : exitKnown ? "explored" : "";
 
 		String down = descend(nav);
 		if (down != null) return down;
@@ -1467,7 +1621,8 @@ final class SimBot {
 				return "rest before the boss floor";
 			}
 			if (tried("descend", 30)) return null;
-			return tap(cell, "go down the stairs (" + exploredPercent() + "% of this floor seen) at");
+			trackFloor(true);
+			return tap(cell, "go down the stairs (" + floorSeenNow + "% of this floor seen, leaving because: " + (whyLeaving.isEmpty() ? "other" : whyLeaving) + ") at");
 		}
 		if (!nav.reachable(cell)) return null;
 		return stepToward(nav, cell, "to the stairs down");
@@ -1494,6 +1649,76 @@ final class SimBot {
 		}
 		if (!nav.reachable(cell)) return null;
 		return stepToward(nav, cell, "to the stairs up");
+	}
+
+	//How hard the bot looks for hidden doors once a floor is explored. Wall search decides when it is set; on Auto the
+	//Exploration tier does: Explorer searches dead ends and suspicious walls, everyone else only when stuck (the old rule).
+	private String searchMode(){
+		if (habits.is("wallSearch", "Never")) return "never";
+		if (habits.is("wallSearch", "Dead ends only")) return "deadends";
+		if (habits.is("wallSearch", "Every room")) return "everyroom";
+		return habits.is("exploration", "Explorer") ? "suspicious" : "never";
+	}
+
+	private final Set<Integer> secretSpots = new HashSet<>();
+	private boolean explorerSecondPass;
+	private int secretSearches;
+
+	//One search at the next spot worth it, or null when this floor has had its share.
+	//dead end: a tile walled in on three sides. suspicious wall: a wall with a room-sized block of never-seen ground
+	//right behind it. every room: also along the walls of rooms and corridors, a few steps apart.
+	private String searchForSecrets(SimNav nav){
+		String mode = searchMode();
+		if (mode.equals("never")) return null;
+		int cap = mode.equals("deadends") ? 12 : mode.equals("suspicious") ? 25 : 60;
+		if (secretSearches >= cap) return null;
+		int w = level().width(), len = level().length();
+		int best = -1, bestDist = Integer.MAX_VALUE;
+		for (int c = 0; c < len; c++){
+			if (!nav.reachable(c) || secretSpots.contains(c) || searchedSpots.contains(c)) continue;
+			int walls = 0;
+			boolean suspicious = false;
+			for (int d : PathFinder.NEIGHBOURS4){
+				int n = c + d;
+				if (n < 0 || n >= len || Math.abs(n % w - c % w) > 1) continue;
+				if (!level().solid[n]) continue;
+				walls++;
+				if (!mode.equals("deadends") && !suspicious) suspicious = unseenBlockBehind(c, d);
+			}
+			boolean want = walls >= 3 || (mode.equals("suspicious") && suspicious) || (mode.equals("everyroom") && walls >= 1);
+			if (!want) continue;
+			if (nav.dist[c] < bestDist){ bestDist = nav.dist[c]; best = c; }
+		}
+		if (best < 0) return null;
+		if (best == hero().pos){
+			//one search covers the tiles around the hero: nothing within two steps needs its own
+			for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++){
+				int n = best + dx + dy * w;
+				if (n >= 0 && n < len) secretSpots.add(n);
+			}
+			secretSearches++;
+			searchesOnPurpose++;
+			hero().search(true);
+			return "search for hidden doors at " + cell(best) + " (" + secretSearches + " of up to " + cap + " on this floor)";
+		}
+		String step = stepToward(nav, best, "to search for hidden doors");
+		if (step == null) secretSpots.add(best);
+		return step == null ? searchForSecrets(nav) : step;
+	}
+
+	//a 3 by 3 block of ground the hero has never seen, starting two tiles past the wall in direction d
+	private boolean unseenBlockBehind(int c, int d){
+		int w = level().width(), len = level().length();
+		int centre = c + d * 3;
+		if (centre < 0 || centre >= len) return false;
+		int cx = centre % w, cy = centre / w;
+		if (cx < 2 || cy < 2 || cx >= w - 2 || cy >= level().height() - 2) return false;
+		if (Math.abs(cx - c % w) > 3) return false;
+		for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++){
+			int n = centre + dx + dy * w;
+			if (!unknown(n)) return false;
+		}
+		return true;
 	}
 
 	//search next to walls that might hide something, nearest first; a few per floor
@@ -1535,6 +1760,7 @@ final class SimBot {
 		for (int d : PathFinder.NEIGHBOURS9) searchedSpots.add(c + d);
 		searchGoal = -1;
 		searchesThisFloor++;
+		searchesOnPurpose++;
 		hero().search(true);
 		return "search at " + cell(c);
 	}

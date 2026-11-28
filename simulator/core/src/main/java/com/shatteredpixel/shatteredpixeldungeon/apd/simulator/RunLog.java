@@ -19,7 +19,7 @@ final class RunLog {
 	private RunLog(){}
 
 	static final String FILE = "simlog.csv";
-	static final String HEADER = "run,time,mode,class,seed_code,seed,bot_seed,aggression,intelligence,difficulty,challenges,outcome,floor,deepest,hero_level,turn,bug_reports,crashes,real_ms,digest,build,checkpoint,replay,profile";
+	static final String HEADER = "run,time,mode,class,seed_code,seed,bot_seed,aggression,intelligence,difficulty,challenges,outcome,floor,deepest,hero_level,turn,bug_reports,crashes,real_ms,digest,build,checkpoint,replay,profile,exploration,seen_per_floor,left_because,items_left,gold,enemies_seen,damage_dealt,searches,settings";
 
 	private static String q(String s){
 		return "\"" + (s == null ? "" : s.replace("\"", "'").replace("\n", " ").replace("\t", " ")) + "\"";
@@ -29,6 +29,15 @@ final class RunLog {
 		try {
 			FileHandle f = FileUtils.getFileHandle(FILE);
 			StringBuilder b = new StringBuilder();
+			//a log started by an older build has fewer columns: it is kept under another name and a new one begins
+			if (f.exists()){
+				String text = f.readString("UTF-8");
+				int nl = text.indexOf('\n');
+				if (!(nl < 0 ? text : text.substring(0, nl)).trim().equals(HEADER)){
+					f.moveTo(FileUtils.getFileHandle("simlog-before-" + System.currentTimeMillis() + ".csv"));
+					f = FileUtils.getFileHandle(FILE);
+				}
+			}
 			if (!f.exists()) b.append(HEADER).append('\n');
 			SimProfile p = sim.profileOfRun();
 			b.append(sim.run).append(',').append(System.currentTimeMillis()).append(',').append(sim.headless ? "headless" : "visual").append(',')
@@ -37,7 +46,13 @@ final class RunLog {
 					.append(p.difficulty).append(',').append(p.challenges).append(',').append(q(outcome)).append(',').append(floor).append(',').append(deepest).append(',')
 					.append(heroLevel).append(',').append(turn).append(',').append(sim.bugsThisRun).append(',').append(sim.crashesThisRun).append(',')
 					.append(realMs).append(',').append(digest).append(',').append(q(Game.version)).append(',').append(sim.startedFrom.isEmpty() ? 0 : 1).append(',')
-					.append(sim.replaying ? 1 : 0).append(',').append(q(p.encode().replace('\t', '|'))).append('\n');
+					.append(sim.replaying ? 1 : 0).append(',').append(q(p.encode().replace('\t', '|')));
+			SimBot bot = sim.bot;
+			b.append(',').append(q(bot == null ? "" : bot.exploration())).append(',').append(q(bot == null ? "" : bot.seenSummary())).append(',')
+					.append(q(bot == null ? "" : String.join("; ", bot.leftBecause))).append(',').append(bot == null ? 0 : bot.itemsLeftBehind).append(',')
+					.append(com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected).append(',').append(bot == null ? 0 : bot.enemiesSeen).append(',')
+					.append(bot == null ? 0 : bot.damageDealt).append(',').append(bot == null ? 0 : bot.searchesOnPurpose).append(',')
+					.append(q("play style=" + p.aggression.title + ", intelligence=" + p.intelligence.title + ", " + p.habits.describe())).append('\n');
 			f.writeString(b.toString(), true, "UTF-8");
 		} catch (Throwable ignored){
 		}

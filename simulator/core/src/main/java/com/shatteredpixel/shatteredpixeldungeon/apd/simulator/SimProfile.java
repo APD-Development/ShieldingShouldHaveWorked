@@ -42,6 +42,8 @@ public final class SimProfile {
 	public boolean randomizeSettings = false;
 	public Aggression aggression = Aggression.NORMAL;
 	public Intelligence intelligence = Intelligence.AVERAGE;
+	//the habit settings (exploration, eating, resting, ...); all Auto unless changed
+	public BotSettings habits = new BotSettings();
 	public Stop stop = Stop.FOREVER;
 	public int stopAmount = 10;
 	public int chauffeurFloor = 0;
@@ -66,7 +68,7 @@ public final class SimProfile {
 	public String encode(){
 		return String.join("\t", name.replace('\t', ' '), String.valueOf(heroClass), String.valueOf(difficulty), String.valueOf(challenges),
 				customRules, seedMode.name(), seedText.replace('\t', ' '), String.valueOf(randomizeSettings), aggression.name(),
-				intelligence.name(), stop.name(), String.valueOf(stopAmount), String.valueOf(chauffeurFloor), String.valueOf(checkpointFloor), String.valueOf(verifyEvery), bossTest ? "1" : "0");
+				intelligence.name(), stop.name(), String.valueOf(stopAmount), String.valueOf(chauffeurFloor), String.valueOf(checkpointFloor), String.valueOf(verifyEvery), bossTest ? "1" : "0", habits.encode());
 	}
 
 	public static SimProfile decode(int index, String text){
@@ -92,6 +94,7 @@ public final class SimProfile {
 			if (f.length > 13) p.checkpointFloor = Integer.parseInt(f[13]);
 			if (f.length > 14) p.verifyEvery = Integer.parseInt(f[14]);
 			if (f.length > 15) p.bossTest = f[15].equals("1");
+			if (f.length > 16) p.habits = BotSettings.decode(f[16]);
 		} catch (RuntimeException damaged){
 			//a damaged or older entry keeps whatever was read; the rest stays default
 		}

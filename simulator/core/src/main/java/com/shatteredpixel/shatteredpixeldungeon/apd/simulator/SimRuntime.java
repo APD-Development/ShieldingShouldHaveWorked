@@ -74,6 +74,8 @@ public final class SimRuntime {
 	public static int exitAfterRuns;
 	public static int forcedSpeed = -1;
 	public static String forcedAggression, forcedIntelligence;
+	//desktop testing: habit settings as "key=value,key=value" (see BotSettings)
+	public static String forcedSettings;
 	public static int forcedCheckpoint;
 	//desktop: boss test (see SimProfile.bossTest), and only checkpoints whose name contains this text
 	public static boolean forcedBossTest;
@@ -239,6 +241,7 @@ public final class SimRuntime {
 			playing = true;
 			if (forcedSpeed >= 0) speed = forcedSpeed;
 			if (forcedAggression != null) profile().aggression = SimProfile.Aggression.valueOf(forcedAggression);
+			if (forcedSettings != null) profile().habits = BotSettings.decode(forcedSettings);
 			if (forcedIntelligence != null) profile().intelligence = SimProfile.Intelligence.valueOf(forcedIntelligence);
 			if (forcedCheckpoint > 0) profile().checkpointFloor = forcedCheckpoint;
 			if (forcedBossTest) profile().bossTest = true;
@@ -634,7 +637,45 @@ public final class SimRuntime {
 			sel.onSelect(pick);
 			return;
 		}
+		//The Cleric's spell window: its buttons are pictures, so they were pressed blind, including the "what does this
+		//do" switch and spells that cannot be cast right now. Press only a spell that can be cast; none: close it.
+		if (w instanceof com.shatteredpixel.shatteredpixeldungeon.windows.WndClericSpells){
+			List<Button> castable = new ArrayList<>();
+			for (SimUi.Choice c : SimUi.buttons(w)){
+				if (!(c.button instanceof com.shatteredpixel.shatteredpixeldungeon.windows.WndClericSpells.SpellButton)) continue;
+				Object spell = SimUi.field(c.button, "spell"), tome = SimUi.field(c.button, "tome"), info = SimUi.field(c.button, "info");
+				if (Boolean.TRUE.equals(info)) continue;
+				if (spell instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell
+						&& tome instanceof com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome
+						&& ((com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome) tome).canCast(Dungeon.hero,
+								(com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell) spell)) castable.add(c.button);
+			}
+			if (castable.isEmpty()){
+				log.turn(where() + " [" + name + "] close (no spell can be cast)");
+				w.hide();
+				return;
+			}
+			Button pick = castable.get(bot.rng.nextInt(castable.size()));
+			log.turn(where() + " [" + name + "] cast " + SimBot.nameOf(SimUi.field(pick, "spell")));
+			click(pick);
+			return;
+		}
 		List<SimUi.Choice> buttons = SimUi.buttons(w);
+		//an explanation window whose only button folds its calculations in and out: nothing to choose, close it
+		boolean onlyToggle = !buttons.isEmpty();
+		for (SimUi.Choice c : buttons){
+			String l = c.label.trim();
+			if (!l.isEmpty() && !l.equals("Show calculations") && !l.equals("Hide calculations")) onlyToggle = false;
+		}
+		if (onlyToggle){
+			boolean any = false;
+			for (SimUi.Choice c : buttons) if (!c.label.trim().isEmpty()) any = true;
+			if (any){
+				log.turn(where() + " [" + name + "] close");
+				w.onBackPressed();
+				return;
+			}
+		}
 		List<SimUi.Choice> labelled = new ArrayList<>();
 		for (SimUi.Choice c : buttons) if (!c.label.trim().isEmpty()) labelled.add(c);
 		List<SimUi.Choice> from = labelled.isEmpty() ? buttons : labelled;
@@ -732,7 +773,7 @@ public final class SimRuntime {
 		}
 		runSettings = runProfile.applyForRun(new java.util.Random(botSeed));
 		runTagsRecorded = false;
-		bot = new SimBot(botSeed, runProfile.aggression, runProfile.intelligence);
+		bot = new SimBot(botSeed, runProfile.aggression, runProfile.intelligence, runProfile.habits);
 		runsSinceStart++;
 		log.clear();
 		textSeen.clear();
@@ -927,6 +968,7 @@ public final class SimRuntime {
 		if (!runActive) return;
 		if (outcome.startsWith("won")) firstWinHit = true;
 		runActive = false;
+		if (bot != null) bot.closeFloor();
 		int depth = Dungeon.depth;
 		Hero h = Dungeon.hero;
 		long minutes = (System.currentTimeMillis() - runStartMillis) / 60000;
@@ -952,7 +994,7 @@ public final class SimRuntime {
 					+ " | bot seed " + botSeed + " | build " + Game.version + " | crashes " + crashesThisRun + " | deepest " + maxDepth + " | save/load checks " + saveLoadsThisRun
 					+ (startedFrom.isEmpty() ? "" : " | checkpoint " + startedFrom)
 					+ (bot == null || bot.gearAtFirstBoss.isEmpty() ? "" : " | gear at floor 5: " + bot.gearAtFirstBoss)
-					+ " | gear at end: " + SimBot.gearSummary() + "\n", true, "UTF-8");
+					+ " | gear at end: " + SimBot.gearSummary() + runFacts() + "\n", true, "UTF-8");
 			if (benchLeft > 0){
 				benchDeepSum += maxDepth; benchRuns++;
 				if (--benchLeft == 0){
@@ -1303,6 +1345,17 @@ public final class SimRuntime {
 			if (System.nanoTime() > until){ lockstepTimeouts++; return; }
 			Thread.yield();
 		}
+	}
+
+	//what the run summary says about exploring, and every bot setting the run used
+	String runFacts(){
+		if (bot == null) return "";
+		SimProfile p = profileOfRun();
+		return " | exploration " + bot.exploration() + " | seen " + bot.seenSummary()
+				+ " | left floors because: " + String.join(", ", bot.leftBecause)
+				+ " | items seen and left " + bot.itemsLeftBehind + " | gold collected " + com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected
+				+ " | enemies seen " + bot.enemiesSeen + " | damage dealt " + bot.damageDealt + " | searches on purpose " + bot.searchesOnPurpose
+				+ " | settings: play style=" + p.aggression.title + ", intelligence=" + p.intelligence.title + ", " + p.habits.describe();
 	}
 
 	//public for the HUD
