@@ -208,7 +208,7 @@ final class SimBot {
 	String exploration(){
 		String e = habits.get("exploration");
 		if (!e.equals(BotSettings.AUTO)) return e;
-		return dive ? "Auto (dives, from play style)" : fullExplore ? "Auto (explores)" : "Auto (300 turns, from play style)";
+		return "Auto";
 	}
 
 	boolean smart(){ return intelligence.ordinal() >= SimProfile.Intelligence.SMART.ordinal(); }
@@ -223,6 +223,7 @@ final class SimBot {
 		//the sentry's room is a side room with a prize, never the way on: only Reckless and Clueless bots go in
 		SimNav.avoidSentries = !clueless() && aggression != SimProfile.Aggression.RECKLESS;
 		SimNav.avoidWater = desperation < 1;
+		SimNav.keepOutOfPiranhaWater = desperation < 3;
 		SimNav.piranhaWater = piranhaWater;
 		SimNav n = new SimNav(level(), hero().pos, throughMobs, avoidKnownTraps && (desperation < 2 || neverRelaxTraps), refused);
 		n.careful = avoidKnownTraps;
@@ -625,7 +626,9 @@ final class SimBot {
 		String loot = loot(nav);
 		if (loot != null) return loot;
 
-		if (optionalFights){
+		//Quests and side content: Ignore never talks to quest givers, Easy ones only the sad ghost and the wandmaker,
+		//All every one of them. Auto: as before (every play style but Cautious talks).
+		if (habits.auto("quests") ? optionalFights : !habits.is("quests", "Ignore")){
 			String npc = talk(nav);
 			if (npc != null) return npc;
 		}
@@ -637,22 +640,21 @@ final class SimBot {
 		//hungry with nothing to eat: food is deeper, so stop wandering and take the stairs (a Clueless bot only when starving)
 		boolean starvingNoFood = hunger != null && bestFood() == null && (hunger.isStarving() || (!clueless() && hunger.isHungry()));
 		//Hungry exploring: when hunger makes the bot leave a floor (Auto = the rule above)
-		//(an Explorer on Auto keeps exploring while hungry but not while starving: it explores what is safe to explore)
 		if (habits.is("hungryExploring", "Finish floor")) starvingNoFood = false;
-		else if (habits.auto("hungryExploring") && habits.is("exploration", "Explorer")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
 		else if (habits.is("hungryExploring", "Leave when starving")) starvingNoFood = hunger != null && bestFood() == null && hunger.isStarving();
 		else if (habits.is("hungryExploring", "Leave when hungry")) starvingNoFood = hunger != null && bestFood() == null && hunger.isHungry();
 		//Exploration. Explorer: eyes on every tile it can reach before the stairs. Diver: stairs as soon as they are known.
 		//Thorough, Normal and Hasty are not built yet (waiting for the owner's choice of rule) and play as Auto.
-		//Auto: play style decides, as before (Reckless dives, Aggressive gives a floor 300 turns).
+		//Auto: explores until nothing it can reach is unseen, searches only when stuck.
 		String tier = habits.get("exploration");
-		boolean tierDive = tier.equals("Diver") || (!tier.equals("Explorer") && dive);
-		boolean tierTimed = !tier.equals("Explorer") && !tier.equals("Diver") && !fullExplore;
+		//Play style has no say in exploring any more (owner's decision): only the Exploration tier, Hungry exploring
+		//and the turn budget do. Reckless no longer dives and Aggressive no longer gives a floor 300 turns.
+		boolean tierDive = tier.equals("Diver");
 		//Turn budget per floor: stop exploring after this many turns on the floor
 		int budget = habits.auto("turnBudget") || habits.is("turnBudget", "No limit") ? -1 : habits.number("turnBudget", -1);
 		float onFloor = Actor.now() - floorStartTurn;
 		String skipWhy = !exitKnown ? "" : tierDive ? "diver" : starvingNoFood ? "hungry with no food" : budget > 0 && onFloor > budget ? "turn budget"
-				: tierTimed && onFloor > 300 ? "play style time limit" : "";
+				: "";
 		boolean skipExplore = !skipWhy.isEmpty();
 		if (!skipExplore){
 			String explore = explore(nav);
@@ -672,7 +674,9 @@ final class SimBot {
 			String hidden = searchForSecrets(nav);
 			if (hidden != null) return hidden;
 		}
-		if (whyLeaving.isEmpty() || skipExplore) whyLeaving = skipExplore ? skipWhy : exitKnown ? "explored" : "";
+		//the reason goes into the turn log and the run summary every time, so a floor left short of the tier's target
+		//can always be traced to its cause
+		if (whyLeaving.isEmpty() || skipExplore) whyLeaving = skipExplore ? skipWhy : exitKnown ? "nothing it can reach is left unseen" : "";
 
 		String down = descend(nav);
 		if (down != null) return down;
@@ -735,6 +739,13 @@ final class SimBot {
 			}
 			if (open.isEmpty()) continue;
 			Talent t = open.get(rng.nextInt(open.size()));
+			//Talent priority for this tier: a talent of the wanted kind when one is open, otherwise any
+			String want = habits.get("talent" + tier);
+			if (!want.equals(BotSettings.AUTO) && !want.equals("Random")){
+				List<Talent> wanted = new ArrayList<>();
+				for (Talent o : open) if (talentKind(o).equals(want)) wanted.add(o);
+				if (!wanted.isEmpty()) t = wanted.get(rng.nextInt(wanted.size()));
+			}
 			h.upgradeTalent(t);
 			return "learn talent " + t.title() + " (tier " + tier + ")";
 		}
@@ -743,6 +754,21 @@ final class SimBot {
 		KingsCrown crown = find(KingsCrown.class);
 		if (crown != null && !tried("crown", 3)) return use(crown, firstAction(crown));
 		return null;
+	}
+
+	//Offense, Defense or Utility, from the talent's name. This sorting is the simulator's own (the game has no such
+	//label): names that speak of protection or healing are Defense, names that speak of hitting are Offense, the rest
+	//(identifying, food, searching, charges) Utility. The guide lists the words used.
+	static String talentKind(Talent t){
+		String n = t.name();
+		for (String k : new String[]{"ARMOR", "SHIELD", "BARRIER", "HOLD_FAST", "IRON_", "ENDUR", "RESIST", "RATSISTANCE", "EVASI", "RETREAT", "PROTECT",
+				"WARD", "RESTOR", "REJUVENAT", "HEARTY", "LAY_ON_HANDS", "CLEANSE", "DIVINE_INTERVENTION", "WILLPOWER", "SURVIV", "BLESS", "AEGIS", "GUARD"})
+			if (n.contains(k) && !n.contains("INTUITION")) return "Defense";
+		for (String k : new String[]{"STRIKE", "LETHAL", "ASSAULT", "POWER", "CLEAVE", "SLAM", "RAGE", "BLADE", "LANCE", "RAY", "BLAST", "SHOT", "PUNCH",
+				"FOLLOWUP", "POINT_BLANK", "MOMENTUM", "COMBO", "HASTE", "FURY", "DEADLY", "PRECISE", "ELEMENTAL", "EMPOWER", "WAVE", "FAN_OF", "TELEFRAG",
+				"REAPER", "WILD", "AGGRESSIVE", "SMITE", "RETRIBUTION", "SOUL_EATER", "EXCESS_CHARGE", "ARCANE_VISION", "SORCERY", "BERSERK", "ENRAGED", "CRUSH", "GLOVES"})
+			if (n.contains(k)) return "Offense";
+		return "Utility";
 	}
 
 	private String firstAction(Item i){
@@ -1506,7 +1532,8 @@ final class SimBot {
 			if (!(level().visited[heap.pos] || level().mapped[heap.pos] || level().heroFOV[heap.pos])) continue;
 			if (attempts.getOrDefault("heap" + heap.pos + ":" + heap.size(), 0) >= 3) continue;
 			//loot in or beside a piranha's water is bait: left alone until the careful rules are relaxed
-			if (piranhaFloor && desperation < 1 && nearDeepWater(heap.pos)) continue;
+			//(it used to be allowed once the bot ran out of other things to do, and bots died walking back and forth to it)
+			if (piranhaFloor && !clueless() && nearDeepWater(heap.pos)) continue;
 			int target = heap.type == Heap.Type.HEAP || heap.type == Heap.Type.FOR_SALE ? heap.pos : nav.approach(level(), heap.pos);
 			if (target < 0 || !nav.reachable(target)) continue;
 			int d = nav.dist[target];
@@ -1526,6 +1553,8 @@ final class SimBot {
 		for (Mob m : level().mobs.toArray(new Mob[0])){
 			if (!(m instanceof NPC) || m instanceof Shopkeeper || !m.isAlive() || !level().heroFOV[m.pos]) continue;
 			if (!m.heroShouldInteract()) continue;
+			if (habits.is("quests", "Easy ones") && !(m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost)
+					&& !(m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker)) continue;
 			Float last = npcTalkedAt.get(m.id());
 			if (last != null && Actor.now() - last < 400) continue;
 			if (level().adjacent(m.pos, hero().pos)){
@@ -1698,6 +1727,8 @@ final class SimBot {
 		int best = -1, bestDist = Integer.MAX_VALUE;
 		for (int c = 0; c < len; c++){
 			if (!nav.reachable(c) || secretSpots.contains(c) || searchedSpots.contains(c)) continue;
+			//a pool room or aquarium has no hidden doors, as any player knows: never search in or beside one
+			if (inPiranhaRoom(c)) continue;
 			int walls = 0;
 			boolean suspicious = false;
 			for (int d : PathFinder.NEIGHBOURS4){
@@ -1726,6 +1757,17 @@ final class SimBot {
 		String step = stepToward(nav, best, "to search for hidden doors");
 		if (step == null) secretSpots.add(best);
 		return step == null ? searchForSecrets(nav) : step;
+	}
+
+	private boolean inPiranhaRoom(int c){
+		if (!(level() instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel)) return false;
+		int x = c % level().width(), y = c / level().width();
+		for (com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room room : ((com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel) level()).rooms()){
+			if (!(room instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.PoolRoom)
+					&& !(room instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.AquariumRoom)) continue;
+			if (x >= room.left - 1 && x <= room.right + 1 && y >= room.top - 1 && y <= room.bottom + 1) return true;
+		}
+		return false;
 	}
 
 	//a 3 by 3 block of ground the hero has never seen, starting two tiles past the wall in direction d

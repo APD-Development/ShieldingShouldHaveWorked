@@ -23,6 +23,8 @@ final class SimNav {
 	final int origin;
 	//set before building, by the bot (Cautious and Normal keep off a red sentry's floor)
 	static boolean avoidSentries;
+	//piranha pools stay off limits even when ordinary water is allowed again; only the very last resort lifts it
+	static boolean keepOutOfPiranhaWater = true;
 	static boolean avoidWater = true;
 	static boolean[] piranhaWater;
 	boolean careful;
@@ -58,7 +60,7 @@ final class SimNav {
 		}
 		//a piranha's pool (the water connected to where one was seen) and the cells beside it are off limits:
 		//piranhas bite anyone standing next to their water and cannot leave it
-		if (avoidTraps && avoidWater && piranhaWater != null && piranhaWater.length == length){
+		if (avoidTraps && (avoidWater || keepOutOfPiranhaWater) && piranhaWater != null && piranhaWater.length == length){
 			for (int i = 0; i < length; i++){
 				if (!piranhaWater[i]) continue;
 				if (i != origin) walk[i] = false;

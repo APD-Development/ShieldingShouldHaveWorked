@@ -31,12 +31,12 @@ public final class BotSettings {
 		new Def("hungryExploring", "Hungry exploring", true, "Finish floor", "Leave when starving", "Leave when hungry"),
 		new Def("wallSearch", "Wall search", true, "Never", "Dead ends only", "Every room"),
 		//run choices
-		new Def("subclass", "Subclass pick", false, "First", "Second", "Random"),
-		new Def("armorAbility", "Armor ability pick", false, "First", "Second", "Third", "Random"),
-		new Def("talent1", "Talent priority, tier 1", false, "Offense", "Defense", "Utility", "Random"),
-		new Def("talent2", "Talent priority, tier 2", false, "Offense", "Defense", "Utility", "Random"),
-		new Def("talent3", "Talent priority, tier 3", false, "Offense", "Defense", "Utility", "Random"),
-		new Def("talent4", "Talent priority, tier 4", false, "Offense", "Defense", "Utility", "Random"),
+		new Def("subclass", "Subclass pick", true, "First", "Second", "Random"),
+		new Def("armorAbility", "Armor ability pick", true, "First", "Second", "Third", "Random"),
+		new Def("talent1", "Talent priority, tier 1", true, "Offense", "Defense", "Utility", "Random"),
+		new Def("talent2", "Talent priority, tier 2", true, "Offense", "Defense", "Utility", "Random"),
+		new Def("talent3", "Talent priority, tier 3", true, "Offense", "Defense", "Utility", "Random"),
+		new Def("talent4", "Talent priority, tier 4", true, "Offense", "Defense", "Utility", "Random"),
 		//food and pace
 		new Def("eating", "Eating", true, "At Hungry", "At Starving", "Early"),
 		new Def("resting", "Resting", true, "To full", "To half", "Never"),
@@ -62,7 +62,7 @@ public final class BotSettings {
 		new Def("favorite", "Favorite item type", false, "Weapons", "Armor", "Wands", "Rings", "Artifacts", "Missiles"),
 		new Def("superstition", "Superstition", false, "None", "Scrolls", "Potions", "Wands", "Rings", "Artifacts"),
 		new Def("mistakes", "Mistake rate", true, "0%", "5%", "10%", "15%", "20%"),
-		new Def("quests", "Quests and side content", false, "Ignore", "Easy ones", "All"),
+		new Def("quests", "Quests and side content", true, "Ignore", "Easy ones", "All"),
 		//a profile learned from the owner's own run logs; not usable until the owner has approved the profile
 		new Def("playLikeChris", "Play like Chris", false, "On"),
 	};

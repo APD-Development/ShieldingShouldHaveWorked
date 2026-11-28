@@ -660,6 +660,24 @@ public final class SimRuntime {
 			click(pick);
 			return;
 		}
+		//Subclass pick and Armor ability pick: First, Second, (Third,) Random. Auto leaves it to the old rule below.
+		if (name.equals("WndChooseSubclass") || name.equals("WndChooseAbility")){
+			String want = bot.habits.get(name.equals("WndChooseSubclass") ? "subclass" : "armorAbility");
+			if (!want.equals(BotSettings.AUTO)){
+				List<SimUi.Choice> picks = new ArrayList<>();
+				for (SimUi.Choice c : SimUi.buttons(w)){
+					String l = c.label.trim().toLowerCase(Locale.ROOT);
+					if (c.button instanceof com.shatteredpixel.shatteredpixeldungeon.ui.RedButton && !l.isEmpty() && !l.equals("cancel")) picks.add(c);
+				}
+				if (!picks.isEmpty()){
+					int i = want.equals("First") ? 0 : want.equals("Second") ? 1 : want.equals("Third") ? 2 : bot.rng.nextInt(picks.size());
+					i = Math.min(i, picks.size() - 1);
+					log.turn(where() + " [" + name + "] choose option " + (i + 1) + " (" + want + "): " + picks.get(i).label.replace('\n', ' '));
+					click(picks.get(i).button);
+					return;
+				}
+			}
+		}
 		List<SimUi.Choice> buttons = SimUi.buttons(w);
 		//an explanation window whose only button folds its calculations in and out: nothing to choose, close it
 		boolean onlyToggle = !buttons.isEmpty();
