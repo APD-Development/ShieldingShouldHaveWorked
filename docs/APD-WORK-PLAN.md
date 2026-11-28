@@ -316,6 +316,7 @@ reseeded each round, one changeable vote per matchup, ties to higher seed, champ
 Server changes deploy by pushing to deploy/community-server; app changes reach players through the 8-hour Play builds.
 
 ## Run log
+- 2026-11-28 3 PM ET (scheduled): no code change, no CI. Daily alpha APK still PAUSED, so none built. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-28 2 PM ET (scheduled): no code, no CI; a live session pushed Telemetry 1.17 to this branch at 13:19, so this run stood down to avoid clashing. Daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-28 1 PM ET (scheduled): short run, no code change, no CI. Live session pushed Telemetry 1.17 at 12:23; re-scan of main source for "word(s)" player text found none left (only code/comments). Daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-28 12 PM ET (scheduled): short run, no code change, no CI. Remaining "(s)" strings are upstream Combo empower texts (leap distance), left as is. Daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
