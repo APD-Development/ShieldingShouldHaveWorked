@@ -41,11 +41,14 @@ final class SimHud extends Component {
 		add(bg);
 		info = PixelScene.renderTextBlock(6);
 		add(info);
-		pause = new RedButton("Pause", 7){ @Override protected void onClick(){ sim.paused = !sim.paused; refresh(); } };
-		speed = new RedButton("1x", 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } };
-		skip = new RedButton("Skip", 7){ @Override protected void onClick(){ sim.skipRun(); } };
-		home = new RedButton("Home", 7){ @Override protected void onClick(){ sim.stopToHome(); } };
-		drive = new RedButton("Drive", 7){ @Override protected void onClick(){ sim.takeOver(!sim.driving); refresh(); } };
+		//The game calls a press a "long press" once the button has been held for half a second of GAME time, and a long
+		//press is not a click. At high speed hundreds of game frames pass in one drawn frame, so every tap counted as a
+		//long press and none of these buttons did anything at max speed. They act on either.
+		pause = new HudButton("Pause"){ @Override void tap(){ sim.paused = !sim.paused; refresh(); } };
+		speed = new HudButton("1x"){ @Override void tap(){ sim.cycleSpeed(); refresh(); } };
+		skip = new HudButton("Skip"){ @Override void tap(){ sim.skipRun(); } };
+		home = new HudButton("Home"){ @Override void tap(){ sim.stopToHome(); } };
+		drive = new HudButton("Drive"){ @Override void tap(){ sim.takeOver(!sim.driving); refresh(); } };
 		add(pause); add(speed); add(skip); add(home); add(drive);
 	}
 
@@ -80,5 +83,12 @@ final class SimHud extends Component {
 			lastText = t;
 			info.text(t);
 		}
+	}
+
+	private abstract static class HudButton extends RedButton {
+		HudButton(String label){ super(label, 7); }
+		abstract void tap();
+		@Override protected void onClick(){ tap(); }
+		@Override protected boolean onLongClick(){ tap(); return true; }
 	}
 }

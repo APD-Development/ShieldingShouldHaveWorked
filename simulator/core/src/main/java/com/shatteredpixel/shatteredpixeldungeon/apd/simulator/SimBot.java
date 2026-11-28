@@ -292,6 +292,7 @@ final class SimBot {
 			restStartTurn = -1;
 			searchesThisFloor = 0;
 			secretSearches = 0;
+			shortBans.clear();
 			secretSpots.clear();
 			explorerSecondPass = false;
 			searchGoal = exploreGoal = -1;
@@ -378,6 +379,11 @@ final class SimBot {
 		return what + " " + cell(cell);
 	}
 
+	//pacing between two tiles: see stepToward
+	private final Map<String, Float> shortBans = new HashMap<>();
+	private int prevStepFrom = -1, flips;
+	private String prevKind = "";
+	private float prevStepTime = -99;
 	//goals the bot was caught going round in circles for on this floor
 	private final Set<String> bannedGoals = new HashSet<>();
 	private String lastGoal = "";
@@ -387,6 +393,24 @@ final class SimBot {
 		if (bannedGoals.contains(goal)) return null;
 		int step = nav.firstStep(target);
 		if (step < 0) return null;
+		//Two rules pulling opposite ways (to a door and out of its gas, to a dewdrop and to a slime) made the hero pace
+		//between two tiles, 40 steps at a time before the old check caught it. Now: a step straight back to the tile
+		//just left, for a different reason than the last step, is a flip. On the third flip in a row one of the two
+		//reasons is set aside for 25 turns: the ordinary one if the other is getting out of danger, else the newer one.
+		String kind = why.replaceAll("[0-9]", "");
+		Float setAside = shortBans.get(kind);
+		if (setAside != null && Actor.now() < setAside) return null;
+		if (step == prevStepFrom && !kind.equals(prevKind) && Actor.now() - prevStepTime <= 4){
+			if (++flips >= 3){
+				flips = 0;
+				boolean escaping = kind.startsWith("out of") || kind.startsWith("away from") || kind.startsWith("into water") || kind.startsWith("escape") || kind.startsWith("to bare floor");
+				if (escaping) shortBans.put(prevKind, Actor.now() + 25);
+				else { shortBans.put(kind, Actor.now() + 25); return null; }
+			}
+		} else if (step != prevStepFrom) flips = 0;
+		prevStepFrom = hero().pos;
+		prevKind = kind;
+		prevStepTime = Actor.now();
 		//never step from a safe tile to one a piranha can bite (not Clueless; lifted only as the very last resort)
 		if (!clueless() && desperation < 3 && piranhaWater != null && nearDeepWater(step) && !nearDeepWater(hero().pos)){
 			bannedGoals.add(goal);

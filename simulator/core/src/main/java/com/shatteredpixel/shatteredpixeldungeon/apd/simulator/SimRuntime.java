@@ -276,7 +276,19 @@ public final class SimRuntime {
 		}
 	}
 
+	//When the app is off the screen with background running off, no frames come and the clock keeps going. The checks
+	//that time things by the clock ("loading took over 90 seconds", "the game stopped responding") must not count
+	//that gap: on the owner's phone a run was reported stuck on the loading screen just because the app had been away.
+	private long lastFrameAt;
+
 	private void frameInner(){
+		long nowMs = System.currentTimeMillis();
+		if (lastFrameAt != 0 && nowMs - lastFrameAt > 3000){
+			long away = nowMs - lastFrameAt;
+			if (interlevelSince != 0) interlevelSince += away;
+			if (waitingSince != 0) waitingSince += away;
+		}
+		lastFrameAt = nowMs;
 		if (!settingsLoaded){
 			settingsLoaded = true;
 			loadSettings();
