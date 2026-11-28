@@ -378,6 +378,11 @@ final class SimBot {
 		if (bannedGoals.contains(goal)) return null;
 		int step = nav.firstStep(target);
 		if (step < 0) return null;
+		//never step from a safe tile to one a piranha can bite (not Clueless; lifted only as the very last resort)
+		if (!clueless() && desperation < 3 && piranhaWater != null && nearDeepWater(step) && !nearDeepWater(hero().pos)){
+			bannedGoals.add(goal);
+			return null;
+		}
 		lastGoal = goal;
 		//only runs of consecutive moves count towards walking in circles (fighting or resting in place is fine)
 		lastWasMove = true;

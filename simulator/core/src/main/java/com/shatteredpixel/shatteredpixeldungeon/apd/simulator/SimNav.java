@@ -60,7 +60,9 @@ final class SimNav {
 		}
 		//a piranha's pool (the water connected to where one was seen) and the cells beside it are off limits:
 		//piranhas bite anyone standing next to their water and cannot leave it
-		if (avoidTraps && (avoidWater || keepOutOfPiranhaWater) && piranhaWater != null && piranhaWater.length == length){
+		//(this used to be switched off together with the trap rule once the bot got desperate, which is how bots ended up
+		//pacing beside a pool until the piranha killed them)
+		if ((avoidWater || keepOutOfPiranhaWater) && piranhaWater != null && piranhaWater.length == length){
 			for (int i = 0; i < length; i++){
 				if (!piranhaWater[i]) continue;
 				if (i != origin) walk[i] = false;
