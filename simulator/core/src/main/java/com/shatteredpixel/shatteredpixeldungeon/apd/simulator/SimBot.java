@@ -875,7 +875,10 @@ final class SimBot {
 
 		//the fight plan (Smart and better): read the arena, read the enemies, look for a corridor to take them one at a
 		//time, compare the cost with the health left, then fight here, reposition, use an item or flee (see FightPlan)
-		if (smart() && FightJudge.enabled && !tried("plan@" + (int) Actor.now(), 2)){
+		//Fight positioning: Open never repositions; Corridor and Doorway use the plan at any intelligence above Clueless;
+		//Doorway also waits beside doors for a surprise hit. Auto: the plan for Smart and better, as before.
+		boolean usePlan = habits.is("positioning", "Open") ? false : habits.auto("positioning") ? smart() : !clueless();
+		if (usePlan && FightJudge.enabled && !tried("plan@" + (int) Actor.now(), 2)){
 			FightPlan plan = FightPlan.make(level(), h, foes, nav(false), nav(true), items(), level().locked,
 					aggression != SimProfile.Aggression.RECKLESS);
 			if (plan.hold && !tried("planhold", 40)) holdGround = true;
@@ -984,6 +987,7 @@ final class SimBot {
 					return use(staff, MagesStaff.AC_ZAP);
 				}
 				for (Item i : items()){
+					if (habits.is("superstition", "Wands")) break;
 					if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.wands.DamageWand && ((Wand) i).curCharges > 0 && has(i, Wand.AC_ZAP)){
 						focusCell = reach.pos;
 						return use(i, Wand.AC_ZAP);
@@ -1005,7 +1009,7 @@ final class SimBot {
 			} else doorwaySpot = -1;
 		}
 		//one hard-to-hit enemy next to the hero: step out of its sight so it walks into a surprise hit
-		if (reach != null && !clueless() && FightJudge.enabled && foes.size() == 1 && SimRuntime.cornerTrick){
+		if (reach != null && !clueless() && FightJudge.enabled && foes.size() == 1 && (SimRuntime.cornerTrick || habits.is("positioning", "Doorway"))){
 			String corner = cornerTrick(reach);
 			if (corner != null) return corner;
 		}
@@ -1018,6 +1022,11 @@ final class SimBot {
 
 		//ranged options for an enemy that can't be hit yet
 		boolean dangerous = smart() && fightCost >= h.HP / 3f;
+		//Ranged use: Never, Throws first (every time something is coming), Dangerous enemies only (a fight that costs a
+		//third of the health left, or a boss). Auto: the old mix. Favorite item type Missiles or Wands: always use them.
+		boolean costly = !clueless() && FightJudge.enabled && fightCost >= h.HP / 3f;
+		String rangedUse = habits.auto("ranged") && habits.is("favorite", "Missiles") ? "Throws first" : habits.get("ranged");
+		boolean wandsAlways = habits.is("favorite", "Wands"), noWands = habits.is("superstition", "Wands");
 		boolean clear = !clueless() && new Ballistica(h.pos, near.pos, Ballistica.PROJECTILE).collisionPos == near.pos;
 		if (clear){
 			SpiritBow bow = find(SpiritBow.class);
@@ -1029,13 +1038,18 @@ final class SimBot {
 			if (staff != null && staffCharges(staff) > 0 && has(staff, MagesStaff.AC_ZAP) && !keepLast) return use(staff, MagesStaff.AC_ZAP);
 			for (Item i : items()){
 				//wands and thrown weapons: now and then in an easy fight, every time in one that costs a third of the health left
-				if (i instanceof Wand && ((Wand) i).curCharges > 0 && has(i, Wand.AC_ZAP) && (dangerous || Char.hasProp(near, Char.Property.BOSS) || rng.nextInt(2) == 0)) return use(i, Wand.AC_ZAP);
+				if (noWands) break;
+				if (i instanceof Wand && ((Wand) i).curCharges > 0 && has(i, Wand.AC_ZAP) && (wandsAlways || dangerous || Char.hasProp(near, Char.Property.BOSS) || rng.nextInt(2) == 0)) return use(i, Wand.AC_ZAP);
 			}
 			for (Item i : items()){
 				if (i instanceof Potion && ((Potion) i).isKnown() && harmful((Potion) i) && level().distance(h.pos, near.pos) >= 2) return use(i, Item.AC_THROW);
 			}
 			for (Item i : items()){
-				if (i instanceof MissileWeapon && !i.isEquipped(h) && (dangerous || Char.hasProp(near, Char.Property.BOSS) || rng.nextInt(2) == 0)) return use(i, Item.AC_THROW);
+				if (!(i instanceof MissileWeapon) || i.isEquipped(h)) continue;
+				boolean throwIt = rangedUse.equals("Never") ? false : rangedUse.equals("Throws first") ? true
+						: rangedUse.equals("Dangerous enemies only") ? costly || Char.hasProp(near, Char.Property.BOSS)
+						: dangerous || Char.hasProp(near, Char.Property.BOSS) || rng.nextInt(2) == 0;
+				if (throwIt) return use(i, Item.AC_THROW);
 			}
 		}
 
@@ -1403,6 +1417,7 @@ final class SimBot {
 			if (armorValue((Armor) i) > (cur == null ? 0 : armorValue(cur)) && !tried("equip" + i.getClass().getName(), 2)) return use(i, EquipableItem.AC_EQUIP);
 		}
 		for (Item i : items()){
+			if ((i instanceof Ring && habits.is("superstition", "Rings")) || (i instanceof Artifact && habits.is("superstition", "Artifacts"))) continue;
 			if ((i instanceof Ring || i instanceof Artifact) && !i.isEquipped(h) && !(i.cursedKnown && i.cursed)
 					&& (i.isIdentified() || wearUnidentified || clueless())
 					&& (h.belongings.ring() == null || h.belongings.misc() == null || (i instanceof Artifact && h.belongings.artifact() == null))
@@ -1422,6 +1437,7 @@ final class SimBot {
 		}
 		//identify by use, like a player: read unknown scrolls, drink unknown potions at full health
 		for (Item i : items()){
+			if (habits.is("superstition", "Scrolls")) break;
 			if (i instanceof Scroll && !((Scroll) i).isKnown() && has(i, Scroll.AC_READ) && !tried("read" + i.getClass().getName(), 2)
 					&& rng.nextFloat() < tryUnknownChance) return use(i, Scroll.AC_READ);
 		}
@@ -1441,13 +1457,16 @@ final class SimBot {
 				}
 			}
 			for (Item i : items()){
+				if (habits.is("superstition", "Potions")) break;
 				if (i instanceof Potion && !((Potion) i).isKnown() && has(i, Potion.AC_DRINK) && !tried("drink" + i.getClass().getName(), 2)
 						&& rng.nextFloat() < tryUnknownChance) return use(i, Potion.AC_DRINK);
 			}
 		}
 		//known scrolls that do something useful out of combat (identify, remove curse, mapping, ...): read surplus ones
 		for (Item i : items()){
-			if (i instanceof Scroll && ((Scroll) i).isKnown() && !(i instanceof ScrollOfUpgrade) && i.quantity() > 1 && has(i, Scroll.AC_READ)
+			//Item use: a Hoarder keeps them all, a Spender reads even the last one; Balanced and Auto read only spares
+			if (habits.is("itemUse", "Hoarder")) break;
+			if (i instanceof Scroll && ((Scroll) i).isKnown() && !(i instanceof ScrollOfUpgrade) && i.quantity() > (habits.is("itemUse", "Spender") ? 0 : 1) && has(i, Scroll.AC_READ)
 					&& !tried("surplus" + i.getClass().getName() + i.quantity(), 1)) return use(i, Scroll.AC_READ);
 		}
 		return null;
@@ -1495,7 +1514,32 @@ final class SimBot {
 		int price = Shopkeeper.sellPrice(i);
 		if (price > Dungeon.gold) return 0;
 		Hero h = hero();
+		//Shopping: Nothing, Healing only, Best item (one purchase a shop, the top of the list below), Everything it can
+		//afford. Auto: the list below, best first, as before.
+		String shopping = habits.get("shopping");
+		if (shopping.equals("Nothing")) return 0;
+		if (shopping.equals("Healing only")) return i instanceof PotionOfHealing ? 70 : 0;
+		if (shopping.equals("Best item") && boughtOnFloor == Dungeon.depth) return 0;
 		if (clueless()) return 1 + rng.nextInt(5);
+		//First bag bought: that bag goes to the top of the list until it is owned
+		String bag = habits.get("firstBag");
+		if (!bag.equals(BotSettings.AUTO) && i instanceof Bag && nameOf(i).equalsIgnoreCase(bag)) return 200;
+		//Favorite item type: anything of that type the gold reaches is wanted
+		String fav = habits.get("favorite");
+		if ((fav.equals("Wands") && i instanceof Wand) || (fav.equals("Rings") && i instanceof Ring) || (fav.equals("Artifacts") && i instanceof Artifact)
+				|| (fav.equals("Missiles") && i instanceof MissileWeapon)) return 150;
+		if (shopping.equals("Everything it can afford")){
+			int base = shopScoreBase(i);
+			return base > 0 ? base : 5;
+		}
+		return shopScoreBase(i);
+	}
+
+	private int boughtOnFloor = -1;
+
+	private int shopScoreBase(Item i){
+		int price = Shopkeeper.sellPrice(i);
+		Hero h = hero();
 		if (i instanceof Armor){
 			Armor worn = h.belongings.armor();
 			if (((Armor) i).STRReq() <= h.STR() && (worn == null || ((Armor) i).tier > worn.tier)) return 100 + ((Armor) i).tier;
@@ -1542,11 +1586,15 @@ final class SimBot {
 			int target = heap.type == Heap.Type.HEAP || heap.type == Heap.Type.FOR_SALE ? heap.pos : nav.approach(level(), heap.pos);
 			if (target < 0 || !nav.reachable(target)) continue;
 			int d = nav.dist[target];
+			//Greed: Never leaves gold that is not underfoot or next to the hero, Sometimes only fetches it within 6 steps
+			if (heap.type == Heap.Type.HEAP && heap.peek() instanceof com.shatteredpixel.shatteredpixeldungeon.items.Gold
+					&& ((habits.is("greed", "Never") && d > 1) || (habits.is("greed", "Sometimes") && d > 6))) continue;
 			if (d < bestDist){ bestDist = d; best = heap; }
 		}
 		if (best == null) return null;
 		tried("heap" + best.pos + ":" + best.size(), 3);
 		if (best.pos == hero().pos || level().adjacent(best.pos, hero().pos)){
+			if (best.type == Heap.Type.FOR_SALE) boughtOnFloor = Dungeon.depth;
 			return tap(best.pos, (best.type == Heap.Type.FOR_SALE ? "buy " : best.type == Heap.Type.HEAP ? "pick up " : "open ") + nameOf(best.peek()) + " at");
 		}
 		attempts.put("heap" + best.pos + ":" + best.size(), attempts.get("heap" + best.pos + ":" + best.size()) - 1);
@@ -1876,6 +1924,17 @@ final class SimBot {
 			Item wep = hero().belongings.weapon();
 			if (staff == null && wep instanceof MeleeWeapon && ((MeleeWeapon) wep).tier >= 2 && !(wep.cursedKnown && wep.cursed)
 					&& (target == null || wep.level() < target.level()) && ok.contains(wep)) target = wep;
+			//Upgrades: All into one (whichever is ahead keeps getting them), Spread out (whichever is behind), Weapon
+			//first, Armor first. Favorite item type Weapons or Armor decides when Upgrades is Auto. A Mage's staff is its weapon.
+			Item armorNow = hero().belongings.armor();
+			Item weaponNow = wep != null && !(wep.cursedKnown && wep.cursed) ? wep : null;
+			String up = habits.auto("upgrades") ? (habits.is("favorite", "Weapons") ? "Weapon first" : habits.is("favorite", "Armor") ? "Armor first" : BotSettings.AUTO) : habits.get("upgrades");
+			Item chosen = null;
+			if (up.equals("Weapon first")) chosen = weaponNow != null ? weaponNow : armorNow;
+			else if (up.equals("Armor first")) chosen = armorNow != null ? armorNow : weaponNow;
+			else if (up.equals("All into one")) chosen = weaponNow == null ? armorNow : armorNow == null ? weaponNow : weaponNow.level() > armorNow.level() ? weaponNow : armorNow;
+			else if (up.equals("Spread out")) chosen = weaponNow == null ? armorNow : armorNow == null ? weaponNow : weaponNow.level() < armorNow.level() ? weaponNow : armorNow;
+			if (chosen != null && ok.contains(chosen)) return chosen;
 			if (target != null && ok.contains(target)) return target;
 		}
 		Item best = null;

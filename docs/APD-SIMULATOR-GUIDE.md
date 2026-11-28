@@ -39,6 +39,34 @@ If a copy writes nothing for 3 minutes it has frozen: it is stopped, the seed it
 in the main folder, and the copy starts again on the next run (`-Dapd.sim.stallsec=<seconds>` changes the wait).
 A frozen run is a simulator or game bug worth looking at; replay it with `-Dapd.sim.replay=CLASS:seednumber:botseed`.
 
+## Bot settings
+Besides play style (fighting only) and intelligence, the bot has habit settings: home screen, **Bot settings**. A tap
+moves a setting to its next value. **Auto** means the bot plays as it did before the setting existed. Every run's summary
+(simruns.txt) and every row of simlog.csv lists every setting with the value used, so results can be split by any of them.
+On PC: `-Dapd.sim.set=exploration=Explorer,eating=Early` (values without spaces).
+
+- **Exploration**: Explorer (keeps going until nothing it can reach is unseen, then searches dead ends and walls with
+  unseen ground behind them), Diver (stairs as soon as they are known; searches only when the stairs cannot be reached).
+  Thorough, Normal and Hasty can be chosen but play as Auto until their rule is decided.
+- **Hungry exploring**: Finish floor, Leave when starving, Leave when hungry (both only with no food in the pack).
+- **Turn budget per floor**: 200, 400, 600, No limit. **Wall search**: Never, Dead ends only, Every room (overrides the tier).
+- **Eating** (At Hungry, At Starving, Early = half way to hungry), **Resting** (To full, To half, Never).
+- **Subclass pick**, **Armor ability pick**, **Talent priority** per tier (Offense, Defense, Utility, Random). The game has
+  no such label on talents: the simulator sorts them by words in their names (protection and healing words are Defense,
+  hitting words are Offense, the rest Utility; the list is in `SimBot.talentKind`).
+- **Shopping** (Nothing, Healing only, Best item = one purchase a shop, Everything it can afford), **First bag bought**,
+  **Greed** (gold: Always, Sometimes = within 6 steps, Never = only underfoot).
+- **Item use** (Hoarder, Balanced, Spender), **Identifying** (Cautious, Normal, Gambler), **Upgrades** (All into one,
+  Spread out, Weapon first, Armor first), **Curse risk**.
+- **Retreat threshold** (20, 40, 60), **Fight positioning** (Doorway, Corridor, Open), **Ranged use** (Never, Throws
+  first, Dangerous enemies only), **Traps and hazards** (Avoid all, Avoid known, Ignore).
+- **Favorite item type**, **Superstition**, **Mistake rate** (0 to 20% in steps of 5), **Quests** (Ignore, Easy ones =
+  sad ghost and wandmaker, All).
+- Recorded in the summary but not acted on yet: **Selling**, **Revenge**, **Play like Chris**.
+
+Each run's summary also has: percent of every floor seen when it was left, the reason it was left, items seen and left,
+gold collected, enemies seen, damage dealt, searches on purpose.
+
 ## The bot
 Hand-written rules only: no AI, no machine learning, nothing trained. Two settings shape it.
 - **Aggression** (Cautious, Normal, Aggressive, Reckless): when it heals, rests, backs off, takes optional fights, tries unknown items.

@@ -303,3 +303,31 @@ The game itself is fine and was not changed. The "stopped responding" check cann
 itself, so the several-at-once launcher now has a freeze guard: a copy that writes nothing for 3 minutes
 (apd.sim.stallsec) is stopped, its seed goes to simfrozen.txt, and it restarts on the next run. Tested by suspending a
 copy on purpose. The class rotation now follows the saved run counter so a restarted copy keeps its class order.
+
+## Bot settings, Exploration tiers, per-floor records (Nov 28, late)
+
+Owner decisions (all built unless said): a new setting Exploration (Explorer, Thorough, Normal, Hasty, Diver) separate
+from play style and intelligence; Hungry exploring as its own setting; play style is fighting only (Reckless no longer
+dives, Aggressive has no 300 turn limit); the reason for leaving every floor is logged; about 30 habit settings in all
+(`BotSettings.java`, one list with name, values and whether the bot acts on it). "Auto" on every setting = the bot as it
+was; `-Dapd.sim.set=key=value,...` on PC; `WndBotSettings` on the home screen; all settings in every run line and in
+simlog.csv (new columns; an older simlog.csv is renamed simlog-before-<time>.csv).
+
+NOT built, waiting for the owner: Thorough, Normal, Hasty (proposal sent: Thorough = nothing reachable unseen plus dead
+end searches up to 8; Normal = 90 percent seen and stairs found; Hasty = 70 percent); Play like Chris (profile report
+sent for approval, built from his 118 logged runs with a scratch decoder, nothing of it is in the repository).
+Recorded only: Selling (the bot cannot sell at all yet), Revenge.
+The owner also sent a 92 setting list from another chat; entries marked New there are proposals, not decisions.
+
+Measured, 90 fixed seeds (seed base 7000), Average: Auto 87 percent of a floor seen (median 94), deepest 4.98 to 5.07;
+Explorer + Finish floor 93 (98), 4.43, 15 starved; Explorer + Leave when starving 85 (92), 4.76; Explorer + Leave when
+hungry 83 (91), 4.83; Diver 67 (68), 4.40. Levels on the same seeds: Clueless 1.42, Smart 5.67, Pro 5.73, Expert 5.67
+(Pro and Expert still play Smart's rules).
+
+Bugs fixed on the way: (1) piranhas: loot beside a pool was fetched once the bot got desperate, and the pool rule was
+tied to the trap rule so it switched off at desperation 2; bots paced beside pools until dead. Pool rooms and aquariums
+are off limits on sight, no hidden door searches there. Deaths 6 to 2 per 90 runs. (2) An Explorer pass that waded
+through water killed 29 of 90 runs and was removed. (3) Cleric: the spell window's picture buttons were pressed blind
+(10 percent of actions flipping "Show calculations"); only castable spells are pressed now.
+Found, not fixed: 21 old runs "stuck (actions take no time)"; one logged run with 356,048 turns on floor 10; LEVEL_EXIT
+turnsSpent in sim logs runs short because of the save/load stress check.
