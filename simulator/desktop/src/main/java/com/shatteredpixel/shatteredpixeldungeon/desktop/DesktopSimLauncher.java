@@ -88,6 +88,7 @@ com.shatteredpixel.shatteredpixeldungeon.apd.simulator.SimGame.noGraphics = Syst
 			SimRuntime.forcedAggression = System.getProperty("apd.sim.aggression");
 			SimRuntime.forcedIntelligence = System.getProperty("apd.sim.intelligence");
 			SimRuntime.forcedSettings = System.getProperty("apd.sim.set");
+			SimRuntime.forcedClass = System.getProperty("apd.sim.class");
 			SimRuntime.forcedPreset = System.getProperty("apd.sim.preset");
 			SimRuntime.forcedCheckpoint = Integer.getInteger("apd.sim.checkpoint", 0);
 			SimRuntime.forcedBossTest = Boolean.getBoolean("apd.sim.bosstest");

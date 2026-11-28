@@ -79,6 +79,8 @@ public final class SimRuntime {
 	public static String forcedAggression, forcedIntelligence;
 	//desktop testing: habit settings as "key=value,key=value" (see BotSettings)
 	public static String forcedSettings;
+	//desktop testing: one class for every run
+	public static String forcedClass;
 	//desktop testing: a preset by name, with _ for spaces (see BotSettings.PRESETS)
 	public static String forcedPreset;
 	public static int forcedCheckpoint;
@@ -249,6 +251,7 @@ public final class SimRuntime {
 			playing = true;
 			if (forcedSpeed >= 0) speed = forcedSpeed;
 			if (forcedAggression != null) profile().aggression = SimProfile.Aggression.valueOf(forcedAggression);
+			if (forcedClass != null) profile().heroClass = HeroClass.valueOf(forcedClass).ordinal();
 			if (forcedPreset != null) profile().habits.applyPreset(forcedPreset.replace('_', ' '), new java.util.Random(forcedSeedBase));
 			if (forcedSettings != null && forcedPreset == null) profile().habits = BotSettings.decode(forcedSettings);
 			if (forcedIntelligence != null) profile().intelligence = SimProfile.Intelligence.valueOf(forcedIntelligence);
@@ -291,6 +294,7 @@ public final class SimRuntime {
 			if (waitingSince != 0) waitingSince += away;
 		}
 		lastFrameAt = nowMs;
+		try { keepStatusHud(); } catch (Throwable t){ botProblem("status line", t); }
 		if (stopRequested){
 			stopRequested = false;
 			setPlaying(false);
@@ -363,7 +367,7 @@ public final class SimRuntime {
 				}
 			}
 			//the speed button stays on the loading screen (see SimHud.speedOnly)
-			if (runActive && !headlessApp()){
+			if (runActive && !headlessApp() && !noGraphicsMode()){
 				if (loadHudScene != scene){
 					loadHudScene = scene;
 					loadHud = new SimHud(this);
@@ -406,7 +410,11 @@ public final class SimRuntime {
 	}
 
 	private void inGame(GameScene scene, float realDelta){
-		if (hudScene != scene){
+		if (noGraphicsMode()){
+			//the status line and buttons are the standalone ones (see keepStatusHud); no second set on the game screen
+			hud = null;
+			hudScene = scene;
+		} else if (hudScene != scene){
 			hudScene = scene;
 			hud = new SimHud(this);
 			scene.addToFront(hud);
@@ -1435,10 +1443,35 @@ public final class SimRuntime {
 				+ " | settings: play style=" + bot.aggression.title + ", intelligence=" + p.intelligence.title + ", " + bot.habits.describe();
 	}
 
-	//Headless on a phone: only the status line and the buttons are drawn
+	//Headless on a phone draws no game graphics: only a status line and the buttons, on every screen of a run (the
+	//dungeon, the loading screen between floors, the death screen). They belong to no screen of the game, so they are
+	//made again whenever the game changes screen, and updated and drawn from here.
+	boolean noGraphicsMode(){
+		return headless && (com.watabou.utils.DeviceCompat.isAndroid() || SimGame.noGraphics);
+	}
+
+	private SimHud statusHud;
+	private com.watabou.noosa.Scene statusHudScene;
+
+	private void keepStatusHud(){
+		com.watabou.noosa.Scene scene = Game.scene();
+		if (!noGraphicsMode() || !runActive || scene == null){
+			if (statusHud != null){ statusHud.destroy(); statusHud = null; statusHudScene = null; }
+			return;
+		}
+		if (statusHudScene != scene){
+			if (statusHud != null) statusHud.destroy();
+			statusHud = new SimHud(this);
+			statusHud.layoutFor(scene);
+			statusHudScene = scene;
+		}
+		statusHud.update();
+		statusHud.refresh();
+	}
+
 	void drawStatusOnly(){
 		try {
-			if (hud != null && Game.scene() instanceof GameScene && hudScene == Game.scene()) hud.draw();
+			if (statusHud != null) statusHud.draw();
 		} catch (Throwable ignored){}
 	}
 
