@@ -953,9 +953,12 @@ final class SimBot {
 		//Fight positioning: Open never repositions; Corridor and Doorway use the plan at any intelligence above Clueless;
 		//Doorway also waits beside doors for a surprise hit. Auto: the plan for Smart and better, as before.
 		boolean usePlan = habits.is("positioning", "Open") ? false : habits.auto("positioning") ? smart() : !clueless();
+		planNote = foes.size() >= 2 ? " [no plan made this turn]" : "";
 		if (usePlan && FightJudge.enabled && !tried("plan@" + (int) Actor.now(), 2)){
+			FightPlan.preferCorridor = habits.is("positioning", "Corridor") || habits.is("positioning", "Doorway");
 			FightPlan plan = FightPlan.make(level(), h, foes, nav(false), nav(true), items(), level().locked,
 					aggression != SimProfile.Aggression.RECKLESS);
+			planNote = foes.size() >= 2 ? " [plan: " + plan.kind + (plan.why.isEmpty() ? "" : ", " + plan.why) + "]" : "";
 			if (plan.hold && !tried("planhold", 40)) holdGround = true;
 			if (plan.kind == FightPlan.Kind.REPOSITION && !tried("planmove", 30)){
 				String step = stepToward(nav(false), plan.cell, "to a corridor so they come one at a time; " + plan.why);
@@ -1094,7 +1097,7 @@ final class SimBot {
 			focusCell = reach.pos;
 			lastAttack = reach;
 			lastAttackTime = Actor.now();
-			return tap(reach.pos, "attack " + nameOf(reach) + " (" + reach.HP + "/" + reach.HT + " health" + (clueless() || !FightJudge.enabled ? "" : "; " + FightJudge.describe(reach)) + ") at");
+			return tap(reach.pos, "attack " + nameOf(reach) + " (" + reach.HP + "/" + reach.HT + " health" + (clueless() || !FightJudge.enabled ? "" : "; " + FightJudge.describe(reach)) + ")" + planNote + " at");
 		}
 
 		//ranged options for an enemy that can't be hit yet
@@ -1151,6 +1154,8 @@ final class SimBot {
 	}
 
 	private boolean holdGround;
+	//with two or more enemies in view: what the fight plan said this turn, shown with the attack in the turn log
+	private String planNote = "";
 	private float cornerWaitUntil = -1;
 
 	//The corner trick, the way players kill snakes. An enemy that comes round a corner or through a door has not seen
@@ -1710,11 +1715,13 @@ final class SimBot {
 		//the boss drops a worn key that opens the locked way down
 		boolean worn = Notes.keyCount(new com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey(Dungeon.depth)) > 0;
 		if (!iron && !crystal && !worn) return null;
+		Set<Integer> chrisCrystal = crystal && habits.is("playLikeChris", "On") ? chrisCrystalDoors() : null;
 		int best = -1, bestDist = Integer.MAX_VALUE;
 		for (int i = 0; i < level().length(); i++){
 			int t = level().map[i];
 			if (!(level().visited[i] || level().mapped[i])) continue;
 			if (!((t == Terrain.LOCKED_DOOR && iron) || (t == Terrain.CRYSTAL_DOOR && crystal) || (t == Terrain.LOCKED_EXIT && worn))) continue;
+			if (t == Terrain.CRYSTAL_DOOR && chrisCrystal != null && !chrisCrystal.contains(i) && inCrystalPathRoom(i)) continue;
 			int a = nav.approach(level(), i);
 			if (a < 0 || attempts.getOrDefault("door" + i, 0) >= 4) continue;
 			if (nav.dist[a] < bestDist){ bestDist = nav.dist[a]; best = i; }
@@ -1944,6 +1951,61 @@ final class SimBot {
 		String step = stepToward(nav, best, "to trample tall grass");
 		if (step == null) attempts.put("grass" + best, 2);
 		return step == null ? trampleGrass(nav) : step;
+	}
+
+	private com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room crystalPathRoom(){
+		if (!(level() instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel)) return null;
+		for (com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room room : ((com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel) level()).rooms()){
+			if (room instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.CrystalPathRoom) return room;
+		}
+		return null;
+	}
+
+	private boolean inCrystalPathRoom(int c){
+		com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room room = crystalPathRoom();
+		int x = c % level().width(), y = c / level().width();
+		return room != null && x >= room.left && x <= room.right && y >= room.top && y <= room.bottom;
+	}
+
+	//The room with two rows of crystal doors (potions down one side, scrolls down the other) and three crystal keys.
+	//The owner's habit, nine times in ten: the second scroll, the last scroll behind it, and the second potion. The
+	//nearest potion and scroll (the first ones) stay behind their doors. These are the doors for that: the further of
+	//the two scroll doors, the prize door behind it, the further of the two potion doors. He says the choice depends
+	//on what the first scroll is; that exception is not built (he has not said what it is).
+	private Set<Integer> chrisCrystalDoors(){
+		com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room room = crystalPathRoom();
+		if (room == null) return null;
+		int w = level().width();
+		//the room's way in: the ordinary door in its outer wall
+		int entry = hero().pos;
+		for (int y = room.top; y <= room.bottom; y++) for (int x = room.left; x <= room.right; x++){
+			if (x != room.left && x != room.right && y != room.top && y != room.bottom) continue;
+			int t = level().map[x + y * w];
+			if (t == Terrain.DOOR || t == Terrain.OPEN_DOOR) entry = x + y * w;
+		}
+		Heap scrollFar = null, potionFar = null, scrollPrize = null;
+		for (Heap heap : level().heaps.valueList()){
+			if (heap == null || heap.isEmpty() || !inCrystalPathRoom(heap.pos)) continue;
+			Item it = heap.peek();
+			boolean prize = level().map[heap.pos] == Terrain.PEDESTAL;
+			if (it instanceof Scroll){
+				if (prize) scrollPrize = heap;
+				else if (scrollFar == null || level().distance(heap.pos, entry) > level().distance(scrollFar.pos, entry)) scrollFar = heap;
+			} else if (it instanceof Potion && !prize){
+				if (potionFar == null || level().distance(heap.pos, entry) > level().distance(potionFar.pos, entry)) potionFar = heap;
+			}
+		}
+		Set<Integer> doors = new HashSet<>();
+		for (Heap heap : new Heap[]{scrollFar, scrollPrize, potionFar}){
+			if (heap == null) continue;
+			int best = -1;
+			for (int c = 0; c < level().length(); c++){
+				if (level().map[c] != Terrain.CRYSTAL_DOOR || !inCrystalPathRoom(c)) continue;
+				if (best < 0 || level().distance(c, heap.pos) < level().distance(best, heap.pos)) best = c;
+			}
+			if (best >= 0) doors.add(best);
+		}
+		return doors;
 	}
 
 	private boolean inPiranhaRoom(int c){

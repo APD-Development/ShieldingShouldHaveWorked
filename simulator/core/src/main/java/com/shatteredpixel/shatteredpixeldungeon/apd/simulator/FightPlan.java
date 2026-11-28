@@ -165,6 +165,9 @@ final class FightPlan {
 				|| p instanceof PotionOfFrost || p instanceof PotionOfCorrosiveGas;
 	}
 
+	//set by the bot before each plan: Fight positioning is Corridor or Doorway
+	static boolean preferCorridor;
+
 	static FightPlan make(Level level, Hero h, List<Mob> foes, SimNav nav, SimNav throughMobs, List<Item> pack, boolean levelLocked, boolean mayFlee){
 		FightPlan p = new FightPlan();
 		if (foes.isEmpty()) return p;
@@ -191,8 +194,11 @@ final class FightPlan {
 
 		//step 3: compare
 		float best = Math.min(costHere, costChoke);
-		boolean saves = chokeOk && costHere - costChoke >= Math.max(3f, h.HP * 0.15f);
-		String numbers = String.format(Locale.ROOT, "%d enemies, fighting here costs about %s, health %d", enemies.size(), show(costHere), h.HP);
+		//a bot set to fight from corridors takes one that is close by for any saving at all; the others want a real one
+		boolean saves = chokeOk && (preferCorridor && arena.chokeSteps <= 3 ? costChoke < costHere : costHere - costChoke >= Math.max(3f, h.HP * 0.15f));
+		String numbers = String.format(Locale.ROOT, "%d enemies (%d melee), fighting here costs about %s, health %d, open tiles here %d, corridor %s",
+				enemies.size(), meleeFoes, show(costHere), h.HP, arena.openHere,
+				arena.chokeCell < 0 ? "none within 8 steps" : arena.chokeCell == h.pos ? "is here" : arena.chokeSteps + " steps away" + (chokeOk ? " costing about " + show(costChoke) : " (not usable)"));
 
 		p.hold = meleeFoes >= 2 && arena.openHere <= 2;
 		if (best < h.HP * 0.75f){
