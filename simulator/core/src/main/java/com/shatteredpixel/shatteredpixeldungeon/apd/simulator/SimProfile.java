@@ -138,7 +138,7 @@ public final class SimProfile {
 	public String summary(){
 		List<String> parts = new ArrayList<>();
 		parts.add(classTitle());
-		parts.add(aggression.title + " / " + intelligence.title);
+		parts.add((habits.is("playLikeChris", "On") ? Aggression.valueOf(BotSettings.CHRIS_PLAY_STYLE).title + " (Play like Chris)" : aggression.title) + " / " + intelligence.title);
 		parts.add("difficulty " + difficulty);
 		if (challenges != 0) parts.add("challenges " + Integer.bitCount(challenges));
 		if (!customRules.isEmpty()) parts.add("custom rules");

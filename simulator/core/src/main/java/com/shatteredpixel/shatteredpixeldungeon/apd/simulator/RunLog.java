@@ -42,7 +42,7 @@ final class RunLog {
 			SimProfile p = sim.profileOfRun();
 			b.append(sim.run).append(',').append(System.currentTimeMillis()).append(',').append(sim.headless ? "headless" : "visual").append(',')
 					.append(sim.heroClass == null ? "" : sim.heroClass.name()).append(',').append(DungeonSeed.convertToCode(sim.seed)).append(',')
-					.append(sim.seed).append(',').append(sim.botSeed).append(',').append(p.aggression.title).append(',').append(p.intelligence.title).append(',')
+					.append(sim.seed).append(',').append(sim.botSeed).append(',').append(sim.playStyleInUse()).append(',').append(p.intelligence.title).append(',')
 					.append(p.difficulty).append(',').append(p.challenges).append(',').append(q(outcome)).append(',').append(floor).append(',').append(deepest).append(',')
 					.append(heroLevel).append(',').append(turn).append(',').append(sim.bugsThisRun).append(',').append(sim.crashesThisRun).append(',')
 					.append(realMs).append(',').append(digest).append(',').append(q(Game.version)).append(',').append(sim.startedFrom.isEmpty() ? 0 : 1).append(',')
@@ -82,7 +82,7 @@ final class RunLog {
 			for (FileHandle old : dir.list()) old.delete();
 			File out = dir.child("apd-simulator-log-" + System.currentTimeMillis() + ".zip").file();
 			try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out))){
-				for (String name : new String[]{FILE, "simruns.txt"}){
+				for (String name : new String[]{FILE, "simruns.txt", "simlast.txt"}){
 					FileHandle f = FileUtils.getFileHandle(name);
 					if (!f.exists()) continue;
 					zip.putNextEntry(new ZipEntry(name));

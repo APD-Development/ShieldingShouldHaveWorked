@@ -30,6 +30,7 @@ public final class BotSettings {
 		new Def("exploration", "Exploration", true, "Explorer", "Thorough", "Normal", "Hasty", "Diver"),
 		new Def("hungryExploring", "Hungry exploring", true, "Finish floor", "Leave when starving", "Leave when hungry"),
 		new Def("wallSearch", "Wall search", true, "Never", "Dead ends only", "Every room"),
+		new Def("grass", "Tall grass", true, "Only on the way", "Trample all of it"),
 		//run choices
 		new Def("subclass", "Subclass pick", true, "First", "Second", "Random"),
 		new Def("armorAbility", "Armor ability pick", true, "First", "Second", "Third", "Random"),
@@ -69,7 +70,7 @@ public final class BotSettings {
 
 	//how the settings screen groups them: a heading, then the settings under it
 	public static final String[][] GROUPS = {
-		{"Exploring", "exploration", "hungryExploring", "wallSearch", "turnBudget"},
+		{"Exploring", "exploration", "hungryExploring", "wallSearch", "grass", "turnBudget"},
 		{"Run choices", "subclass", "armorAbility", "talent1", "talent2", "talent3", "talent4"},
 		{"Food and pace", "eating", "resting"},
 		{"Combat", "retreat", "positioning", "ranged", "revenge"},
@@ -124,7 +125,7 @@ public final class BotSettings {
 			+ "subclass=First;armorAbility=Third;talent1=Utility;talent2=Offense;talent3=Offense;upgrades=Spread out;"
 			+ "curseRisk=Equip if it looks better;itemUse=Spender;identifying=Normal;retreat=20;ranged=Dangerous enemies only;"
 			+ "resting=Never;eating=At Starving;quests=All;shopping=Everything it can afford;selling=Everything unused;"
-			+ "favorite=Armor;superstition=None;positioning=Corridor";
+			+ "favorite=Armor;superstition=None;positioning=Corridor;grass=Trample all of it";
 	//with the class left on "Rotate all" he plays the Duelist; his play style is Aggressive
 	public static final String CHRIS_CLASS = "DUELIST";
 	public static final String CHRIS_PLAY_STYLE = "AGGRESSIVE";

@@ -24,6 +24,6 @@ final class SimFacts {
 
 	static void recordRun(SimProfile p, boolean replay, String settings, long botSeed){
 		ApdFacts.record(RUN, p.name, "", new long[]{botSeed >>> 32, botSeed & 0xFFFFFFFFL},
-				new String[]{p.aggression.title, p.intelligence.title, settings, replay ? "yes" : "no"});
+				new String[]{p.habits.is("playLikeChris", "On") ? SimProfile.Aggression.valueOf(BotSettings.CHRIS_PLAY_STYLE).title : p.aggression.title, p.intelligence.title, settings, replay ? "yes" : "no"});
 	}
 }

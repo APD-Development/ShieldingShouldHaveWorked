@@ -169,6 +169,12 @@ final class SimBot {
 	private int floorSeenNow = -1, floorLeftNow, floorDepthNow = -1, statTick;
 	private String whyLeaving = "";
 
+	//a last fresh look before the run's final floor is recorded (the hero may be dead: nothing here needs it alive)
+	void trackFloorNow(){
+		//not once the hero is dead: what the hero carried is then lying on the floor and would be counted as left behind
+		try { if (level() != null && hero() != null && hero().isAlive()) trackFloor(true); } catch (Throwable ignored){}
+	}
+
 	//called every decision: keeps the current floor's numbers fresh, so they are right whichever way the floor is left
 	private void trackFloor(boolean force){
 		for (Mob m : level().mobs){
@@ -182,10 +188,15 @@ final class SimBot {
 		floorSeenNow = exploredPercent();
 		floorDepthNow = Dungeon.depth;
 		int left = 0;
+		List<String> names = new ArrayList<>();
 		for (com.shatteredpixel.shatteredpixeldungeon.items.Heap heap : level().heaps.valueList()){
-			if (heap != null && heap.seen && heap.type == com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type.HEAP) left += heap.items.size();
+			if (heap != null && heap.seen && heap.type == com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type.HEAP){
+				left += heap.items.size();
+				if (names.size() < 12) names.add(nameOf(heap.peek()) + " (" + whyNotTaken(heap) + ")");
+			}
 		}
 		floorLeftNow = left;
+		floorLeftNames = names;
 		int grass = 0;
 		for (int c = 0; c < level().length(); c++){
 			if ((level().map[c] == Terrain.HIGH_GRASS || level().map[c] == Terrain.FURROWED_GRASS) && (level().visited[c] || level().mapped[c])) grass++;
@@ -193,16 +204,42 @@ final class SimBot {
 		floorGrassNow = grass;
 	}
 
-	//the floor just left (or the last floor of the run) goes into the record
-	void closeFloor(){
+	//the floor just left (or the last floor of the run) goes into the record, always with the real reason
+	void closeFloor(){ closeFloor(null); }
+
+	//endOfRun: how the run ended, when this is its last floor (death, stopped, skipped, stuck)
+	void closeFloor(String endOfRun){
 		if (floorDepthNow < 0) return;
 		seenPerFloor.add(new int[]{floorDepthNow, floorSeenNow});
-		leftBecause.add(whyLeaving.isEmpty() ? "other" : whyLeaving);
+		String why = endOfRun != null ? "run ended here: " + endOfRun
+				: !whyLeaving.isEmpty() ? whyLeaving
+				: tookStairs ? "took the stairs"
+				: "fell or was moved off the floor (a chasm, a trap or a teleport), not by its own choice";
+		leftBecause.add(why.replace(',', ';'));
 		itemsLeftBehind += floorLeftNow;
+		for (String n : floorLeftNames) if (leftNames.size() < 40) leftNames.add("F" + floorDepthNow + " " + n);
 		grassLeft += floorGrassNow;
 		floorDepthNow = -1;
 		whyLeaving = "";
+		tookStairs = false;
 		enemyHp.clear();
+	}
+
+	private boolean tookStairs;
+	//what was seen and left on the floor, by name and why the bot did not take it
+	final List<String> leftNames = new ArrayList<>();
+	private List<String> floorLeftNames = new ArrayList<>();
+
+	//why an item the hero has seen is still lying there
+	private String whyNotTaken(com.shatteredpixel.shatteredpixeldungeon.items.Heap heap){
+		Item top = heap.peek();
+		if (top instanceof com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook
+				|| top instanceof com.shatteredpixel.shatteredpixeldungeon.items.journal.GuidePage) return "guidebook page, never taken by the simulator";
+		if (piranhaWater != null && nearDeepWater(heap.pos)) return "beside piranha water";
+		if (attempts.getOrDefault("heap" + heap.pos + ":" + heap.size(), 0) >= 3) return "tried three times and could not pick it up";
+		SimNav n = nav(false);
+		if (!n.reachable(heap.pos)) return "no safe way to reach it";
+		return "not fetched yet when the floor was left";
 	}
 
 	String seenSummary(){
@@ -293,6 +330,7 @@ final class SimBot {
 			searchesThisFloor = 0;
 			secretSearches = 0;
 			shortBans.clear();
+			checkedWalls.clear();
 			secretSpots.clear();
 			explorerSecondPass = false;
 			searchGoal = exploreGoal = -1;
@@ -709,7 +747,9 @@ final class SimBot {
 				explore = explore(nav);
 				if (explore != null) return explore;
 			}
-			//nothing left to explore: look for hidden doors, as much as the settings ask for
+			//nothing left to explore: trample the grass if that is this bot's habit, then look for hidden doors
+			String grass = trampleGrass(nav);
+			if (grass != null) return grass;
 			String hidden = searchForSecrets(nav);
 			if (hidden != null) return hidden;
 		}
@@ -927,6 +967,7 @@ final class SimBot {
 			if (plan.kind == FightPlan.Kind.FLEE && com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn() - lastEscapeTurn >= 50){
 				if (plan.cell == h.pos){
 					lastEscapeTurn = com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn();
+					whyLeaving = "fled by the stairs: " + plan.why;
 					return tap(plan.cell, "flee by the stairs (" + plan.why + ") at");
 				}
 				String step = stepToward(nav(true), plan.cell, "flee to the stairs; " + plan.why);
@@ -1336,7 +1377,10 @@ final class SimBot {
 		}
 		//never a retreat that needs outrunning something faster than the hero
 		if (best >= 0 && FightJudge.enabled && !FightPlan.canFleeTo(level(), hero(), foes, nav(true), nav.dist[best])) return null;
-		if (best >= 0) return stepToward(nav, best, "escape to the stairs");
+		if (best >= 0){
+			whyLeaving = "fled upstairs from a fight it was losing (" + hero().HP + " of " + hero().HT + " health)";
+			return stepToward(nav, best, "escape to the stairs");
+		}
 		//no stairs close by: running across open floor only gives the enemy free hits, so stand and fight
 		return null;
 	}
@@ -1760,7 +1804,9 @@ final class SimBot {
 			}
 			if (tried("descend", 30)) return null;
 			trackFloor(true);
-			return tap(cell, "go down the stairs (" + floorSeenNow + "% of this floor seen, leaving because: " + (whyLeaving.isEmpty() ? "other" : whyLeaving) + ") at");
+			if (whyLeaving.isEmpty()) whyLeaving = "took the stairs before the floor was explored (nothing else it wanted here)";
+			tookStairs = true;
+			return tap(cell, "go down the stairs (" + floorSeenNow + "% of this floor seen, leaving because: " + whyLeaving + ") at");
 		}
 		if (!nav.reachable(cell)) return null;
 		return stepToward(nav, cell, "to the stairs down");
@@ -1783,6 +1829,7 @@ final class SimBot {
 		int cell = entrance.cell();
 		if (hero().pos == cell || level().adjacent(hero().pos, cell)){
 			if (tried("ascend", 30)) return null;
+			whyLeaving = "going up with the Amulet";
 			return tap(cell, "go up the stairs (carrying the Amulet) at");
 		}
 		if (!nav.reachable(cell)) return null;
@@ -1790,60 +1837,102 @@ final class SimBot {
 	}
 
 	//How hard the bot looks for hidden doors once a floor is explored. Wall search decides when it is set; on Auto the
-	//Exploration tier does: Explorer searches dead ends and suspicious walls, everyone else only when stuck (the old rule).
+	//Exploration tier does: Explorer searches, everyone else only when stuck (the old rule).
 	private String searchMode(){
+		//floor 1 never has a hidden door (the game gives it no chance of one and no secret rooms), as any player knows
+		if (Dungeon.depth <= 1 && !clueless()) return "never";
 		if (habits.is("wallSearch", "Never")) return "never";
 		if (habits.is("wallSearch", "Dead ends only")) return "deadends";
 		if (habits.is("wallSearch", "Every room")) return "everyroom";
 		return habits.is("exploration", "Explorer") ? "suspicious" : "never";
 	}
 
+	//walls already covered by a search on purpose (a search reveals what is next to the hero, two tiles for a Rogue)
+	private final Set<Integer> checkedWalls = new HashSet<>();
 	private final Set<Integer> secretSpots = new HashSet<>();
 	private boolean explorerSecondPass;
 	private int secretSearches;
 
-	//One search at the next spot worth it, or null when this floor has had its share.
-	//dead end: a tile walled in on three sides. suspicious wall: a wall with a room-sized block of never-seen ground
-	//right behind it. every room: also along the walls of rooms and corridors, a few steps apart.
+	//Could a hidden door be in this wall? Only if there is room for something behind it that the hero has never seen:
+	//the tile behind the wall and a 3 by 3 block of ground beyond it are all unseen, and none of it is the map's edge.
+	//A wall with a known room, corridor or more wall behind it cannot hide a door, in a room or in a hallway.
+	private boolean doorPossible(int floorCell, int d){
+		int w = level().width(), len = level().length();
+		int wall = floorCell + d;
+		if (wall < 0 || wall >= len || !level().solid[wall] || checkedWalls.contains(wall)) return false;
+		int t = level().map[wall];
+		if (t != Terrain.WALL && t != Terrain.WALL_DECO && t != Terrain.SECRET_DOOR) return false;
+		int centre = floorCell + d * 3;
+		if (centre < 0 || centre >= len) return false;
+		int cx = centre % w, cy = centre / w;
+		if (cx < 2 || cy < 2 || cx >= w - 2 || cy >= level().height() - 2) return false;
+		if (Math.abs(cx - floorCell % w) > 3) return false;
+		for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++){
+			if (!unknown(centre + dx + dy * w)) return false;
+		}
+		return true;
+	}
+
+	//One search at the next spot worth it, or null when this floor has had its share. Every mode only ever searches
+	//beside a wall that could hide a door (see doorPossible), never on floor 1, never in a pool room.
+	//Dead ends only: such a wall at the end of a corridor (a tile walled in on three sides). Explorer and Every room:
+	//every such wall, in rooms and hallways alike.
 	private String searchForSecrets(SimNav nav){
 		String mode = searchMode();
 		if (mode.equals("never")) return null;
-		int cap = mode.equals("deadends") ? 12 : mode.equals("suspicious") ? 25 : 60;
+		int cap = mode.equals("deadends") ? 12 : mode.equals("suspicious") ? 25 : 40;
 		if (secretSearches >= cap) return null;
 		int w = level().width(), len = level().length();
+		int reach = hero().heroClass == HeroClass.ROGUE ? 2 : 1;
 		int best = -1, bestDist = Integer.MAX_VALUE;
 		for (int c = 0; c < len; c++){
-			if (!nav.reachable(c) || secretSpots.contains(c) || searchedSpots.contains(c)) continue;
-			//a pool room or aquarium has no hidden doors, as any player knows: never search in or beside one
+			if (!nav.reachable(c) || secretSpots.contains(c)) continue;
 			if (inPiranhaRoom(c)) continue;
 			int walls = 0;
-			boolean suspicious = false;
+			boolean possible = false;
 			for (int d : PathFinder.NEIGHBOURS4){
 				int n = c + d;
 				if (n < 0 || n >= len || Math.abs(n % w - c % w) > 1) continue;
 				if (!level().solid[n]) continue;
 				walls++;
-				if (!mode.equals("deadends") && !suspicious) suspicious = unseenBlockBehind(c, d);
+				if (!possible) possible = doorPossible(c, d);
 			}
-			boolean want = walls >= 3 || (mode.equals("suspicious") && suspicious) || (mode.equals("everyroom") && walls >= 1);
-			if (!want) continue;
+			if (!possible || (mode.equals("deadends") && walls < 3)) continue;
 			if (nav.dist[c] < bestDist){ bestDist = nav.dist[c]; best = c; }
 		}
 		if (best < 0) return null;
 		if (best == hero().pos){
-			//one search covers the tiles around the hero: nothing within two steps needs its own
-			for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++){
+			secretSpots.add(best);
+			for (int dy = -reach; dy <= reach; dy++) for (int dx = -reach; dx <= reach; dx++){
 				int n = best + dx + dy * w;
-				if (n >= 0 && n < len) secretSpots.add(n);
+				if (n >= 0 && n < len && level().solid[n]) checkedWalls.add(n);
 			}
 			secretSearches++;
 			searchesOnPurpose++;
 			hero().search(true);
-			return "search for hidden doors at " + cell(best) + " (" + secretSearches + " of up to " + cap + " on this floor)";
+			return "search for a hidden door at " + cell(best) + " (unseen ground behind this wall; " + secretSearches + " of up to " + cap + " on this floor)";
 		}
-		String step = stepToward(nav, best, "to search for hidden doors");
+		String step = stepToward(nav, best, "to a wall that could hide a door");
 		if (step == null) secretSpots.add(best);
 		return step == null ? searchForSecrets(nav) : step;
+	}
+
+	//Tramples grass (the Tall grass setting, and Play like Chris): once nothing is left to explore, walk onto every
+	//tile of tall grass the hero has seen and can reach. Grass hides what is behind it and drops dew and seeds.
+	private String trampleGrass(SimNav nav){
+		if (!habits.is("grass", "Trample all of it")) return null;
+		int best = -1, bestDist = Integer.MAX_VALUE;
+		for (int c = 0; c < level().length(); c++){
+			if (level().map[c] != Terrain.HIGH_GRASS && level().map[c] != Terrain.FURROWED_GRASS) continue;
+			if (!nav.reachable(c) || c == hero().pos || attempts.getOrDefault("grass" + c, 0) >= 2) continue;
+			if (piranhaWater != null && nearDeepWater(c)) continue;
+			if (nav.dist[c] < bestDist){ bestDist = nav.dist[c]; best = c; }
+		}
+		if (best < 0) return null;
+		if (nav.dist[best] <= 1) tried("grass" + best, 2);
+		String step = stepToward(nav, best, "to trample tall grass");
+		if (step == null) attempts.put("grass" + best, 2);
+		return step == null ? trampleGrass(nav) : step;
 	}
 
 	private boolean inPiranhaRoom(int c){
@@ -1857,24 +1946,11 @@ final class SimBot {
 		return false;
 	}
 
-	//a 3 by 3 block of ground the hero has never seen, starting two tiles past the wall in direction d
-	private boolean unseenBlockBehind(int c, int d){
-		int w = level().width(), len = level().length();
-		int centre = c + d * 3;
-		if (centre < 0 || centre >= len) return false;
-		int cx = centre % w, cy = centre / w;
-		if (cx < 2 || cy < 2 || cx >= w - 2 || cy >= level().height() - 2) return false;
-		if (Math.abs(cx - c % w) > 3) return false;
-		for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++){
-			int n = centre + dx + dy * w;
-			if (!unknown(n)) return false;
-		}
-		return true;
-	}
-
 	//search next to walls that might hide something, nearest first; a few per floor
 	private String search(SimNav nav){
 		if (searchesThisFloor >= 25) return null;
+		//floor 1 has no hidden doors: searching there finds nothing (a Clueless bot does not know)
+		if (Dungeon.depth <= 1 && !clueless()) return null;
 		if (searchGoal >= 0 && nav.reachable(searchGoal) && !searchedSpots.contains(searchGoal)){
 			if (searchGoal == hero().pos) return searchHere();
 			String step = stepToward(nav, searchGoal, "to search");

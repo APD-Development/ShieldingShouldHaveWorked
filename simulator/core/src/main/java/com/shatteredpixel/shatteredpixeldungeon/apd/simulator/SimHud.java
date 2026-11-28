@@ -52,7 +52,16 @@ final class SimHud extends Component {
 		add(pause); add(speed); add(skip); add(home); add(drive);
 	}
 
-	void layoutFor(GameScene scene){
+	//On the loading screen between floors only the speed button is shown. At max speed a run spends most of its time on
+	//that screen, and with no button there the speed could not be turned back down.
+	void speedOnly(){
+		for (RedButton b : new RedButton[]{pause, skip, home, drive}){ b.visible = false; b.active = false; }
+		blocker.active = false;
+		info.visible = false;
+		bg.visible = false;
+	}
+
+	void layoutFor(com.watabou.noosa.Scene scene){
 		float w = PixelScene.uiCamera.width;
 		float h = PixelScene.uiCamera.height;
 		blocker.width = w; blocker.height = h;
@@ -85,7 +94,7 @@ final class SimHud extends Component {
 		}
 	}
 
-	private abstract static class HudButton extends RedButton {
+	abstract static class HudButton extends RedButton {
 		HudButton(String label){ super(label, 7); }
 		abstract void tap();
 		@Override protected void onClick(){ tap(); }

@@ -75,7 +75,7 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton("Speed: " + sim.speedLabel(), 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } });
 		buttons.add(new RedButton("Class: " + p.classTitle(), 7){ @Override protected void onClick(){
 			p.heroClass = p.heroClass + 1 >= HeroClass.values().length ? -1 : p.heroClass + 1; save(p); } });
-		buttons.add(new RedButton("Aggression: " + p.aggression.title, 7){ @Override protected void onClick(){
+		buttons.add(new RedButton(p.habits.is("playLikeChris", "On") ? "Play style: " + SimProfile.Aggression.valueOf(BotSettings.CHRIS_PLAY_STYLE).title + " (Play like Chris)" : "Play style: " + p.aggression.title, 7){ @Override protected void onClick(){
 			p.aggression = SimProfile.Aggression.values()[(p.aggression.ordinal() + 1) % 4]; save(p); } });
 		buttons.add(new RedButton("Intelligence: " + p.intelligence.title + " (target " + p.intelligence.targetWinPercent + "% wins)", 7){ @Override protected void onClick(){
 			p.intelligence = SimProfile.Intelligence.values()[(p.intelligence.ordinal() + 1) % SimProfile.Intelligence.values().length]; save(p); } });

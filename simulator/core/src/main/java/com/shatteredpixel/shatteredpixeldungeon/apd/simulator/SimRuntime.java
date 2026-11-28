@@ -202,6 +202,8 @@ public final class SimRuntime {
 	private int depthEntries;
 	private int maxDepth;
 	private SimHud hud;
+	private SimHud loadHud;
+	private com.watabou.noosa.Scene loadHudScene;
 	private GameScene hudScene;
 	private long interlevelSince;
 	private final java.util.Set<String> textSeen = new java.util.HashSet<>();
@@ -260,7 +262,7 @@ public final class SimRuntime {
 	private boolean settingsLoaded;
 
 	public void setPlaying(boolean p){ playing = p; GameSettings.put("apdsim_playing", p); }
-	public void setSpeed(int s){ speed = s; GameSettings.put("apdsim_speed", s); }
+	public void setSpeed(int s){ speed = s; GameSettings.put("apdsim_speed", s); System.out.println("APDSIM_SPEED " + SPEED_LABELS[s]); }
 	public void cycleSpeed(){ setSpeed((speed + 1) % SPEED_LABELS.length); }
 	public String speedLabel(){ return SPEED_LABELS[speed]; }
 	public int reportCount(){ return reports.count(); }
@@ -345,6 +347,8 @@ public final class SimRuntime {
 			//a region's story is shown with a Continue button: read it (text checks), then continue like a player
 			if (!paused && framesSinceSceneChange > 10){
 				for (SimUi.Choice c : SimUi.buttons(scene)){
+					//(never the simulator's own speed button, which is on this screen too)
+					if (c.button instanceof SimHud.HudButton) continue;
 					if (c.label != null && !c.label.trim().isEmpty() && (!(c.button instanceof StyledButton) || ((StyledButton) c.button).alpha() > 0.99f)){
 						for (String t : SimUi.texts(scene)) checkText(t, "story screen");
 						log.turn("story screen: press \"" + c.label + "\"");
@@ -352,6 +356,16 @@ public final class SimRuntime {
 						break;
 					}
 				}
+			}
+			//the speed button stays on the loading screen (see SimHud.speedOnly)
+			if (runActive && !headlessApp()){
+				if (loadHudScene != scene){
+					loadHudScene = scene;
+					loadHud = new SimHud(this);
+					scene.addToFront(loadHud);
+					loadHud.layoutFor(scene);
+					loadHud.speedOnly();
+				} else if (loadHud != null) scene.bringToFront(loadHud);
 			}
 			if (interlevelSince == 0) interlevelSince = System.currentTimeMillis();
 			else if (System.currentTimeMillis() - interlevelSince > 90_000 && runActive){
@@ -777,6 +791,7 @@ public final class SimRuntime {
 			ApdRecorder.reset();
 			FileUtils.getFileHandle("apd").deleteDirectory();
 			FileUtils.getFileHandle("simruns.txt").delete();
+			FileUtils.getFileHandle("simlast.txt").delete();
 			reports.deleteAll();
 			SeedPicker.forget();
 			newBugsTotal = 0;
@@ -1008,7 +1023,7 @@ public final class SimRuntime {
 		if (!runActive) return;
 		if (outcome.startsWith("won")) firstWinHit = true;
 		runActive = false;
-		if (bot != null) bot.closeFloor();
+		if (bot != null){ bot.trackFloorNow(); bot.closeFloor(outcome); }
 		int depth = Dungeon.depth;
 		Hero h = Dungeon.hero;
 		long minutes = (System.currentTimeMillis() - runStartMillis) / 60000;
@@ -1035,6 +1050,11 @@ public final class SimRuntime {
 					+ (startedFrom.isEmpty() ? "" : " | checkpoint " + startedFrom)
 					+ (bot == null || bot.gearAtFirstBoss.isEmpty() ? "" : " | gear at floor 5: " + bot.gearAtFirstBoss)
 					+ " | gear at end: " + SimBot.gearSummary() + runFacts() + "\n", true, "UTF-8");
+			//the last 30 things the bot did in every run, so an exported log can answer "what happened just before it ended"
+			List<String> all = log.turns();
+			StringBuilder last = new StringBuilder("Run " + run + " (" + (heroClass == null ? "?" : heroClass.title()) + ", seed " + DungeonSeed.convertToCode(seed) + "): " + outcome + "\n");
+			for (String t : all.subList(Math.max(0, all.size() - 30), all.size())) last.append("  ").append(t.replaceAll(" #[0-9a-f]+/\\d+ f\\d+/\\d+ r\\d+.*$", "")).append('\n');
+			FileUtils.getFileHandle("simlast.txt").writeString(last.append('\n').toString(), true, "UTF-8");
 			if (benchLeft > 0){
 				benchDeepSum += maxDepth; benchRuns++;
 				if (--benchLeft == 0){
@@ -1199,7 +1219,7 @@ public final class SimRuntime {
 		r.botSeed = botSeed;
 		r.heroClass = heroClass == null ? "" : heroClass.name();
 		SimProfile rp = runProfile != null ? runProfile : profile();
-		r.aggression = rp.aggression.title;
+		r.aggression = playStyleInUse();
 		r.intelligence = rp.intelligence.title;
 		r.difficulty = rp.difficulty;
 		r.challenges = rp.challenges;
@@ -1392,13 +1412,19 @@ public final class SimRuntime {
 		return HeroClass.valueOf(BotSettings.CHRIS_CLASS);
 	}
 
+	//the play style the bot is really using (Play like Chris replaces the saved one); every log and screen shows this one
+	public String playStyleInUse(){
+		return bot != null ? bot.aggression.title : profileOfRun().habits.is("playLikeChris", "On")
+				? SimProfile.Aggression.valueOf(BotSettings.CHRIS_PLAY_STYLE).title : profileOfRun().aggression.title;
+	}
+
 	//what the run summary says about exploring, and every bot setting the run used
 	String runFacts(){
 		if (bot == null) return "";
 		SimProfile p = profileOfRun();
 		return " | exploration " + bot.exploration() + " | seen " + bot.seenSummary()
 				+ " | left floors because: " + String.join(", ", bot.leftBecause)
-				+ " | items seen and left " + bot.itemsLeftBehind + " | gold collected " + com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected
+				+ " | items seen and left " + bot.itemsLeftBehind + (bot.leftNames.isEmpty() ? "" : " [" + String.join("; ", bot.leftNames) + "]") + " | gold collected " + com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected
 				+ " | enemies seen " + bot.enemiesSeen + " | damage dealt " + bot.damageDealt + " | searches on purpose " + bot.searchesOnPurpose
 				+ " | tall grass walked " + bot.grassWalked + ", seen and left standing " + bot.grassLeft
 				+ " | settings: play style=" + bot.aggression.title + ", intelligence=" + p.intelligence.title + ", " + bot.habits.describe();
