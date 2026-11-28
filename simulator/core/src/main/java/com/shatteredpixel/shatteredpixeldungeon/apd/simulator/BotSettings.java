@@ -79,6 +79,67 @@ public final class BotSettings {
 		{"Personality", "favorite", "superstition", "mistakes", "playLikeChris"},
 	};
 
+	//Presets: one tap sets every setting. Each is a name, a line saying what it is, and the settings it changes;
+	//everything it does not name goes back to Auto. "Chaos" has no list: every setting gets a random value.
+	public static final String[][] PRESETS = {
+		{"Everything Auto", "The bot as it was before settings existed.", ""},
+		{"Most efficient", "Wastes nothing: explores, searches little, fights from corridors, buys the one best thing, no mistakes.",
+			"hungryExploring=Leave when starving;wallSearch=Dead ends only;turnBudget=600;eating=At Hungry;resting=To half;retreat=40;"
+			+ "positioning=Corridor;ranged=Dangerous enemies only;itemUse=Balanced;identifying=Normal;upgrades=All into one;"
+			+ "curseRisk=Never equip unknown;shopping=Best item;greed=Sometimes;traps=Avoid all;quests=Easy ones;mistakes=0%"},
+		{"Average", "A middling player: default habits and the odd slip.", "mistakes=5%;quests=Easy ones"},
+		{"Least efficient", "Does everything the slow way: sees and searches it all, hoards, spreads upgrades, fights in the open, slips a lot.",
+			"exploration=Explorer;hungryExploring=Finish floor;wallSearch=Every room;turnBudget=No limit;eating=Early;resting=To full;"
+			+ "retreat=60;positioning=Open;ranged=Never;itemUse=Hoarder;identifying=Cautious;upgrades=Spread out;curseRisk=Equip anything;"
+			+ "shopping=Everything it can afford;greed=Always;traps=Ignore;quests=All;mistakes=20%"},
+		{"Speedrunner", "Stairs first: dives, never searches, never rests, skips quests and gold.",
+			"exploration=Diver;hungryExploring=Leave when hungry;wallSearch=Never;turnBudget=200;resting=Never;retreat=20;"
+			+ "shopping=Healing only;greed=Never;quests=Ignore;itemUse=Spender;ranged=Throws first"},
+		{"Completionist", "Leaves nothing behind: every tile, every wall, every quest, every coin.",
+			"exploration=Explorer;hungryExploring=Leave when starving;wallSearch=Every room;turnBudget=No limit;quests=All;"
+			+ "shopping=Everything it can afford;greed=Always;resting=To full;eating=At Hungry"},
+		{"Careful", "Plays not to die: backs off early, rests to full, trusts nothing unidentified.",
+			"retreat=60;resting=To full;traps=Avoid all;curseRisk=Never equip unknown;identifying=Cautious;positioning=Doorway;"
+			+ "ranged=Throws first;eating=Early;hungryExploring=Leave when hungry;itemUse=Balanced"},
+		{"Daredevil", "Plays to win fast or die: never backs off, never rests, tries everything on.",
+			"retreat=20;resting=Never;traps=Ignore;curseRisk=Equip anything;identifying=Gambler;positioning=Open;itemUse=Spender;"
+			+ "eating=At Starving;mistakes=10%"},
+		{"Hoarder", "Keeps everything for later: saves consumables, picks up all gold, buys bags first.",
+			"itemUse=Hoarder;identifying=Cautious;greed=Always;firstBag=Potion bandolier;shopping=Best item;upgrades=Spread out"},
+		{"Chaos", "Every setting gets a random value. Tap again for a new roll.", "*"},
+	};
+
+	//sets everything from a preset; returns false if there is no preset of that name
+	public boolean applyPreset(String name, java.util.Random rng){
+		for (String[] ps : PRESETS){
+			if (!ps[0].equalsIgnoreCase(name)) continue;
+			for (Def d : ALL) values.put(d.key, AUTO);
+			if (ps[2].equals("*")){
+				//Play like Chris is left alone (it is a profile of its own), and so are settings the bot does not act on yet
+				for (Def d : ALL) if (d.built) values.put(d.key, d.values[rng.nextInt(d.values.length)]);
+			} else {
+				for (String part : ps[2].split(";")){
+					int eq = part.indexOf('=');
+					if (eq > 0) set(part.substring(0, eq), part.substring(eq + 1));
+				}
+			}
+			return true;
+		}
+		return false;
+	}
+
+	//the preset these values are exactly, or "Custom"
+	public String presetName(){
+		String mine = encode();
+		for (String[] ps : PRESETS){
+			if (ps[2].equals("*")) continue;
+			BotSettings b = new BotSettings();
+			b.applyPreset(ps[0], null);
+			if (b.encode().equals(mine)) return ps[0];
+		}
+		return "Custom";
+	}
+
 	private final Map<String, String> values = new LinkedHashMap<>();
 
 	public BotSettings(){
@@ -142,7 +203,7 @@ public final class BotSettings {
 
 	//every setting with its value, for the run summary (so the statistics can be split by any setting)
 	public String describe(){
-		StringBuilder b = new StringBuilder();
+		StringBuilder b = new StringBuilder("preset=" + presetName());
 		for (Def d : ALL){
 			if (b.length() > 0) b.append(", ");
 			b.append(d.key).append('=').append(get(d.key));

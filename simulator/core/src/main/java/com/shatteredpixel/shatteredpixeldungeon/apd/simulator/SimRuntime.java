@@ -79,6 +79,8 @@ public final class SimRuntime {
 	public static String forcedAggression, forcedIntelligence;
 	//desktop testing: habit settings as "key=value,key=value" (see BotSettings)
 	public static String forcedSettings;
+	//desktop testing: a preset by name, with _ for spaces (see BotSettings.PRESETS)
+	public static String forcedPreset;
 	public static int forcedCheckpoint;
 	//desktop: boss test (see SimProfile.bossTest), and only checkpoints whose name contains this text
 	public static boolean forcedBossTest;
@@ -245,7 +247,8 @@ public final class SimRuntime {
 			playing = true;
 			if (forcedSpeed >= 0) speed = forcedSpeed;
 			if (forcedAggression != null) profile().aggression = SimProfile.Aggression.valueOf(forcedAggression);
-			if (forcedSettings != null) profile().habits = BotSettings.decode(forcedSettings);
+			if (forcedPreset != null) profile().habits.applyPreset(forcedPreset.replace('_', ' '), new java.util.Random(forcedSeedBase));
+			if (forcedSettings != null && forcedPreset == null) profile().habits = BotSettings.decode(forcedSettings);
 			if (forcedIntelligence != null) profile().intelligence = SimProfile.Intelligence.valueOf(forcedIntelligence);
 			if (forcedCheckpoint > 0) profile().checkpointFloor = forcedCheckpoint;
 			if (forcedBossTest) profile().bossTest = true;

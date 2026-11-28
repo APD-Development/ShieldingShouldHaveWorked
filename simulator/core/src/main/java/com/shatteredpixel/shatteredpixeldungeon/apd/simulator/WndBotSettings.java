@@ -41,6 +41,16 @@ class WndBotSettings extends Window {
 
 		ScrollPane pane = new ScrollPane(new Component()){
 			@Override public void onClick(float x, float y){
+				for (Object[] r : presetRows){
+					float rowTop = (Float) r[1];
+					if (y >= rowTop && y < rowTop + PRESET_ROW){
+						profile.habits.applyPreset((String) r[0], new java.util.Random());
+						profile.save();
+						for (Object[] row : rows) show(row);
+						showPresets();
+						return;
+					}
+				}
 				for (Object[] r : rows){
 					float rowTop = (Float) r[1];
 					if (y >= rowTop && y < rowTop + ROW){
@@ -48,6 +58,7 @@ class WndBotSettings extends Window {
 						profile.habits.cycle(d.key);
 						profile.save();
 						show(r);
+						showPresets();
 						return;
 					}
 				}
@@ -57,6 +68,29 @@ class WndBotSettings extends Window {
 		Component c = pane.content();
 		float y = 0;
 		int stripe = 0;
+		//presets first: one tap sets everything below
+		RenderedTextBlock ph = PixelScene.renderTextBlock("PRESETS: ONE TAP SETS EVERYTHING BELOW", 6);
+		ph.hardlight(HEAD);
+		ph.setPos(1, y + 2);
+		c.add(ph);
+		y = ph.bottom() + 2;
+		for (String[] ps : BotSettings.PRESETS){
+			ColorBlock bg = new ColorBlock(width, PRESET_ROW - 1, 0xFF3A2A2A);
+			bg.x = 0;
+			bg.y = y;
+			c.add(bg);
+			RenderedTextBlock name = PixelScene.renderTextBlock(ps[0], 7);
+			name.setPos(3, y + 2);
+			c.add(name);
+			RenderedTextBlock what = PixelScene.renderTextBlock(ps[1], 5);
+			what.maxWidth(width - 6);
+			what.hardlight(AUTO);
+			what.setPos(3, name.bottom() + 1);
+			c.add(what);
+			presetRows.add(new Object[]{ps[0], y, name});
+			y += PRESET_ROW;
+		}
+		showPresets();
 		for (String[] group : BotSettings.GROUPS){
 			RenderedTextBlock head = PixelScene.renderTextBlock(group[0].toUpperCase(java.util.Locale.ROOT), 6);
 			head.hardlight(HEAD);
@@ -86,6 +120,18 @@ class WndBotSettings extends Window {
 		//the window is placed first: the list inside it takes its place on screen from the window
 		resize(width, height);
 		pane.setRect(0, top, width, height - top);
+	}
+
+	private static final int PRESET_ROW = 24;
+	private final List<Object[]> presetRows = new ArrayList<>();   //{preset name, top, name text}
+
+	//the preset in use is shown in yellow
+	private void showPresets(){
+		String now = profile.habits.presetName();
+		for (Object[] r : presetRows){
+			RenderedTextBlock name = (RenderedTextBlock) r[2];
+			if (r[0].equals(now)) name.hardlight(CHANGED); else name.resetColor();
+		}
 	}
 
 	private void show(Object[] row){

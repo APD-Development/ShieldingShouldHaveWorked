@@ -87,6 +87,7 @@ public class DesktopSimLauncher {
 			SimRuntime.forcedAggression = System.getProperty("apd.sim.aggression");
 			SimRuntime.forcedIntelligence = System.getProperty("apd.sim.intelligence");
 			SimRuntime.forcedSettings = System.getProperty("apd.sim.set");
+			SimRuntime.forcedPreset = System.getProperty("apd.sim.preset");
 			SimRuntime.forcedCheckpoint = Integer.getInteger("apd.sim.checkpoint", 0);
 			SimRuntime.forcedBossTest = Boolean.getBoolean("apd.sim.bosstest");
 			SimRuntime.forcedNoJudge = Boolean.getBoolean("apd.sim.nojudge");

@@ -79,7 +79,7 @@ public class SimHomeScene extends PixelScene {
 			p.aggression = SimProfile.Aggression.values()[(p.aggression.ordinal() + 1) % 4]; save(p); } });
 		buttons.add(new RedButton("Intelligence: " + p.intelligence.title + " (target " + p.intelligence.targetWinPercent + "% wins)", 7){ @Override protected void onClick(){
 			p.intelligence = SimProfile.Intelligence.values()[(p.intelligence.ordinal() + 1) % SimProfile.Intelligence.values().length]; save(p); } });
-		buttons.add(new RedButton("Bot settings (" + (p.habits.encode().isEmpty() ? "all Auto" : p.habits.encode().split(";").length + " changed") + ")", 7){ @Override protected void onClick(){
+		buttons.add(new RedButton("Bot settings: " + p.habits.presetName() + (p.habits.encode().isEmpty() ? "" : " (" + p.habits.encode().split(";").length + " changed)"), 7){ @Override protected void onClick(){
 			com.watabou.noosa.Game.scene().add(new WndBotSettings(p){ @Override public void hide(){ super.hide(); refresh(); } }); } });
 		buttons.add(new RedButton("Difficulty: " + p.difficulty, 7){ @Override protected void onClick(){
 			p.difficulty = p.difficulty >= Difficulty.MAX ? Difficulty.MIN : p.difficulty + 1; save(p); } });
