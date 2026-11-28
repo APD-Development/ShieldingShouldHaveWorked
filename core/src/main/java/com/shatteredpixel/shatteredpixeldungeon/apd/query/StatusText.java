@@ -195,7 +195,7 @@ public final class StatusText {
 		}
 		if (!inferred && !lower && !unknown) return null;
 		StringBuilder b = new StringBuilder();
-		if (inferred) b.append("~ worked out, not recorded exactly");
+		if (inferred) b.append("~ worked out, not recorded exactly, or derived from an old log");
 		if (lower) b.append(b.length() > 0 ? "   " : "").append(">= at least");
 		if (unknown) b.append(b.length() > 0 ? "   " : "").append("? never recorded");
 		return b.toString();

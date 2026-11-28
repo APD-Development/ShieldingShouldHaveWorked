@@ -166,7 +166,7 @@ public final class QueryEngine {
 					known++;
 					int p = r.prov(c.index);
 					if (p == Fact.PROV_INCOMPLETE) lower++;
-					else if (p == Fact.PROV_INFERRED) inferred++;
+					else if (p == Fact.PROV_INFERRED || p == Fact.PROV_DERIVED) inferred++;
 				}
 			}
 			coverage.add(new QueryResult.ColumnCoverage(c, total, known, lower, inferred, hidden));
@@ -494,7 +494,7 @@ public final class QueryEngine {
 				sumOver += r.num(over.index);
 			}
 			if (lb) flags |= AggValue.LOWER;
-			if (prov == Fact.PROV_INFERRED) flags |= AggValue.INFERRED;
+			if (prov == Fact.PROV_INFERRED || prov == Fact.PROV_DERIVED) flags |= AggValue.INFERRED;
 			if (prov == Fact.PROV_LEGACY) flags |= AggValue.LEGACY;
 			contributing++;
 			if (a.fn == Aggregate.Fn.COUNT_KNOWN) continue;

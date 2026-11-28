@@ -39,12 +39,19 @@ android {
                           'it', 'tr', 'vi', 'uk', 'id', 'cs', 'nl', 'sv', 'hu', 'fi', 'el', 'be', 'eo' ]
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         manifestPlaceholders = [appName:appName]
         applicationId appPackageName
 
         versionCode appVersionCode
         versionName appVersionName
+
+        //APD telemetry 1.17: the source commit of this build, recorded with every run (GITHUB_SHA in CI, "unknown" elsewhere)
+        buildConfigField "String", "APD_COMMIT", "\"" + (System.getenv('GITHUB_SHA') ?: 'unknown') + "\""
 
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK

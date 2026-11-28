@@ -62,6 +62,7 @@ public class Healing extends Buff {
 				((Hero) target).resting = false;
 			}
 			ApdCombat.onHeal( target, apdHpBefore, ApdCombat.HEAL_POTION_HEALING, -1 );
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onHealingTick( target, target.HP - apdHpBefore );
 		}
 
 		target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.display(target, apdHpBefore, healingThisTick())), FloatingText.HEALING);

@@ -100,7 +100,7 @@ public class CellFormatterTest {
 		java.util.List<QueryResult.ColumnCoverage> exact = java.util.Collections.singletonList(new QueryResult.ColumnCoverage(col, 3, 3, 0, 0, 0));
 		java.util.List<QueryResult.ColumnCoverage> mixed = java.util.Collections.singletonList(new QueryResult.ColumnCoverage(col, 5, 3, 0, 2, 0));
 		org.junit.Assert.assertNull(StatusText.markKey(withCoverage(exact)));
-		org.junit.Assert.assertEquals("~ worked out, not recorded exactly   ? never recorded", StatusText.markKey(withCoverage(mixed)));
+		org.junit.Assert.assertEquals("~ worked out, not recorded exactly, or derived from an old log   ? never recorded", StatusText.markKey(withCoverage(mixed)));
 	}
 	private static QueryResult withCoverage(java.util.List<QueryResult.ColumnCoverage> c){
 		return new QueryResult(null, null, null, null, null, null, null, c, null, null);

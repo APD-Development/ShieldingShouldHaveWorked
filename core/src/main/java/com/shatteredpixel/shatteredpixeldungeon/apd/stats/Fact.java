@@ -33,6 +33,7 @@ public final class Fact {
 	public static final int PROV_LEGACY = 2;      //copied from a record in APD's own rankings file
 	public static final int PROV_INFERRED = 3;    //derived from events the recorder itself flagged as inferred
 	public static final int PROV_INCOMPLETE = 4;  //recorded, but the log has gaps: the real number may be higher
+	public static final int PROV_DERIVED = 5;     //rebuilt from a log written before telemetry 1.17 recorded it directly: "derived from old log"
 
 	public final int kind;
 	public final long num;

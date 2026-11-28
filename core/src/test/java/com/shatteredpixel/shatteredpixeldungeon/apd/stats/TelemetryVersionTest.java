@@ -12,8 +12,8 @@ public class TelemetryVersionTest {
 
 	@Test
 	public void currentVersionIsTelemetry1Point16(){
-		assertEquals(new TelemetryVersion(1, 16), TelemetryVersion.CURRENT);
-		assertEquals("1.16", TelemetryVersion.CURRENT.toString());
+		assertEquals(new TelemetryVersion(1, 17), TelemetryVersion.CURRENT);
+		assertEquals("1.17", TelemetryVersion.CURRENT.toString());
 	}
 
 	@Test

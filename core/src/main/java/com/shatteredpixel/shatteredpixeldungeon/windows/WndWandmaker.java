@@ -119,6 +119,7 @@ public class WndWandmaker extends Window {
 		}
 
 		hide();
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onChoice("Wandmaker reward", reward.name(), java.util.Arrays.asList((Wandmaker.Quest.wand1 == null ? "" : Wandmaker.Quest.wand1.name()), (Wandmaker.Quest.wand2 == null ? "" : Wandmaker.Quest.wand2.name())));
 
 		questItem.detach( Dungeon.hero.belongings.backpack );
 

@@ -45,6 +45,21 @@ public class RollbackTest {
 		for (int i = 0; i < times; i++) ApdRecorder.onLevelSwitched();
 	}
 
+	//telemetry 1.17 observations (floor summaries, rooms, settings, build) written in a range of the log, which the counts below leave out
+	private static long count117( ReadResult r, long afterIndex, long beforeIndex ){
+		long n = 0;
+		TelemetryVersion v117 = new TelemetryVersion(1, 17);
+		for (ApdEvent e : r.events){
+			if (e.index <= afterIndex || e.index >= beforeIndex) continue;
+			if (!com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.isFactEvent(e.type)) continue;
+			for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation o : com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.decode(e, r)){
+				com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKind k = com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKinds.get(o.key);
+				if (k != null && k.since.compareTo(v117) >= 0){ n++; break; }
+			}
+		}
+		return n;
+	}
+
 	private static long countGameEvents( List<ApdEvent> events ){
 		long n = 0;
 		for (ApdEvent e : events) if (!LifecycleEvents.isRecordingMetaEvent(e.type)) n++;
@@ -72,12 +87,13 @@ public class RollbackTest {
 		ApdEvent matchedSave = r.events.get((int) rb.matchedSaveIndex);
 		assertEquals(EventTypes.SAVE, matchedSave.type);
 		assertEquals(2, LifecycleEvents.decodeSave(matchedSave).depth);
-		//2 unsaved level switches = FACT (time played), EXIT, CP, ENTER, CP each = 10 events
-		assertEquals(10, rb.abandonedEvents);
+		//2 unsaved level switches = FACT (time played), EXIT, CP, ENTER, CP each = 10 events, plus the 1.17 observations they wrote
+		long new117 = count117(r, matchedSave.index, rollbacks.get(0).index);
+		assertEquals(10 + new117, rb.abandonedEvents);
 		assertEquals(80, rb.lastAbandonedClock);
 
 		RunTimeline timeline = RunTimeline.of(r.events);
-		assertEquals(10, timeline.abandonedCount());
+		assertEquals(10 + new117, timeline.abandonedCount());
 		for (ApdEvent e : timeline.abandoned()){
 			assertTrue(e.index > matchedSave.index && e.index < rollbacks.get(0).index);
 		}
@@ -132,12 +148,13 @@ public class RollbackTest {
 		LifecycleEvents.Rollback r1 = LifecycleEvents.decodeRollback(rollbacks.get(0));
 		LifecycleEvents.Rollback r2 = LifecycleEvents.decodeRollback(rollbacks.get(1));
 		assertEquals(r1.matchedSaveIndex, r2.matchedSaveIndex);
-		assertEquals(5, r1.abandonedEvents);          //1 unsaved switch: FACT (time played), EXIT, CP, ENTER, CP
-		assertEquals(9, r2.abandonedEvents);          //the resumed session: FACT (time played, written when it resumed), then ENTER, CP, EXIT, CP, ENTER, CP and one FACT per switch
+		long a117 = count117(r, r1.matchedSaveIndex, rollbacks.get(0).index), b117 = count117(r, rollbacks.get(0).index, rollbacks.get(1).index);
+		assertEquals(5 + a117, r1.abandonedEvents);          //1 unsaved switch: FACT (time played), EXIT, CP, ENTER, CP
+		assertEquals(9 + b117, r2.abandonedEvents);          //the resumed session: FACT (time played, written when it resumed), then ENTER, CP, EXIT, CP, ENTER, CP and one FACT per switch
 		//(the resumed session has no open level: ENTER, CP then EXIT, CP, ENTER, CP, and one time-played FACT per switch)
 
 		RunTimeline t = RunTimeline.of(r.events);
-		assertEquals(5 + 9, t.abandonedCount());
+		assertEquals(5 + 9 + a117 + b117, t.abandonedCount());
 		assertEquals(2, t.rollbackCount());
 		//no abandoned event is a recording-meta event
 		for (ApdEvent e : t.abandoned()) assertFalse(LifecycleEvents.isRecordingMetaEvent(e.type));
@@ -145,7 +162,7 @@ public class RollbackTest {
 		long gameEvents = countGameEvents(t.canonical());
 		long upToSave = countGameEvents(r.events.subList(0, (int) r1.matchedSaveIndex + 1));
 		//plus the one "time played" FACT the surviving session wrote when it resumed (it starts the played-time total over): not unsaved play
-		assertEquals(upToSave + 1, gameEvents);
+		assertEquals(upToSave + 1 + count117(r, rollbacks.get(1).index, Long.MAX_VALUE), gameEvents);
 	}
 
 	@Test

@@ -823,6 +823,7 @@ public abstract class Mob extends Char {
 		}
 		
 		if (surprisedBy(enemy)) {
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onSurprise(this, enemy, damage);
 			Statistics.sneakAttacks++;
 			Badges.validateRogueUnlock();
 			//TODO this is somewhat messy, it would be nicer to not have to manually handle delays here

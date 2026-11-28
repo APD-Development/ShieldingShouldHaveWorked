@@ -86,6 +86,7 @@ public final class WndWallSearchResume {
         WallSearchSession saved = hero.wallSearch;
         switch (action) {
             case SEARCH:
+                com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteSearchMode("wall");
                 hero.search(true);
                 break;
             case WALL_SEARCH:

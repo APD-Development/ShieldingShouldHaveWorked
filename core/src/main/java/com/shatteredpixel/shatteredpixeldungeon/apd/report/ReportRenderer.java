@@ -53,7 +53,7 @@ public final class ReportRenderer {
 		String[][] all = {
 				{ "", "recorded exactly" },
 				{ ">=", "at least this much: the log has gaps or an older recording could not count all of it" },
-				{ "~", "inferred or canonical: worked out, not recorded exactly" },
+				{ "~", "inferred or canonical, or derived from old log: worked out, not recorded exactly" },
 				{ "legacy", "taken from an imported ranking record" },
 				{ "?", "unknown: never recorded (not zero)" },
 				{ "hidden", "hidden information of a run that is still going" } };

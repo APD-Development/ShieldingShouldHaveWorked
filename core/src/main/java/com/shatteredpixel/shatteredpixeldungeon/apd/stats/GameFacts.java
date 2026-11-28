@@ -244,4 +244,290 @@ public final class GameFacts {
 	public static final FactKind TIME_ACTIVE = FactKinds.register(FactKind.builder("time.active", "Time played").plural("Time played").area("Time")
 			.description("How long the run has been played so far, checked at every floor change and save.")
 			.value("millis", "Milliseconds played", "", FactKind.PLAIN).build());
+
+	//---- telemetry 1.17 (Chris, Nov 28: APD-telemetry-spec, "my run logs record everything I do"). Every kind below carries the hero's
+	//cell; the turn, floor and branch come from the run timeline like every other fact. -1 always means "not known", never zero.
+
+	public static final FactKind TILE_SEEN = FactKinds.register(FactKind.builder("explore.tileSeen", "Tile seen").plural("Tiles seen").area("Exploration")
+			.description("Every tile the first time the player saw it, or the first time an effect revealed it, with how.").series()
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN).tag("how", "How", "sight, or the effect that revealed it")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind TILE_WALKED = FactKinds.register(FactKind.builder("explore.tileWalked", "Tile walked").plural("Tiles walked").area("Exploration")
+			.description("Every tile the hero stepped on for the first time.").series()
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ROOM_VISIT = FactKinds.register(FactKind.builder("explore.room", "Room entered or left").plural("Rooms entered or left").area("Exploration")
+			.description("Every time the hero walked into or out of a room, with the kind of room and whether it was the first visit.").subject("Room")
+			.value("room", "Room number", "The room's number on its floor.", FactKind.PLAIN).value("first", "First visit", "1 the first time the hero entered this room.", FactKind.PLAIN).tag("action", "Action", "entered or left")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ROOM_STATE = FactKinds.register(FactKind.builder("explore.roomState", "Room on leaving the floor").plural("Rooms on leaving the floor").area("Exploration")
+			.description("Every room of a floor when the hero left it: entered, only seen from outside, or never seen. Hidden rooms are included, so this is shown once the run is over.").subject("Room").internal()
+			.value("room", "Room number", "", FactKind.PLAIN).value("tilesSeen", "Tiles seen %", "Percent of the room's floor the player had seen.", FactKind.PLAIN).tag("state", "State", "entered, seen from outside, never seen")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind FLOOR_EXPLORED = FactKinds.register(FactKind.builder("explore.floor", "Floor on leaving").plural("Floors on leaving").area("Exploration")
+			.description("A summary of each floor when the hero left it or the run ended on it. It counts hidden rooms, so it is shown once the run is over.").internal()
+			.value("seenPct", "Seen %", "Reachable tiles seen.", FactKind.HUNDREDTHS).value("walkedPct", "Walked %", "Reachable tiles walked on (only tiles walked while this was recorded).", FactKind.HUNDREDTHS).value("roomsEntered", "Rooms entered", "-1 on a floor that has no rooms (boss floors and the like): not known, not zero.", FactKind.PLAIN).value("roomsTotal", "Rooms on the floor", "-1 on a floor that has no rooms.", FactKind.PLAIN).value("roomsUnexplored", "Rooms never entered", "-1 on a floor that has no rooms.", FactKind.PLAIN).value("itemsLeft", "Items seen and left", "", FactKind.PLAIN).value("turns", "Turns on the floor", "All visits so far, across saves and reloads.", FactKind.PLAIN).value("starvingTurns", "Turns starving", "", FactKind.PLAIN).value("starvingDamage", "Starvation damage", "", FactKind.PLAIN).value("trapsSeen", "Traps seen", "", FactKind.PLAIN).value("trapsTriggered", "Traps triggered", "", FactKind.PLAIN).tag("how", "How the visit ended", "left or run ended")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind SECRET_FOUND = FactKinds.register(FactKind.builder("explore.secretFound", "Secret found").plural("Secrets found").area("Exploration")
+			.description("Every hidden door or trap the player found, and whether by searching on purpose or by noticing it.").subject("Secret")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN).tag("how", "How", "search, passive or another effect")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind SECRET_MISSED = FactKinds.register(FactKind.builder("explore.secretMissed", "Secret never found").plural("Secrets never found").area("Exploration")
+			.description("Every hidden door and trap still hidden when the hero left the floor. Shown once the run is over.").subject("Secret").internal()
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind FEATURE_SEEN = FactKinds.register(FactKind.builder("explore.featureSeen", "Feature seen").plural("Features seen").area("Exploration")
+			.description("The first time the player saw stairs, a locked door, a well, an altar, a pedestal or another dungeon feature.").subject("Feature")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind FEATURE_USE = FactKinds.register(FactKind.builder("explore.featureUse", "Feature used").plural("Features used").area("Exploration")
+			.description("Every time the hero used a dungeon feature: stairs, wells, altars, pedestals, the alchemy pot and so on.").subject("Feature")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN).tag("how", "How", "for stairs: up or down")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind DOOR_OPEN = FactKinds.register(FactKind.builder("explore.door", "Door opened").plural("Doors opened").area("Exploration")
+			.description("Every door the hero opened by walking through it.")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind SEARCH_DETAIL = FactKinds.register(FactKind.builder("explore.searchDetail", "Search detail").plural("Search details").area("Movement")
+			.description("Every search: where, how many turns, how many tiles it covered and what it found.")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN).value("turns", "Turns taken", "", FactKind.PLAIN).value("covered", "Tiles covered", "", FactKind.PLAIN).value("found", "Secrets found", "", FactKind.PLAIN).tag("mode", "Kind of search", "wall (on purpose) or passive (while moving or resting)").tag("what", "What it found", "secret door, trap, both or nothing")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind EXAMINE = FactKinds.register(FactKind.builder("explore.examine", "Cell examined").plural("Cells examined").area("Movement")
+			.description("Every time the player tapped a cell to look at it (a normal search).").subject("What was there")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind CHOICE = FactKinds.register(FactKind.builder("choice.made", "Choice made").plural("Choices made").area("Character")
+			.description("Every choice in a window that changes the run: subclass, armor ability, quest rewards, with the options that were offered.").subject("Window")
+			.tag("chosen", "Chosen", "").tag("options", "Options offered", "separated by ;")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ENEMY_SEEN = FactKinds.register(FactKind.builder("enemy.seen", "Creature seen").plural("Creatures seen").area("Enemies")
+			.description("Every creature the player saw, the first time they saw it.").subject("Creature")
+			.value("distance", "Distance", "Cells between the hero and it.", FactKind.PLAIN).tag("kind", "Kind", "enemy, boss, ally, neutral or NPC")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ZAP = FactKinds.register(FactKind.builder("wand.zap", "Wand zap").plural("Wand zaps").area("Abilities")
+			.description("Every wand zap, counted as an attack: what it was aimed at, and the charges the player could see were left.").subject("Wand").actor()
+			.value("cell", "Target cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN).value("charges", "Charges left", "-1 when the player did not know.", FactKind.PLAIN).tag("result", "Result", "creature hit, nothing, or cursed")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind WEAPON_ABILITY = FactKinds.register(FactKind.builder("weapon.ability", "Weapon ability used").plural("Weapon abilities used").area("Abilities")
+			.description("Every weapon ability the hero used, counted as an attack, with the weapon and the target.").subject("Weapon").actor()
+			.value("cell", "Target cell", "-1 when it had no target.", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN).value("charges", "Charges used", "In hundredths.", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ABILITY_TARGET = FactKinds.register(FactKind.builder("ability.target", "Armor ability target").plural("Armor ability targets").area("Abilities")
+			.description("Where every armor ability was aimed, and at whom.").subject("Ability").actor()
+			.value("cell", "Target cell", "-1 when it had no target.", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind RETREAT = FactKinds.register(FactKind.builder("combat.retreat", "Retreat step").plural("Retreat steps").area("Enemies")
+			.description("Every step the hero took away from the nearest enemy it could see, with the hero's health at the start of the step.").actor()
+			.value("hpPct", "Health %", "", FactKind.PLAIN).value("before", "Distance before", "", FactKind.PLAIN).value("after", "Distance after", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind FIGHT = FactKinds.register(FactKind.builder("combat.fight", "Fight").plural("Fights").area("Enemies")
+			.description("The start and end of every fight (a stretch of turns with an enemy in view), with every enemy involved and how it ended.")
+			.value("hpPct", "Health %", "", FactKind.PLAIN).value("enemies", "Enemies involved", "", FactKind.PLAIN).value("turns", "Turns", "For the end: how long the fight lasted.", FactKind.PLAIN).tag("phase", "Start or end", "").tag("who", "Enemies", "separated by ;").tag("how", "How it ended", "killed, lost sight, left the floor, hero died; empty at the start")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind SURPRISE = FactKinds.register(FactKind.builder("combat.surprise", "Surprise attack").plural("Surprise attacks").area("Enemies")
+			.description("Every surprise attack the hero made, and how the surprise was set up.").subject("Target")
+			.value("damage", "Damage", "-1 when not known yet.", FactKind.PLAIN).tag("setup", "Set up by", "asleep, not noticed, invisible, through a door, other")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind KITE = FactKinds.register(FactKind.builder("combat.kite", "Attack after stepping away").plural("Attacks after stepping away").area("Enemies")
+			.description("Every attack the hero made within two turns of stepping away from an enemy.").actor()
+			.value("turns", "Turns since the step", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind BEHAVIOUR = FactKinds.register(FactKind.builder("enemy.behaviour", "Enemy behaviour changed").plural("Enemy behaviour changes").area("Enemies")
+			.description("Every time a creature was charmed, terrified, put to sleep, corrupted or made to fight others.").subject("Effect").actor()
+			.value("turns", "Turns", "-1 when not known.", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ALLY_ACTION = FactKinds.register(FactKind.builder("ally.action", "Ally action").plural("Ally actions").area("Abilities")
+			.description("What the hero's allies did: damage dealt, kills, being hurt and dying.").subject("Ally").actor()
+			.value("amount", "Amount", "Damage, or 0.", FactKind.PLAIN).tag("action", "Action", "dealt damage, killed, was hurt, died")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ALLY_GEAR = FactKinds.register(FactKind.builder("ally.gear", "Ally gear").plural("Ally gear changes").area("Abilities")
+			.description("Every weapon or armor given to the ghost of the Dried Rose.").subject("Item")
+			.tag("slot", "Slot", "weapon or armor")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ITEM_LEFT_BEHIND = FactKinds.register(FactKind.builder("floor.itemLeft", "Item left behind").plural("Items left behind").area("Items")
+			.description("Every item the player had seen on a floor but left there when they left the floor, with how far it lay from the hero's path.").subject("Item")
+			.value("quantity", "Quantity", "", FactKind.PLAIN).value("cell", "Cell", "", FactKind.PLAIN).value("fromPath", "Distance from path", "Cells from the nearest tile the hero walked on.", FactKind.PLAIN).tag("lying", "Where it lay", "on the floor, for sale, in a chest and so on")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ITEM_CHANGE = FactKinds.register(FactKind.builder("item.change", "Item changed").plural("Items changed").area("Items")
+			.description("Every change made to an item: transmuted, enchanted, reforged, augmented, inscribed, imbued and so on, with before and after.").subject("Before")
+			.tag("after", "After", "").tag("how", "How", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind IDENTIFY = FactKinds.register(FactKind.builder("item.identify", "Item identified").plural("Items identified").area("Items")
+			.description("Every item identified, and how.").subject("Item")
+			.tag("how", "How", "scroll, stone, use, wearing it, shop, or another way")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind USE_KNOWN = FactKinds.register(FactKind.builder("item.useKnown", "Item used (known or not)").plural("Items used (known or not)").area("Items")
+			.description("Every item used or thrown, and whether the player knew what it was at that moment.").subject("Item")
+			.value("known", "Known", "1 known, 0 not known.", FactKind.PLAIN).tag("action", "Action", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind UPGRADE = FactKinds.register(FactKind.builder("item.upgrade", "Upgrade").plural("Upgrades").area("Items")
+			.description("Every upgrade, with the item and its level before and after as the player could see it.").subject("Item")
+			.value("before", "Level before", "-1 when the player did not know.", FactKind.PLAIN).value("after", "Level after", "-1 when the player did not know.", FactKind.PLAIN).tag("how", "How", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind CURSE = FactKinds.register(FactKind.builder("item.curse", "Curse event").plural("Curse events").area("Items")
+			.description("Cursed items put on, curses discovered and curses removed, with how.").subject("Item")
+			.tag("event", "Event", "equipped cursed, discovered, removed").tag("how", "How", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind BAG_FULL = FactKinds.register(FactKind.builder("item.bagFull", "Bag full").plural("Bag full").area("Items")
+			.description("Every time an item could not be picked up because the bag was full.").subject("Item")
+			.value("cell", "Cell", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind BAG_GAINED = FactKinds.register(FactKind.builder("item.bag", "Bag gained").plural("Bags gained").area("Items")
+			.description("Every bag the hero got, in order, and how.").subject("Bag")
+			.value("order", "Order", "1 for the first bag of the run.", FactKind.PLAIN).tag("how", "How", "bought, picked up or other")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind THROW = FactKinds.register(FactKind.builder("item.throw", "Item thrown").plural("Items thrown").area("Items")
+			.description("Every item thrown, with the target cell and creature.").subject("Item").actor()
+			.value("cell", "Target cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind HEAL_EFFECT = FactKinds.register(FactKind.builder("heal.effect", "Healing effect").plural("Healing effects").area("Character")
+			.description("Every healing over time (the Healing effect and the like) from start to end, with the total it healed.").subject("Source")
+			.value("total", "Total healed", "", FactKind.PLAIN).value("hpPctBefore", "Health % before", "", FactKind.PLAIN).value("hpPctAfter", "Health % after", "-1 at the start.", FactKind.PLAIN).tag("phase", "Start or end", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ESCAPE = FactKinds.register(FactKind.builder("survival.escape", "Escape").plural("Escapes").area("Character")
+			.description("Every escape item or effect used (teleport, invisibility, blink, levitation, stairs with enemies in view), with the hero's health.").subject("Escape")
+			.value("hpPct", "Health %", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind REST_SPAN = FactKinds.register(FactKind.builder("survival.rest", "Rest").plural("Rests").area("Movement")
+			.description("Every stretch of resting or waiting: how long, health before and after, whether it also searched, and how it ended.")
+			.value("turns", "Turns", "", FactKind.PLAIN).value("hpBefore", "Health before", "", FactKind.PLAIN).value("hpAfter", "Health after", "", FactKind.PLAIN).value("searched", "Also searching", "1 when resting searched as well.", FactKind.PLAIN).tag("ended", "How it ended", "stopped, interrupted")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind REVIVE = FactKinds.register(FactKind.builder("survival.revive", "Revival").plural("Revivals").area("Character")
+			.description("Every time the hero came back from death: how, health after and what had killed them.").subject("How")
+			.value("hpAfter", "Health after", "", FactKind.PLAIN).tag("killer", "Killed by", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind BOSS_FIGHT = FactKinds.register(FactKind.builder("boss.fight", "Boss fight").plural("Boss fights").area("Enemies")
+			.description("Every boss fight from start to end, with health, items used, turns and the result.").subject("Boss")
+			.value("hpPct", "Health %", "", FactKind.PLAIN).value("itemsUsed", "Items used", "For the end: item actions during the fight.", FactKind.PLAIN).value("turns", "Turns", "", FactKind.PLAIN).tag("phase", "Start or end", "").tag("result", "Result", "won, hero died, left; empty at the start")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind PLANT = FactKinds.register(FactKind.builder("dungeon.plant", "Plant triggered").plural("Plants triggered").area("Exploration")
+			.description("Every plant that went off, who set it off and where.").subject("Plant").actor()
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind MIMIC = FactKinds.register(FactKind.builder("enemy.mimic", "Mimic revealed").plural("Mimics revealed").area("Enemies")
+			.description("Every mimic that revealed itself, and how.").subject("Mimic")
+			.tag("how", "How", "opened, attacked, hurt, or other")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind TRAP_SEEN = FactKinds.register(FactKind.builder("trap.seen", "Trap seen").plural("Traps seen").area("Movement")
+			.description("Every trap the player saw, the first time they saw it.").subject("Trap")
+			.value("cell", "Cell", "", FactKind.PLAIN).value("width", "Floor width", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind ENERGY = FactKinds.register(FactKind.builder("alchemy.energy", "Alchemy energy change").plural("Alchemy energy changes").area("Items")
+			.description("Every change in alchemy energy, gained or spent.")
+			.value("delta", "Change", "", FactKind.PLAIN).value("total", "Energy after", "", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind SETTINGS = FactKinds.register(FactKind.builder("settings.active", "Settings in use").plural("Settings in use").area("Settings")
+			.description("The APD settings in force: at the start of every session and every time one changed.")
+			.tag("settings", "Settings", "name=value pairs, separated by ;").tag("changed", "What changed", "names that differ from the previous record, empty for the first")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind TIME_FOREGROUND = FactKinds.register(FactKind.builder("time.foreground", "Play time").plural("Play time").area("Time")
+			.description("Real time with the game on screen. Active time has the player giving input; a gap of more than 30 seconds without input counts as idle instead.")
+			.value("activeMillis", "Active milliseconds", "", FactKind.PLAIN).value("idleMillis", "Idle milliseconds", "", FactKind.PLAIN).tag("why", "Written because", "floor change, save, pause, end")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind APP_STATE = FactKinds.register(FactKind.builder("app.state", "App event").plural("App events").area("Time")
+			.description("Every pause, move to the background, resume and close of the app, with the time of day.")
+			.value("wallMillis", "Time", "Milliseconds since 1970 by the device clock.", FactKind.PLAIN).tag("state", "Event", "paused, resumed, closed")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind RUN_INFO = FactKinds.register(FactKind.builder("run.info", "Build and device").plural("Build and device").area("Time")
+			.description("The game build, its source commit and the device model, once per session.")
+			.tag("build", "Build", "").tag("versionCode", "Version code", "").tag("commit", "Commit", "").tag("device", "Device", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
+	public static final FactKind RUN_END = FactKinds.register(FactKind.builder("run.endReason", "Why the run ended").plural("Why runs ended").area("Time")
+			.description("Why the run ended: the hero died, the run was won, the player erased it, or the reason is not known.")
+			.tag("reason", "Reason", "died, won, erased by the player, ended (reason not known)")
+			.value("wallMillis", "Wall clock", "The phone's clock when the run ended, in milliseconds since 1970.", FactKind.PLAIN)
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
 }

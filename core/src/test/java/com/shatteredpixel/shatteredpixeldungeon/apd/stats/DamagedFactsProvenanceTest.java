@@ -108,7 +108,7 @@ public class DamagedFactsProvenanceTest {
 	@Test
 	public void changedDerivationsInvalidateDisposableCaches() {
 		assertEquals(19, RowBuilders.BUILDER_VERSION);
-		assertEquals(11, DerivedStore.DERIVATION_VERSION);
+		assertEquals(12, DerivedStore.DERIVATION_VERSION);
 	}
 
 	@Test

@@ -41,6 +41,7 @@ public class ScrollOfMagicMapping extends Scroll {
 
 	@Override
 	public void doRead() {
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteRevealCause("magic mapping");
 
 		detach(curUser.belongings.backpack);
 		int length = Dungeon.level.length();

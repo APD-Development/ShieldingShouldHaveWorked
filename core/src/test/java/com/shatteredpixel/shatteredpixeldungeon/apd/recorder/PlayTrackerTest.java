@@ -47,9 +47,15 @@ public class PlayTrackerTest {
 		//earlier test would add them to every turn here
 		for (ApdEvent e : r.events){
 			if (!FactEvents.isFactEvent(e.type)) continue;
-			for (FactEvents.Observation o : FactEvents.decode(e, r)) if (!o.key.equals("hero.state") && !o.key.equals("floor.actors")) out.add(o);
+			for (FactEvents.Observation o : FactEvents.decode(e, r)) if (!o.key.equals("hero.state") && !o.key.equals("floor.actors") && !since117(o.key)) out.add(o);
 		}
 		return out;
+	}
+
+	//telemetry 1.17 observations (settings, alchemy energy and the like on a hero turn) are checked in Telemetry117RecordingTest
+	private static boolean since117( String key ){
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKind k = com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKinds.get(key);
+		return k != null && k.since != null && k.since.compareTo(new com.shatteredpixel.shatteredpixeldungeon.apd.stats.TelemetryVersion(1, 17)) >= 0;
 	}
 
 	private interface Body {

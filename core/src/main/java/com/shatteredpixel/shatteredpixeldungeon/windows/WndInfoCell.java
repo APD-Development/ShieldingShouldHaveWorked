@@ -202,7 +202,7 @@ public class WndInfoCell extends Window {
         if(wall&&reachable){
             com.shatteredpixel.shatteredpixeldungeon.ui.RedButton search=new com.shatteredpixel.shatteredpixeldungeon.ui.RedButton(Messages.get(WndInfoCell.class,"search_here")){
                 @Override protected void onClick(){
-                    if(Dungeon.hero.wallSearch.select(Dungeon.hero,cell)){hide();Dungeon.hero.search(true);}
+                    if(Dungeon.hero.wallSearch.select(Dungeon.hero,cell)){hide();com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteSearchMode("wall");Dungeon.hero.search(true);}
                 }
             };
             search.setRect(0,info.bottom()+GAP,WIDTH,18);add(search);resize(WIDTH,(int)search.bottom()+2);
