@@ -161,6 +161,9 @@ final class SimBot {
 	//why the bot stopped exploring each floor it left ("explored", "hungry", "turn budget", "diver", ...)
 	final List<String> leftBecause = new ArrayList<>();
 	int itemsLeftBehind, searchesOnPurpose, enemiesSeen, damageDealt;
+	//tall grass: tiles of it the hero walked onto, and tiles of it seen and still standing when each floor was left
+	int grassWalked, grassLeft;
+	private int floorGrassNow;
 	private final Set<Integer> seenEnemyIds = new HashSet<>();
 	private final Map<Integer, Integer> enemyHp = new HashMap<>();
 	private int floorSeenNow = -1, floorLeftNow, floorDepthNow = -1, statTick;
@@ -183,6 +186,11 @@ final class SimBot {
 			if (heap != null && heap.seen && heap.type == com.shatteredpixel.shatteredpixeldungeon.items.Heap.Type.HEAP) left += heap.items.size();
 		}
 		floorLeftNow = left;
+		int grass = 0;
+		for (int c = 0; c < level().length(); c++){
+			if ((level().map[c] == Terrain.HIGH_GRASS || level().map[c] == Terrain.FURROWED_GRASS) && (level().visited[c] || level().mapped[c])) grass++;
+		}
+		floorGrassNow = grass;
 	}
 
 	//the floor just left (or the last floor of the run) goes into the record
@@ -191,6 +199,7 @@ final class SimBot {
 		seenPerFloor.add(new int[]{floorDepthNow, floorSeenNow});
 		leftBecause.add(whyLeaving.isEmpty() ? "other" : whyLeaving);
 		itemsLeftBehind += floorLeftNow;
+		grassLeft += floorGrassNow;
 		floorDepthNow = -1;
 		whyLeaving = "";
 		enemyHp.clear();
@@ -384,6 +393,7 @@ final class SimBot {
 			return null;
 		}
 		lastGoal = goal;
+		if (level().map[step] == Terrain.HIGH_GRASS || level().map[step] == Terrain.FURROWED_GRASS) grassWalked++;
 		//only runs of consecutive moves count towards walking in circles (fighting or resting in place is fine)
 		lastWasMove = true;
 		recent.addLast(hero().pos);

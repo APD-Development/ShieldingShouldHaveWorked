@@ -1377,6 +1377,7 @@ public final class SimRuntime {
 				+ " | left floors because: " + String.join(", ", bot.leftBecause)
 				+ " | items seen and left " + bot.itemsLeftBehind + " | gold collected " + com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected
 				+ " | enemies seen " + bot.enemiesSeen + " | damage dealt " + bot.damageDealt + " | searches on purpose " + bot.searchesOnPurpose
+				+ " | tall grass walked " + bot.grassWalked + ", seen and left standing " + bot.grassLeft
 				+ " | settings: play style=" + p.aggression.title + ", intelligence=" + p.intelligence.title + ", " + p.habits.describe();
 	}
 

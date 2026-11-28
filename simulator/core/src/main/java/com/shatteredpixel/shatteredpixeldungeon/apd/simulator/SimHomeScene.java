@@ -140,6 +140,8 @@ public class SimHomeScene extends PixelScene {
 		}
 		c.setSize(w, y + 4);
 		pane.setRect(0, 0, w, h);
+		//a swipe that starts on a button still scrolls the list (a tap still presses the button)
+		pane.allowDragFromButtons();
 		fadeIn();
 	}
 

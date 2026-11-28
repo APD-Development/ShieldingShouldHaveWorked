@@ -35,6 +35,8 @@ class WndSimText extends Window {
 		//the window is placed first: the text inside it takes its place on screen from the window
 		resize(width, height);
 		pane.setRect(0, top, width, height - top - buttonsH - 2);
+		//a swipe that starts on a button still scrolls the list (a tap still presses the button)
+		pane.allowDragFromButtons();
 		int i = 0;
 		if (actions != null){
 			for (final Map.Entry<String, Runnable> e : actions.entrySet()){

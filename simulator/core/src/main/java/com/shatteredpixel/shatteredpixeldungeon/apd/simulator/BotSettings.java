@@ -67,6 +67,18 @@ public final class BotSettings {
 		new Def("playLikeChris", "Play like Chris", false, "On"),
 	};
 
+	//how the settings screen groups them: a heading, then the settings under it
+	public static final String[][] GROUPS = {
+		{"Exploring", "exploration", "hungryExploring", "wallSearch", "turnBudget"},
+		{"Run choices", "subclass", "armorAbility", "talent1", "talent2", "talent3", "talent4"},
+		{"Food and pace", "eating", "resting"},
+		{"Combat", "retreat", "positioning", "ranged", "revenge"},
+		{"Items", "itemUse", "identifying", "upgrades", "curseRisk"},
+		{"Shops and gold", "shopping", "selling", "firstBag", "greed"},
+		{"Risk", "traps", "quests"},
+		{"Personality", "favorite", "superstition", "mistakes", "playLikeChris"},
+	};
+
 	private final Map<String, String> values = new LinkedHashMap<>();
 
 	public BotSettings(){
