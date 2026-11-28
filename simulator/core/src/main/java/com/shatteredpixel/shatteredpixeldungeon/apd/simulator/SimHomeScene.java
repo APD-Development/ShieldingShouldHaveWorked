@@ -80,7 +80,7 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton("Intelligence: " + p.intelligence.title + " (target " + p.intelligence.targetWinPercent + "% wins)", 7){ @Override protected void onClick(){
 			p.intelligence = SimProfile.Intelligence.values()[(p.intelligence.ordinal() + 1) % SimProfile.Intelligence.values().length]; save(p); } });
 		buttons.add(new RedButton("Bot settings (" + (p.habits.encode().isEmpty() ? "all Auto" : p.habits.encode().split(";").length + " changed") + ")", 7){ @Override protected void onClick(){
-			add(new WndBotSettings(p){ @Override public void hide(){ super.hide(); refresh(); } }); } });
+			com.watabou.noosa.Game.scene().add(new WndBotSettings(p){ @Override public void hide(){ super.hide(); refresh(); } }); } });
 		buttons.add(new RedButton("Difficulty: " + p.difficulty, 7){ @Override protected void onClick(){
 			p.difficulty = p.difficulty >= Difficulty.MAX ? Difficulty.MIN : p.difficulty + 1; save(p); } });
 		buttons.add(new RedButton("Seeds: " + p.seedMode.title + (p.seedMode == SimProfile.SeedMode.RANDOM ? "" : " " + p.seedText), 7){ @Override protected void onClick(){ chooseSeed(p); } });
@@ -125,11 +125,11 @@ public class SimHomeScene extends PixelScene {
 			}); } });
 		buttons.add(new RedButton("Sound: " + (SPDSettings.soundFx() ? "on" : "off"), 7){ @Override protected void onClick(){
 			boolean on = !SPDSettings.soundFx(); SPDSettings.soundFx(on); SPDSettings.music(on); GameSettings.put("apdsim_sound", on); refresh(); } });
-		buttons.add(new RedButton("Your runs (Try my death)", 7){ @Override protected void onClick(){ add(new WndRealRunSeeds(p)); } });
-		buttons.add(new RedButton("Bug reports (" + sim.reportCount() + ")", 7){ @Override protected void onClick(){ add(new WndSimReports(sim)); } });
-		buttons.add(new RedButton("Run log (tap a run to watch it)", 7){ @Override protected void onClick(){ add(new WndSimRuns(sim)); } });
+		buttons.add(new RedButton("Your runs (Try my death)", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndRealRunSeeds(p)); } });
+		buttons.add(new RedButton("Bug reports (" + sim.reportCount() + ")", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimReports(sim)); } });
+		buttons.add(new RedButton("Run log (tap a run to watch it)", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimRuns(sim)); } });
 		buttons.add(new RedButton("Export log (runs, deaths, bugs)", 7){ @Override protected void onClick(){ sim.platform.share(RunLog.exportZip(), "APD simulator log"); } });
-		buttons.add(new RedButton("Summary", 7){ @Override protected void onClick(){ add(new WndSimSummary()); } });
+		buttons.add(new RedButton("Summary", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimSummary()); } });
 		buttons.add(new RedButton("Simulator UIMSD", 7){ @Override protected void onClick(){ ShatteredPixelDungeon.switchNoFade(UimsdScene.class); } });
 		buttons.add(new RedButton("Clear simulator history", 7){ @Override protected void onClick(){ confirmClear(sim); } });
 		buttons.add(new RedButton("Close simulator", 7){ @Override protected void onClick(){ sim.setPlaying(false); sim.platform.close(); } });

@@ -46,7 +46,8 @@ final class WndSimRuns extends Window {
 			y = 20;
 		}
 		c.setSize(width, y);
-		pane.setRect(0, 0, width, height);
+		//the window is placed first: the list inside it takes its place on screen from the window
 		resize(width, height);
+		pane.setRect(0, 0, width, height);
 	}
 }

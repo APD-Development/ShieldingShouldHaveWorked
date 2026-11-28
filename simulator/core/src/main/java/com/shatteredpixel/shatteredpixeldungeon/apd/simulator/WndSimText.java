@@ -32,6 +32,8 @@ class WndSimText extends Window {
 		text.setPos(0, 0);
 		pane.content().add(text);
 		pane.content().setSize(width, text.height() + 2);
+		//the window is placed first: the text inside it takes its place on screen from the window
+		resize(width, height);
 		pane.setRect(0, top, width, height - top - buttonsH - 2);
 		int i = 0;
 		if (actions != null){
@@ -43,6 +45,5 @@ class WndSimText extends Window {
 				i++;
 			}
 		}
-		resize(width, height);
 	}
 }
