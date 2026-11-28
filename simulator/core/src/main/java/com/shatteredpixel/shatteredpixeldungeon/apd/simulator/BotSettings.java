@@ -63,8 +63,8 @@ public final class BotSettings {
 		new Def("superstition", "Superstition", true, "None", "Scrolls", "Potions", "Wands", "Rings", "Artifacts"),
 		new Def("mistakes", "Mistake rate", true, "0%", "5%", "10%", "15%", "20%"),
 		new Def("quests", "Quests and side content", true, "Ignore", "Easy ones", "All"),
-		//a profile learned from the owner's own run logs; not usable until the owner has approved the profile
-		new Def("playLikeChris", "Play like Chris", false, "On"),
+		//a profile learned from the owner's own run logs (see CHRIS below); when On it replaces every other habit setting
+		new Def("playLikeChris", "Play like Chris", true, "On"),
 	};
 
 	//how the settings screen groups them: a heading, then the settings under it
@@ -108,6 +108,32 @@ public final class BotSettings {
 			"itemUse=Hoarder;identifying=Cautious;greed=Always;firstBag=Potion bandolier;shopping=Best item;upgrades=Spread out"},
 		{"Chaos", "Every setting gets a random value. Tap again for a new roll.", "*"},
 	};
+
+	//Play like Chris: the owner's own values for every setting, as he sent them on 28 Nov 2026, updated list (the list "Your values
+	//for every S4 bot setting"). Measured from his 118 logged runs: class Duelist, subclass First (Champion 14 of 16),
+	//armor ability Third (Feint, 2 picks only), talents Utility / Offense / Offense, upgrades Spread out (372 upgrades: weapons 105, armor 102, artifacts 102, rings 63), item use
+	//Spender, identifying Normal, retreat 20 (he heals at about 12 percent), resting Never (394 rest turns in 118 runs),
+	//eating At Starving, quests All, shopping Everything it can afford, selling Everything unused, superstition None.
+	//From him directly: Explorer, Finish floor. Guesses in that list: play style Aggressive, wall search Every room,
+	//curse risk, ranged use, turn budget, favorite item type Armor.
+	//Not answered yet, so left on Auto: talent tier 4, first bag (bandolier and holster tied), fight positioning,
+	//revenge, traps and hazards, greed, mistake rate. Selling is set but the bot cannot sell yet.
+	public static final String CHRIS = "exploration=Explorer;hungryExploring=Finish floor;wallSearch=Every room;turnBudget=No limit;"
+			+ "subclass=First;armorAbility=Third;talent1=Utility;talent2=Offense;talent3=Offense;upgrades=Spread out;"
+			+ "curseRisk=Equip if it looks better;itemUse=Spender;identifying=Normal;retreat=20;ranged=Dangerous enemies only;"
+			+ "resting=Never;eating=At Starving;quests=All;shopping=Everything it can afford;selling=Everything unused;"
+			+ "favorite=Armor;superstition=None";
+	//with the class left on "Rotate all" he plays the Duelist; his play style is Aggressive
+	public static final String CHRIS_CLASS = "DUELIST";
+	public static final String CHRIS_PLAY_STYLE = "AGGRESSIVE";
+
+	//the settings a run actually plays with: the profile when Play like Chris is On, otherwise these
+	public BotSettings effective(){
+		if (!is("playLikeChris", "On")) return this;
+		BotSettings c = decode(CHRIS);
+		c.values.put("playLikeChris", "On");
+		return c;
+	}
 
 	//sets everything from a preset; returns false if there is no preset of that name
 	public boolean applyPreset(String name, java.util.Random rng){
@@ -203,7 +229,7 @@ public final class BotSettings {
 
 	//every setting with its value, for the run summary (so the statistics can be split by any setting)
 	public String describe(){
-		StringBuilder b = new StringBuilder("preset=" + presetName());
+		StringBuilder b = new StringBuilder("preset=" + (is("playLikeChris", "On") ? "Play like Chris" : presetName()));
 		for (Def d : ALL){
 			if (b.length() > 0) b.append(", ");
 			b.append(d.key).append('=').append(get(d.key));

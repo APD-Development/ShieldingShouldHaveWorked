@@ -52,7 +52,7 @@ final class RunLog {
 					.append(q(bot == null ? "" : String.join("; ", bot.leftBecause))).append(',').append(bot == null ? 0 : bot.itemsLeftBehind).append(',')
 					.append(com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected).append(',').append(bot == null ? 0 : bot.enemiesSeen).append(',')
 					.append(bot == null ? 0 : bot.damageDealt).append(',').append(bot == null ? 0 : bot.searchesOnPurpose).append(',')
-					.append(q("play style=" + p.aggression.title + ", intelligence=" + p.intelligence.title + ", " + p.habits.describe())).append('\n');
+					.append(q("play style=" + (bot == null ? p.aggression : bot.aggression).title + ", intelligence=" + p.intelligence.title + ", " + (bot == null ? p.habits : bot.habits).describe())).append('\n');
 			f.writeString(b.toString(), true, "UTF-8");
 		} catch (Throwable ignored){
 		}

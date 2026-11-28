@@ -57,7 +57,7 @@ class WndBotSettings extends Window {
 						BotSettings.Def d = (BotSettings.Def) r[0];
 						profile.habits.cycle(d.key);
 						profile.save();
-						show(r);
+						if (d.key.equals("playLikeChris")) for (Object[] row : rows) show(row); else show(r);
 						showPresets();
 						return;
 					}
@@ -138,6 +138,9 @@ class WndBotSettings extends Window {
 		BotSettings.Def d = (BotSettings.Def) row[0];
 		RenderedTextBlock value = (RenderedTextBlock) row[2];
 		String v = profile.habits.get(d.key);
+		//with Play like Chris on, the other rows show what the profile uses (they are not editable until it is off)
+		boolean chris = profile.habits.is("playLikeChris", "On") && !d.key.equals("playLikeChris");
+		if (chris) v = profile.habits.effective().get(d.key) + " (Chris)";
 		value.text(v);
 		value.hardlight(v.equals(BotSettings.AUTO) ? AUTO : CHANGED);
 		value.setPos(width - 3 - value.width(), (Float) row[1] + (ROW - 1 - value.height()) / 2f);

@@ -786,7 +786,8 @@ public final class SimRuntime {
 		runProfile = replayProfile != null ? replayProfile : profile();
 		java.util.Random master = new java.util.Random(System.nanoTime() ^ ((long) run << 32));
 		heroClass = classIndex >= 0 ? CLASSES[classIndex]
-				: runProfile.heroClass >= 0 ? CLASSES[runProfile.heroClass] : CLASSES[(rotation++) % CLASSES.length];
+				: runProfile.heroClass >= 0 ? CLASSES[runProfile.heroClass]
+				: runProfile.habits.is("playLikeChris", "On") ? chrisClass() : CLASSES[(rotation++) % CLASSES.length];
 		if (fixedSeed != 0) seed = fixedSeed;
 		else if (runProfile.seedMode != SimProfile.SeedMode.RANDOM && !runProfile.seedText.isEmpty()) seed = DungeonSeed.convertFromText(runProfile.seedText);
 		else seed = SeedPicker.freshRandomSeed(master);
@@ -798,7 +799,9 @@ public final class SimRuntime {
 		}
 		runSettings = runProfile.applyForRun(new java.util.Random(botSeed));
 		runTagsRecorded = false;
-		bot = new SimBot(botSeed, runProfile.aggression, runProfile.intelligence, runProfile.habits);
+		boolean chris = runProfile.habits.is("playLikeChris", "On");
+		bot = new SimBot(botSeed, chris ? SimProfile.Aggression.valueOf(BotSettings.CHRIS_PLAY_STYLE) : runProfile.aggression,
+				runProfile.intelligence, runProfile.habits.effective());
 		runsSinceStart++;
 		log.clear();
 		textSeen.clear();
@@ -1372,6 +1375,11 @@ public final class SimRuntime {
 		}
 	}
 
+	//Play like Chris with the class left on "Rotate all": his class
+	private HeroClass chrisClass(){
+		return HeroClass.valueOf(BotSettings.CHRIS_CLASS);
+	}
+
 	//what the run summary says about exploring, and every bot setting the run used
 	String runFacts(){
 		if (bot == null) return "";
@@ -1381,7 +1389,7 @@ public final class SimRuntime {
 				+ " | items seen and left " + bot.itemsLeftBehind + " | gold collected " + com.shatteredpixel.shatteredpixeldungeon.Statistics.goldCollected
 				+ " | enemies seen " + bot.enemiesSeen + " | damage dealt " + bot.damageDealt + " | searches on purpose " + bot.searchesOnPurpose
 				+ " | tall grass walked " + bot.grassWalked + ", seen and left standing " + bot.grassLeft
-				+ " | settings: play style=" + p.aggression.title + ", intelligence=" + p.intelligence.title + ", " + p.habits.describe();
+				+ " | settings: play style=" + bot.aggression.title + ", intelligence=" + p.intelligence.title + ", " + bot.habits.describe();
 	}
 
 	//public for the HUD
