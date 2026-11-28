@@ -337,6 +337,29 @@ public final class ApdPlay {
 	public static void onMimic( final Char mimic, final String how ){ trace(t -> t.onMimic(mimic, how)); }
 
 	public static void onFeatureUse( final String feature, final int cell ){ trace(t -> t.onFeatureUse(feature, cell)); }
+	public static void onFeatureUse( final String feature, final int cell, final String how ){ trace(t -> t.onFeatureUse(feature, cell, how)); }
+
+	//ApdCombat.onAttackRolled: who hit the hero (a likely cause of a status effect), whether a throw hit
+	public static void noteAttackRolled( final Char attacker, final Char defender, final boolean hit ){ trace(t -> t.noteAttackRolled(attacker, defender, hit)); }
+
+	//ItemTracker: an item reached the hero's hands at this cell
+	public static void onPickedUp( final Item item, final int cell ){ trace(t -> t.onPickedUp(item, cell)); }
+
+	//ItemTracker: an equipment slot changed, and why
+	public static void onEquipChange( final String item, final int slot, final boolean on, final String reason ){ trace(t -> t.onEquipChange(item, slot, on, reason)); }
+
+	//what the hero did this turn, as a cause (the hint, else the item used), or "" when nothing is known
+	static String causeNow(){
+		PlayTracker p = t();
+		if (p == null) return "";
+		try { return p.trace.causeNow(); } catch (Throwable e){ return ""; }
+	}
+
+	//RatKingQuickSearch: the paid search revealed the entrance
+	public static void onRatQuickSearch( final int door, final float turns ){ trace(t -> t.onRatQuickSearch(door, turns)); }
+
+	//Level.plant on the hero's floor
+	public static void onSeedPlanted( final Object seed, final int cell ){ trace(t -> t.onSeedPlanted(seed, cell)); }
 
 	//Hero.interrupt: rest spans end here
 	public static void onHeroInterrupted(){ trace(TraceTracker::onInterrupted); }

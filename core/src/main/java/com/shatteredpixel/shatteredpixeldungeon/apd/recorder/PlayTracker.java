@@ -217,9 +217,9 @@ final class PlayTracker {
 	void onTrapTriggered( Trap trap, Char who ){
 		if (trap == null) return;
 		boolean byHero = who == Dungeon.hero;
+		trace.onTrapTriggered(trap, who);
 		if (!byHero && !CombatTracker.visible(who) && !(Dungeon.level.heroFOV != null && trap.pos >= 0 && trap.pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[trap.pos])) return;
 		facts.record(GameFacts.TRAP, GameSnapshot.turn(), name(trap.getClass()), byHero || who == null ? "" : CombatTracker.nameOf(who), new long[]{ byHero ? 1 : 0 }, null);
-		if (byHero) trace.onTrapTriggered();
 	}
 
 	void onPage( String document, String page, boolean found ){
@@ -269,6 +269,7 @@ final class PlayTracker {
 
 	void onQuest( String npc, String step ){
 		facts.record(GameFacts.QUEST, GameSnapshot.turn(), npc, "", new long[]{ Dungeon.depth }, new String[]{ step });
+		trace.onQuest(npc, step);
 	}
 
 	void onKey( com.shatteredpixel.shatteredpixeldungeon.items.Item key, int depth, int quantity, boolean added ){

@@ -496,6 +496,7 @@ public enum Talent {
 	}
 
 	public static void onTalentUpgraded( Hero hero, Talent talent ){
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("talent " + talent.name());
 		//for metamorphosis
 		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR){
 			Buff.affect(hero, BrokenSeal.WarriorShield.class);
@@ -833,6 +834,7 @@ public enum Talent {
 	}
 
 	public static void onItemEquipped( Hero hero, Item item ){
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("talent, on equip");
 		boolean identify = false;
 		if (hero.pointsInTalent(VETERANS_INTUITION) == 2 && item instanceof Armor){
 			identify = true;

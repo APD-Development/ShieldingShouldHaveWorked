@@ -176,7 +176,7 @@ public final class RatKingQuickSearch {
         if(action.level!=level||!unlocked(level)||hero.pos!=p.anchor||hero.visibleEnemies()>0||hero.rooted||hero.paralysed>0||level.locked
                 ||p.door<0||p.door>=level.length()||entrance(level)!=p.door||level.map[p.door]!=Terrain.SECRET_DOOR){hero.interrupt();hero.finishRatQuickSearch();return false;}
         if(p.remaining<=0){
-            level.discover(p.door);level.mapped[p.door]=true;
+            com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteRevealCause("Rat King quick search");com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onRatQuickSearch(p.door,p.total);level.discover(p.door);level.mapped[p.door]=true;
             if(ShatteredPixelDungeon.scene() instanceof GameScene)ScrollOfMagicMapping.discover(p.door);GameScene.updateFog(p.door,1);
             hero.ratSearch=null;hero.curAction=null;GLog.i("Quick Search revealed only the Rat King's entrance.");hero.finishRatQuickSearch();return false;
         }

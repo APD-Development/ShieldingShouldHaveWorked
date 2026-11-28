@@ -348,10 +348,12 @@ abstract public class MissileWeapon extends Weapon {
 				if (ShardOfOblivion.passiveIDDisabled()){
 					parent.setIDReady();
 				} else {
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("used until known");
 					parent.identify();
 				}
 			}
 		} else if (parent != null && isIdentified() && !parent.isIdentified()){
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("used until known");
 			parent.identify();
 		}
 

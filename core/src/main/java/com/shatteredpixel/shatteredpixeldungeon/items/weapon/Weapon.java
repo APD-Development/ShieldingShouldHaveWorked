@@ -208,6 +208,7 @@ abstract public class Weapon extends KindOfWeapon {
 					}
 					setIDReady();
 				} else {
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("used until known");
 					identify();
 					GLog.p(Messages.get(Weapon.class, "identify"));
 					Badges.validateItemLevelAquired(this);

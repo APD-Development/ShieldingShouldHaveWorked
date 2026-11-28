@@ -79,3 +79,12 @@ time.foreground|P|-|activeMillis,idleMillis,floor,branch,hero|why
 app.state|P|-|wallMillis,floor,branch,hero|state
 run.info|P|-|floor,branch,hero|build,versionCode,commit,device
 run.endReason|P|-|wallMillis,floor,branch,hero|reason
+explore.floorHunger|P|-|hungryTurns,starvingTurns,starvingDamage,floor,branch,hero|
+trap.outcome|P|-|cell,width,floor,branch,hero|outcome
+explore.specialRoom|P|-|room,taken,left,floor,branch,hero|state
+combat.lure|P|-|damage,floor,branch,hero|how
+status.hero|P|-|turns,damage,floor,branch,hero|phase,causeKind
+item.throwOutcome|P|-|turns,floor,branch,hero|outcome
+quest.step|P|-|quantity,floor,branch,hero|step
+item.equipReason|P|-|slot,floor,branch,hero|change,reason
+dungeon.seed|P|-|cell,width,floor,branch,hero|how

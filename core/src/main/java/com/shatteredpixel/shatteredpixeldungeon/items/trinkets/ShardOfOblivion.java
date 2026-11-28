@@ -123,6 +123,7 @@ public class ShardOfOblivion extends Trinket {
 			}
 
 			if (ready){
+				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("Shard of Oblivion");
 				item.identify();
 				Badges.validateItemLevelAquired(item);
 				curUser.sprite.operate(curUser.pos);

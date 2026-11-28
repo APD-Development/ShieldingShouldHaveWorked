@@ -531,6 +531,7 @@ public abstract class Wand extends Item {
 					}
 					setIDReady();
 				} else {
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("used until known");
 					identify();
 					GLog.p(Messages.get(Wand.class, "identify"));
 					Badges.validateItemLevelAquired(this);

@@ -81,6 +81,7 @@ public class ScrollOfDivination extends ExoticScroll {
 					}
 					probs[0]--;
 					Potion p = Reflection.newInstance(Random.element(potions));
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("Scroll of Divination");
 					p.identify();
 					IDed.add(p);
 					potions.remove(p.getClass());
@@ -92,6 +93,7 @@ public class ScrollOfDivination extends ExoticScroll {
 					}
 					probs[1]--;
 					Scroll s = Reflection.newInstance(Random.element(scrolls));
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("Scroll of Divination");
 					s.identify();
 					IDed.add(s);
 					scrolls.remove(s.getClass());

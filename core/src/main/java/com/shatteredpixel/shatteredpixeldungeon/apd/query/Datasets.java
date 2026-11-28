@@ -70,6 +70,13 @@ public final class Datasets {
 		d.add(ColumnDef.num(FactKeys.TURNS, "Turns").shown().merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.num(FactKeys.DEPTH, "Ended on floor").merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.text(FactKeys.CAUSE, "Ended by").merge(Merge.LAST).format(ColumnDef.Format.CLASS_NAME).group("Result"));
+		d.add(ColumnDef.text("run.endReason", "Why it ended").since(1, 17).merge(Merge.LAST).group("Result")
+				.describe("Died, won, erased by the player, replaced by a new game in the same slot, the save went missing, or not known. Runs recorded before 1.17 show ?."));
+		d.add(ColumnDef.num("run.realMinutes", "Real time (minutes)").format(ColumnDef.Format.HUNDREDTHS).since(1, 17).merge(Merge.LAST).group("Result")
+				.describe("Clock time from the start of the run to its end, breaks included. Only for runs that ended on this build or later."));
+		d.add(ColumnDef.num("run.playedMinutes", "Played (minutes)").format(ColumnDef.Format.HUNDREDTHS).since(1, 17).merge(Merge.SUM).group("Result")
+				.describe("Time with the game open and being played, idle stretches over 30 seconds left out. >= for a run still going."));
+		d.add(ColumnDef.num("run.idleMinutes", "Idle with the game open (minutes)").format(ColumnDef.Format.HUNDREDTHS).since(1, 17).merge(Merge.SUM).group("Result"));
 		d.add(ColumnDef.enumeration("run.source", "Source").label(1, "Recorded").label(2, "Imported ranking").group("Run"));
 		d.add(ColumnDef.text(FactKeys.STATUS, "Status").merge(Merge.LAST).group("Run"));
 		d.add(ColumnDef.num("run.segments", "Recording parts").merge(Merge.SUM).group("Run")

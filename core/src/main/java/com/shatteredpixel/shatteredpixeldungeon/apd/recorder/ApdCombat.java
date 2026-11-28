@@ -40,6 +40,7 @@ public final class ApdCombat {
 	//player saw them when they struck.
 	public static void onAttackRolled( Char attacker, Char defender, boolean hit ){
 		if (active) ApdRecorder.combatAttackRolled(attacker, defender, hit);
+		ApdPlay.noteAttackRolled(attacker, defender, hit);
 	}
 
 	//Char.attack: a hit is about to deal 'effective' damage (after armor 'armorReduction' was taken off): the numbers behind it

@@ -2673,6 +2673,7 @@ public class Hero extends Char {
 		Dungeon.observe();
 		GameScene.updateFog();
 				
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("everything revealed when the run ended");
 		Dungeon.hero.belongings.identify();
 
 		int pos = Dungeon.hero.pos;

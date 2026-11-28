@@ -147,4 +147,105 @@ public class Telemetry117RecordingTest {
 		Dungeon.level.storeInBundle(b);
 		assertEquals(Dungeon.level.apdTrace, b.getString("apd_trace"));
 	}
+
+	@Test
+	public void questStepsFromOfferToAbandonedAtTheEnd() throws Exception {
+		RecorderTestSupport.Session s = ItemTestSupport.startRun(310L);
+		String runId = ApdRecorder.currentRunId();
+		ApdPlay.onQuest("Wandmaker", "given");
+		ApdPlay.onPickedUp(new com.shatteredpixel.shatteredpixeldungeon.items.quest.CorpseDust(), Dungeon.hero.pos);
+		ApdRecorder.onSlotDeleted(s.slot);
+		ReadResult r = s.read(runId);
+		List<FactEvents.Observation> got = facts(r, "quest.step");
+		assertEquals(3, got.size());
+		assertEquals("offered and accepted", got.get(0).tags[0]);
+		assertEquals("progress: got a quest item", got.get(1).tags[0]);
+		assertEquals("abandoned: the run ended", got.get(2).tags[0]);
+		assertEquals("erased by the player", facts(r, "run.endReason").get(0).tags[0]);
+	}
+
+	@Test
+	public void aThrowIsFollowedToItsHitAndItsPickup() throws Exception {
+		RecorderTestSupport.Session s = ItemTestSupport.startRun(311L);
+		String runId = ApdRecorder.currentRunId();
+		com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart dart = new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart();
+		int cell = ItemTestSupport.freeCell();
+		com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat rat = new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat();
+		ApdPlay.onThrow(dart, cell);
+		ApdPlay.noteAttackRolled(Dungeon.hero, rat, false);
+		ApdPlay.onPickedUp(new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart(), cell);
+		List<FactEvents.Observation> got = facts(s.read(runId), "item.throwOutcome");
+		assertEquals(2, got.size());
+		assertEquals("missed", got.get(0).tags[0]);
+		assertEquals("picked back up", got.get(1).tags[0]);
+	}
+
+	@Test
+	public void aStatusEffectOnTheHeroKeepsItsCauseAndDamage() throws Exception {
+		RecorderTestSupport.Session s = ItemTestSupport.startRun(312L);
+		String runId = ApdRecorder.currentRunId();
+		com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat rat = new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat();
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison poison = new com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison();
+		ApdPlay.noteAttackRolled(rat, Dungeon.hero, true);
+		ApdPlay.onBuffAttached(poison, Dungeon.hero);
+		ApdPlay.onDamage(Dungeon.hero, poison, 3, false);
+		ApdPlay.onDamage(Dungeon.hero, poison, 2, false);
+		ApdPlay.onBuffDetached(poison, Dungeon.hero);
+		List<FactEvents.Observation> got = facts(s.read(runId), "status.hero");
+		assertEquals(2, got.size());
+		assertEquals("enemy attack", got.get(0).tags[1]);
+		assertEquals(5, got.get(1).values[1]);
+		assertEquals(got.get(0).actor, got.get(1).actor);
+	}
+
+	@Test
+	public void aNewGameInTheSameSlotEndsTheOldRunOnlyWhenItSaves() throws Exception {
+		RecorderTestSupport.Session s = new RecorderTestSupport.Session();
+		RecorderTestSupport.newRun(s, 313L);
+		String first = ApdRecorder.currentRunId();
+		RecorderTestSupport.enterLevel(1);
+		Dungeon.saveAll();
+		RecorderTestSupport.newRun(s, 314L);
+		//not saved yet: the old run is still resumable
+		assertEquals(0, facts(RunLogReaderPeek.read(s.log(first)), "run.endReason").size());
+		RecorderTestSupport.enterLevel(1);
+		Dungeon.saveAll();
+		List<FactEvents.Observation> got = facts(s.read(first), "run.endReason");
+		assertEquals(1, got.size());
+		assertEquals("replaced by a new game", got.get(0).tags[0]);
+	}
+
+	@Test
+	public void aRunWhoseSaveIsGoneIsEndedAndSaysSo() throws Exception {
+		RecorderTestSupport.Session s = new RecorderTestSupport.Session();
+		RecorderTestSupport.newRun(s, 315L);
+		String first = ApdRecorder.currentRunId();
+		RecorderTestSupport.enterLevel(1);
+		Dungeon.saveAll();
+		s.restartApp();
+		RecorderTestSupport.saveFile(s.slot).delete();
+		com.shatteredpixel.shatteredpixeldungeon.GamesInProgress.delete(s.slot);
+		RecorderTestSupport.newRun(s, 316L);
+		List<FactEvents.Observation> got = facts(s.read(first), "run.endReason");
+		assertEquals(1, got.size());
+		assertEquals("the save went missing", got.get(0).tags[0]);
+	}
+
+	@Test
+	public void leavingAFloorWritesItsHunger() throws Exception {
+		RecorderTestSupport.Session s = ItemTestSupport.startRun(317L);
+		String runId = ApdRecorder.currentRunId();
+		ApdPlay.onHeroTurn();
+		RecorderTestSupport.enterLevel(2);
+		List<FactEvents.Observation> got = facts(s.read(runId), "explore.floorHunger");
+		assertEquals(1, got.size());
+		assertEquals(1, got.get(0).values[3]);   //floor 1
+	}
+
+	static final class RunLogReaderPeek {
+		static ReadResult read( java.io.File f ) throws Exception {
+			ApdRecorder.flushForReading();
+			return com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunLogReader.read(f);
+		}
+	}
 }

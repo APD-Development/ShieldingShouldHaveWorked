@@ -306,6 +306,17 @@ final class RunRecorder {
 		r.play.recordTime();
 		r.play.trace.setResumed(true);
 		r.play.trace.recordRunInfo();
+		//quests given and not done in earlier sessions, so the run's end can say which were abandoned
+		for (ApdEvent e : timeline.canonical()){
+			if (!com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.isFactEvent(e.type)) continue;
+			try {
+				for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation o : com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.decode(e, log)){
+					if ("npc.quest".equals(o.key) && o.tags.length > 0) r.play.trace.restoreQuest(o.subject, o.tags[0]);
+				}
+			} catch (RuntimeException unreadable){
+				//one unreadable observation hides only itself
+			}
+		}
 		store.refreshIndex(logId);
 		return r;
 	}
@@ -431,6 +442,7 @@ final class RunRecorder {
 			play.recordTime("run ended");
 			try {
 				play.trace.endBoss(outcome == LifecycleEvents.OUTCOME_WON ? "won" : outcome == LifecycleEvents.OUTCOME_DIED ? "hero died" : "run ended");
+				play.trace.questsAtRunEnd(outcome == LifecycleEvents.OUTCOME_WON ? "the run was won" : outcome == LifecycleEvents.OUTCOME_DIED ? "the hero died" : "the run ended");
 				play.trace.onFloorLeft(true, null);
 				play.trace.recordEndReason(outcome, endReason);
 			} catch (Throwable ignored){}

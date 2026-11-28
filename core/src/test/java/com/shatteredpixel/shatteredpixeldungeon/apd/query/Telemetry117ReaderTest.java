@@ -84,4 +84,30 @@ public class Telemetry117ReaderTest {
 		assertEquals(1, piece.num(c));
 		assertEquals(Fact.PROV_DERIVED, piece.prov(c));
 	}
+
+	@Test
+	public void runsShowWhyTheyEndedAndRealAndPlayedTime(){
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKind fg = com.shatteredpixel.shatteredpixeldungeon.apd.stats.GameFacts.TIME_FOREGROUND;
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKind end = com.shatteredpixel.shatteredpixeldungeon.apd.stats.GameFacts.RUN_END;
+		log("f", TelemetryVersion.CURRENT).enter(1)
+				.factTags(fg, "", new String[]{ "save" }, 60_000, 1_000, 1, 0, 0)
+				.factTags(fg, "", new String[]{ "save" }, 120_000, 1_000, 1, 0, 0)
+				//a new session counts from zero again
+				.factTags(fg, "", new String[]{ "save" }, 30_000, 0, 1, 0, 0)
+				.factTags(end, "", new String[]{ "died" }, 1_700_000_000_000L + 3_600_000, 1, 0, 0)
+				.leave().end(LifecycleEvents.OUTCOME_DIED, "rat", 1, 1, 10).close(true);
+		Dataset runs = catalog().dataset(Datasets.RUNS);
+		Row row = runs.rows.get(0);
+		assertEquals("died", row.text(runs.def.indexOf("run.endReason")));
+		assertEquals(6000, row.num(runs.def.indexOf("run.realMinutes")));     //60 minutes, in hundredths
+		assertEquals(250, row.num(runs.def.indexOf("run.playedMinutes")));    //150 seconds
+	}
+
+	@Test
+	public void anOldRunHasNoEndReasonOrRealTime(){
+		log("g", OLD).enter(1).leave().end(LifecycleEvents.OUTCOME_DIED, "rat", 1, 1, 10).close(true);
+		Dataset runs = catalog().dataset(Datasets.RUNS);
+		assertFalse(runs.rows.get(0).isKnown(runs.def.indexOf("run.endReason")));
+		assertFalse(runs.rows.get(0).isKnown(runs.def.indexOf("run.realMinutes")));
+	}
 }

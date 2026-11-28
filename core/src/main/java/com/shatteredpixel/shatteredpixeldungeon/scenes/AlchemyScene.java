@@ -123,6 +123,7 @@ public class AlchemyScene extends PixelScene {
 	@Override
 	public void create() {
 		super.create();
+		ApdPlay.onFeatureUse( "Alchemy pot or toolkit", Dungeon.hero == null ? -1 : Dungeon.hero.pos, "opened" );
 
 		int w = Camera.main.width;
 		int h = Camera.main.height;

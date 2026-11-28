@@ -1089,6 +1089,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public Plant plant( Plant.Seed seed, int pos ) {
+		if (this == Dungeon.level) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onSeedPlanted( seed, pos );
 
 		Plant plant = plants.get( pos );
 		if (plant != null) {

@@ -554,6 +554,7 @@ public class Armor extends EquipableItem {
 					}
 					setIDReady();
 				} else {
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("worn until known");
 					identify();
 					GLog.p(Messages.get(Armor.class, "identify"));
 					Badges.validateItemLevelAquired(this);

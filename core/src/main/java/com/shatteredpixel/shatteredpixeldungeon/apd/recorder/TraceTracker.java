@@ -133,6 +133,10 @@ final class TraceTracker {
 		final Set<Integer> mobsSeen = new HashSet<>();
 		final Set<Integer> trapsSeen = new HashSet<>();
 		final Set<Integer> featuresSeen = new HashSet<>();
+		final Set<Integer> trapsByHero = new HashSet<>();     //trap cells the hero set off
+		final Set<Integer> trapsByOthers = new HashSet<>();   //trap cells something else set off
+		final Map<Integer, Integer> roomLoot = new HashMap<>(); //room number -> items picked up while standing in it
+		long hungryTurns;
 		long turnsBefore;      //turns spent on this floor in earlier visits and sessions
 		long starvingTurns, starvingDamage, trapsTriggered;
 		boolean primed;        //'seen' was filled from the level without being written
@@ -147,6 +151,12 @@ final class TraceTracker {
 			sb.append('|').append(join(featuresSeen));
 			sb.append('|').append(turnsBefore).append(',').append(starvingTurns).append(',').append(starvingDamage).append(',').append(trapsTriggered);
 			sb.append('|').append(partial ? 1 : 0);
+			sb.append('|').append(join(trapsByHero));
+			sb.append('|').append(join(trapsByOthers));
+			StringBuilder loot = new StringBuilder();
+			for (Map.Entry<Integer, Integer> e : roomLoot.entrySet()){ if (loot.length() > 0) loot.append(','); loot.append(e.getKey()).append(':').append(e.getValue()); }
+			sb.append('|').append(loot);
+			sb.append('|').append(hungryTurns);
 			return sb.toString();
 		}
 
@@ -168,6 +178,13 @@ final class TraceTracker {
 					f.trapsTriggered = Long.parseLong(n[3]);
 				}
 				if (p.length > 7) f.partial = "1".equals(p[7]);
+				if (p.length > 8) split(p[8], f.trapsByHero);
+				if (p.length > 9) split(p[9], f.trapsByOthers);
+				if (p.length > 10 && !p[10].isEmpty()) for (String x : p[10].split(",")){
+					int i = x.indexOf(':');
+					f.roomLoot.put(Integer.parseInt(x.substring(0, i)), Integer.parseInt(x.substring(i + 1)));
+				}
+				if (p.length > 11) f.hungryTurns = Long.parseLong(p[11]);
 			} catch (RuntimeException bad){
 				//a damaged trace only loses what it held
 			}
@@ -206,6 +223,12 @@ final class TraceTracker {
 
 	void setResumed( boolean r ){
 		resumed = r;
+		//bags already held count toward the order, so the next bag is numbered after them (spec item 39)
+		if (r && Dungeon.hero != null){
+			for (Item i : Dungeon.hero.belongings){
+				if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag && bagsCounted.add(i)) bags++;
+			}
+		}
 	}
 
 	private FloorState floor(){
@@ -284,6 +307,7 @@ final class TraceTracker {
 		scanMobs(f, l, h);
 		Hunger hunger = h.buff(Hunger.class);
 		if (hunger != null && hunger.isStarving()) f.starvingTurns++;
+		else if (hunger != null && hunger.isHungry()) f.hungryTurns++;
 		pollEnergy();
 		recordSettings(true);
 		restTick(h);
@@ -531,6 +555,9 @@ final class TraceTracker {
 			else if (t == Terrain.SECRET_TRAP) rec(GameFacts.SECRET_MISSED, "Secret trap", "", new long[]{ c, w }, null);
 		}
 		int itemsLeft = itemsLeftBehind(f, l);
+		rec(GameFacts.FLOOR_HUNGER, "", "", new long[]{ f.hungryTurns, f.starvingTurns, f.starvingDamage }, null);
+		trapOutcomes(f, l);
+		specialRooms(f, l);
 		long turns = f.turnsBefore + Math.max(0, turn() - floorEnterTurn);
 		rec(GameFacts.FLOOR_EXPLORED, "", "", new long[]{
 				reachN == 0 ? -1 : 10000L * seenN / reachN,
@@ -548,6 +575,53 @@ final class TraceTracker {
 		floor = null;
 		floorLevel = null;
 		lastPosLevel = null;
+	}
+
+	//every trap the hero saw or set off on this floor, and what became of it (spec item 48: avoided = seen and never set off by you)
+	private void trapOutcomes( FloorState f, Level l ){
+		Set<Integer> cells = new java.util.TreeSet<>(f.trapsSeen);
+		cells.addAll(f.trapsByHero);
+		for (Integer c : cells){
+			Trap t = l.traps == null ? null : l.traps.get(c);
+			String name;
+			try { name = t == null ? "Trap" : t.name(); } catch (Throwable e){ name = t == null ? "Trap" : readable(t.getClass()); }
+			boolean seen = f.trapsSeen.contains(c);
+			String outcome;
+			if (f.trapsByHero.contains(c)) outcome = seen ? "seen, then set off by you" : "set off by you before it was seen";
+			else if (f.trapsByOthers.contains(c)) outcome = "seen, set off by something else, never by you";
+			else if (t == null || !t.active) outcome = "seen, gone without you setting it off";
+			else outcome = "seen and avoided";
+			rec(GameFacts.TRAP_OUTCOME, name, "", new long[]{ c, l.width() }, new String[]{ outcome });
+		}
+	}
+
+	//special rooms (vaults, puzzle and challenge rooms): what was taken from them and what was left
+	private void specialRooms( FloorState f, Level l ){
+		if (!(l instanceof RegularLevel) || ((RegularLevel) l).rooms() == null) return;
+		List<Room> rs = ((RegularLevel) l).rooms();
+		int w = l.width();
+		for (int i = 0; i < rs.size(); i++){
+			Room r = rs.get(i);
+			if (!(r instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom)) continue;
+			int left = 0, cells = 0, seen = 0;
+			for (int y = r.top + 1; y < r.bottom; y++) for (int x = r.left + 1; x < r.right; x++){
+				int c = x + y * w;
+				if (c < 0 || c >= l.length()) continue;
+				cells++;
+				if (l.visited[c] || l.mapped[c]) seen++;
+				Heap h = l.heaps == null ? null : l.heaps.get(c);
+				if (h != null && !h.isEmpty() && (l.visited[c] || l.mapped[c])) left += h.type == Heap.Type.HEAP || h.type == Heap.Type.FOR_SALE ? h.items.size() : 1;
+			}
+			Integer taken = f.roomLoot.get(i);
+			int got = taken == null ? 0 : taken;
+			String state;
+			if (!f.roomsEntered.contains(i)) state = seen > 0 ? "seen, never entered" : "never seen";
+			else if (got > 0 && left == 0) state = "solved: everything you saw in it taken";
+			else if (got > 0) state = "entered, some loot taken, some left";
+			else if (left > 0) state = "entered, loot left";
+			else state = "entered, nothing in it";
+			rec(GameFacts.SPECIAL_ROOM, readable(r.getClass()), "", new long[]{ i, got, left }, new String[]{ state });
+		}
 	}
 
 	private static BitSet reachable( Level l ){
@@ -635,6 +709,8 @@ final class TraceTracker {
 		if (!intentional && doors + traps == 0) return;
 		String mode = !intentional ? "passive" : searchModeTurn == turn() && !searchMode.isEmpty() ? searchMode : "search";
 		searchModeTurn = -1;
+		//spec item 45: a search made while resting is the rest span's "searched", and its turns are the search's, never also the rest's
+		if (resting && intentional) restSearched = true;
 		String what = doors > 0 && traps > 0 ? "secret door and trap" : doors > 0 ? (doors > 1 ? "secret doors" : "secret door")
 				: traps > 0 ? (traps > 1 ? "traps" : "trap") : "nothing";
 		rec(GameFacts.SEARCH_DETAIL, "", "", new long[]{ cell, width(), turns, covered, doors + traps },
@@ -699,6 +775,7 @@ final class TraceTracker {
 				}
 			}
 		}
+		if (target == Dungeon.hero && !(buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing)) heroStatus(buff, began);
 		if (target == Dungeon.hero && buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing){
 			if (began){
 				healStartPct = hpPct(target);
@@ -711,6 +788,70 @@ final class TraceTracker {
 				healOpen = false;
 			}
 		}
+	}
+
+	//spec item 50: each status effect on the hero, with what most likely caused it and the damage it did
+	private static final class Status {
+		long start; String source = "unknown"; String kind = "unknown"; long damage; String name = "";
+	}
+	private final Map<Buff, Status> statuses = new java.util.IdentityHashMap<>();
+	private String lastAttackerOnHero = "";
+	private long lastAttackerTurn = -1;
+
+	void noteAttackRolled( Char attacker, Char defender, boolean hit ){
+		if (defender == Dungeon.hero && attacker != null && hit){
+			lastAttackerOnHero = CombatTracker.nameOf(attacker);
+			lastAttackerTurn = turn();
+		}
+		if (attacker == Dungeon.hero && defender != null && pendingThrowName != null && pendingThrowTurn == turn() && !pendingThrowResolved){
+			pendingThrowResolved = true;
+			rec(GameFacts.THROW_OUTCOME, pendingThrowName, CombatTracker.nameOf(defender), new long[]{ 0 }, new String[]{ hit ? "hit" : "missed" });
+		}
+	}
+
+	private static String buffName( Buff b ){
+		try {
+			String n = b.name();
+			if (n != null && !n.isEmpty() && !n.equals(com.shatteredpixel.shatteredpixeldungeon.messages.Messages.NO_TEXT_FOUND)) return n;
+		} catch (Throwable ignored){}
+		return readable(b.getClass());
+	}
+
+	private void heroStatus( Buff buff, boolean began ){
+		if (buff.icon() == com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator.NONE) return;
+		if (began){
+			Status st = new Status();
+			st.start = turn();
+			st.name = buffName(buff);
+			long t = turn();
+			if (lastAttackerTurn == t && !lastAttackerOnHero.isEmpty()){ st.source = lastAttackerOnHero; st.kind = "enemy attack"; }
+			else if (lastTrapTurn == t){ st.source = lastTrapName; st.kind = "trap"; }
+			else if (lastItemUsedTurn == t && !lastItemUsed.isEmpty()){ st.source = lastItemUsed; st.kind = "item used"; }
+			else {
+				String blob = blobAtHero();
+				if (!blob.isEmpty()){ st.source = blob; st.kind = "gas or terrain"; }
+			}
+			statuses.put(buff, st);
+			rec(GameFacts.HERO_STATUS, st.name, st.source, new long[]{ 0, 0 }, new String[]{ "start", st.kind });
+		} else {
+			Status st = statuses.remove(buff);
+			if (st == null){
+				//it began before this record (a reload): its start, source and earlier damage are not known
+				rec(GameFacts.HERO_STATUS, buffName(buff), "unknown", new long[]{ -1, -1 }, new String[]{ "end", "began before this session" });
+			} else {
+				rec(GameFacts.HERO_STATUS, st.name, st.source, new long[]{ Math.max(0, turn() - st.start), st.damage }, new String[]{ "end", st.kind });
+			}
+		}
+	}
+
+	private static String blobAtHero(){
+		Hero h = Dungeon.hero;
+		Level l = Dungeon.level;
+		if (h == null || l == null || l.blobs == null) return "";
+		for (com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob b : l.blobs.values()){
+			if (b != null && b.volume > 0 && b.cur != null && h.pos >= 0 && h.pos < b.cur.length && b.cur[h.pos] > 0) return readable(b.getClass());
+		}
+		return "";
 	}
 
 	private boolean healOpen;
@@ -735,6 +876,15 @@ final class TraceTracker {
 		if (target == Dungeon.hero && src instanceof Hunger){
 			FloorState f = floor();
 			if (f != null) f.starvingDamage += amount;
+		}
+		if (target == Dungeon.hero && src instanceof Buff){
+			Status st = statuses.get(src);
+			if (st != null) st.damage += amount;
+		}
+		if (target instanceof Mob && amount > 0 && (src instanceof com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob || src instanceof Trap)
+				&& luredBy((Mob) target) && CombatTracker.visible(target)){
+			String what = src instanceof Trap ? safeTrapName((Trap) src) : readable(src.getClass());
+			rec(GameFacts.LURE, what, CombatTracker.nameOf(target), new long[]{ amount }, new String[]{ killed ? "killed by a hazard while chasing you" : "hurt by a hazard while chasing you" });
 		}
 	}
 
@@ -778,10 +928,106 @@ final class TraceTracker {
 
 	private Item pendingThrow;
 
+	private String pendingThrowName;
+	private long pendingThrowTurn = -1;
+	private boolean pendingThrowResolved;
+	//throws not yet picked back up: shown name, landing cell and turn, on this floor
+	private final List<Object[]> unrecovered = new ArrayList<>();
+
 	void onThrow( Item item, int cell ){
+		pendingThrowName = shown(item);
+		pendingThrowTurn = turn();
+		pendingThrowResolved = false;
+		unrecovered.add(new Object[]{ pendingThrowName, cell, turn(), Dungeon.level });
+		if (unrecovered.size() > 64) unrecovered.remove(0);
 		Char at = charAt(cell);
 		rec(GameFacts.THROW, shown(item), at == null || at == Dungeon.hero ? "" : CombatTracker.nameOf(at), new long[]{ cell, width() }, null);
 		pendingThrow = null;
+	}
+
+	private static final String[][] QUEST_ITEMS = {
+			{ "CorpseDust", "Wandmaker" }, { "Embers", "Wandmaker" }, { "Seed", "Wandmaker" },
+			{ "DarkGold", "Blacksmith" }, { "Pickaxe", "Blacksmith" }, { "DwarfToken", "Ambitious imp" } };
+
+	//an item reached the hero's hands (ItemTracker, after the acquisition is written) at this cell
+	void onPickedUp( Item item, int cell ){
+		if (item == null) return;
+		String name = shown(item);
+		Level l = Dungeon.level;
+		//a thrown item picked back up: same shown name, picked up where it landed
+		for (int i = 0; i < unrecovered.size(); i++){
+			Object[] t = unrecovered.get(i);
+			if (t[3] == l && ((Integer) t[1]) == cell && name.equals(t[0])){
+				unrecovered.remove(i);
+				rec(GameFacts.THROW_OUTCOME, name, "", new long[]{ Math.max(0, turn() - (Long) t[2]) }, new String[]{ "picked back up" });
+				break;
+			}
+		}
+		if (l != null && cell >= 0 && cell < l.length() && l.map[cell] == Terrain.PEDESTAL){
+			rec(GameFacts.FEATURE_USE, "Pedestal", "", new long[]{ cell, l.width() }, new String[]{ "took " + name });
+		}
+		FloorState f = floor();
+		if (f != null && curRoom >= 0){
+			Integer n = f.roomLoot.get(curRoom);
+			f.roomLoot.put(curRoom, n == null ? 1 : n + 1);
+		}
+		String cls = item.getClass().getSimpleName();
+		for (String[] q : QUEST_ITEMS){
+			if (!q[0].equals(cls)) continue;
+			if (q[0].equals("Seed") && !(item.getClass().getName().contains("Rotberry"))) continue;
+			if (!openQuests.contains(q[1])) continue;
+			rec(GameFacts.QUEST_STEP, q[1], name, new long[]{ item.quantity() }, new String[]{ "progress: got a quest item" });
+		}
+	}
+
+	// quests (spec item 51). The game has no refusal: a quest is offered and accepted in the same moment.
+	private final Set<String> openQuests = new java.util.LinkedHashSet<>();
+
+	void onQuest( String npc, String step ){
+		if (npc == null) return;
+		if ("given".equals(step)){
+			openQuests.add(npc);
+			rec(GameFacts.QUEST_STEP, npc, "", new long[]{ 0 }, new String[]{ "offered and accepted" });
+		} else if ("ready".equals(step)){
+			rec(GameFacts.QUEST_STEP, npc, "", new long[]{ 0 }, new String[]{ "progress: objective done, reward waiting" });
+		} else if ("done".equals(step)){
+			openQuests.remove(npc);
+			rec(GameFacts.QUEST_STEP, npc, "", new long[]{ 0 }, new String[]{ "completed" });
+		}
+	}
+
+	//a resumed run: the quests already given and not done, from the log (no step is written again)
+	void restoreQuest( String npc, String step ){
+		if ("given".equals(step)) openQuests.add(npc);
+		else if ("done".equals(step)) openQuests.remove(npc);
+	}
+
+	void questsAtRunEnd( String why ){
+		for (String q : openQuests) rec(GameFacts.QUEST_STEP, q, "", new long[]{ 0 }, new String[]{ "abandoned: " + why });
+		openQuests.clear();
+	}
+
+	//spec item 40: why an item was equipped or taken off
+	void onEquipChange( String item, int slot, boolean on, String reason ){
+		rec(GameFacts.EQUIP_REASON, item == null ? "" : item, "", new long[]{ slot }, new String[]{ on ? "equipped" : "taken off", reason == null || reason.isEmpty() ? "unknown" : reason });
+	}
+
+	String causeNow(){
+		long t = turn();
+		if (identifyHowTurn == t && !identifyHow.isEmpty()) return identifyHow;
+		if (lastItemUsedTurn == t && !lastItemUsed.isEmpty()) return lastItemUsed;
+		return "";
+	}
+
+	//a Rat King quick search: one search record for all the turns it was paid for (spec item 45)
+	void onRatQuickSearch( int door, float turns ){
+		rec(GameFacts.SEARCH_DETAIL, "", "", new long[]{ door, width(), Math.round(turns), 0, 1 }, new String[]{ "Rat King quick search", "secret door" });
+	}
+
+	void onSeedPlanted( Object seed, int cell ){
+		String name = seed instanceof Item ? shown((Item) seed) : seed == null ? "" : readable(seed.getClass());
+		String how = lastItemUsedTurn == turn() && name.equals(lastItemUsed) ? "planted or thrown by you" : "another way";
+		rec(GameFacts.SEED, name, "", new long[]{ cell, width() }, new String[]{ how });
 	}
 
 	void onItemChange( String before, String after, String how ){
@@ -814,7 +1060,13 @@ final class TraceTracker {
 				new String[]{ how == null || how.isEmpty() ? howNow(item) : how });
 	}
 
+	private String lastCurseKey = "";
+
 	void onCurse( Item item, String event, String how ){
+		String key = shown(item) + "|" + turn();
+		//equipping a cursed item reveals the curse too: that is one event, written by the equip
+		if ("curse revealed".equals(event) && key.equals(lastCurseKey)) return;
+		if ("equipped cursed".equals(event)) lastCurseKey = key;
 		rec(GameFacts.CURSE, shown(item), "", null, new String[]{ event, how == null || how.isEmpty() ? howNow(item) : how });
 	}
 
@@ -862,7 +1114,6 @@ final class TraceTracker {
 			restHpBefore = h.HP;
 			restSearched = false;
 		}
-		if (full) restSearched = true;
 		restedThisTurn = true;
 	}
 
@@ -920,9 +1171,36 @@ final class TraceTracker {
 		rec(GameFacts.BOSS_FIGHT, bossName, "", new long[]{ hpPct(Dungeon.hero), bossItems, Math.max(0, turn() - bossStart) }, new String[]{ "end", result });
 	}
 
-	void onTrapTriggered(){
+	void onTrapTriggered( Trap trap, Char who ){
 		FloorState f = floor();
-		if (f != null) f.trapsTriggered++;
+		if (f == null || trap == null) return;
+		if (who == Dungeon.hero){
+			f.trapsTriggered++;
+			f.trapsByHero.add(trap.pos);
+			lastTrapTurn = turn();
+			String n;
+			try { n = trap.name(); } catch (Throwable e){ n = readable(trap.getClass()); }
+			lastTrapName = n;
+		} else {
+			f.trapsByOthers.add(trap.pos);
+			if (who instanceof Mob && luredBy((Mob) who)){
+				String n;
+				try { n = trap.name(); } catch (Throwable e){ n = readable(trap.getClass()); }
+				rec(GameFacts.LURE, n, CombatTracker.nameOf(who), new long[]{ 0 }, new String[]{ "set off a trap while chasing you" });
+			}
+		}
+	}
+
+	private long lastTrapTurn = -1;
+	private String lastTrapName = "";
+
+	private static String safeTrapName( Trap t ){
+		try { return t.name(); } catch (Throwable e){ return readable(t.getClass()); }
+	}
+
+	//spec item 25: luring = a hostile creature that is chasing the hero gets hurt by a trap or by gas, fire or another hazard
+	private static boolean luredBy( Mob m ){
+		return m.alignment == Char.Alignment.ENEMY && m.state == m.HUNTING && Dungeon.hero != null && Dungeon.hero.isAlive();
 	}
 
 	void onPlant( Object plant, Char who, int cell ){
@@ -936,7 +1214,11 @@ final class TraceTracker {
 	}
 
 	void onFeatureUse( String feature, int cell ){
-		rec(GameFacts.FEATURE_USE, feature, "", new long[]{ cell, width() }, new String[]{ "used" });
+		onFeatureUse(feature, cell, "used");
+	}
+
+	void onFeatureUse( String feature, int cell, String how ){
+		rec(GameFacts.FEATURE_USE, feature, "", new long[]{ cell, width() }, new String[]{ how == null || how.isEmpty() ? "used" : how });
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------

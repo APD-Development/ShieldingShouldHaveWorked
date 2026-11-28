@@ -121,7 +121,6 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			if (item != null) {
 				item.cursedKnown = true;
 				if (item.cursed) {
-					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onCurse(item, "removed", "");
 					procced = true;
 					item.cursed = false;
 				}

@@ -16,9 +16,9 @@ public class PlayWiringTest {
 	//file -> number of ApdPlay.<method> calls it must contain (the restore pair counts as two)
 	private static final Map<String, Integer> HOOKS = new TreeMap<>();
 	static {
-		HOOKS.put("actors/hero/Hero.java", 17);         //turn, move, rest, talent, search, NPC interaction; 1.17: search begin/end/detail, interrupt, attack, dying, two revives, bag full, wall search mode
+		HOOKS.put("actors/hero/Hero.java", 18);         //turn, move, rest, talent, search, NPC interaction; 1.17: search begin/end/detail, interrupt, attack, dying, two revives, bag full, wall search mode
 		HOOKS.put("items/Item.java", 4);                //item action; 1.17: identified, upgraded, thrown
-		HOOKS.put("scenes/AlchemyScene.java", 1);       //successful alchemy craft
+		HOOKS.put("scenes/AlchemyScene.java", 2);       //successful alchemy craft; 1.17: opened
 		HOOKS.put("actors/buffs/Buff.java", 2);         //attached, detached
 		HOOKS.put("actors/Char.java", 3);               //restore begin / end, summon ownership
 		HOOKS.put("items/TengusMask.java", 1);          //subclass
@@ -32,7 +32,7 @@ public class PlayWiringTest {
 		HOOKS.put("actors/mobs/npcs/Shopkeeper.java", 2);
 		HOOKS.put("levels/traps/Trap.java", 1);
 		HOOKS.put("items/Heap.java", 1);               //container opened
-		HOOKS.put("levels/Level.java", 1);             //secret revealed
+		HOOKS.put("levels/Level.java", 2);             //secret revealed; 1.17: seed planted
 		HOOKS.put("actors/blobs/WellWater.java", 1);   //well used
 		HOOKS.put("journal/Document.java", 2);         //page found, page read
 		HOOKS.put("actors/mobs/Goo.java", 1);             //enraged phase
@@ -50,15 +50,14 @@ public class PlayWiringTest {
 		HOOKS.put("plants/Plant.java", 1);
 		HOOKS.put("items/KindofMisc.java", 1);             //equipped cursed
 		HOOKS.put("items/KindOfWeapon.java", 2);
-		HOOKS.put("items/armor/Armor.java", 1);
-		HOOKS.put("items/scrolls/ScrollOfRemoveCurse.java", 1);
+		HOOKS.put("items/armor/Armor.java", 2);          //equipped cursed, worn until known
 		HOOKS.put("levels/features/Door.java", 1);
 		HOOKS.put("items/scrolls/ScrollOfMagicMapping.java", 1);   //what revealed the next cells
 		HOOKS.put("items/stones/StoneOfClairvoyance.java", 1);
 		HOOKS.put("items/artifacts/TalismanOfForesight.java", 1);
 		HOOKS.put("actors/buffs/Healing.java", 1);
 		HOOKS.put("actors/mobs/Mimic.java", 5);            //each way a mimic stops hiding
-		HOOKS.put("items/wands/Wand.java", 1);
+		HOOKS.put("items/wands/Wand.java", 2);           //zap, used until known
 		HOOKS.put("scenes/GameScene.java", 4);             //examine, pause, resume, scene closed
 		HOOKS.put("items/weapon/melee/MeleeWeapon.java", 1);
 		HOOKS.put("items/bags/Bag.java", 1);
@@ -70,6 +69,18 @@ public class PlayWiringTest {
 		HOOKS.put("apd/qol/WallSearchSession.java", 1);
 		HOOKS.put("windows/WndInfoCell.java", 1);
 		HOOKS.put("windows/WndWallSearchResume.java", 1);
+		//how an item was identified (spec item 33)
+		HOOKS.put("items/weapon/Weapon.java", 1);
+		HOOKS.put("items/rings/Ring.java", 1);
+		HOOKS.put("items/weapon/missiles/MissileWeapon.java", 2);
+		HOOKS.put("items/stones/StoneOfIntuition.java", 1);
+		HOOKS.put("items/trinkets/ShardOfOblivion.java", 1);
+		HOOKS.put("items/scrolls/ScrollOfIdentify.java", 1);
+		HOOKS.put("items/scrolls/exotic/ScrollOfDivination.java", 2);
+		HOOKS.put("items/weapon/melee/MagesStaff.java", 1);
+		HOOKS.put("actors/hero/Talent.java", 2);
+		HOOKS.put("actors/blobs/SacrificialFire.java", 1);
+		HOOKS.put("apd/qol/RatKingQuickSearch.java", 2);
 	}
 
 	@Test

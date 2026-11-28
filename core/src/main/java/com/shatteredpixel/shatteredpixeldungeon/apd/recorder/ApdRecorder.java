@@ -83,6 +83,8 @@ public final class ApdRecorder {
 			enable = false;
 		}
 		root = historyRoot;
+		lostSavesChecked = false;
+		replacedRunId = null;
 		store = historyRoot == null ? null : new StatsStore(historyRoot);
 		configured = historyRoot != null;
 		enabled = enable;
@@ -164,7 +166,11 @@ public final class ApdRecorder {
 		if (!usable()) return;
 		try {
 			inject();
+			//a run still open in this slot stays resumable until the new game's first save overwrites its save (spec item 64)
+			replacedRunId = active != null && !active.ended && active.slot() == GamesInProgress.curSlot ? active.logId : null;
+			replacedSlot = GamesInProgress.curSlot;
 			closeActive();
+			checkLostSaves();
 			String id = RunRecorder.newId();
 			active = RunRecorder.startNew(store, GamesInProgress.curSlot, id, id, 0, LifecycleEvents.START_NEW_RUN, false);
 		} catch (Throwable t){
@@ -180,6 +186,7 @@ public final class ApdRecorder {
 		try {
 			inject();
 			closeActive();
+			checkLostSaves();
 			if (savedRunId == null || !StatsStore.isValidRunId(savedRunId)){
 				//a run that began before APD recorded runs: record from here on, marked partial
 				String id = RunRecorder.newId();
@@ -205,11 +212,51 @@ public final class ApdRecorder {
 		}
 	}
 
+	//the open run that a new game in the same slot is about to replace, and that slot
+	private static String replacedRunId;
+	private static int replacedSlot = -1;
+	private static boolean lostSavesChecked;
+
+	//telemetry 1.17 (spec item 64): an open run of this recording version whose save no slot holds any more lost its save. Checked once per
+	//app session, when a game starts or is loaded. Logs of older versions are never touched.
+	private static void checkLostSaves(){
+		if (lostSavesChecked || store == null) return;
+		lostSavesChecked = true;
+		try {
+			for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunIndexEntry e : store.index().all()){
+				if (e.status != com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunIndexEntry.Status.OPEN) continue;
+				if (e.telemetryVersion == null || !e.telemetryVersion.equals(TelemetryVersion.CURRENT)) continue;
+				if ((active != null && e.runId.equals(active.logId)) || e.runId.equals(replacedRunId)) continue;
+				//only a run that was saved can have lost its save: one never saved (stopped before its first save) is left as it is.
+				//The slot of its last save no longer holding it (gone, or another run's) means the save went missing.
+				File lf = store.logFile(e.runId);
+				if (!lf.isFile()) continue;
+				int lastSlot = -1;
+				ReadResult rr = RunLogReader.read(lf);
+				for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.ApdEvent ev : rr.events){
+					if (ev.type == com.shatteredpixel.shatteredpixeldungeon.apd.stats.EventTypes.SAVE){
+						try { lastSlot = LifecycleEvents.decodeSave(ev).slot; } catch (RuntimeException ignored){}
+					}
+				}
+				if (lastSlot < 0) continue;
+				String holds = GamesInProgress.gameExists(lastSlot) ? readSavedRunId(lastSlot) : null;
+				boolean saved = !e.runId.equals(holds);
+				if (saved) endStoredRun(e.runId, "the save went missing");
+			}
+		} catch (Throwable t){
+			failed(t);
+		}
+	}
+
 	//the game was just written to a save slot (Dungeon.saveGame)
 	public static synchronized void onGameSaved( long lastPlayed ){
 		if (!usable() || active == null) return;
 		try {
 			inject();
+			if (replacedRunId != null && active.slot() == replacedSlot && !replacedRunId.equals(active.logId)){
+				endStoredRun(replacedRunId, "replaced by a new game");
+			}
+			replacedRunId = null;
 			active.saved(lastPlayed);
 		} catch (Throwable t){
 			failed(t);
@@ -658,12 +705,20 @@ public final class ApdRecorder {
 
 	//ends a run that is not the one being played, from its log alone
 	private static void abandonStoredRun( String id ){
+		endStoredRun(id, "erased by the player");
+	}
+
+	//telemetry 1.17 (spec item 64): ends a stored run and says why. Only a log of the current telemetry version is touched.
+	private static void endStoredRun( String id, String reason ){
 		File f = store.logFile(id);
 		if (!f.isFile()) return;
 		RunLogWriter w = RunLogWriter.openForAppend(f, TelemetryVersion.CURRENT);
 		if (w.isDisabled()) return; //sealed, another telemetry version or unreadable: leave it alone
 		try {
 			ReadResult r = RunLogReader.read(f);
+			com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.emit(w, com.shatteredpixel.shatteredpixeldungeon.apd.stats.GameFacts.RUN_END.eventType(), r.lastClock,
+					new com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation(com.shatteredpixel.shatteredpixeldungeon.apd.stats.GameFacts.RUN_END.key, "", "", r.lastClock,
+							new long[]{ System.currentTimeMillis(), -1, -1, -1 }, new String[]{ reason }));
 			LifecycleEvents.RunEnd e = new LifecycleEvents.RunEnd();
 			e.outcome = LifecycleEvents.OUTCOME_ABANDONED;
 			//nothing else is known here, the flag says so instead of pretending

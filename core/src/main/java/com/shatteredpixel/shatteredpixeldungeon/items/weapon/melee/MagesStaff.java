@@ -97,6 +97,7 @@ public class MagesStaff extends MeleeWeapon {
 
 	public MagesStaff(Wand wand){
 		this();
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteHow("imbued into the staff");
 		wand.identify();
 		wand.cursed = false;
 		this.wand = wand;
