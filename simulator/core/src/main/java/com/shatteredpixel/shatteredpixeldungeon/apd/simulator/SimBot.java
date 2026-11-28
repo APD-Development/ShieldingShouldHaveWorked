@@ -226,6 +226,7 @@ final class SimBot {
 	}
 
 	private boolean tookStairs;
+	private float fledAt = -1;
 	//what was seen and left on the floor, by name and why the bot did not take it
 	final List<String> leftNames = new ArrayList<>();
 	private List<String> floorLeftNames = new ArrayList<>();
@@ -968,6 +969,7 @@ final class SimBot {
 				if (plan.cell == h.pos){
 					lastEscapeTurn = com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn();
 					whyLeaving = "fled by the stairs: " + plan.why;
+					fledAt = com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn();
 					return tap(plan.cell, "flee by the stairs (" + plan.why + ") at");
 				}
 				String step = stepToward(nav(true), plan.cell, "flee to the stairs; " + plan.why);
@@ -1379,6 +1381,7 @@ final class SimBot {
 		if (best >= 0 && FightJudge.enabled && !FightPlan.canFleeTo(level(), hero(), foes, nav(true), nav.dist[best])) return null;
 		if (best >= 0){
 			whyLeaving = "fled upstairs from a fight it was losing (" + hero().HP + " of " + hero().HT + " health)";
+			fledAt = com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn();
 			return stepToward(nav, best, "escape to the stairs");
 		}
 		//no stairs close by: running across open floor only gives the enemy free hits, so stand and fight
@@ -1801,6 +1804,14 @@ final class SimBot {
 					&& hero().HP < hero().HT * 0.9f && (hg == null || !hg.isHungry()) && Actor.now() >= noRestUntil && !tried("bossrest", 6)){
 				hero().rest(true);
 				return "rest before the boss floor";
+			}
+			//Just fled up these stairs from a fight it was losing: walking straight back down at the same health is how it
+			//died on the owner's seed. Wait at the top until back to half health (whatever the Resting setting says; this
+			//is not resting to explore, it is not walking back into the thing that nearly killed it), 400 turns at most,
+			//and not while starving.
+			if (fledAt >= 0 && com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn() - fledAt < 400 && hero().HP < hero().HT * 0.5f && (hg == null || !hg.isStarving()) && hostiles().isEmpty()){
+				hero().rest(false);
+				return "wait at the top of the stairs to recover after fleeing (" + hero().HP + " of " + hero().HT + " health)";
 			}
 			if (tried("descend", 30)) return null;
 			trackFloor(true);
