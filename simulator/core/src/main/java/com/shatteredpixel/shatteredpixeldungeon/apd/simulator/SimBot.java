@@ -1467,10 +1467,21 @@ final class SimBot {
 				return "rest before the boss floor";
 			}
 			if (tried("descend", 30)) return null;
-			return tap(cell, "go down the stairs at");
+			return tap(cell, "go down the stairs (" + exploredPercent() + "% of this floor seen) at");
 		}
 		if (!nav.reachable(cell)) return null;
 		return stepToward(nav, cell, "to the stairs down");
+	}
+
+	//how much of the floor's walkable ground the hero has seen (for the log: is the bot leaving floors half looked at?)
+	private int exploredPercent(){
+		int seen = 0, all = 0;
+		for (int c = 0; c < level().length(); c++){
+			if (!level().passable[c] && !level().avoid[c]) continue;
+			all++;
+			if (level().visited[c] || level().mapped[c]) seen++;
+		}
+		return all == 0 ? 100 : seen * 100 / all;
 	}
 
 	private String ascend(SimNav nav){
