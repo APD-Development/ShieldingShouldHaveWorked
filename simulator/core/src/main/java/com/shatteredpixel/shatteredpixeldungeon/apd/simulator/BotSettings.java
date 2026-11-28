@@ -116,13 +116,15 @@ public final class BotSettings {
 	//eating At Starving, quests All, shopping Everything it can afford, selling Everything unused, superstition None.
 	//From him directly: Explorer, Finish floor. Guesses in that list: play style Aggressive, wall search Every room,
 	//curse risk, ranged use, turn budget, favorite item type Armor.
-	//Not answered yet, so left on Auto: talent tier 4, first bag (bandolier and holster tied), fight positioning,
-	//revenge, traps and hazards, greed, mistake rate. Selling is set but the bot cannot sell yet.
+	//Fight positioning Corridor: his own words on seeing the bot fight two snakes in the open ("I would've gone to the
+	//left and killed 1 snake, then went down through the door to kill the other").
+	//Not answered yet, so left on Auto: talent tier 4, first bag (bandolier and holster tied), revenge, traps and
+	//hazards, greed, mistake rate. Selling is set but the bot cannot sell yet.
 	public static final String CHRIS = "exploration=Explorer;hungryExploring=Finish floor;wallSearch=Every room;turnBudget=No limit;"
 			+ "subclass=First;armorAbility=Third;talent1=Utility;talent2=Offense;talent3=Offense;upgrades=Spread out;"
 			+ "curseRisk=Equip if it looks better;itemUse=Spender;identifying=Normal;retreat=20;ranged=Dangerous enemies only;"
 			+ "resting=Never;eating=At Starving;quests=All;shopping=Everything it can afford;selling=Everything unused;"
-			+ "favorite=Armor;superstition=None";
+			+ "favorite=Armor;superstition=None;positioning=Corridor";
 	//with the class left on "Rotate all" he plays the Duelist; his play style is Aggressive
 	public static final String CHRIS_CLASS = "DUELIST";
 	public static final String CHRIS_PLAY_STYLE = "AGGRESSIVE";

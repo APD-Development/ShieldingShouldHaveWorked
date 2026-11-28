@@ -74,7 +74,7 @@ final class SimHud extends Component {
 		speed.text(sim.speedLabel());
 		drive.text(sim.driving ? "Bot" : "Drive");
 		String t = String.format(Locale.ROOT, (sim.headless ? "HEADLESS  " : "") + "Run %d %s  %s/%s  Floor %d  Turn %.0f  Bugs %d",
-				sim.run, sim.heroClass == null ? "" : sim.heroClass.title(), sim.profile().aggression.title, sim.profile().intelligence.title,
+				sim.run, sim.heroClass == null ? "" : sim.heroClass.title(), sim.bot != null ? sim.bot.aggression.title + (sim.bot.habits.is("playLikeChris", "On") ? " (Chris)" : "") : sim.profile().aggression.title, sim.profile().intelligence.title,
 				Dungeon.depth, Actor.now(), sim.bugsThisRun);
 		if (!t.equals(lastText)){
 			lastText = t;
