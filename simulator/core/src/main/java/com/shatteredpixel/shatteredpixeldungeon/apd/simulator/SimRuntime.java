@@ -1025,7 +1025,10 @@ public final class SimRuntime {
 		else if (platform.hot()) reason = "the phone is hot";
 		else if (GameSettings.getBoolean("apdsim_only_charging", false) && !charging) reason = "only runs while charging";
 		if (System.getProperty("apd.sim.fakehot") != null) reason = "the phone is hot";
+		boolean changed = !reason.equals(pauseReason);
 		pauseReason = reason;
+		//the home screen says what it is waiting for: show it again when that changes (unless a page is open on it)
+		if (changed && playing && Game.scene() instanceof SimHomeScene && SimUi.topWindow() == null) ShatteredPixelDungeon.switchNoFade(SimHomeScene.class);
 	}
 
 	public void stopToHome(){
