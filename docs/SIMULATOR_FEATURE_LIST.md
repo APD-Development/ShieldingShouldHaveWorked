@@ -53,7 +53,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 25. Queue a batch of runs, with a count and a stop rule: N runs, until a win, until a bug, or forever.  
    **PARTLY: Stop setting (forever, N runs, and the others in SimProfile.Stop); no queue**
 26. Save and load setting presets, including a Play like Chris preset.  
-   **PARTLY: ten presets and Play like Chris; saving your own preset is not built**
+   **DONE (S24): ten presets, Play like Chris, and one saved set of your own ("Save these as My saved settings" and "My saved settings")**
 27. A/B test: two presets on the same seeds, results compared automatically.  
    **NOT BUILT**
 28. Coverage mode: run the set of combinations that tests every pair of settings.  
@@ -83,7 +83,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 40. Bots compared side by side with your real runs.  
    **DONE first version (S22): each number in the Benchmark report shows the owner's real runs next to it where the logs have it; needs the real history to be reachable on the device**
 41. Per-run summary page.  
-   **PARTLY: one line per run in the Run log, plus Summary**
+   **DONE (S24): tap a run in the Run log for its summary page (everything recorded about it), with Watch it and Copy**
 42. Charts across builds, showing whether a change made the bots better or worse.  
    **NOT BUILT**
 43. Alerts when a new build makes things worse, like lower depth, more starving, or new crashes.  
@@ -103,7 +103,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 50. Last 30 actions saved with every run.  
    **DONE**
 51. List of all bug reports, filtered by type and severity.  
-   **PARTLY (after S23): the bug list filters by kind; not by severity**
+   **DONE (S24): the bug list filters by kind and lists the most severe first**
 52. Identical bugs grouped together with a count.  
    **PARTLY: same bug is counted ("seen N times"), no grouping page**
 53. Mark a bug as known, fixed, or ignore.  
@@ -121,9 +121,9 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 59. Auto-cleanup: keep full logs for bugs, crashes and wins plus a sample, and only summaries for the rest.  
    **NOT BUILT**
 60. Delete selected runs or everything older than a date.  
-   **PARTLY: Delete all bug reports (S19), Clear simulator history**
+   **DONE (S24): "Delete old run logs" (older than 1, 7 or 30 days), "Delete all bug reports", "Clear simulator history"; no picking single runs**
 61. Back up and restore all simulator data.  
-   **NOT BUILT**
+   **PARTLY (S24): "Back up everything (one file)" shares one zip; there is no restore**
 62. Run only while charging.  
    **DONE (after S23): "Only while charging" switch on the home screen**
 63. Pause automatically when the phone gets hot or the battery is low.  
@@ -139,9 +139,9 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 68. New deepest floor record.  
    **DONE (after S23, not seen on a phone): same setting**
 69. Daily summary of how the bots did.  
-   **NOT BUILT**
+   **DONE (S24, not seen on a phone): the first run that ends on a new day reports the day before**
 70. Your choice of which notifications are on.  
-   **PARTLY (after S23): one setting with three levels (bugs only; bugs, wins, records and batch done; none), not a switch per kind**
+   **DONE (S24): a switch for each kind: a new bug, a bot wins, a new deepest floor, the batch is finished, yesterday's summary**
 71. Start a run straight on any floor or boss.  
    **DONE (Start from checkpoints)**
 72. Boss test runs.  
@@ -151,18 +151,18 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 74. Save and reload check.  
    **DONE**
 75. Set dungeon rules and challenges for bot runs.  
-   **PARTLY: Difficulty only; custom rules are not settable**
+   **PARTLY (S24): "Dungeon rules" setting with default, the owner's usual (enemy spawns 200%), spawns 300%, and the owner's hard set; no free sliders, no challenges**
 76. Build a test scenario: place enemies, items and traps, then let the bot play it.  
    **NOT BUILT**
 77. Give the bot specific items at the start, for testing an item.  
-   **NOT BUILT**
+   **DONE (S24): "Start with" setting: item names typed in, put into the pack identified at the start of every run**
 78. Search the settings.  
-   **NOT BUILT**
+   **DONE (S24): Find button on the Bot settings page moves the list to the first setting that matches a word**
 79. Explanation for every setting when you tap it.  
-   **NOT BUILT**
+   **DONE (S24): tap a setting's name for what it does and its choices**
 80. Reset everything to defaults.  
    **DONE (after S23): "Reset every setting to default" on the home screen (asks first; runs and reports are kept)**
 81. Mark settings that have never been tested in any run.  
-   **NOT BUILT**
+   **DONE (S24): "(never run)" after a setting no logged run on this device has used**
 82. View and edit the Play like Chris profile, with the evidence behind each value.  
    **PARTLY: the profile is shown in Bot settings, not editable, evidence is in a PDF only**

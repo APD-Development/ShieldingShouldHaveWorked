@@ -2304,8 +2304,8 @@ final class SimBot {
 				boolean cursedOn = false;
 				for (Item i : h.belongings) if (i.isEquipped(h) && i.cursedKnown && i.cursed) cursedOn = true;
 				if (h.HP >= h.HT * 0.7f && !cursedOn) continue;
-				tried("well" + c, 6);
-				if (level().adjacent(h.pos, c) || h.pos == c) return tap(c, "step into the well of health at");
+				//(only tries at the well itself count: walking there used to use them all up before he arrived)
+				if (level().adjacent(h.pos, c) || h.pos == c){ tried("well" + c, 6); return tap(c, "step into the well of health at"); }
 				String step = stepToward(nav, stand, "to the well of health");
 				if (step != null) return step;
 				continue;
@@ -2321,9 +2321,9 @@ final class SimBot {
 					if (worth > best){ best = worth; unknown = i; }
 				}
 			}
-			tried("well" + c, 6);
 			if (unknown != null){
 				if (level().distance(h.pos, c) <= 3 && level().heroFOV[c]){
+					tried("well" + c, 6);
 					forcedCell = c;
 					return use(unknown, Item.AC_THROW) + " into the well of awareness";
 				}
@@ -2331,7 +2331,7 @@ final class SimBot {
 				if (step != null) return step;
 				continue;
 			}
-			if (level().adjacent(h.pos, c) || h.pos == c) return tap(c, "step into the well of awareness at");
+			if (level().adjacent(h.pos, c) || h.pos == c){ tried("well" + c, 6); return tap(c, "step into the well of awareness at"); }
 			String step = stepToward(nav, stand, "to the well of awareness");
 			if (step != null) return step;
 		}
