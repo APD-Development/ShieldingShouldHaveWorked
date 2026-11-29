@@ -157,7 +157,7 @@ public final class CommunityController {
 	private Screen updateScreen(){
 		synchronized (CACHE){ CACHE.clear(); }
 		Screen s = new Screen("Community", "Update required");
-		s.note("Community needs the newest version of ADHD Pixel Dungeon. Download and install the update from Google Play, then open Community again. The rest of the game still works.");
+		s.note("Community needs the newest version of " + com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.name() + ". Download and install the update from Google Play, then open Community again. The rest of the game still works.");
 		s.item("Back", null, ui::leave);
 		s.back = ui::leave;
 		return s;
@@ -165,7 +165,7 @@ public final class CommunityController {
 
 	private Screen locked(){
 		Screen s = new Screen("Community", "Community is for players 16 and older.");
-		s.note("The rest of ADHD Pixel Dungeon is yours to play. Community's submissions, comments and votes are only open to players 16 and up.");
+		s.note("The rest of " + com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.name() + " is yours to play. Community's submissions, comments and votes are only open to players 16 and up.");
 		s.item("Back", null, ui::leave);
 		s.back = ui::leave;
 		return s;
