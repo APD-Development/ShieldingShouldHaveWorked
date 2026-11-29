@@ -53,7 +53,7 @@ public final class TalentExplanation {
                 boolean cloak=talent==Talent.LIGHT_CLOAK;
                 boolean nativeClass= Dungeon.hero==null || Dungeon.hero.heroClass==(cloak?com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.ROGUE:com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC);
                 if(alternateDescription || !nativeClass)return "_Alternate charging bonus_\nThe "+(cloak?"artifact":"wand")+" charging factor is multiplied by 1 + 0.2 × rank / 3 = "+ObfuscationExplanation.number(1+.2f*rank/3f)+". This multiplies recharge progress, not whole charges granted immediately or all time-based effects. Each item keeps its capacity and charging rules.";
-                return "_Using the "+(cloak?"Cloak":"Holy Tome")+" from the backpack_\nYou can use it from your backpack without equipping it. Unequipped recharge power is multiplied by 0.75 × rank / 3 = "+ObfuscationExplanation.number(.75f*rank/3f)+", or "+ObfuscationExplanation.number(25f*rank)+"% of the corresponding equipped recharge input. This changes recharge progress, not charge costs, ability strength or time. Curses and lost inventory still apply.";
+                return "_Using the "+(cloak?"Cloak":"Holy Tome")+" from the backpack_\nYou can use it from your backpack without equipping it. Unequipped recharge power is multiplied by 0.75 × rank / 3 = "+ObfuscationExplanation.number(.75f*rank/3f)+", or "+ObfuscationExplanation.number(25f*rank)+"% of the equipped version's recharge. This changes recharge progress, not charge costs, ability strength or time. Curses and lost inventory still apply.";
             case SHARED_UPGRADES:
                 return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6; added duration = count turns. The mark keeps the bonus recorded when it was created. The chosen bow shot applies its own damage rules afterward. Identify contributing equipment to see its exact recorded bonus.";
             case BARKSKIN:
@@ -95,7 +95,7 @@ public final class TalentExplanation {
                     return "_Extra resin from a wand_\nConverting a wand to resin adds "+rank+" resin units to the normal yield of 2 × (wand level excluding resin bonuses + 1). This adds units, not a percentage or extra upgrades per resin. The wand is still consumed by conversion and normal eligibility restrictions remain. Unknown wand levels stay hidden.";
                 return "_Preserving the staff's previous wand_\nWhen imbuing an already imbued staff, the previous wand is returned at +0 if the preservation allowance is unused. It goes into the backpack or drops at the hero if collection fails. At rank 2, processing a hero level-up clears the used allowance so it can be used again. Rank 1 has no such level-up refresh. Resin bonuses on the newly imbued wand are removed under the normal imbuing rules.";
             case MYSTICAL_CHARGE:
-                return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power, from rank / 2. Supported equipped artifacts convert that power using their own charging rates, curse restrictions and capacities. Artifact-specific details show how each item uses recharge power.";
+                return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power, from rank / 2. Each equipped artifact charges at its own rate. Artifact-specific details show how each item uses recharge power.";
             case EXCESS_CHARGE:
                 return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank the level factor is "+ObfuscationExplanation.number(.67f*rank)+" shield points per effective level before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
             case SOUL_SIPHON:
@@ -131,11 +131,11 @@ public final class TalentExplanation {
                 int cycle=com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield.cooldownDuration();
                 return "_Seal recharge time from combo kills_\nA combo-finisher takedown (a kill or an enemy converted to your alignment) subtracts "+Math.round(cycle*(rank/3f))+" turns from the broken seal's recharge counter. Formula:round("+cycle+"×rank/3). The counter cannot go below −"+cycle+" turns. This is recharge credit, not immediate shielding or health restored. Activating the shield adds its usual "+cycle+"-turn cycle and floors the new counter at zero, so stored negative credit can make the next shield ready sooner. Splash kills count too.";
             case ENERGIZING_MEAL:
-                return "_Wand recharge after eating_\nEating grants _"+(2+3*rank)+" turns of wand Recharging_, keeping a longer existing duration. Each wand gains _1 extra charge every 4 turns_, up to full. Some of this duration can pass during the eating action.\nRecharge duration = 2 + 3 × talent rank.";
+                return "_Wand recharge after eating_\nEating grants _"+(2+3*rank)+" turns of wand Recharging_, or keeps a longer one you already have. Each wand gains _1 extra charge every 4 turns_, up to full. Some of this duration can pass during the eating action.\nRecharge duration = 2 + 3 × talent rank.";
             case MYSTICAL_MEAL:
                 return "_Artifact recharge after eating_\nEating grants _"+(1+2*rank)+" turns of Artifact Recharging_. Each uncursed artifact recharges at its own rate, up to full. If it wouldn't last longer, your current effect stays. A new effect granted by eating from the Horn cannot recharge that Horn.\nRecharge duration = 1 + 2 × talent rank.";
             case INVIGORATING_MEAL:
-                return "_Haste after eating_\nEating gives _"+ObfuscationExplanation.number(.67f+rank)+" turns of Haste_, keeping a longer existing effect. Haste triples movement speed. Some of it can run out while you eat or do other things. Other action speeds are unchanged.\nHaste duration = 0.67 + talent rank.";
+                return "_Haste after eating_\nEating gives _"+ObfuscationExplanation.number(.67f+rank)+" turns of Haste_, or keeps a longer one you already have. Haste triples movement speed. Some of it can run out while you eat or do other things. Other action speeds are unchanged.\nHaste duration = 0.67 + talent rank.";
             case SATIATED_SPELLS:
                 int mealShieldPoints=1+2*rank;
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
@@ -143,8 +143,8 @@ public final class TalentExplanation {
                 return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next spell cast, keeping stronger shielding. The benefit lasts until used; eating several meals does not stack it. A linked powered ally can receive the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
             case FARSIGHT:
                 float visionFactor=1+.25f*rank;
-                return "_Normal vision range_\nAt this rank, multiply the normal hero vision-distance input by 1+0.25×rank = "+ObfuscationExplanation.number(visionFactor)+". It's a range in tiles. It doesn't let you see through walls. Later vision modifiers apply before rounding the normal casting radius to the nearest tile; normal shadow casting caps that radius at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what is visible."
-                    +(Dungeon.hero==null?"":" Current base vision-distance input: "+Dungeon.hero.viewDistance+" tiles; after this talent alone: "+ObfuscationExplanation.number(Dungeon.hero.viewDistance*visionFactor)+" tiles before other modifiers, rounding and the cap.")
+                return "_Normal vision range_\nAt this rank, your sight range is multiplied by 1+0.25×rank = "+ObfuscationExplanation.number(visionFactor)+". It's a range in tiles. It doesn't let you see through walls. Later vision modifiers apply before rounding the normal casting radius to the nearest tile; normal shadow casting caps that radius at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what is visible."
+                    +(Dungeon.hero==null?"":" Current base sight range: "+Dungeon.hero.viewDistance+" tiles; after this talent alone: "+ObfuscationExplanation.number(Dungeon.hero.viewDistance*visionFactor)+" tiles before other modifiers, rounding and the cap.")
                     +" Blindness or shadowmeld turns it off. Mind Vision and mapping don't add to this range.";
             case ENHANCED_COMBO:
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo combo=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.class);
@@ -183,7 +183,7 @@ public final class TalentExplanation {
                 return "_Weapon charge after eating_\nEating restores _"+ObfuscationExplanation.number((rank+1)/3f)+" weapon-ability "+(rank==2?"charge":"charges")+"_, up to capacity. Fractions accumulate toward a full charge; excess progress is discarded when full.\nCharge restored = (talent rank + 1) ÷ 3.";
             case ENLIGHTENING_MEAL:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
-                    return "_Recharge after eating_\nEating grants _"+(1+rank)+" turns_ of both wand and artifact Recharging, keeping a longer existing duration for each. Artifacts keep their own rates and capacities. Recharging from the Horn can't recharge the Horn itself.";
+                    return "_Recharge after eating_\nEating grants _"+(1+rank)+" turns_ of both wand and artifact Recharging, or keeps longer ones you already have. Artifacts keep their own rates and capacities. Recharging from the Horn can't recharge the Horn itself.";
                 return "_Tome charge after eating_\nWith a Holy Tome in your belongings, eating restores _"+ObfuscationExplanation.number((rank+1)/3f)+" Tome "+(rank==2?"charge":"charges")+"_, up to capacity. Fractions accumulate toward a full charge; excess progress is discarded when full.\nCharge restored = (talent rank + 1) ÷ 3.";
             case EMPOWERING_MEAL:
                 return "_Wand damage after eating_\nEating adds _"+(1+rank)+" damage_ to your next _3 direct-wand damage rolls_. A zap with several damage rolls can use more than one. Eating again sets the bonus and keeps the larger remaining roll count instead of adding three more. Later damage bonuses and defenses still apply.\nBonus damage = 1 + talent rank.";
@@ -281,12 +281,12 @@ public final class TalentExplanation {
                     + "At rank 3 it always borrows, but the enchantment still has to trigger. Magic immunity prevents the borrowed on-hit effect. The thrown weapon's own enchantment can trigger too.";
             case PROVOKED_ANGER:
                 return "_Added attack damage_\nA ready benefit adds " + (1 + 2 * rank)
-                    + " damage points to the next attack at the talent damage stage, then is consumed. Formula: 1 + 2 × rank. It is an added amount, not a percentage. The ready benefit lasts five turns after damage breaks a shielding buff; later defenses, shielding and attack effects can still change final HP loss.";
+                    + " damage points to your next attack, then is used up. Formula: 1 + 2 × rank. It is an added amount, not a percentage. The ready benefit lasts five turns after damage breaks a shielding buff; later defenses, shielding and attack effects can still change final HP loss.";
             case LINGERING_MAGIC:
             case PATIENT_STRIKE:
             case SUCKER_PUNCH:
                 return "_Added attack damage_\nA attack adds a uniformly rolled " + rank
-                    + "-2 damage points at the talent damage stage. At rank 2 it's always 2. "
+                    + "-2 damage points. At rank 2 it's always 2. "
                     + (talent == Talent.LINGERING_MAGIC ? "A wand or staff zap readies it for 5 turns; your next physical attack uses it up. "
                         : talent == Talent.PATIENT_STRIKE ? "Waiting readies it while you stay put. Moving ends it, and your next melee attack uses it up. "
                         : "This requires a surprise attack against a monster which has not already received this talent's bonus. Each enemy only gives it once. ")
