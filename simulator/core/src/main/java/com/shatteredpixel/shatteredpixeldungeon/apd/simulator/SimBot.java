@@ -793,6 +793,15 @@ final class SimBot {
 		//can always be traced to its cause
 		if (whyLeaving.isEmpty() || skipExplore) whyLeaving = skipExplore ? skipWhy : exitKnown ? "nothing it can reach is left unseen" : "";
 
+		//Play like Chris: two rooms of loot he never leaves behind. The prize across a chasm or a floor of traps, with a
+		//potion of levitation; and the loot below a weak floor, by jumping in once this floor is done.
+		if (chris()){
+			String across = levitateForLoot(nav);
+			if (across != null) return across;
+			String pit = jumpForPitLoot(nav);
+			if (pit != null) return pit;
+		}
+
 		String down = descend(nav);
 		if (down != null) return down;
 
@@ -2181,6 +2190,116 @@ final class SimBot {
 	//---- Play like Chris: the crystal mimic and the sacrificial altar ---------------------------------------------
 
 	private boolean chris(){ return habits.is("playLikeChris", "On"); }
+
+	//---- Play like Chris: the room across the chasm (potion of levitation) -------------------------------------------
+	//The room: a chest or pedestal on the far side of a floor that is all chasm, or all traps, with a potion of
+	//levitation left somewhere on the same floor to cross it with. The bot knows the room by what a player sees: a
+	//prize it can see, that it cannot walk to, but could reach if chasms and traps did not count.
+
+	private int levPrize = -1, levEdge = -1;
+	private boolean levDrunk;
+
+	private SimNav flyingNav(){
+		SimNav.flying = true;
+		try { return new SimNav(level(), hero().pos, false, false); }
+		finally { SimNav.flying = false; }
+	}
+
+	private String levitateForLoot(SimNav nav){
+		Hero h = hero();
+		boolean floating = h.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation.class) != null;
+		//in the air: to the prize, open it, take it, and straight back to the edge
+		if (levDrunk && levPrize >= 0){
+			Heap prize = level().heaps.get(levPrize);
+			if (floating){
+				if (prize != null && !tried("levtake" + levPrize, 14)) return tap(levPrize, "cross on the potion of levitation to the prize at");
+				if (h.pos != levEdge && !tried("levback" + levPrize, 14)) return tap(levEdge, "come back across before the potion of levitation ends, to");
+			}
+			levDrunk = false; levPrize = -1; levEdge = -1;
+			return null;
+		}
+		Item potion = null;
+		for (Item i : items()){
+			if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation && ((Potion) i).isKnown()) potion = i;
+		}
+		if (potion == null || floating) return null;
+		SimNav fly = null;
+		for (Heap heap : level().heaps.valueList()){
+			if (heap.type != Heap.Type.CHEST && heap.type != Heap.Type.HEAP) continue;
+			if (!(level().visited[heap.pos] || level().mapped[heap.pos])) continue;
+			if (attempts.getOrDefault("lev" + heap.pos, 0) >= 1) continue;
+			if (nav.approach(level(), heap.pos) >= 0) continue;          //can be walked to: an ordinary pickup
+			if (fly == null) fly = flyingNav();
+			int near = fly.approach(level(), heap.pos);
+			if (near < 0) continue;
+			//the way there: back from the prize to the last tile that can be walked to without the potion
+			int edge = near, crossing = 0;
+			boolean onlyChasmAndTraps = true;
+			while (edge != h.pos && !nav.reachable(edge)){
+				if (!(level().pit[edge] || level().map[edge] == Terrain.CHASM || level().traps.get(edge) != null || edge == near)) onlyChasmAndTraps = false;
+				edge = fly.from[edge];
+				crossing++;
+				if (crossing > 12) break;
+			}
+			//20 turns of levitation: across, open, take, and back, with a few to spare
+			if (!onlyChasmAndTraps || crossing < 1 || crossing > 7 || !nav.reachable(edge)) continue;
+			if (h.pos != edge){
+				String step = stepToward(nav, edge, "to the edge of the room across from a prize");
+				if (step != null) return step;
+				continue;
+			}
+			tried("lev" + heap.pos, 1);
+			levPrize = heap.pos; levEdge = edge; levDrunk = true;
+			return use(potion, Potion.AC_DRINK);
+		}
+		return null;
+	}
+
+	//---- Play like Chris: the loot below a weak floor ---------------------------------------------------------------
+	//The room: all chasm, with one cracked tile of weak floor that a player can see. Whoever jumps in lands in a closed
+	//room on the next floor with a skeleton's loot and the crystal key that opens its door. The fall costs half the
+	//health the hero has and leaves him bleeding and crippled, so: only with this floor finished, nothing in view, not
+	//starving, and at nine tenths of full health or better (resting first, which is his own rule for this room).
+	private String jumpForPitLoot(SimNav nav){
+		Hero h = hero();
+		if (level().locked || !(level() instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel)) return null;
+		if (tried("pitgiveup", 400)) return null;
+		com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel rl = (com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel) level();
+		int w = level().width();
+		boolean seenWeakFloor = false;
+		for (com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap t : level().customTiles){
+			if (!(t instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom.HiddenWell)) continue;
+			int c = t.tileX + t.tileY * w;
+			if (c >= 0 && c < level().length() && (level().visited[c] || level().mapped[c])) seenWeakFloor = true;
+		}
+		if (!seenWeakFloor) return null;
+		Hunger hunger = h.buff(Hunger.class);
+		if (hunger != null && hunger.isStarving() && bestFood() == null) return null;
+		//the nearest tile to stand on beside that room's chasm
+		int stand = -1, into = -1;
+		for (int c = 0; c < level().length(); c++){
+			if (!nav.reachable(c)) continue;
+			for (int d : PathFinder.NEIGHBOURS8){
+				int n = c + d;
+				if (n < 0 || n >= level().length() || Math.abs(n % w - c % w) > 1) continue;
+				if (level().map[n] != Terrain.CHASM || !(level().visited[n] || level().mapped[n])) continue;
+				if (!(rl.room(n) instanceof com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom)) continue;
+				if (stand < 0 || nav.dist[c] < nav.dist[stand]){ stand = c; into = n; }
+			}
+		}
+		if (stand < 0) return null;
+		if (h.HP < h.HT * 0.9f){
+			if (hunger != null && hunger.isStarving()) return null;
+			h.rest(true);
+			return "rest before jumping down to the loot below the weak floor";
+		}
+		if (h.pos != stand){
+			String step = stepToward(nav, stand, "to the weak floor, to jump down to the loot below");
+			if (step != null) return step;
+			return null;
+		}
+		return tap(into, "jump into the chasm, down to the loot below the weak floor, at");
+	}
 
 	//how many of his 142 traced scrolls went into this kind of thing (0 = he never upgrades it)
 	private int chrisUpgradeWeight(Item c){

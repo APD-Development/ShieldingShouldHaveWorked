@@ -26,6 +26,8 @@ final class SimNav {
 	//piranha pools stay off limits even when ordinary water is allowed again; only the very last resort lifts it
 	static boolean keepOutOfPiranhaWater = true;
 	static boolean avoidWater = true;
+	//planning a crossing with a potion of levitation: chasms and traps can be passed over
+	static boolean flying;
 	static boolean[] piranhaWater;
 	boolean careful;
 	private boolean[] waterEdges;
@@ -52,9 +54,9 @@ final class SimNav {
 			int t = level.map[i];
 			boolean pass = level.passable[i] || t == Terrain.DOOR || t == Terrain.OPEN_DOOR || (level.avoid[i] && !level.pit[i]);
 			if (t == Terrain.LOCKED_DOOR || t == Terrain.CRYSTAL_DOOR || t == Terrain.LOCKED_EXIT || t == Terrain.HERO_LKD_DR) pass = false;
-			if (level.pit[i] || t == Terrain.CHASM) pass = false;
+			if (level.pit[i] || t == Terrain.CHASM) pass = flying && !level.solid[i];
 			Trap trap = level.traps.get(i);
-			if (avoidTraps && trap != null && trap.visible && trap.active) pass = false;
+			if (avoidTraps && !flying && trap != null && trap.visible && trap.active) pass = false;
 			if (!escaping && danger(level, i)) pass = false;
 			walk[i] = pass;
 		}
