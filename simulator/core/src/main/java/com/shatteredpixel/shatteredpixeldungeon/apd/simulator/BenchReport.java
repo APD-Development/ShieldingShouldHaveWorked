@@ -352,6 +352,21 @@ final class BenchReport {
 		return s.toString();
 	}
 
+	//one line per run for a spreadsheet; an empty cell is a number the log does not hold
+	static String csv(List<Run> runs){
+		StringBuilder t = new StringBuilder("who,class,play_style,intelligence,exploration,build,started,outcome,killed_by,deepest_floor,hero_level,turns,floors,searches,meals,starving_turns,healing_potions,upgrade_scrolls,kills,damage_dealt,damage_taken,traps,items_taken,items_left,gold,percent_seen\n");
+		java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT);
+		for (Run r : runs){
+			t.append(r.bot ? "bot" : "you").append(',').append(r.cls).append(',').append(r.style).append(',').append(r.intel).append(',').append(r.exploration).append(',')
+					.append(r.build).append(',').append(r.start > 0 ? day.format(new Date(r.start)) : "").append(',').append(r.outcome).append(',').append(r.cause.replace(',', ' '));
+			for (double v : new double[]{r.deepest, r.level, r.turns, r.floors, r.searches, r.meals, r.starvingTurns, r.healPotions, r.upgrades, r.kills, r.damageDealt, r.damageTaken, r.traps, r.itemsTaken, r.itemsLeft, r.gold, r.seenPct}){
+				t.append(',').append(v < 0 ? "" : String.format(Locale.ROOT, v == Math.rint(v) ? "%.0f" : "%.1f", v));
+			}
+			t.append('\n');
+		}
+		return t.toString();
+	}
+
 	//---- the report ----------------------------------------------------------------------------------------------
 
 	static String text(List<Run> bots, List<Run> real, Filter f){

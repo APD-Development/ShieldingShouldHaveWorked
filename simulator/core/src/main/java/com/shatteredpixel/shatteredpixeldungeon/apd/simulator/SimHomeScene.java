@@ -60,7 +60,7 @@ public class SimHomeScene extends PixelScene {
 				+ (sim.benchResult.isEmpty() ? "" : sim.benchResult + "\n")
 				+ "Runs played: " + Math.max(0, sim.run) + ". Bug reports: " + sim.reportCount() + "."
 				+ (sim.lastRunSummary.isEmpty() ? "" : "\nLast: " + sim.lastRunSummary)
-				+ "\n" + SimRuntime.storageUse()
+				+ "\n" + SimRuntime.storageUse() + " " + SimRuntime.runsPerHour()
 				+ (sim.playing && !sim.pauseReason.isEmpty() ? "\nWAITING: " + sim.pauseReason + ". Runs start again by themselves when that clears." : "");
 		RenderedTextBlock st = renderTextBlock(status, 6);
 		st.maxWidth((int) width);
@@ -76,6 +76,10 @@ public class SimHomeScene extends PixelScene {
 			sim.setRunInBackground(!sim.runInBackground); refresh(); } });
 		buttons.add(new RedButton("Only while charging: " + (com.watabou.utils.GameSettings.getBoolean("apdsim_only_charging", false) ? "on" : "off"), 7){ @Override protected void onClick(){
 			com.watabou.utils.GameSettings.put("apdsim_only_charging", !com.watabou.utils.GameSettings.getBoolean("apdsim_only_charging", false)); refresh(); } });
+		buttons.add(new RedButton("Pause the run: " + SimRuntime.BREAK_LABELS[com.watabou.utils.GameSettings.getInt("apdsim_break", 0) % SimRuntime.BREAK_LABELS.length], 7){ @Override protected void onClick(){
+			com.watabou.utils.GameSettings.put("apdsim_break", (com.watabou.utils.GameSettings.getInt("apdsim_break", 0) + 1) % SimRuntime.BREAK_LABELS.length); refresh(); } });
+		buttons.add(new RedButton("Notifications: " + SimRuntime.NOTIFY_LABELS[com.watabou.utils.GameSettings.getInt("apdsim_notify", 0) % SimRuntime.NOTIFY_LABELS.length], 7){ @Override protected void onClick(){
+			com.watabou.utils.GameSettings.put("apdsim_notify", (com.watabou.utils.GameSettings.getInt("apdsim_notify", 0) + 1) % SimRuntime.NOTIFY_LABELS.length); refresh(); } });
 		buttons.add(new RedButton("Speed: " + sim.speedLabel(), 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } });
 		buttons.add(new RedButton("Class: " + p.classTitle(), 7){ @Override protected void onClick(){
 			p.heroClass = p.heroClass + 1 >= HeroClass.values().length ? -1 : p.heroClass + 1; save(p); } });

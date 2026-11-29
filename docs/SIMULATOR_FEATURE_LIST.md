@@ -45,7 +45,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 21. Give the bot a one-off order, like go to the stairs, eat now, or search here.  
    **NOT BUILT**
 22. Breakpoints: auto-pause when HP drops below a set percent, a boss is reached, it starts starving, it gets stuck, a rare item appears, or a bug fires.  
-   **NOT BUILT**
+   **PARTLY (after S23): "Pause the run" setting with one choice at a time: health under 25%, a boss floor, starving, a bug found; no stuck or rare item, no custom percent**
 23. Pick the seed: random, daily, a typed seed, or one of your own past seeds.  
    **PARTLY: random, typed, own past seeds; no daily**
 24. Run the same seed with several different settings side by side.  
@@ -95,7 +95,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 46. Where runs end: deaths by floor, and top killers.  
    **DONE (S22): in the Benchmark report (top killers, floors where runs end, runs past each boss)**
 47. Export any report as a PDF for ElevenReader, or as a spreadsheet.  
-   **NOT BUILT**
+   **PARTLY (after S23): the Benchmark report shares as a zip with the report as text and every run as a spreadsheet (csv); no PDF**
 48. Automatic bug reports.  
    **DONE**
 49. Phone notification when a bug is found.  
@@ -103,11 +103,11 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 50. Last 30 actions saved with every run.  
    **DONE**
 51. List of all bug reports, filtered by type and severity.  
-   **NOT BUILT**
+   **PARTLY (after S23): the bug list filters by kind; not by severity**
 52. Identical bugs grouped together with a count.  
    **PARTLY: same bug is counted ("seen N times"), no grouping page**
 53. Mark a bug as known, fixed, or ignore.  
-   **NOT BUILT**
+   **DONE (after S23): Mark button on a report cycles none, known, fixed, ignore; the list shows it**
 54. Screenshot attached to every bug report.  
    **NOT BUILT**
 55. One-tap export of a bug report ready to send to the coding chat.  
@@ -131,17 +131,17 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 64. Control the running notification: pause, resume, and stop from the notification.  
    **PARTLY: Stop only**
 65. Show runs per hour and speed for each device.  
-   **NOT BUILT**
+   **DONE (after S23): the home screen says runs per hour on this device, from its latest 30 runs**
 66. Batch finished.  
-   **NOT BUILT**
+   **DONE (after S23, not seen on a phone): with Notifications set to "bugs, wins, records, batch done"**
 67. First win ever, and every win after.  
-   **NOT BUILT**
+   **DONE (after S23, not seen on a phone): same setting; every win notifies**
 68. New deepest floor record.  
-   **NOT BUILT**
+   **DONE (after S23, not seen on a phone): same setting**
 69. Daily summary of how the bots did.  
    **NOT BUILT**
 70. Your choice of which notifications are on.  
-   **NOT BUILT**
+   **PARTLY (after S23): one setting with three levels (bugs only; bugs, wins, records and batch done; none), not a switch per kind**
 71. Start a run straight on any floor or boss.  
    **DONE (Start from checkpoints)**
 72. Boss test runs.  

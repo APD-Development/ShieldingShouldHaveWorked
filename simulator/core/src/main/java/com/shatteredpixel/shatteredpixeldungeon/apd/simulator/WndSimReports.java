@@ -56,10 +56,31 @@ final class WndSimReports extends Window {
 			c.add(clear);
 			y = 40;
 		}
+		if (!files.isEmpty()){
+			//one kind of bug at a time: tap to move through the kinds there are
+			final java.util.List<String> kinds = new java.util.ArrayList<>();
+			kinds.add("");
+			for (FileHandle f : files){
+				try { String k = BugReport.header(f.readString("UTF-8"))[0]; if (!k.isEmpty() && !kinds.contains(k)) kinds.add(k); } catch (Exception unreadable){ /* skipped below too */ }
+			}
+			if (!kinds.contains(kindFilter)) kindFilter = "";
+			RedButton only = new RedButton("Showing: " + (kindFilter.isEmpty() ? "every kind" : kindFilter), 7){
+				@Override protected void onClick(){
+					kindFilter = kinds.get((kinds.indexOf(kindFilter) + 1) % kinds.size());
+					WndSimReports.this.hide();
+					Game.scene().add(new WndSimReports(sim));
+				}
+			};
+			only.setRect(0, y, width, 18);
+			c.add(only);
+			y += 20;
+		}
 		for (final FileHandle f : files){
 			String[] head;
 			try { head = BugReport.header(f.readString("UTF-8")); } catch (Exception e){ continue; }
-			RedButton b = new RedButton(head[0] + ": " + head[1] + "\n" + head[3] + ", floor " + head[4] + ", " + head[2], 6){
+			if (!kindFilter.isEmpty() && !kindFilter.equals(head[0])) continue;
+			String mark = mark(f);
+			RedButton b = new RedButton((mark.isEmpty() ? "" : "[" + mark.toUpperCase(java.util.Locale.ROOT) + "] ") + head[0] + ": " + head[1] + "\n" + head[3] + ", floor " + head[4] + ", " + head[2], 6){
 				@Override protected void onClick(){ open(sim, f); }
 			};
 			b.multiline = true;
@@ -73,6 +94,14 @@ final class WndSimReports extends Window {
 		pane.setRect(0, 0, width, height);
 		//a swipe that starts on a button still scrolls the list (a tap still presses the button)
 		pane.allowDragFromButtons();
+	}
+
+	private static String kindFilter = "";
+
+	//the owner's own mark on a report: known, fixed or ignore (kept in the simulator's settings, by report file)
+	static final String[] MARKS = {"", "known", "fixed", "ignore"};
+	static String mark(FileHandle f){
+		return com.watabou.utils.GameSettings.getString("apdsim_mark_" + f.nameWithoutExtension(), "");
 	}
 
 	static void open(final SimRuntime sim, final FileHandle f){
@@ -93,6 +122,13 @@ final class WndSimReports extends Window {
 			} catch (RuntimeException bad){
 				Game.reportException(bad);
 			}
+		});
+		final String marked = mark(f);
+		actions.put("Mark: " + (marked.isEmpty() ? "none" : marked), () -> {
+			int at = java.util.Arrays.asList(MARKS).indexOf(marked);
+			com.watabou.utils.GameSettings.put("apdsim_mark_" + f.nameWithoutExtension(), MARKS[(at + 1) % MARKS.length]);
+			//shown again with the new mark (the windows under this one are made again from the top)
+			com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.switchNoFade(SimHomeScene.class);
 		});
 		actions.put("Delete", f::delete);
 		Game.scene().add(new WndSimText("Bug report", text, actions));

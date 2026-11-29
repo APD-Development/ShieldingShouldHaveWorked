@@ -502,6 +502,20 @@ public final class SimRuntime {
 			nextRun();
 			return;
 		}
+		//breakpoints (the "Pause when" setting): the run pauses itself the moment the thing happens, once each time
+		if (!paused && !driving && !stepping){
+			int when = GameSettings.getInt("apdsim_break", 0);
+			boolean now = false;
+			String what = "";
+			if (when == 1){ now = h.HP < h.HT * 0.25f; what = "health under 25%"; }
+			else if (when == 2){ now = Dungeon.bossLevel(); what = "a boss floor"; }
+			else if (when == 3){ com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger hg = h.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger.class); now = hg != null && hg.isStarving(); what = "starving"; }
+			else if (when == 4){ now = bugsThisRun > breakBugs; what = "a bug was found"; }
+			if (when == 4) breakBugs = bugsThisRun;
+			if (now && !breakHeld){ paused = true; breakNote = "PAUSED BY YOUR SETTING: " + what + ". Resume to carry on."; }
+			breakHeld = now && when != 4;
+			if (!now) breakNote = "";
+		}
 		//one turn at a time (the Step button while paused): play on until the game clock has moved and the hero is
 		//ready again, then pause
 		if (stepping && !paused){
@@ -998,7 +1012,11 @@ public final class SimRuntime {
 		}
 		if (playing && !replaying && !stopReached() && pauseReason.isEmpty()) startRun();
 		else {
-			if (stopReached()) setPlaying(false);
+			if (stopReached()){
+				setPlaying(false);
+				try { if (notifyLevel() == 1) platform.notifyBug(9003, "APD Simulator: batch finished", "The runs you asked for are done. " + lastRunSummary); }
+				catch (Throwable t){ botProblem("notifying", t); }
+			}
 			replaying = false;
 			ShatteredPixelDungeon.switchNoFade(SimHomeScene.class);
 		}
@@ -1083,6 +1101,33 @@ public final class SimRuntime {
 		reloadProfile();
 	}
 
+	private boolean breakHeld;
+	private int breakBugs;
+	public String breakNote = "";
+	public static final String[] BREAK_LABELS = {"never", "health under 25%", "on a boss floor", "when starving", "when a bug is found"};
+	public static final String[] NOTIFY_LABELS = {"bugs only", "bugs, wins, records, batch done", "none"};
+	static int notifyLevel(){ return GameSettings.getInt("apdsim_notify", 0); }
+
+	//runs per hour on this device, from how long the latest runs took
+	public static String runsPerHour(){
+		try {
+			com.badlogic.gdx.files.FileHandle f = FileUtils.getFileHandle(RunLog.FILE);
+			if (!f.exists()) return "Speed on this device: not known yet.";
+			String[] lines = f.readString("UTF-8").split("\n");
+			int col = java.util.Arrays.asList(lines[0].trim().split(",")).indexOf("real_ms");
+			long sum = 0; int n = 0;
+			for (int i = lines.length - 1; i >= 1 && n < 30; i--){
+				String[] c = lines[i].split(",");
+				if (col < 0 || c.length <= col) continue;
+				try { long ms = Long.parseLong(c[col].trim()); if (ms > 0){ sum += ms; n++; } } catch (NumberFormatException skip){ /* a quoted field shifted the columns */ }
+			}
+			if (n == 0) return "Speed on this device: not known yet.";
+			return String.format(Locale.ROOT, "Speed on this device: about %.0f runs an hour (latest %d runs).", 3_600_000.0 * n / sum, n);
+		} catch (Throwable t){
+			return "Speed on this device: not known.";
+		}
+	}
+
 	private boolean stepping;
 	private float stepFrom;
 	private int stepFrames;
@@ -1156,6 +1201,17 @@ public final class SimRuntime {
 		if (!runActive) return;
 		if (outcome.startsWith("won")) firstWinHit = true;
 		runActive = false;
+		//notifications beyond bugs (the Notifications setting): a win, a new deepest floor
+		try {
+			if (notifyLevel() == 1 && !replaying && startedFrom.isEmpty()){
+				if (outcome.startsWith("won")) platform.notifyBug(9001, "APD Simulator: a bot won", "Run " + run + " won the game.");
+				int deepest = GameSettings.getInt("apdsim_deepest", 0);
+				if (maxDepth > deepest){
+					GameSettings.put("apdsim_deepest", maxDepth);
+					if (deepest > 0) platform.notifyBug(9002, "APD Simulator: new deepest floor", "Run " + run + " reached floor " + maxDepth + " (the record was " + deepest + ").");
+				}
+			}
+		} catch (Throwable t){ botProblem("notifying", t); }
 		if (bot != null){ bot.trackFloorNow(); bot.closeFloor(outcome); }
 		int depth = Dungeon.depth;
 		Hero h = Dungeon.hero;
@@ -1382,7 +1438,7 @@ public final class SimRuntime {
 				newBugsTotal++;
 				GameSettings.put("apdsim_bugs", newBugsTotal);
 				if (r.kind.notifies()){
-					platform.notifyBug(r.signature.hashCode(), "APD Simulator: " + r.kind.title,
+					if (notifyLevel() != 2) platform.notifyBug(r.signature.hashCode(), "APD Simulator: " + r.kind.title,
 							r.summary + " (" + r.heroClass + ", floor " + r.depth + ")");
 				}
 			}

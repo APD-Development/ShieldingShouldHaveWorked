@@ -128,7 +128,7 @@ final class SimHud extends Component {
 		drive.text(sim.driving ? "Bot" : "Drive");
 		String t = String.format(Locale.ROOT, (sim.headless ? "HEADLESS  " : "") + "Run %d %s  %s/%s  Floor %d  Turn %.0f  Bugs %d",
 				sim.run, sim.heroClass == null ? "" : sim.heroClass.title(), sim.bot != null ? sim.bot.aggression.title + (sim.bot.habits.is("playLikeChris", "On") ? " (Chris)" : "") : sim.profile().aggression.title, sim.profile().intelligence.title,
-				Dungeon.depth, Actor.now(), sim.bugsThisRun);
+				Dungeon.depth, (float) com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn(), sim.bugsThisRun);
 		if (!t.equals(lastText)){
 			lastText = t;
 			info.text(t);
@@ -138,6 +138,7 @@ final class SimHud extends Component {
 		if (sim.bot != null && sim.runActive() && !sim.driving){
 			String now = sim.log.lastAction();
 			if (now.length() > 150) now = now.substring(0, 150) + "...";
+			if (!sim.breakNote.isEmpty() && sim.paused) now = sim.breakNote;
 			d = "Floor " + Dungeon.depth + ": " + sim.bot.floorSeenNow + "% seen, " + (int) Math.max(0, Actor.now() - sim.bot.floorStartTurn) + " turns here\n" + now;
 		}
 		if (!d.equals(lastDoing)){

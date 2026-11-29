@@ -100,6 +100,15 @@ final class WndBenchmark {
 		a.put("Dates: " + (filter.days == 0 ? "any" : filter.days == 1 ? "today" : "last " + filter.days + " days"), () -> {
 			filter.days = filter.days == 0 ? 1 : filter.days == 1 ? 7 : filter.days == 7 ? 30 : 0; render(); });
 		a.put("Copy", () -> com.badlogic.gdx.Gdx.app.getClipboard().setContents(text));
+		//the report as a text file and every run behind it as a spreadsheet file, in one zip
+		a.put("Share", () -> {
+			java.util.LinkedHashMap<String, String> files = new java.util.LinkedHashMap<>();
+			files.put("benchmark-report.txt", text);
+			List<BenchReport.Run> all = new ArrayList<>(BenchReport.filter(bots, filter));
+			all.addAll(BenchReport.filter(real, filter));
+			files.put("benchmark-runs.csv", BenchReport.csv(all));
+			SimRuntime.get().platform.share(ReportShare.zipTexts("apd-sim-benchmark.zip", files), "APD simulator benchmark report");
+		});
 		show("Benchmark: how the bots are doing", text, a);
 	}
 

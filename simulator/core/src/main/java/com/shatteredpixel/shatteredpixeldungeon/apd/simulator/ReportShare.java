@@ -30,6 +30,26 @@ final class ReportShare {
 		}
 	}
 
+	//Any texts in one zip (the Benchmark report and its table of runs)
+	static File zipTexts(String zipName, java.util.Map<String, String> files){
+		try {
+			FileHandle dir = FileUtils.getFileHandle("simshare/");
+			dir.mkdirs();
+			for (FileHandle old : dir.list()) old.delete();
+			File out = dir.child(zipName).file();
+			try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out))){
+				for (java.util.Map.Entry<String, String> e : files.entrySet()){
+					zip.putNextEntry(new ZipEntry(e.getKey()));
+					zip.write(e.getValue().getBytes(StandardCharsets.UTF_8));
+					zip.closeEntry();
+				}
+			}
+			return out;
+		} catch (Exception e){
+			return null;
+		}
+	}
+
 	//Every report in one zip: one text file with all of them one after another (easy to paste or read in one go),
 	//plus each report as its own file.
 	static File zipAll(java.util.List<FileHandle> reports){
