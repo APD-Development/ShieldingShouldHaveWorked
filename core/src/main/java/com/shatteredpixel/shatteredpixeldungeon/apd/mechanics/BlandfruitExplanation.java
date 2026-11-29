@@ -69,7 +69,7 @@ public final class BlandfruitExplanation {
         String effect=PotionExplanation.effect(fruit.potionAttrib,hero);
         String text="_Cooked fruit: "+fruit.name()+"_\n"+effect;
         if(fruit.potionAttrib instanceof PotionOfHealing&&Dungeon.isChallenged(Challenges.NO_HEALING))
-            text+="\n_Current challenge: Pharmacophobia._ The healing branch instead offers Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time; immunity and resistance still apply.";
+            text+="\n_Current challenge: Pharmacophobia._ The healing branch instead gives Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time; immunity and resistance still apply.";
         if(harmfulMeal(fruit))text+="\n_Eating is hazardous:_ it releases the described shattering effect at your own location when eaten. Eating doesn't stop it.";
         else text+="\nEating grants the benefit as part of the meal; it takes only the displayed eating time.";
         if(releasesEffectWhenThrown(fruit)){

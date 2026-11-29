@@ -121,7 +121,7 @@ public final class MechanicsDetails {
         }
 
         if(buff instanceof Talent.LiquidAgilACCTracker && Dungeon.hero!=null){
-            extra+="\n\n_Remaining potion accuracy uses_\n"+((Talent.LiquidAgilACCTracker)buff).uses+" qualifying attack uses remain.\n"+TalentExplanation.details(Talent.LIQUID_AGILITY,Dungeon.hero.pointsInTalent(Talent.LIQUID_AGILITY));
+            extra+="\n\n_Remaining potion accuracy uses_\n"+((Talent.LiquidAgilACCTracker)buff).uses+" attack uses remain.\n"+TalentExplanation.details(Talent.LIQUID_AGILITY,Dungeon.hero.pointsInTalent(Talent.LIQUID_AGILITY));
         }
         if(buff instanceof Talent.PreciseAssaultTracker && Dungeon.hero!=null)extra+="\n\n"+TalentExplanation.details(Talent.PRECISE_ASSAULT,Dungeon.hero.pointsInTalent(Talent.PRECISE_ASSAULT));
         if(!extra.isEmpty())extra+="\n\n";
@@ -137,7 +137,7 @@ public final class MechanicsDetails {
         if(buff instanceof Poison){Poison poison=(Poison)buff;extra+="_Poison_\nNext turn: "+poison.apdNextInput()+" damage points before protection and shields. Poison lasts another "+turns(poison.apdRemaining())+".\n\n";}
         if(buff instanceof Bleeding){Bleeding bleeding=(Bleeding)buff;extra+="_Bleeding_\nNext turn: "+bleeding.apdNextRaw()+" damage points before source-specific bonuses and protection. After each turn, bleeding randomly weakens to between half and its previous strength, usually near the middle. It ends when the damage rounds to zero. A new wound replaces weaker Bleeding; they don't add.\n\n";}
         if(buff instanceof Barkskin)extra+="_Current Barkskin roll_\nAdds a protection roll from 0 to "+((Barkskin)buff).level()+" damage points on an applicable physical hit. This blocks a number of damage points, not a percentage.\n\n";
-        if(buff instanceof ArcaneArmor)extra+="_Current Arcane Armor roll_\nAdds a protection roll from 0 to "+((ArcaneArmor)buff).level()+" damage points against qualifying magical damage, before the remaining defenses apply.\n\n";
+        if(buff instanceof ArcaneArmor)extra+="_Current Arcane Armor roll_\nAdds a protection roll from 0 to "+((ArcaneArmor)buff).level()+" damage points against magical damage, before the remaining defenses apply.\n\n";
         if(buff instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking.BlockBuff){
             com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking.BlockBuff block=(com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking.BlockBuff)buff;
             extra+="_Blocking shield duration_\nCountdown: "+turns(block.remainingDecay())+" at normal speed. Hold Fast currently reduces it by "+ObfuscationExplanation.number(holdFastDecay(buff.target))+" each turn. The shield expires at zero or when damage uses it up. Triggering Blocking again resets the countdown to five.\n\n";

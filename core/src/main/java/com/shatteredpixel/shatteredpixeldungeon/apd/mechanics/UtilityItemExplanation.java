@@ -46,7 +46,7 @@ public final class UtilityItemExplanation {
     private static String holsterDetails(MagicalHolster holster){
         StringBuilder text=new StringBuilder("\n_Normal thrown-weapon wear_\nFor weapons using the normal thrown durability rule, the holster increases the budget of uses before wear calculations by ")
                 .append(n(100*(MagicalHolster.HOLSTER_DURABILITY_FACTOR-1))).append("% (× ").append(n(MagicalHolster.HOLSTER_DURABILITY_FACTOR))
-                .append("). Wear, rings and talents change how many throws you really have left. Special dart types can use different wear rules; this does not multiply damage by the same percentage.\n\n_Wand charging_\nStored wands normally refill faster. The benefit depends on the number of charges currently missing. The ordinary recharge curve changes from ")
+                .append("). Wear, rings and talents change how many throws you really have left. Special dart types can use different wear rules; this does not multiply damage by the same percentage.\n\n_Wand charging_\nStored wands normally refill faster. The benefit depends on the number of charges currently missing. The normal recharge curve changes from ")
                 .append(n(Wand.normalRechargeScaleFactor())).append(" to ").append(n(MagicalHolster.HOLSTER_SCALE_FACTOR))
                 .append(". Base interval = ").append(n(Wand.baseRechargeDelay())).append(" + ").append(n(Wand.scalingRechargeDelay()))
                 .append(" × curve^(missing charges) turns per baseline charge. Missing charges means maximum charges minus current charges. As these wands get fuller, their baseline charging slows. Each refill changes the missing-charge count and therefore the rate. Partial charge can make the next one come sooner. Energy and other charging effects apply separately. Locked-floor regeneration rules can pause base gain; Recharging adds its own fractional gain when the charger runs. Magic immunity stops recharging.");
@@ -56,8 +56,8 @@ public final class UtilityItemExplanation {
             if(!wand.levelKnown||!wand.cursedKnown||!wand.curChargeKnown)continue;
             int missing=Math.max(0,wand.maxCharges-wand.curCharges);
             text.append("\n").append(wand.name()).append(": ");
-            if(missing==0)text.append("full or overcharged; the scheduled charger adds no further charge.");
-            else text.append(missing).append(" missing charges; ordinary → holstered baseline interval ")
+            if(missing==0)text.append("full or overcharged; the charger adds no further charge.");
+            else text.append(missing).append(" missing charges; normal → holstered baseline interval ")
                     .append(n(Wand.baselineRechargeTurns(missing,Wand.normalRechargeScaleFactor()))).append(" → ")
                     .append(n(Wand.baselineRechargeTurns(missing,MagicalHolster.HOLSTER_SCALE_FACTOR)))
                     .append(" turns per baseline charge, before Energy and other effects.");

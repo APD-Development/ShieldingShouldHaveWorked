@@ -72,75 +72,75 @@ public final class TalentExplanation {
             case DURABLE_PROJECTILES:
                 return "_Longer thrown-weapon durability_\nThrown weapons last 1.25 + 0.25 × rank = "+ObfuscationExplanation.number(1.25f+.25f*rank)+"x as long. Upgrades, the holster, augmentation and Sharpshooting still apply.";
             case DURABLE_TIPS:
-                return "_Slower dart-tip wear_\nAfter the dart's ordinary durability calculation, divide tip wear per use by 1 + rank = "+(1+rank)+". That multiplies how long they last by the same amount; then apply lotus preservation and round the resulting expected uses to a whole number. A result of at least 100 uses has no durability wear; otherwise final wear is 100 divided by the rounded uses, plus the 0.001 correction. Charged Shot can add its own uses before that limit. It only changes how fast tipped darts wear out. Different tip types keep their own base durability.";
+                return "_Slower dart-tip wear_\nAfter the dart's normal durability calculation, divide tip wear per use by 1 + rank = "+(1+rank)+". That multiplies how long they last by the same amount; then apply lotus preservation and round the resulting expected uses to a whole number. A result of at least 100 uses has no durability wear; otherwise final wear is 100 divided by the rounded uses, plus the 0.001 correction. Charged Shot can add its own uses before that limit. It only changes how fast tipped darts wear out. Different tip types keep their own base durability.";
             case SEER_SHOT:
-                return "_Temporary sight at an empty impact cell_\nFor Huntress, an eligible bow shot into an unoccupied cell reveals its area for "+(5*rank)+" turns, from 5 × rank, then starts a 20-unit cooldown. For another class, the normal thrown-weapon impact uses this rule instead. It reveals the area where it lands. Hitting a creature doesn't count as an empty-tile shot.";
+                return "_Temporary sight at an empty impact cell_\nFor Huntress, a bow shot into an unoccupied cell reveals its area for "+(5*rank)+" turns, from 5 × rank, then starts a 20-unit cooldown. For another class, the normal thrown-weapon impact uses this rule instead. It reveals the area where it lands. Hitting a creature doesn't count as an empty-tile shot.";
             case ENHANCED_LETHALITY:
             case ASSASSINS_REACH:
                 if(Dungeon.hero==null)return "";
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation ready=Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation.class);
-                StringBuilder prepDetails=new StringBuilder("_Preparation thresholds and reach_\nAt the hero's current trained ranks, the four preparation tiers use these ordinary execution thresholds and blink ranges: ");
+                StringBuilder prepDetails=new StringBuilder("_Preparation thresholds and reach_\nAt the hero's current trained ranks, the four preparation tiers use these normal execution thresholds and blink ranges: ");
                 for(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation.AttackLevel tier:com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation.AttackLevel.values())prepDetails.append("tier ").append(tier.ordinal()+1).append(": below ").append(ObfuscationExplanation.number(100*tier.KOThreshold())).append("% HP, ").append(tier.blinkDistance()).append(" tiles; ");
                 prepDetails.append("Bosses and minibosses use one fifth of each health threshold. Exactly equal doesn't count. These are remaining-health thresholds, not kill probabilities; no enemy's HP is inspected here. Blink still needs a visible spot you can reach and land on. ");
                 if(ready!=null)prepDetails.append(PreparedShotExplanation.preparation(ready));
                 return prepDetails.toString();
             case INSCRIBED_STEALTH:
-                return "_Invisibility offered by using a scroll_\nAn ordinary full-strength scroll use offers "+(1+2*rank)+" turns of Invisibility, from 1 + 2 × rank. Weaker scroll effects give less. It adds to any Invisibility you already have. Attacks and other invisibility-breaking actions still break it normally. Enemies next to you can still notice you.";
+                return "_Invisibility offered by using a scroll_\nA normal full-strength scroll use gives "+(1+2*rank)+" turns of Invisibility, from 1 + 2 × rank. Weaker scroll effects give less. It adds to any Invisibility you already have. Attacks and other invisibility-breaking actions still break it normally. Enemies next to you can still notice you.";
             case WIDE_SEARCH:
                 return "_Larger normal Search area_\nSearch reaches 3 tiles for the Rogue or 2 for other classes, instead of 2 and 1. Foresight works separately. Rank 1 uses the game's rounded footprint; rank 2 uses the full square footprint at the same distance, including its corners. This changes the area checked, not the per-tile discovery probability, normal action cost or proof that a failed check contains no secret. Foresight has its own larger rounded area. The optional Floor 5 Rat King feature remains restricted by its own setting and conditions.";
             case REJUVENATING_STEPS:
-                return "_Grass created by stepping_\nEntering ordinary grass or embers while ready creates high grass under the regeneration rules and starts a "+(15-5*rank)+"-unit cooldown, from 15 − 5 × rank. Each high-grass creation adds "+(3-rank)+" to the furrowing counter. Once that counter is at least 200, or natural regeneration is unavailable, the created terrain is furrowed grass instead.";
+                return "_Grass created by stepping_\nEntering normal grass or embers while ready creates high grass under the regeneration rules and starts a "+(15-5*rank)+"-unit cooldown, from 15 − 5 × rank. Each high-grass creation adds "+(3-rank)+" to the furrowing counter. Once that counter is at least 200, or natural regeneration is unavailable, the created terrain is furrowed grass instead.";
             case WAND_PRESERVATION:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.MAGE))
-                    return "_Extra resin from a wand_\nConverting a wand to resin adds "+rank+" resin units to the ordinary yield of 2 × (wand level excluding resin bonuses + 1). This adds units, not a percentage or extra upgrades per resin. The wand is still consumed by conversion and normal eligibility restrictions remain. Unknown wand levels stay hidden.";
+                    return "_Extra resin from a wand_\nConverting a wand to resin adds "+rank+" resin units to the normal yield of 2 × (wand level excluding resin bonuses + 1). This adds units, not a percentage or extra upgrades per resin. The wand is still consumed by conversion and normal eligibility restrictions remain. Unknown wand levels stay hidden.";
                 return "_Preserving the staff's previous wand_\nWhen imbuing an already imbued staff, the previous wand is returned at +0 if the preservation allowance is unused. It goes into the backpack or drops at the hero if collection fails. At rank 2, processing a hero level-up clears the used allowance so it can be used again. Rank 1 has no such level-up refresh. Resin bonuses on the newly imbued wand are removed under the normal imbuing rules.";
             case MYSTICAL_CHARGE:
-                return "_Artifact recharge from staff hits_\nA qualifying staff hit offers "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power, from rank / 2. Supported equipped artifacts convert that power using their own charging rates, curse restrictions and capacities. Artifact-specific details show how each item uses recharge power.";
+                return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power, from rank / 2. Supported equipped artifacts convert that power using their own charging rates, curse restrictions and capacities. Artifact-specific details show how each item uses recharge power.";
             case EXCESS_CHARGE:
                 return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank the level factor is "+ObfuscationExplanation.number(.67f*rank)+" shield points per effective level before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
             case SOUL_SIPHON:
-                return "_Soul-mark benefits from another attacker's hit_\nAgainst a soul-marked enemy, qualifying physical damage from someone other than the hero scales the restoration input by 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal ceil(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
+                return "_Soul-mark benefits from another attacker's hit_\nAgainst a soul-marked enemy, physical damage from someone other than the hero scales the restoration input by 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal ceil(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
             case SOUL_EATER:
-                return "_Soul-mark hunger relief and meal benefits_\nA positive soul-mark restoration input offers input × rank / 3 = "+ObfuscationExplanation.number(rank/3f)+" hunger units per input point. Damage past the enemy's HP and shield doesn't count. Allies' hits count for less, per Soul Siphon. A soul-marked enemy's eligible loot/death processing also has a "+(10*rank)+"% chance (rank out of 10) to trigger the hero's food-eaten talent benefits with zero food energy.";
+                return "_Soul-mark hunger relief and meal benefits_\nA positive soul-mark restoration input gives input × rank / 3 = "+ObfuscationExplanation.number(rank/3f)+" hunger units per input point. Damage past the enemy's HP and shield doesn't count. Allies' hits count for less, per Soul Siphon. A soul-marked enemy's loot/death processing also has a "+(10*rank)+"% chance (rank out of 10) to trigger the hero's food-eaten talent benefits with zero food energy.";
             case NECROMANCERS_MINIONS:
                 return "_An allied wraith from a soul-marked death_\nA dying soul-marked monster that is not itself a wraith has a 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"% chance to attempt a wraith spawn at its position. A successfully spawned wraith is corrupted to fight for the hero. It rolls once per death. Occupancy and the spawn rules can prevent a successful summon even when the roll qualifies.";
             case IRON_WILL:
                 return "_Seal shielding capacity_\nFor the Warrior, add "+rank+" shield points to the seal's capacity: 3 + 2 × armor tier + rank. Armor upgrades don't raise this. This is shielding capacity, not immediate healing, armor absorption or a damage percentage. The seal keeps its normal activation and recharge rules. For another class, the alternate shield capacity is the talent rank itself.";
             case RUNIC_TRANSFERENCE:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.WARRIOR))
-                    return "_Keeping an armor glyph during upgrades_\nThe ordinary glyph-loss check starts when upgrading from +"+(5+rank)+" instead of +4. The chance is min(100%, 10 × 2^(armor level before the upgrade − 4)%). Curses and inscribing upgrades work as normal. Hidden glyphs and levels stay hidden.";
+                    return "_Keeping an armor glyph during upgrades_\nThe normal glyph-loss check starts when upgrading from +"+(5+rank)+" instead of +4. The chance is min(100%, 10 × 2^(armor level before the upgrade − 4)%). Curses and inscribing upgrades work as normal. Hidden glyphs and levels stay hidden.";
                 return "_Moving a glyph with the seal_\nRank 1 supports common and uncommon glyphs; rank 2 also supports rare glyphs. The seal must actually carry a glyph for transfer to be available. The glyph moves over as it is. Nothing hidden gets identified.";
             case LETHAL_MOMENTUM:
-                return "_A chance for a time-free attack_\nOn an enemy-aligned monster's qualifying death attributed to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. Success readies a benefit consumed when a attack or throw checks its time cost. This can be the killing action itself. That action takes no time, but still uses ammo. It doesn't stack. Inspection never consumes a pending benefit.";
+                return "_A chance for a time-free attack_\nOn an enemy-aligned monster's death attributed to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. Success readies a benefit consumed when an attack or throw checks its time cost. This can be the killing action itself. That action takes no time, but still uses ammo. It doesn't stack. Inspection never consumes a pending benefit.";
             case IMPROVISED_PROJECTILES:
-                return "_Blinding with a thrown non-missile item_\nThrowing an item that is not a thrown weapon at a differently aligned character offers Blindness for "+(1+rank)+" turns, from 1 + rank, when this talent is ready. When it triggers, it goes on a 50-turn cooldown. The throw takes its normal time.";
+                return "_Blinding with a thrown non-missile item_\nThrowing an item that is not a thrown weapon at a differently aligned character gives Blindness for "+(1+rank)+" turns, from 1 + rank, when this talent is ready. When it triggers, it goes on a 50-turn cooldown. The throw takes its normal time.";
             case BACKUP_BARRIER:
-                return "_Shielding before spending the last available cast_\nA qualifying wand offers "+(1+2*rank)+" Barrier points, from 1 + 2 × rank, before its zap when its charges exactly equal the cast's charge cost and its charger belongs to the hero. For the Mage, this is the wand in your staff. For other classes, it's your highest-level wand. If you already have more Barrier, you keep that instead.";
+                return "_Shielding before spending the last available cast_\nA wand gives "+(1+2*rank)+" Barrier points, from 1 + 2 × rank, before its zap when its charges exactly equal the cast's charge cost and its charger belongs to the hero. For the Mage, this is the wand in your staff. For other classes, it's your highest-level wand. If you already have more Barrier, you keep that instead.";
             case ARCANE_VISION:
-                return "_Tracking a wand-affected character_\nA qualifying wand effect offers awareness of the affected character for "+(5+5*rank)+" turns, from 5 + 5 × rank. You can see where that creature is. It doesn't find secret doors or let you shoot through walls.";
+                return "_Tracking a wand-affected character_\nA wand effect gives awareness of the affected character for "+(5+5*rank)+" turns, from 5 + 5 × rank. You can see where that creature is. It doesn't find secret doors or let you shoot through walls.";
             case ALLY_WARP:
                 return "_Trading places with an ally_\nA movable ally can be interacted with from a floor-distance of up to "+(2*rank)+" tiles, from 2 × rank. This is a distance limit, not movement speed or a chance. The warp still requires a connected passable-or-avoidable route, compatible landing space and the hazard and immovable-character restrictions. You swap places; it can't teleport you through walls.";
             case ENDLESS_RAGE:
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
-                return "_Rage above its ordinary limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage; the extra storage does not raise that damage cap. When activating berserk above 100%, shield amount is multiplied by the stored rage fraction, and the recovery counters are multiplied by (2 − that fraction), with their normal rounding.";
+                return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage; the extra storage does not raise that damage cap. When activating berserk above 100%, shield amount is multiplied by the stored rage fraction, and the recovery counters are multiplied by (2 − that fraction), with their normal rounding.";
             case ENRAGED_CATALYST:
                 return "_Rage strengthens weapon enchantment power_\nAt 100% rage the added contribution is "+ObfuscationExplanation.number(.15f*rank)+" to the enchantment-power factor. At lower rage: min(1, rage fraction) ×0.15×rank. It's added after Arcana is applied. Rage above 100% adds no further Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules; there is no universal final trigger percentage. It doesn't add weapon damage.";
             case CLEAVE:
-                return "_Combo time after a qualifying kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula:15 +15×rank. This resets the timer to that, it doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay. No free attack or extra damage is granted by the longer timer.";
+                return "_Combo time after a kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula:15 +15×rank. This resets the timer to that, it doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay. No free attack or extra damage is granted by the longer timer.";
             case LETHAL_DEFENSE:
                 int cycle=com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield.cooldownDuration();
-                return "_Seal recharge time from combo kills_\nA qualifying combo-finisher takedown (a kill or an enemy converted to your alignment) subtracts "+Math.round(cycle*(rank/3f))+" turns from the broken seal's recharge counter. Formula:round("+cycle+"×rank/3). The counter cannot go below −"+cycle+" turns. This is recharge credit, not immediate shielding or health restored. Activating the shield adds its usual "+cycle+"-turn cycle and floors the new counter at zero, so stored negative credit can make the next shield ready sooner. Splash kills count too.";
+                return "_Seal recharge time from combo kills_\nA combo-finisher takedown (a kill or an enemy converted to your alignment) subtracts "+Math.round(cycle*(rank/3f))+" turns from the broken seal's recharge counter. Formula:round("+cycle+"×rank/3). The counter cannot go below −"+cycle+" turns. This is recharge credit, not immediate shielding or health restored. Activating the shield adds its usual "+cycle+"-turn cycle and floors the new counter at zero, so stored negative credit can make the next shield ready sooner. Splash kills count too.";
             case ENERGIZING_MEAL:
                 return "_Wand recharge after eating_\nEating grants _"+(2+3*rank)+" turns of wand Recharging_, keeping a longer existing duration. Each wand gains _1 extra charge every 4 turns_, up to full. Some of this duration can pass during the eating action.\nRecharge duration = 2 + 3 × talent rank.";
             case MYSTICAL_MEAL:
                 return "_Artifact recharge after eating_\nEating grants _"+(1+2*rank)+" turns of Artifact Recharging_. Each uncursed artifact recharges at its own rate, up to full. If it wouldn't last longer, your current effect stays. A new effect granted by eating from the Horn cannot recharge that Horn.\nRecharge duration = 1 + 2 × talent rank.";
             case INVIGORATING_MEAL:
-                return "_Haste after eating_\nEating offers _"+ObfuscationExplanation.number(.67f+rank)+" turns of Haste_, keeping a longer existing effect. Haste triples movement speed. Some of it can run out while you eat or do other things. Other action speeds are unchanged.\nHaste duration = 0.67 + talent rank.";
+                return "_Haste after eating_\nEating gives _"+ObfuscationExplanation.number(.67f+rank)+" turns of Haste_, keeping a longer existing effect. Haste triples movement speed. Some of it can run out while you eat or do other things. Other action speeds are unchanged.\nHaste duration = 0.67 + talent rank.";
             case SATIATED_SPELLS:
                 int mealShieldPoints=1+2*rank;
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Shielding after eating_\nEating sets your Barrier to _"+mealShieldPoints+" shield points_ if it has that many or fewer, then delays decay for at least _10 turns_. A larger Barrier is left unchanged, including its decay timing. A longer delay you already have is kept. Shields don't add together.\nShield = 1 + 2 × talent rank.";
-                return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next qualifying spell cast, keeping stronger shielding. The benefit lasts until used; eating several meals does not stack it. A linked powered ally can receive the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
+                return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next spell cast, keeping stronger shielding. The benefit lasts until used; eating several meals does not stack it. A linked powered ally can receive the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
             case FARSIGHT:
                 float visionFactor=1+.25f*rank;
                 return "_Normal vision range_\nAt this rank, multiply the normal hero vision-distance input by 1+0.25×rank = "+ObfuscationExplanation.number(visionFactor)+". It's a range in tiles. It doesn't let you see through walls. Later vision modifiers apply before rounding the normal casting radius to the nearest tile; normal shadow casting caps that radius at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what is visible."
@@ -173,9 +173,9 @@ public final class TalentExplanation {
                     +(monk==null?"No active Monk energy state is being created for this preview.":"Current energy quotient: "+Float.toString(monk.energy/monk.energyCap())+"; empowered now: "+(monk.abilitiesEmpowered(Dungeon.hero)?"yes":"no")+".")
                     +" Empowerment changes each ability under its own rule; it does not spend a second energy charge for the bonus. Flurry can trigger enchantments, Focus takes no setup time, Dash gets 4 more tiles of range, Kick's damage factor goes from 6 to 9 and it pushes nearby enemies, and Meditate heals and resists attacks.";
             case COMBINED_ENERGY:
-                return "_Pairing ability types for one energy refund_\nA qualifying Monk ability must cost at least "+(5-rank)+" energy units, from 5−rank. Use it within 5 turns of a weapon ability, in either order. The first type records its own flag; completing the opposite type restores 1 energy and removes that record. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity; excess is not stored, and it does not refund weapon-ability charges or action time. The two flags persist through normal save/load, with their remaining effect timer.";
+                return "_Pairing ability types for one energy refund_\nA Monk ability must cost at least "+(5-rank)+" energy units, from 5−rank. Use it within 5 turns of a weapon ability, in either order. The first type records its own flag; completing the opposite type restores 1 energy and removes that record. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity; excess is not stored, and it does not refund weapon-ability charges or action time. The two flags persist through normal save/load, with their remaining effect timer.";
             case LETHAL_HASTE:
-                return "_Movement after an ability kill_\nA qualifying weapon-ability kill of an enemy sets the Greater Haste budget to 2 + 2 × rank = "+(2+2*rank)+" units. This resets what's left, it doesn't add to it. Each step uses one and takes no time; each turn also uses one. Attacks still take normal time.";
+                return "_Movement after an ability kill_\nA weapon-ability kill of an enemy sets the Greater Haste budget to 2 + 2 × rank = "+(2+2*rank)+" units. This resets what's left, it doesn't add to it. Each step uses one and takes no time; each turn also uses one. Attacks still take normal time.";
 
             case FOCUSED_MEAL:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.DUELIST))
@@ -188,7 +188,7 @@ public final class TalentExplanation {
             case EMPOWERING_MEAL:
                 return "_Wand damage after eating_\nEating adds _"+(1+rank)+" damage_ to your next _3 direct-wand damage rolls_. A zap with several damage rolls can use more than one. Eating again sets the bonus and keeps the larger remaining roll count instead of adding three more. Later damage bonuses and defenses still apply.\nBonus damage = 1 + talent rank.";
             case STRENGTHENING_MEAL:
-                return "_Physical damage after eating_\nEating offers _+3 damage_ on your next "+(1+rank)+" physical damage rolls. It only replaces a Physical Empower you already have if the new one is bigger. They don't add. Later damage bonuses and defenses can change the final damage.\nRolls = 1 + talent rank.";
+                return "_Physical damage after eating_\nEating gives _+3 damage_ on your next "+(1+rank)+" physical damage rolls. It only replaces a Physical Empower you already have if the new one is bigger. They don't add. Later damage bonuses and defenses can change the final damage.\nRolls = 1 + talent rank.";
             case VETERANS_INTUITION:
             case ADVENTURERS_INTUITION:
             case SCHOLARS_INTUITION:
@@ -211,7 +211,7 @@ public final class TalentExplanation {
             case HOLD_FAST:
                 return "_Holding position_\nWaiting readies extra protection until you move. The Warrior must still have the seal's shield status, including its recovery period. The protection roll is _"+rank+"-"+(2*rank)+" damage per hit_, capped at 6 for the Warrior. Other heroes are capped by armor tier plus current upgrades, or zero without armor. Very weak armor can make that cap negative.\n\n_Keeping your benefits_\nCombo, Barrier, Blocking, the seal's shield-expiry delay and Berserk shield loss "+(rank==1?"run at half their normal rate":rank==2?"run at a quarter of their normal rate":rank==3?"are paused":"use their normal rate")+" while you hold position. Their other conditions still apply; this does not pause every status effect.";
             case HEARTY_MEAL:
-                return "_Healing from eating_\nEating while current HP divided by maximum HP is strictly below 0.334 offers " + (2+2*rank)
+                return "_Healing from eating_\nEating while current HP divided by maximum HP is strictly below 0.334 gives " + (2+2*rank)
                     + " HP of healing before any custom healing modifier. This is a flat amount, not a percentage of maximum HP. Above that, it doesn't heal. You can't heal past your max HP; excess is not converted to shielding. Eating still spends the food and its normal action time.";
             case IRON_STOMACH:
                 return "_Protection during the eating action_\nEating grants protection only while the hero has positive remaining action time from that meal. At this rank, incoming damage at the food-protection step is "
@@ -219,7 +219,7 @@ public final class TalentExplanation {
                     + ". This is conditional protection during that action, not permanent armor or a shield-point reserve. Damage is rounded to whole points afterward, and later damage rules still apply. Eating still takes time and you still get hungry.";
             case LIQUID_WILLPOWER:
                 float fraction = .030f + .035f * rank;
-                return "_Potion shielding_\nAn ordinary potion offers a Barrier equal to "
+                return "_Potion shielding_\nA normal potion gives a Barrier equal to "
                     + ObfuscationExplanation.number(100 * fraction) + "% of maximum HP, rounded to the nearest shield point. "
                     + (hp > 0 ? "At your current " + hp + " maximum HP: " + Math.round(hp * fraction) + " shield points. " : "")
                     + "Formula: round(maximum HP × (0.030 + 0.035 × rank) × the consumed item's talent-effect factor). Some potion-derived items have a different factor. It replaces weaker Barrier. Stronger Barrier you already have is kept. It's a shield, not healing.";
@@ -229,21 +229,21 @@ public final class TalentExplanation {
                     + "Formula: round(maximum HP × 0.04 × charges consumed" + (rank == 2 ? " × 1.5" : "") + "). "
                     + "Rank 2 multiplies the shield by 1.5. Stronger Barrier you already have is kept. They don't add. This action costs one turn and cannot be used while magic is disabled or the wand has no charges.";
             case INSCRIBED_POWER:
-                return "_Empowered wand uses_\nAn ordinary scroll offers " + (1 + rank)
+                return "_Empowered wand uses_\nA normal scroll gives " + (1 + rank)
                     + " empowered wand uses. Each use gets +2 wand levels. "
                     + "Uses = (1 + rank) × the item's talent factor, rounded down. A new application keeps the larger remaining use count instead of adding the counts. It's not a permanent upgrade.";
             case SHIELD_OF_LIGHT:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
-                    return "_Alternate targeted protection_\nWhen a qualifying incoming attack comes from the currently selected enemy, the six-outcome check succeeds on 1 + rank outcomes: current chance " + ObfuscationExplanation.number(100f*(1+rank)/6f)
+                    return "_Alternate targeted protection_\nWhen an incoming attack comes from the currently selected enemy, the six-outcome check succeeds on 1 + rank outcomes: current chance " + ObfuscationExplanation.number(100f*(1+rank)/6f)
                         + "% for that matching attack. A success subtracts one damage point at this defense step. Only that enemy's attacks are affected. This is the version other classes get, not the Cleric spell.";
-                return "_Targeted spell protection_\nThe spell offers a middle-favoring block roll from " + (1+rank) + " to " + (2*(1+rank))
+                return "_Targeted spell protection_\nThe spell gives a middle-favoring block roll from " + (1+rank) + " to " + (2*(1+rank))
                     + " damage points against its selected enemy. This is extra armor against that enemy, not Barrier. The spell costs one Tome charge and takes no time to cast. It lasts 4 turns (the counter shows 5).";
             case BLESS:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate allied accuracy and evasion_\nAllied characters, including the hero, multiply the normal accuracy and evasion rolls by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
                         + ". These are factors in the opposed hit contest, not added percentage points to hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
-                return "_Bless spell amounts_\nOn the hero, offer " + (2+4*rank) + " scheduled turns of Bless and " + (5+5*rank)
-                    + " Barrier points. On another eligible creature, offer " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)
+                return "_Bless spell amounts_\nOn the hero, offer " + (2+4*rank) + " turns of Bless and " + (5+5*rank)
+                    + " Barrier points. On another creature, offer " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)
                     + " HP healing, and any extra becomes Barrier. If you already have more Barrier, you keep that instead. The temporary Bless status multiplies accuracy and evasion contest scores by 1.25; it does not add 25 percentage points to either chance.";
             case STRONGMAN:
                 float strengthFraction = .03f + .05f * rank;
@@ -281,11 +281,11 @@ public final class TalentExplanation {
                     + "At rank 3 it always borrows, but the enchantment still has to trigger. Magic immunity prevents the borrowed on-hit effect. The thrown weapon's own enchantment can trigger too.";
             case PROVOKED_ANGER:
                 return "_Added attack damage_\nA ready benefit adds " + (1 + 2 * rank)
-                    + " damage points to the next qualifying attack at the talent damage stage, then is consumed. Formula: 1 + 2 × rank. It is an added amount, not a percentage. The ready benefit lasts five turns after damage breaks a shielding buff; later defenses, shielding and attack effects can still change final HP loss.";
+                    + " damage points to the next attack at the talent damage stage, then is consumed. Formula: 1 + 2 × rank. It is an added amount, not a percentage. The ready benefit lasts five turns after damage breaks a shielding buff; later defenses, shielding and attack effects can still change final HP loss.";
             case LINGERING_MAGIC:
             case PATIENT_STRIKE:
             case SUCKER_PUNCH:
-                return "_Added attack damage_\nA qualifying attack adds a uniformly rolled " + rank
+                return "_Added attack damage_\nA attack adds a uniformly rolled " + rank
                     + "-2 damage points at the talent damage stage. At rank 2 it's always 2. "
                     + (talent == Talent.LINGERING_MAGIC ? "A wand or staff zap readies it for 5 turns; your next physical attack uses it up. "
                         : talent == Talent.PATIENT_STRIKE ? "Waiting readies it while you stay put. Moving ends it, and your next melee attack uses it up. "
@@ -302,19 +302,19 @@ public final class TalentExplanation {
                 return "_Potion accuracy and evasion_\nAt this rank, the temporary evasion benefit "
                     + (rank == 2 ? "guarantees a dodge in the normal accuracy-versus-evasion check" : "multiplies the evasion score by 3; it does not add a flat dodge percentage")
                     + ". It lasts through the current action's remaining time, with extra time if the consumed item's talent-effect factor exceeds one. "
-                    + "The next qualifying ordinary non-thrown attack "
+                    + "The next normal non-thrown attack "
                     + (rank == 2 ? "uses guaranteed-hit accuracy" : "multiplies its accuracy score by 3")
-                    + ", available for five turns after an ordinary potion. A normal potion gives one use; other amounts give round(factor) uses when the factor is at least 0.5. "
+                    + ", available for five turns after a normal potion. A normal potion gives one use; other amounts give round(factor) uses when the factor is at least 0.5. "
                     + "Weapon abilities, thrown weapons, a spinning Flail and a charged Crossbow shot don't use it up. A ready Precise Assault benefit takes priority instead of multiplying these two temporary bonuses. If both sides are guaranteed, the dodge wins.";
             case PRECISE_ASSAULT:
-                return "_Regular-attack accuracy_\nAfter a qualifying weapon ability, the ready benefit changes the next eligible ordinary non-thrown attack's accuracy to "
+                return "_Regular-attack accuracy_\nAfter a weapon ability, the ready benefit changes the next normal non-thrown attack's accuracy to "
                     + (rank == 3 ? "guaranteed-hit accuracy" : (rank == 2 ? "5" : "2") + " times its otherwise calculated score")
                     + ". This takes priority over a ready Liquid Agility accuracy benefit; the two temporary bonuses do not multiply together. "
-                    + "For a hero other than the Duelist, the separate persistent bonus multiplies qualifying ordinary non-thrown accuracy by "
+                    + "For a hero other than the Duelist, the separate persistent bonus multiplies normal non-thrown accuracy by "
                     + ObfuscationExplanation.number(1f + .1f * rank)
                     + ". Weapon abilities, a spinning Flail and a charged Crossbow shot work differently. If both sides are guaranteed, the dodge wins.";
             case LIQUID_NATURE:
-                return "_Nearby roots and grass_\nFor an ordinary potion, nearby enemies are offered " + rank
+                return "_Nearby roots and grass_\nFor a normal potion, nearby enemies get " + rank
                     + " turns of Roots and up to " + (2 + 2 * rank) + " nearby tiles are selected for tall grass. "
                     + "The affected area is the potion's tile and its eight neighbors. Only open ground without a plant can grow tall grass. "
                     + "Roots duration = rank × the consumed item's talent-effect factor; selected grass tiles = truncate((2 + 2 × rank) × that factor), limited by the nine-tile area. Other empty tiles nearby become short grass. No extra movement or free searching is granted.";

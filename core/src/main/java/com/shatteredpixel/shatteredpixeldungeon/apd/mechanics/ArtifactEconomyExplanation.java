@@ -61,9 +61,9 @@ public final class ArtifactEconomyExplanation {
         return result;
     }
     private static String units(Artifact item){
-        if(item instanceof AlchemistsToolkit)return "energy points per whole hero-level of qualifying experience";
-        if(item instanceof HornOfPlenty||item instanceof MasterThievesArmband)return "charge units per whole hero-level of qualifying experience";
-        if(item instanceof SandalsOfNature)return "resource-meter points per eligible grass tile trampled";
+        if(item instanceof AlchemistsToolkit)return "energy points per whole hero-level of experience";
+        if(item instanceof HornOfPlenty||item instanceof MasterThievesArmband)return "charge units per whole hero-level of experience";
+        if(item instanceof SandalsOfNature)return "resource-meter points per grass tile trampled";
         if(item instanceof TalismanOfForesight||item instanceof DriedRose)return "resource-meter points per normal recharge tick";
         return "charge units per normal recharge tick";
     }
@@ -121,7 +121,7 @@ public final class ArtifactEconomyExplanation {
         else if(item instanceof SkeletonKey)extra="Base turns per passive charge = 120 − 7.5 × missing charges = "+n(120f-7.5f*missing)+" turns before recharge bonuses.";
         else if(item instanceof LloydsBeacon)extra="Base turns per passive charge = 100 − 10 × missing charges = "+n(100f-10*missing)+" turns. Ring of Energy doesn't affect this. Marked return and targeted/random teleportation use their own destination and charge rules; charging does not permit an illegal return.";
         else if(item instanceof TalismanOfForesight)extra="Passive recharge = 0.05 + 0.005 × upgrade level = "+n(.05f+.005f*level)+" percentage points per turn before recharge bonuses, while uncursed and natural recovery is active. Its 100% meter is charge, not a chance to detect a secret.";
-        else if(item instanceof SandalsOfNature)extra="Each eligible grass trample gives (3 + 2 × growth steps) / 6 = "+n((3f+2*level)/6)+" base meter points before recharge bonuses. These are growth steps, currently "+level+" / "+item.maximumUpgradeSteps()+", rather than the normalized displayed +level. Feeding it 3 + 3 × growth different seed types makes it grow, up to max. The selected seed's ability has its own displayed meter cost and target limit. Extra seed and dew drops from grass come from Naturalism.";
+        else if(item instanceof SandalsOfNature)extra="Each grass trample gives (3 + 2 × growth steps) / 6 = "+n((3f+2*level)/6)+" base meter points before recharge bonuses. These are growth steps, currently "+level+" / "+item.maximumUpgradeSteps()+", rather than the normalized displayed +level. Feeding it 3 + 3 × growth different seed types makes it grow, up to max. The selected seed's ability has its own displayed meter cost and target limit. Extra seed and dew drops from grass come from Naturalism.";
         else if(item instanceof MasterThievesArmband)extra="_Enemy theft_\nCosts 1 charge and no time. Blinds and cripples for "+(3+level/2)+" turns, or "+(5+level/2)+" when the enemy is unaware. Loot chance = the enemy's usual loot chance × "+n(1+.1f*level)+", plus another 0.5 to that factor when unaware. Each enemy only rolls once, and enemies far below your level may drop nothing.\n\n_Shop theft_\nEach charge covers "+n(10+level/2f)+" gold of the item's base value: 10 + level / 2. Uses only enough charges to cover that value, limited by your available charges. Success chance = min(100%, charges used × value per charge / item value × 100%). Charges are spent only on success. Check the shop's chance before stealing; failure makes the shopkeeper flee.";
         else if(item instanceof DriedRose)extra="With no ghost out, it charges 0.2 points per turn toward 100. With the ghost out, it heals the ghost by its max HP / 500 each turn instead. It doesn't do both at once. Petals and ghost equipment affect other statistics, not this base meter rate. Its accumulated whole meter/healing points are credited when progress is greater than one, so an exact boundary can wait until a later tick.";
         else if(item instanceof CapeOfThorns)extra="External artifact-recharge power adds round(4 × power) meter points while inactive.";

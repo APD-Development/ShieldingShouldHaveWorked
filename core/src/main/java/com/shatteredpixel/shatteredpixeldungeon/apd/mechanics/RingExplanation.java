@@ -36,7 +36,7 @@ public final class RingExplanation {
         else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this. Damage and movement aren't affected.";
         else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Movement time is divided by this; attacks aren't affected.";
         else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum-HP factor = 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before the maximum-HP calculation's integer rounding. Strength uses the ring's normal bonus; temporary ring boosts can change HP too.";
-        else if(ring instanceof RingOfSharpshooting)effect="Adds "+b+" effective upgrade levels to thrown-weapon damage calculations. Durability factor = 1.2^ordinary bonus = × "+n(RingOfSharpshooting.durabilityMultiplier(plain))+". It changes how fast thrown weapons wear out, not damage.";
+        else if(ring instanceof RingOfSharpshooting)effect="Adds "+b+" effective upgrade levels to thrown-weapon damage calculations. Durability factor = 1.2^normal bonus = × "+n(RingOfSharpshooting.durabilityMultiplier(plain))+". It changes how fast thrown weapons wear out, not damage.";
         else if(ring instanceof RingOfTenacity){
             effect=b>0?"Damage reduction grows as you lose HP. ":b<0?"Extra damage taken grows as you lose HP. ":"This ring currently has no effect on damage. ";
             if(Dungeon.hero!=null&&Dungeon.hero.HT>0){
@@ -48,7 +48,7 @@ public final class RingExplanation {
             if(b!=0)effect+="The listed maximum is approached only near zero HP; it is not your "+(b>0?"reduction":"increase")+" on every hit. ";
             effect+="\n\nDamage multiplier = 0.85^(ring value × fraction of HP missing). Other defenses and rounding still apply.";
         }
-        else if(ring instanceof RingOfWealth)effect="Qualifying ordinary loot chance × 1.20^bonus = × "+n((float)Math.pow(1.20,b))+". This multiplies the drop chance; it doesn't add to it. Some loot sources ignore this ring.";
+        else if(ring instanceof RingOfWealth)effect="Qualifying normal loot chance × 1.20^bonus = × "+n((float)Math.pow(1.20,b))+". This multiplies the drop chance; it doesn't add to it. Some loot sources ignore this ring.";
         else if(ring instanceof RingOfForce){
             Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
             if(strength==null)effect="Identify equipped rings to see your unarmed damage. ";
