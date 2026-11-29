@@ -21,7 +21,7 @@ public final class TextCheck {
 	private static final String NOUNS = "turn|coin|charge|item|enemy|floor|time|level|point|second|hit|piece|use|dart|arrow|stone|seed|key|potion|scroll|bomb|ration";
 	private static final Pattern ONE_PLURAL = Pattern.compile("(?<![\\d.,/+-])\\b1 (" + NOUNS.replace("enemy", "enemie").replace("|", "s|") + "s)\\b");
 	//"3 turn " (a number above one followed by a singular noun that is not used as an adjective)
-	private static final Pattern MANY_SINGULAR = Pattern.compile("(?<![\\d.,/+-])\\b([02-9]|[1-9]\\d+) (" + NOUNS + ")\\b(?![-'\\w])(?! (?:of|ago|limit|bonus|cost|penalty|duration|count|cap|delay|timer|cooldown|radius|range))");
+	private static final Pattern MANY_SINGULAR = Pattern.compile("(?<![\\d.,/+-])\\b([02-9]|[1-9]\\d+) (" + NOUNS + ")\\b(?![-'\\w])(?! (?:of|ago|combo|limit|bonus|cost|penalty|duration|count|cap|delay|timer|cooldown|radius|range))");
 
 	//Clean mode audit: with Adult humor off, none of these may ever be shown (whole words, any case)
 	private static final Pattern SWEAR = Pattern.compile(

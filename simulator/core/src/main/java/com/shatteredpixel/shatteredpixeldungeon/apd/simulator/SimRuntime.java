@@ -289,8 +289,10 @@ public final class SimRuntime {
 
 	private void frameInner(){
 		long nowMs = System.currentTimeMillis();
-		if (lastFrameAt != 0 && nowMs - lastFrameAt > 3000){
-			long away = nowMs - lastFrameAt;
+		//(with the screen off the phone also lets frames through only now and then, a second or two apart: every frame
+		//counts for one second at most, so "45 seconds without a turn" means 45 seconds of the game actually running)
+		if (lastFrameAt != 0 && nowMs - lastFrameAt > 1000){
+			long away = nowMs - lastFrameAt - 1000;
 			if (interlevelSince != 0) interlevelSince += away;
 			if (waitingSince != 0) waitingSince += away;
 		}
@@ -453,7 +455,10 @@ public final class SimRuntime {
 		}
 
 		//frame timing (the bot's own work is included; level loading is excluded)
-		if (framesSinceSceneChange > 3 && realDelta > 0.5f && !paused){
+		//(a gap of more than five seconds is the phone holding the app back, not a slow frame, and so is anything
+		//while the app plays off the screen: the owner's phone reported frames of 28 and 156 seconds from a pocket)
+		if (framesSinceSceneChange > 3 && realDelta > 0.5f && realDelta < 5f && !paused
+				&& !"apdsim-background".equals(Thread.currentThread().getName())){
 			report(BugReport.Kind.SLOW, "slowframe-d" + (Dungeon.depth / 5),
 					String.format(Locale.ROOT, "A frame took %.0f ms (more than 500 ms) on floor %d.", realDelta * 1000, Dungeon.depth), "");
 		}
