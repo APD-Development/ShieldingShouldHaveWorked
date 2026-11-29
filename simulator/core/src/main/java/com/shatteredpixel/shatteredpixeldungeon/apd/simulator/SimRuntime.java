@@ -570,6 +570,9 @@ public final class SimRuntime {
 		pendingFrames = 0;
 
 		if (!h.ready){
+			//a hero resting until healed is not ready for many turns in a row, and at 1x that is well over 45 seconds
+			//of real time: the owner's phone reported "the game stopped responding" one action after "rest until healed"
+			if (h.resting) waitingSince = 0;
 			if (waitingSince == 0){ waitingSince = System.currentTimeMillis(); busySamples = idleSamples = 0; }
 			long waited = System.currentTimeMillis() - waitingSince;
 			if (actorBusy()) busySamples++; else idleSamples++;
