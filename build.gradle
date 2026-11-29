@@ -12,9 +12,8 @@ allprojects {
 
     ext {
         appName = 'ADHD Pixel Dungeon'
-        //APD: name under the Android launcher icon. Google Play pulls third-party apps with "Pixel Dungeon"
-        // in the name, so Android uses the short name. Desktop/Steam keep appName until Chris decides.
-        appAndroidName = 'ADHDPD'
+        //APD: name under the Android launcher icon. Chris, Nov 29 10:56 AM: back to ADHD Pixel Dungeon.
+        appAndroidName = 'ADHD Pixel Dungeon'
         appPackageName = 'com.charltonchris29.adhdpixeldungeon'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk

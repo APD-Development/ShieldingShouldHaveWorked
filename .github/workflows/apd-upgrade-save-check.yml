@@ -21,7 +21,7 @@ on:
       expect_label:
         description: 'Launcher label the new build must show'
         required: true
-        default: 'ADHDPD'
+        default: 'ADHD Pixel Dungeon'
 
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
           cp .github/ci/upgrade-save-check.sh "$RUNNER_TEMP/upgrade-save-check.sh"
       - name: Check the NEW launcher label, package and version
         env:
-          EXPECT: ${{ github.event.inputs.expect_label || 'ADHDPD' }}
+          EXPECT: ${{ github.event.inputs.expect_label || 'ADHD Pixel Dungeon' }}
         run: |
           set -e
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
