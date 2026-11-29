@@ -78,8 +78,9 @@ public class SimHomeScene extends PixelScene {
 			com.watabou.utils.GameSettings.put("apdsim_only_charging", !com.watabou.utils.GameSettings.getBoolean("apdsim_only_charging", false)); refresh(); } });
 		buttons.add(new RedButton("Pause the run: " + SimRuntime.BREAK_LABELS[com.watabou.utils.GameSettings.getInt("apdsim_break", 0) % SimRuntime.BREAK_LABELS.length], 7){ @Override protected void onClick(){
 			com.watabou.utils.GameSettings.put("apdsim_break", (com.watabou.utils.GameSettings.getInt("apdsim_break", 0) + 1) % SimRuntime.BREAK_LABELS.length); refresh(); } });
-		buttons.add(new RedButton("Notifications: " + SimRuntime.NOTIFY_LABELS[com.watabou.utils.GameSettings.getInt("apdsim_notify", 0) % SimRuntime.NOTIFY_LABELS.length], 7){ @Override protected void onClick(){
-			com.watabou.utils.GameSettings.put("apdsim_notify", (com.watabou.utils.GameSettings.getInt("apdsim_notify", 0) + 1) % SimRuntime.NOTIFY_LABELS.length); refresh(); } });
+		int notifyOn = 0;
+		for (String[] k : SimRuntime.NOTIFY_KINDS) if (SimRuntime.notifies(k[0])) notifyOn++;
+		buttons.add(new RedButton("Notifications: " + notifyOn + " of " + SimRuntime.NOTIFY_KINDS.length + " on", 7){ @Override protected void onClick(){ notifyChoices(); } });
 		buttons.add(new RedButton("Speed: " + sim.speedLabel(), 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } });
 		buttons.add(new RedButton("Class: " + p.classTitle(), 7){ @Override protected void onClick(){
 			p.heroClass = p.heroClass + 1 >= HeroClass.values().length ? -1 : p.heroClass + 1; save(p); } });
@@ -170,6 +171,18 @@ public class SimHomeScene extends PixelScene {
 				@Override protected void onSelect(int index){ if (index == 0){ sim.resetSettings(); refresh(); } }
 			});
 		} });
+		buttons.add(new RedButton("Delete old run logs", 7){ @Override protected void onClick(){
+			add(new WndOptions("Delete old run logs", "Deletes the simulator's run logs older than the age you pick. Bug reports, checkpoints, settings and your real game are not touched. The Simulator UIMSD and the Benchmark report will no longer include those runs.",
+					"Older than 1 day", "Older than 7 days", "Older than 30 days", "Keep them all"){
+				@Override protected void onSelect(int index){
+					if (index < 0 || index > 2) return;
+					int gone = sim.deleteRunsOlderThan(index == 0 ? 1 : index == 1 ? 7 : 30);
+					ShatteredPixelDungeon.scene().add(new WndOptions("Delete old run logs", gone < 0 ? "Not while a run is going." : gone + " run logs deleted.", "OK"){
+						@Override protected void onSelect(int i){ refresh(); }
+					});
+				}
+			});
+		} });
 		buttons.add(new RedButton("Clear simulator history", 7){ @Override protected void onClick(){ confirmClear(sim); } });
 		buttons.add(new RedButton("Close simulator", 7){ @Override protected void onClick(){ sim.setPlaying(false); sim.platform.close(); } });
 		for (RedButton b : buttons){
@@ -221,6 +234,23 @@ public class SimHomeScene extends PixelScene {
 	private static String rulesName(String text){
 		for (String[] set : RULE_SETS) if (set[1].equals(text)) return set[0];
 		return "custom";
+	}
+
+	//one switch per kind of notification: tapping one flips it and shows the list again
+	private void notifyChoices(){
+		String[] labels = new String[SimRuntime.NOTIFY_KINDS.length + 1];
+		for (int i = 0; i < SimRuntime.NOTIFY_KINDS.length; i++){
+			labels[i] = SimRuntime.NOTIFY_KINDS[i][1] + ": " + (SimRuntime.notifies(SimRuntime.NOTIFY_KINDS[i][0]) ? "on" : "off");
+		}
+		labels[labels.length - 1] = "Done";
+		add(new WndOptions("Notifications", "Which things the simulator tells you about with a phone notification. Tap one to switch it.", labels){
+			@Override protected void onSelect(int index){
+				if (index < 0 || index >= SimRuntime.NOTIFY_KINDS.length){ refresh(); return; }
+				String kind = SimRuntime.NOTIFY_KINDS[index][0];
+				SimRuntime.setNotifies(kind, !SimRuntime.notifies(kind));
+				notifyChoices();
+			}
+		});
 	}
 
 	private ScrollPane pane;

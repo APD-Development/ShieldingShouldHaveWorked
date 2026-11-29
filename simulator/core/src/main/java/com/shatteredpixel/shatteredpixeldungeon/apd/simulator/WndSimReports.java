@@ -24,7 +24,15 @@ final class WndSimReports extends Window {
 		add(pane);
 		Component c = pane.content();
 		float y = 0;
-		final List<FileHandle> files = sim.store().files();
+		final List<FileHandle> files = new java.util.ArrayList<>(sim.store().files());
+		//the most severe first (the number at the start of each report's Severity line), newest first within a severity
+		final java.util.Map<FileHandle, Integer> severity = new java.util.HashMap<>();
+		for (FileHandle f : files){
+			int sev = 0;
+			try { sev = Integer.parseInt(BugReport.field(f.readString("UTF-8"), "Severity").replaceAll("[^0-9].*", "")); } catch (Exception unknown){ /* stays 0 */ }
+			severity.put(f, sev);
+		}
+		java.util.Collections.sort(files, (a, b) -> severity.get(b) - severity.get(a));
 		if (files.isEmpty()){
 			RedButton none = new RedButton("No bugs found yet", 7);
 			none.enable(false);

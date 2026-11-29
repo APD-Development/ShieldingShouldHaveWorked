@@ -1021,7 +1021,7 @@ public final class SimRuntime {
 		else {
 			if (stopReached()){
 				setPlaying(false);
-				try { if (notifyLevel() == 1) platform.notifyBug(9003, "APD Simulator: batch finished", "The runs you asked for are done. " + lastRunSummary); }
+				try { if (notifies("batch")) platform.notifyBug(9003, "APD Simulator: batch finished", "The runs you asked for are done. " + lastRunSummary); }
 				catch (Throwable t){ botProblem("notifying", t); }
 			}
 			replaying = false;
@@ -1112,8 +1112,31 @@ public final class SimRuntime {
 	private int breakBugs;
 	public String breakNote = "";
 	public static final String[] BREAK_LABELS = {"never", "health under 25%", "on a boss floor", "when starving", "when a bug is found"};
-	public static final String[] NOTIFY_LABELS = {"bugs only", "bugs, wins, records, batch done", "none"};
-	static int notifyLevel(){ return GameSettings.getInt("apdsim_notify", 0); }
+	//one switch per kind of notification; only bugs are on to begin with
+	public static final String[][] NOTIFY_KINDS = {{"bugs", "A new bug"}, {"wins", "A bot wins"}, {"records", "A new deepest floor"}, {"batch", "The batch is finished"}, {"daily", "Yesterday's summary"}};
+	public static boolean notifies(String kind){ return GameSettings.getBoolean("apdsim_n_" + kind, kind.equals("bugs")); }
+	public static void setNotifies(String kind, boolean on){ GameSettings.put("apdsim_n_" + kind, on); }
+
+	//Deletes the run logs older than so many days (bug reports, checkpoints and settings are kept). Returns how many.
+	public int deleteRunsOlderThan(int days){
+		if (runActive) return -1;
+		int gone = 0;
+		try {
+			long before = System.currentTimeMillis() - days * 86_400_000L;
+			ApdRecorder.reset();
+			com.badlogic.gdx.files.FileHandle runs = FileUtils.getFileHandle("apd/runs");
+			if (runs.exists()) for (com.badlogic.gdx.files.FileHandle f : runs.list()){
+				if (f.name().endsWith(".apdlog") && f.lastModified() < before && f.delete()) gone++;
+			}
+			//what the history keeps worked out from the logs is made again from the logs that are left
+			FileUtils.getFileHandle("apd/index.apdi").delete();
+			FileUtils.getFileHandle("apd/derived").deleteDirectory();
+			ApdRecorder.configureDefault(SPDSettings.apdRecording());
+		} catch (Throwable t){
+			botProblem("deleting old runs", t);
+		}
+		return gone;
+	}
 
 	//runs per hour on this device, from how long the latest runs took
 	public static String runsPerHour(){
@@ -1254,17 +1277,17 @@ public final class SimRuntime {
 			if (!today.equals(lastDay)){
 				GameSettings.put("apdsim_day", today);
 				String sum = lastDay.isEmpty() ? "" : RunLog.daySummary(lastDay);
-				if (!sum.isEmpty() && notifyLevel() == 1) platform.notifyBug(9004, "APD Simulator: daily summary", sum);
+				if (!sum.isEmpty() && notifies("daily")) platform.notifyBug(9004, "APD Simulator: daily summary", sum);
 			}
 		} catch (Throwable t){ botProblem("daily summary", t); }
 		//notifications beyond bugs (the Notifications setting): a win, a new deepest floor
 		try {
-			if (notifyLevel() == 1 && !replaying && startedFrom.isEmpty()){
-				if (outcome.startsWith("won")) platform.notifyBug(9001, "APD Simulator: a bot won", "Run " + run + " won the game.");
+			if (!replaying && startedFrom.isEmpty()){
+				if (outcome.startsWith("won") && notifies("wins")) platform.notifyBug(9001, "APD Simulator: a bot won", "Run " + run + " won the game.");
 				int deepest = GameSettings.getInt("apdsim_deepest", 0);
 				if (maxDepth > deepest){
 					GameSettings.put("apdsim_deepest", maxDepth);
-					if (deepest > 0) platform.notifyBug(9002, "APD Simulator: new deepest floor", "Run " + run + " reached floor " + maxDepth + " (the record was " + deepest + ").");
+					if (deepest > 0 && notifies("records")) platform.notifyBug(9002, "APD Simulator: new deepest floor", "Run " + run + " reached floor " + maxDepth + " (the record was " + deepest + ").");
 				}
 			}
 		} catch (Throwable t){ botProblem("notifying", t); }
@@ -1494,7 +1517,7 @@ public final class SimRuntime {
 				newBugsTotal++;
 				GameSettings.put("apdsim_bugs", newBugsTotal);
 				if (r.kind.notifies()){
-					if (notifyLevel() != 2) platform.notifyBug(r.signature.hashCode(), "APD Simulator: " + r.kind.title,
+					if (notifies("bugs")) platform.notifyBug(r.signature.hashCode(), "APD Simulator: " + r.kind.title,
 							r.summary + " (" + r.heroClass + ", floor " + r.depth + ")");
 				}
 			}
