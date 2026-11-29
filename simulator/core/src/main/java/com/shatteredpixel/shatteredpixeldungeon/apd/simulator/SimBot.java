@@ -799,6 +799,13 @@ final class SimBot {
 		String search = search(nav);
 		if (search != null) return search;
 
+		//A sealed floor (a boss fight) with no enemy in view: the boss is out of sight, usually behind tall grass (the
+		//bot's own wand of regrowth filled Tengu's cell and neither side could see the other, forever). Go and look.
+		if (level().locked){
+			String hunt = huntWhenSealed(nav);
+			if (hunt != null) return hunt;
+		}
+
 		//nothing left to do with the careful rules: relax them step by step before giving up
 		if (++idleThisFloor % 5 == 0 && desperation < 3){
 			desperation++;
@@ -1062,6 +1069,29 @@ final class SimBot {
 			} else if (!clueless() && m.HP < reach.HP) reach = m;
 		}
 
+		//A lunging weapon (the Duelist's rapier and its kind) only works on an enemy exactly two tiles away, with a free
+		//tile to land on next to it. Used on an enemy already next to the hero the game refuses it ("That target isn't
+		//in range"), which is how the bot used to waste every rapier ability.
+		if (abilityWeapon != null && Actor.now() == abilityAt && abilityAdjacent) lungeWeapons.add(abilityWeapon);
+		abilityWeapon = null;
+		if (reach == null && !clueless() && !h.rooted && h.belongings.weapon() instanceof MeleeWeapon
+				&& lungeWeapons.contains(h.belongings.weapon().getClass()) && has(h.belongings.weapon(), MeleeWeapon.AC_ABILITY)
+				&& h.buff(MeleeWeapon.Charger.class) != null && h.buff(MeleeWeapon.Charger.class).charges >= 1
+				&& !tried("wepab@" + (int) Actor.now(), 1)){
+			for (Mob m : foes){
+				if (level().distance(h.pos, m.pos) != 2 || !level().heroFOV[m.pos] || h.isCharmedBy(m)) continue;
+				boolean landing = false;
+				for (int d : PathFinder.NEIGHBOURS8){
+					int c = h.pos + d;
+					if (level().distance(c, m.pos) <= 1 && Actor.findChar(c) == null && level().passable[c]) landing = true;
+				}
+				if (!landing) continue;
+				focusCell = m.pos;
+				abilityWeapon = h.belongings.weapon().getClass(); abilityAt = Actor.now(); abilityAdjacent = false;
+				return use(h.belongings.weapon(), MeleeWeapon.AC_ABILITY);
+			}
+		}
+
 		//Smart and better: a fight that should cost more health than is left is not started if stairs are close
 		if (smart() && reach == null && fightCost >= h.HP && aggression != SimProfile.Aggression.RECKLESS){
 			String away = retreat(foes);
@@ -1087,7 +1117,9 @@ final class SimBot {
 		//Duelist weapon ability, Cleric spells: now and then, the way a player uses them
 		if (reach != null && !clueless() && rng.nextInt(smart() ? 2 : 5) == 0){
 			if (h.belongings.weapon() instanceof MeleeWeapon && has(h.belongings.weapon(), MeleeWeapon.AC_ABILITY)
+					&& !lungeWeapons.contains(h.belongings.weapon().getClass())
 					&& !tried("wepab@" + (int) Actor.now(), 1)){
+				abilityWeapon = h.belongings.weapon().getClass(); abilityAt = Actor.now(); abilityAdjacent = true;
 				focusCell = reach.pos;
 				return use(h.belongings.weapon(), MeleeWeapon.AC_ABILITY);
 			}
@@ -1457,6 +1489,12 @@ final class SimBot {
 
 	private Mob lastAttack;
 	private float lastAttackTime;
+	//weapons whose ability the game refused on an enemy next to the hero: they need the enemy two tiles away
+	private final java.util.Set<Class<?>> lungeWeapons = new java.util.HashSet<>(java.util.Arrays.asList(
+			com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Rapier.class));
+	private Class<?> abilityWeapon;
+	private float abilityAt;
+	private boolean abilityAdjacent;
 	private final Map<Integer, Float> refusedAttack = new HashMap<>();
 	String refusedAttackNote;
 
@@ -2012,6 +2050,25 @@ final class SimBot {
 
 	//Tramples grass (the Tall grass setting, and Play like Chris): once nothing is left to explore, walk onto every
 	//tile of tall grass the hero has seen and can reach. Grass hides what is behind it and drops dew and seeds.
+	int idleWaits(){ return idleThisFloor; }
+
+	private String huntWhenSealed(SimNav nav){
+		int best = -1, bestDist = Integer.MAX_VALUE;
+		for (int pass = 0; pass < 2 && best < 0; pass++){
+			for (int c = 0; c < level().length(); c++){
+				boolean grass = level().map[c] == Terrain.HIGH_GRASS || level().map[c] == Terrain.FURROWED_GRASS;
+				if (pass == 0 ? !grass : level().heroFOV[c]) continue;
+				if (!nav.reachable(c) || c == hero().pos || attempts.getOrDefault("hunt" + c, 0) >= 2) continue;
+				if (nav.dist[c] < bestDist){ bestDist = nav.dist[c]; best = c; }
+			}
+		}
+		if (best < 0) return null;
+		if (nav.dist[best] <= 1) tried("hunt" + best, 2);
+		String step = stepToward(nav, best, "to look for the boss");
+		if (step == null) attempts.put("hunt" + best, 2);
+		return step;
+	}
+
 	private String trampleGrass(SimNav nav){
 		if (!habits.is("grass", "Trample all of it")) return null;
 		int best = -1, bestDist = Integer.MAX_VALUE;

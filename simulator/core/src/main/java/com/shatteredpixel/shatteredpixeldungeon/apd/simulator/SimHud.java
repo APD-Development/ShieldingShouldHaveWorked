@@ -33,7 +33,8 @@ final class SimHud extends Component {
 	protected void createChildren(){
 		blocker = new PointerArea(0, 0, 10000, 10000){
 			//taps reach the game only while the player is driving
-			@Override public boolean onSignal(PointerEvent event){ return !sim.driving; }
+			//...and only while the simulator is playing: a status line left over after a run must never swallow the home screen's taps
+			@Override public boolean onSignal(PointerEvent event){ return (sim.runActive() || sim.playing) && !sim.driving; }
 		};
 		blocker.camera = PixelScene.uiCamera;
 		add(blocker);

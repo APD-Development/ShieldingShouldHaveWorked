@@ -297,8 +297,8 @@ public final class SimRuntime {
 		try { keepStatusHud(); } catch (Throwable t){ botProblem("status line", t); }
 		if (stopRequested){
 			stopRequested = false;
-			setPlaying(false);
-			if (runActive) endRun("stopped");
+			//the notification's Stop ends the run and goes to the home screen, the same as the Home button
+			stopToHome();
 		}
 		if (!settingsLoaded){
 			settingsLoaded = true;
@@ -639,7 +639,9 @@ public final class SimRuntime {
 			lastProgressTurn = Actor.now();
 			return true;
 		}
-		if (Actor.now() - lastProgressTurn > 1500){
+		//(the second test is the bot's own count of turns spent waiting with nothing to do on this floor: one run sat
+		//in Tengu's cell for over 170,000 turns without the first test ever firing)
+		if (Actor.now() - lastProgressTurn > 1500 || bot.idleWaits() > 1500){
 			SimNav nav = new SimNav(Dungeon.level, h.pos, false);
 			String why = bot.noWayForward(nav);
 			FloorTruth.Result truth = FloorTruth.check(Dungeon.level, Dungeon.depth, h.pos);
@@ -1455,8 +1457,11 @@ public final class SimRuntime {
 
 	private void keepStatusHud(){
 		com.watabou.noosa.Scene scene = Game.scene();
-		if (!noGraphicsMode() || !runActive || scene == null){
-			if (statusHud != null){ statusHud.destroy(); statusHud = null; statusHudScene = null; }
+		if (!noGraphicsMode() || !runActive || scene == null || scene instanceof SimHomeScene){
+			//(dropped first, destroyed second: if destroying ever fails, the next frame must not try it again forever)
+			SimHud old = statusHud;
+			statusHud = null; statusHudScene = null;
+			if (old != null) old.destroy();
 			return;
 		}
 		if (statusHudScene != scene){
