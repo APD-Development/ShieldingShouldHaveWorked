@@ -76,13 +76,15 @@ public class BrandNameDeviceTest {
 
 	@Test
 	public void androidShowsADHDPDOnTheListedScreens() throws Exception {
-		int versionWas = SPDSettings.version();
-		Languages langWas = Messages.lang();
+		int versionWas = -1;
+		Languages langWas = Languages.ENGLISH;
 		try (ActivityScenario<AndroidLauncher> scenario = ActivityScenario.launch(AndroidLauncher.class)){
 			long end = System.currentTimeMillis() + 120000;
 			while ((Gdx.app == null || Game.scene() == null) && System.currentTimeMillis() < end) Thread.sleep(250);
 			waitUntil("the title screen", () -> Game.scene() instanceof TitleScene, 90000);
 			Thread.sleep(1500);
+			versionWas = SPDSettings.version();
+			langWas = Messages.lang();
 
 			assertTrue("running on Android", DeviceCompat.isAndroid());
 			assertEquals("ADHDPD", ApdBrand.name());
@@ -122,8 +124,9 @@ public class BrandNameDeviceTest {
 			assertTrue("welcome update line: " + welcome, intro);
 			Log.w(TAG, "welcome screen: " + welcome);
 		} finally {
-			SPDSettings.version(versionWas);
-			onRender(() -> Messages.setup(langWas));
+			if (versionWas >= 0) SPDSettings.version(versionWas);
+			final Languages back = langWas;
+			if (Game.instance != null) onRender(() -> Messages.setup(back));
 		}
 	}
 }
