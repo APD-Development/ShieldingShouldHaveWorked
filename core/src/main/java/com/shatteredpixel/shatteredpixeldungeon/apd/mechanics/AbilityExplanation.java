@@ -110,7 +110,7 @@ public final class AbilityExplanation {
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower){
             int growing=hero.pointsInTalent(Talent.GROWING_POWER),wrath=hero.pointsInTalent(Talent.NATURES_WRATH),momentum=hero.pointsInTalent(Talent.WILD_MOMENTUM);
             String result="\n\n_Nature's Power_\nActivation takes _1 turn_. Lasts _"+n(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker.DURATION)+" turns_. Walk at _"+n(2+.25f*growing)+" × your usual speed_ (2 + 0.25 × Growing Power rank).\nThe Spirit Bow gains _"+n(100f*(8+growing)/24f)+"% of its basic firing rate_, added to other bow-speed bonuses. Augments and special shots keep their own timing. Bow-speed addition = (8 + Growing Power rank) / 24 = "+n((8+growing)/24f)+".";
-            if(wrath>0)result+="\nNature's Wrath gives normal bow hits a _"+n(100f*wrath/12f)+"% chance_ to apply a random Blindweed, Firebloom, Icecap, Sorrowmoss or Stormvine effect, subject to that effect's restrictions.";
+            if(wrath>0)result+="\nNature's Wrath gives normal bow hits a _"+n(100f*wrath/12f)+"% chance_ to apply a random Blindweed, Firebloom, Icecap, Sorrowmoss or Stormvine effect.";
             if(momentum>0)result+=" Wild Momentum adds _"+momentum+" turns_ on a kill, up to _2 extensions_ per activation.";
             return result;
         }

@@ -48,7 +48,7 @@ public final class RingExplanation {
             if(b!=0)effect+="The listed maximum is approached only near zero HP; it is not your "+(b>0?"reduction":"increase")+" on every hit. ";
             effect+="\n\nDamage multiplier = 0.85^(ring value × fraction of HP missing). Other defenses and rounding still apply.";
         }
-        else if(ring instanceof RingOfWealth)effect="Qualifying normal loot chance × 1.20^bonus = × "+n((float)Math.pow(1.20,b))+". This multiplies the drop chance; it doesn't add to it. Some loot sources ignore this ring.";
+        else if(ring instanceof RingOfWealth)effect="Normal loot chance × 1.20^bonus = × "+n((float)Math.pow(1.20,b))+". This multiplies the drop chance; it doesn't add to it. Some loot sources ignore this ring.";
         else if(ring instanceof RingOfForce){
             Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
             if(strength==null)effect="Identify equipped rings to see your unarmed damage. ";

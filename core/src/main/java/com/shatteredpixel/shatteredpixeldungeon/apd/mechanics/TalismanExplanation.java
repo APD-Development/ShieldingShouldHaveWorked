@@ -33,7 +33,7 @@ public final class TalismanExplanation {
     public static String details(TalismanOfForesight item) {
         if(!item.isIdentified())return "";
         int level=item.level();
-        return "_Scrying_\nWear the Talisman and have at least _5% charge_; Magic Immunity prevents casting. Choosing your own tile cancels. A cast takes _1 turn_ and ends invisibility. It maps a cone and uncovers its secrets. Eligible creatures and item piles remain revealed for _"+(5+2*level)+" turns_ (5 + 2 × upgrade level); allies and normal neutral creatures are excluded, but Mimics can be revealed."
+        return "_Scrying_\nWear the Talisman and have at least _5% charge_; Magic Immunity prevents casting. Choosing your own tile cancels. A cast takes _1 turn_ and ends invisibility. It maps a cone and uncovers its secrets. Creatures and item piles stay revealed for _"+(5+2*level)+" turns_ (5 + 2 × upgrade level); allies and normal neutral creatures are excluded, but Mimics can be revealed."
             +"\n\n_Range and charge_\nLong-cast range = min(5 + 2 × upgrade level, (whole charge − 3) / 1.08). Current limit: "
             +(item.currentCharges()<5?"unavailable below 5% charge.":"_"+ObfuscationExplanation.number(range(item))+" tiles_.")
             +" Adjacent targets extend to two tiles; short casts have their own minimum-distance rule. At distance d, the cone is round(200 × 0.92^d) degrees wide, so farther casts are narrower. Nominal charge cost = 3 + 1.08 × d percentage points, with whole-charge rounding and fractional carry."

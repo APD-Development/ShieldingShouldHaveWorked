@@ -111,7 +111,7 @@ public final class TalentExplanation {
                     return "_Keeping an armor glyph during upgrades_\nThe normal glyph-loss check starts when upgrading from +"+(5+rank)+" instead of +4. The chance is min(100%, 10 × 2^(armor level before the upgrade − 4)%). Curses and inscribing upgrades work as normal. Hidden glyphs and levels stay hidden.";
                 return "_Moving a glyph with the seal_\nRank 1 supports common and uncommon glyphs; rank 2 also supports rare glyphs. The seal must actually carry a glyph for transfer to be available. The glyph moves over as it is. Nothing hidden gets identified.";
             case LETHAL_MOMENTUM:
-                return "_A chance for a time-free attack_\nOn an enemy-aligned monster's death to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. Success readies a benefit consumed when an attack or throw checks its time cost. This can be the killing action itself. That action takes no time, but still uses ammo. It doesn't stack. Inspection never consumes a pending benefit.";
+                return "_A chance for a time-free attack_\nOn an enemy-aligned monster's death to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. Success readies a benefit consumed when an attack or throw checks its time cost. This can be the killing action itself. That action takes no time, but still uses ammo. It doesn't stack.";
             case IMPROVISED_PROJECTILES:
                 return "_Blinding with a thrown non-missile item_\nThrowing an item that is not a thrown weapon at a differently aligned character gives Blindness for "+(1+rank)+" turns, from 1 + rank, when this talent is ready. When it triggers, it goes on a 50-turn cooldown. The throw takes its normal time.";
             case BACKUP_BARRIER:
@@ -205,7 +205,7 @@ public final class TalentExplanation {
                     case SURVIVALISTS_INTUITION:
                         effect = "Thrown-weapon use-identification progress is multiplied by " + (1+2*rank) + ". At rank 2, hitting with a thrown weapon identifies it."; break;
                     default:
-                        effect = "Ring use-identification progress is multiplied by " + (1+rank) + ". Equipping reveals its ring type; at rank two, collecting also reveals the type and equipping completes identification, subject to passive-identification restrictions. Knowing the type doesn't reveal upgrades or curses.";
+                        effect = "Ring use-identification progress is multiplied by " + (1+rank) + ". Equipping reveals its ring type. At rank 2, picking it up reveals the type and equipping identifies it. Knowing the type doesn't reveal upgrades or curses.";
                 }
                 return "_Identification progress_\n" + effect + " These multiply how fast items identify as you use them. Other identify speed bonuses multiply with it. Available identification progress and the item's own usage rules can limit progress from an individual action. Shard of Oblivion can mark identification ready instead of revealing the item. No hidden item values are used to produce this explanation.";
             case HOLD_FAST:
@@ -242,8 +242,8 @@ public final class TalentExplanation {
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate allied accuracy and evasion_\nAllied characters, including the hero, multiply the normal accuracy and evasion rolls by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
                         + ". These are factors in the opposed hit contest, not added percentage points to hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
-                return "_Bless spell amounts_\nOn the hero, offer " + (2+4*rank) + " turns of Bless and " + (5+5*rank)
-                    + " Barrier points. On another creature, offer " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)
+                return "_Bless spell amounts_\nOn the hero, give " + (2+4*rank) + " turns of Bless and " + (5+5*rank)
+                    + " Barrier points. On another creature, give " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)
                     + " HP healing, and any extra becomes Barrier. If you already have more Barrier, you keep that instead. The temporary Bless status multiplies accuracy and evasion contest scores by 1.25; it does not add 25 percentage points to either chance.";
             case STRONGMAN:
                 float strengthFraction = .03f + .05f * rank;
@@ -294,7 +294,7 @@ public final class TalentExplanation {
             case FOLLOWUP_STRIKE:
                 return "_Follow-up hit_\nA bow or thrown-weapon hit marks that enemy for _5 turns_. Your next melee hit against it adds _"+(1+rank)+" damage_ and removes the mark. A bow or thrown-weapon hit against another enemy switches the target.";
             case DEADLY_FOLLOWUP:
-                return "_Marked-enemy damage multiplier_\nA thrown-weapon hit, excluding the Spirit Bow's arrow, marks that enemy for five turns. Qualifying non-thrown attacks against the same marked enemy multiply damage at this talent's stage by "
+                return "_Marked-enemy damage multiplier_\nA thrown-weapon hit, excluding the Spirit Bow's arrow, marks that enemy for five turns. Melee attacks against the marked enemy deal damage multiplied by "
                     + ObfuscationExplanation.number(1f + .1f * rank)
                     + " and round to the nearest damage point. Formula: round(damage × (1 + 0.1 × rank)). "
                     + "It's applied after the flat talent bonuses, so it boosts those too. The mark lasts until its timer expires or a new thrown target replaces it; one melee hit does not consume it.";

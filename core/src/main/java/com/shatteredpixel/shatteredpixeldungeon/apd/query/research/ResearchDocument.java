@@ -140,8 +140,8 @@ public final class ResearchDocument {
         return report;
     }
     static String discoveryCounts(int eligible,int excluded,int comparisons,int omitted){
-        return n(eligible,"eligible finished run","eligible finished runs")+"; "+n(excluded,"excluded row","excluded rows")+"; "
-            +n(comparisons,"comparison","comparisons")+" screened. "+n(omitted,"entry","entries")+" omitted by display/group limits. No finding is fabricated when data are insufficient.";
+        return n(eligible,"usable finished run","usable finished runs")+"; "+n(excluded,"excluded row","excluded rows")+"; "
+            +n(comparisons,"comparison","comparisons")+" checked. "+n(omitted,"entry","entries")+" left out to fit the screen. Nothing is shown when there isn't enough data.";
     }
     private static String n(int v,String one,String many){return v+" "+(v==1?one:many);}
 }

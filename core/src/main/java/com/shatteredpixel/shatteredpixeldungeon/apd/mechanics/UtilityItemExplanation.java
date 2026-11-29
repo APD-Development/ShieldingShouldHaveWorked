@@ -62,7 +62,7 @@ public final class UtilityItemExplanation {
                     .append(n(Wand.baselineRechargeTurns(missing,MagicalHolster.HOLSTER_SCALE_FACTOR)))
                     .append(" turns per baseline charge, before Energy and other effects.");
         }
-        return text.append(" Unidentified wand calculations are withheld; inspection does not charge a wand or spend game time.").toString();
+        return text.append(" Numbers for unidentified wands are hidden.").toString();
     }
     public static String details(Item item,Hero hero){
         if(item instanceof TengusMask)return "_Choosing a subclass_\nConfirming a subclass consumes the mask and "+n(com.shatteredpixel.shatteredpixeldungeon.actors.Actor.TICK)+" turn before time-changing effects, then unlocks that subclass and its talent choices. The choices depend on your class. You can review each subclass in its choice screen before confirming.";
@@ -96,7 +96,7 @@ public final class UtilityItemExplanation {
         if(item instanceof LiquidMetal)return MetalExplanation.details();
         if(item instanceof Stylus)return "_Inscribing armor_\nA use consumes one Stylus and "+n(Stylus.inscriptionTime())+" turns to apply a glyph. The selected armor must have known curse status and must not be cursed or bear a curse glyph; a rejected selection does not consume the Stylus. "+glyphSelection()+" Inscribing doesn't upgrade the armor.";
         if(item instanceof EnergyCrystal)return "_Alchemy energy units_\nThis pile's quantity is "+item.quantity()+" alchemy energy units. The pickup adds that quantity to the run's energy balance through its normal pickup action; it is not gold, weapon charge or experience. Recipes still cost their energy.";
-        if(item instanceof Gold)return "_Gold units_\nThis pile's quantity is "+item.quantity()+" gold. Picking it up adds that much gold. It is not alchemy energy, an automatic shop sale or a change to prices; inspection does not collect or spend it.";
+        if(item instanceof Gold)return "_Gold units_\nThis pile's quantity is "+item.quantity()+" gold. Picking it up adds that much gold.";
         return "";
     }
 }

@@ -165,7 +165,7 @@ public final class EnchantmentExplanation {
             case "Unstable":effect="Chooses one of its enchantments at random on each attack. The chosen effect follows its own chance, strength and target rules; Projecting and Crystal can't be rolled. Stored Kinetic damage can be carried into the attack. There is no single activation chance or damage amount for all outcomes.";break;
             default:return "";
         }
-        if(name.equals("Projecting")&&weapon instanceof RunicBlade&&hero!=null&&hero.heroClass==HeroClass.DUELIST){float slash=((RunicBlade)weapon).runicSlashEnchantBoost();RunicBlade.RunicSlashTracker active=hero.buff(RunicBlade.RunicSlashTracker.class);float other=active==null?power:power-active.boost;effect+=" With Runic Slash's offered enchantment bonus and the other current known effects, total base reach would be "+(weapon.RCH+Projecting.additionalReach(other+slash,weapon.RCH))+" tiles.";}
+        if(name.equals("Projecting")&&weapon instanceof RunicBlade&&hero!=null&&hero.heroClass==HeroClass.DUELIST){float slash=((RunicBlade)weapon).runicSlashEnchantBoost();RunicBlade.RunicSlashTracker active=hero.buff(RunicBlade.RunicSlashTracker.class);float other=active==null?power:power-active.boost;effect+=" With Runic Slash's enchantment bonus and your other known effects, total reach would be "+(weapon.RCH+Projecting.additionalReach(other+slash,weapon.RCH))+" tiles.";}
         String result=Float.isFinite(base)?"Current activation chance: "+pct(multiplied)+" on a hit. "+effect:effect;
         if(!detailed)return result;
         String formula=chanceFormula(name);String special="";
@@ -173,7 +173,7 @@ public final class EnchantmentExplanation {
         if(name.equals("Blazing"))special="An already-burning target's extra fire damage = round(a depth-based roll × 0.67 × strength). If it sets something on fire, this extra damage uses 1 less strength.\n\n";
         if(name.equals("Kinetic"))special="Stored force decays by max(2.5% of the stored amount, 0.1 damage point) per tick. The public bonus rounds the stored amount upward.\n\n";
         if(name.equals("Vorpal"))special="Bleeding input = "+n(strength)+" × (2 + attack damage at the conversion stage / 2), before initial random reduction and subsequent ticks.\n\n";
-        if(name.equals("Vampiric"))special="Healing offered = round(attack supplied damage × 0.5 × "+n(strength)+"), then normal healing rules and the missing-HP limit apply.\n\n";
+        if(name.equals("Vampiric"))special="Healing = round(damage × 0.5 × "+n(strength)+"), then normal healing rules and the missing-HP limit apply.\n\n";
         if(name.equals("Venomous"))special="One more effective weapon level adds half a poison-duration turn before activation strength; the flat base trigger chance does not increase with weapon level.\n\n";
         if(name.equals("Projecting")||name.equals("Crystal")||name.equals("Kinetic")||name.equals("Unstable"))special+="Weapon upgrades don't change this enchantment's power. They still raise the weapon's normal damage.\n\n";
         if(name.equals("Corrupting"))special="When strength is over 1.1 and an ally is made, it gets round(5 × (strength − 1)) turns of Adrenaline.\n\n";
