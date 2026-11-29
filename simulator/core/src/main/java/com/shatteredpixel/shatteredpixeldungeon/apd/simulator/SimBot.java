@@ -1629,7 +1629,8 @@ final class SimBot {
 		}
 		//identify by use, like a player: read unknown scrolls, drink unknown potions at full health
 		for (Item i : items()){
-			if (habits.is("superstition", "Scrolls")) break;
+			//(PC experiment -Dapd.sim.x=readscrolls: the profile test-reads unknown scrolls, all but the suspected upgrade)
+			if (habits.is("superstition", "Scrolls") && !(chris() && x("readscrolls"))) break;
 			//Play like Chris never reads a scroll he suspects is the upgrade scroll until it is identified. The upgrade
 			//scroll is the commonest scroll, so the suspect is the unknown scroll he holds most copies of (two or more).
 			if (chris() && i == suspectedUpgrade()) continue;
