@@ -141,7 +141,7 @@ public final class BuffExplanation {
         }
         if(buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker){
             com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker power=(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker)buff;
-            return "_Nature's Power extensions_\nRemaining extension opportunities: "+power.extensionsLeft+". Only a positive extension spends an opportunity."+(buff.target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero?AbilityExplanation.effects(new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower(),(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)buff.target):"");
+            return "_Nature's Power extensions_\nRemaining extension opportunities: "+power.extensionsLeft+". It only uses up a charge if it actually extends something."+(buff.target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero?AbilityExplanation.effects(new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower(),(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)buff.target):"");
         }
         if(buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm.AscendBuff){
             com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm.AscendBuff form=(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm.AscendBuff)buff;

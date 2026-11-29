@@ -32,8 +32,8 @@ public final class ArmorExplanation {
     }
 
     public static String details(Armor armor, Hero hero) {
-        String rules = "_Armor, strength and augmentation_\nProtection is rolled between this armor's minimum and maximum, favoring middle values. Subtract 2 × max(0, requirement − strength), then keep only a positive contribution. Other armor-piercing, magical or special attacks can use different rules.\n"
-                + "For each missing strength point, divide the incoming evasion score by 1.5 and movement speed by 1.2. Thus a step takes 1.2^missing times as long. Momentum can add evasion afterward; augmentation then adds its evasion points. Stone replaces normal dodging. These aren't dodge chances.\n"
+        String rules = "_Armor, strength and augmentation_\nProtection is rolled between this armor's minimum and maximum, favoring middle values. Subtract 2 × max(0, requirement − strength), with a minimum of 0. Other armor-piercing, magical or special attacks can use different rules.\n"
+                + "For each missing strength point, divide the incoming evasion score by 1.5 and movement speed by 1.2. So each step takes 1.2^missing times as long. Momentum can add evasion afterward; augmentation then adds its evasion points. Stone replaces normal dodging. These aren't dodge chances.\n"
                 + "Armor's strength requirement decreases at upgrade levels +1, +3, +6, +10 and so on; negative levels count as zero for this reduction. A Potion of Mastery reduces the requirement by another 2. Temporary level boosts change protection, but the Strength requirement uses the armor's real level.\n";
         if (!armor.levelKnown) return rules + "Upgrade-dependent armor numbers stay hidden until identified.";
         int level = armor.buffedLvl();

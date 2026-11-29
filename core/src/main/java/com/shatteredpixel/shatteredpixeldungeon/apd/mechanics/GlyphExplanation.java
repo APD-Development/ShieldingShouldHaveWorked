@@ -38,7 +38,7 @@ public final class GlyphExplanation {
         if(!Float.isFinite(power))return text+" Identify contributing bonuses to see the shield preview.";
         int current=hero==null||hero.buff(Barrier.class)==null?0:hero.buff(Barrier.class).shielding();int cap=Math.max(0,Math.round(8*(power-1)));
         text+=" Current Barrier gain limit for this source: "+cap+" shield points. With your current Barrier, expected gain per ignition attempt is "+n(brimstoneExpectedGain(power,current))+" shield points; a random fractional gain is not guaranteed each time.";
-        if(detailed)text+="\n\nGain = floor(2 × (power − 1)), plus one more point by chance from the leftover fraction. Limit = round(8 × (power − 1)). Gain is added only when the limit and rolled gain are positive, and only up to the space below that total Barrier limit. A bigger Barrier you already have stays. Armor upgrades don't change this extra shield. It checks each time something tries to set you on fire.";
+        if(detailed)text+="\n\nGain = floor(2 × (power − 1)), plus one more point by chance from the leftover fraction. Limit = round(8 × (power − 1)). You only gain Barrier up to the limit. A bigger Barrier you already have stays. Armor upgrades don't change this extra shield. It checks each time something tries to set you on fire.";
         return text;
     }
     private static String playerNumber(float value){return com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat(value!=0&&Math.abs(value)<.01f?"0.##E0":"0.##",value);}

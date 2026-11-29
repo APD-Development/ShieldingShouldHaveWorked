@@ -165,7 +165,7 @@ public final class TalentExplanation {
                 }
                 return evasion;
             case UNENCUMBERED_SPIRIT:
-                return "_Equipment-tier energy gain_\nKill energy is multiplied by 1 plus your armor bonus plus your weapon bonus. At rank 3, tier 1 or lower contributes 1; otherwise at rank 2 or higher, tier 2 or lower contributes 0.75; otherwise at rank 1 or higher, tier 3 or lower contributes 0.5. Higher tiers or absent items contribute zero. The armor and weapon bonuses add together first. Active Brawler's Stance excludes the weapon contribution. Tier isn't the upgrade level; upgrading doesn't lower an item's tier. This increases energy gained, not capacity or damage. The normal energy cap still applies. Rank 3 also gives you identified cloth armor and gloves.";
+                return "_Equipment-tier energy gain_\nKill energy is multiplied by 1 plus your armor bonus plus your weapon bonus. At rank 3, tier 1 or lower contributes 1; otherwise at rank 2 or higher, tier 2 or lower contributes 0.75; otherwise at rank 1 or higher, tier 3 or lower contributes 0.5. Higher tiers or absent items contribute zero. The armor and weapon bonuses add together first. Brawler's Stance leaves out the weapon part. Tier isn't the upgrade level; upgrading doesn't lower an item's tier. This increases energy gained, not capacity or damage. The normal energy cap still applies. Rank 3 also gives you identified cloth armor and gloves.";
             case MONASTIC_VIGOR:
                 float ratio=1.2f-.2f*rank;
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy monk=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy.class);
@@ -214,7 +214,7 @@ public final class TalentExplanation {
                 return "_Healing from eating_\nEating while current HP divided by maximum HP is strictly below 0.334 gives " + (2+2*rank)
                     + " HP of healing before any custom healing modifier. This is a flat amount, not a percentage of maximum HP. Above that, it doesn't heal. You can't heal past your max HP; excess is not converted to shielding. Eating still spends the food and its normal action time.";
             case IRON_STOMACH:
-                return "_Protection during the eating action_\nEating grants protection only while the hero has positive remaining action time from that meal. At this rank, incoming damage at the food-protection step is "
+                return "_Protection during the eating action_\nThe protection only lasts while you're still eating. At this rank, incoming damage at the food-protection step is "
                     + (rank == 2 ? "set to zero" : "divided by four, leaving 25% before rounding")
                     + ". This is conditional protection during that action, not permanent armor or a shield-point reserve. Damage is rounded to whole points afterward, and later damage rules still apply. Eating still takes time and you still get hungry.";
             case LIQUID_WILLPOWER:
@@ -235,7 +235,7 @@ public final class TalentExplanation {
             case SHIELD_OF_LIGHT:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate targeted protection_\nWhen an incoming attack comes from the currently selected enemy, the six-outcome check succeeds on 1 + rank outcomes: current chance " + ObfuscationExplanation.number(100f*(1+rank)/6f)
-                        + "% for that matching attack. A success subtracts one damage point at this defense step. Only that enemy's attacks are affected. This is the version other classes get, not the Cleric spell.";
+                        + "% for that matching attack. If it works, it blocks 1 damage. Only that enemy's attacks are affected. This is the version other classes get, not the Cleric spell.";
                 return "_Targeted spell protection_\nThe spell gives a middle-favoring block roll from " + (1+rank) + " to " + (2*(1+rank))
                     + " damage points against its selected enemy. This is extra armor against that enemy, not Barrier. The spell costs one Tome charge and takes no time to cast. It lasts 4 turns (the counter shows 5).";
             case BLESS:
@@ -272,7 +272,7 @@ public final class TalentExplanation {
                     + "It doesn't speed up attacks.";
             case EMPOWERED_STRIKE:
                 return "_Ready staff strike_\nThe ready staff strike multiplies damage at its staff-effect step by "
-                    + ObfuscationExplanation.number(1f+rank/6f) + " and rounds to a whole damage point. Formula: round(damage entering this step × (1 + rank / 6)). "
+                    + ObfuscationExplanation.number(1f+rank/6f) + " and rounds to a whole damage point. Formula: round(damage × (1 + rank / 6)). "
                     + "Its staff on-hit effect uses a separate power factor of " + ObfuscationExplanation.number(1f+rank/2f)
                     + ". That second factor strengthens the particular wand's staff effect; it does not multiply all weapon damage again. Chance, duration or amount can use it differently for different wands. Your next staff hit uses it up.";
             case SHARED_ENCHANTMENT:
@@ -296,7 +296,7 @@ public final class TalentExplanation {
             case DEADLY_FOLLOWUP:
                 return "_Marked-enemy damage multiplier_\nA thrown-weapon hit, excluding the Spirit Bow's arrow, marks that enemy for five turns. Qualifying non-thrown attacks against the same marked enemy multiply damage at this talent's stage by "
                     + ObfuscationExplanation.number(1f + .1f * rank)
-                    + " and round to the nearest damage point. Formula: round(damage entering this step × (1 + 0.1 × rank)). "
+                    + " and round to the nearest damage point. Formula: round(damage × (1 + 0.1 × rank)). "
                     + "It's applied after the flat talent bonuses, so it boosts those too. The mark lasts until its timer expires or a new thrown target replaces it; one melee hit does not consume it.";
             case LIQUID_AGILITY:
                 return "_Potion accuracy and evasion_\nAt this rank, the temporary evasion benefit "
