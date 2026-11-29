@@ -2404,6 +2404,22 @@ final class SimBot {
 			Item armorNow = hero().belongings.armor();
 			Item weaponNow = wep != null && !(wep.cursedKnown && wep.cursed) ? wep : null;
 			String up = habits.auto("upgrades") ? (habits.is("favorite", "Weapons") ? "Weapon first" : habits.is("favorite", "Armor") ? "Armor first" : BotSettings.AUTO) : habits.get("upgrades");
+			//Smart and better, Upgrades on Auto: heavier armor in the pack that one more scroll makes light enough to
+			//wear gets the scroll (every upgrade also lowers the strength an armor needs). Bots were reaching the
+			//Prison in cloth and leather with mail in the pack: armor tier averaged 1.6 on floor 8.
+			if (smart() && !chris() && habits.auto("upgrades") && up.equals(BotSettings.AUTO) && staff == null && !x("noheavy")){
+				Armor wornArmor = hero().belongings.armor();
+				Armor heavy = null;
+				for (Item i : ok){
+					if (!(i instanceof Armor) || i.isEquipped(hero()) || (i.cursedKnown && i.cursed)) continue;
+					Armor a = (Armor) i;
+					if (wornArmor != null && a.tier <= wornArmor.tier) continue;
+					int shown = a.levelKnown ? a.level() : 0;
+					if (a.STRReq(shown + 1) > hero().STR()) continue;
+					if (heavy == null || a.tier > heavy.tier) heavy = a;
+				}
+				if (heavy != null) return heavy;
+			}
 			Item chosen = null;
 			if (up.equals("Weapon first")) chosen = weaponNow != null ? weaponNow : armorNow;
 			else if (up.equals("Armor first")) chosen = armorNow != null ? armorNow : weaponNow;
