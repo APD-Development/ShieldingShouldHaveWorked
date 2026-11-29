@@ -501,6 +501,12 @@ public final class SimRuntime {
 			nextRun();
 			return;
 		}
+		//one turn at a time (the Step button while paused): play on until the game clock has moved and the hero is
+		//ready again, then pause
+		if (stepping && !paused){
+			stepFrames++;
+			if ((h.ready && Actor.now() > stepFrom) || stepFrames > 900){ stepping = false; paused = true; }
+		}
 		if (paused || driving) { waitingSince = 0; return; }
 
 		if (!pauseReason.isEmpty()) return;
@@ -1025,6 +1031,17 @@ public final class SimRuntime {
 			@Override public void hide(){ super.hide(); paused = wasPaused; }
 		});
 	}
+
+	private boolean stepping;
+	private float stepFrom;
+	private int stepFrames;
+	public void stepOnce(){
+		if (!paused || !runActive) return;
+		stepping = true; stepFrom = Actor.now(); stepFrames = 0;
+		paused = false;
+	}
+	public boolean stepping(){ return stepping; }
+	public void endStepping(){ stepping = false; }
 
 	public void takeOver(boolean player){
 		driving = player;

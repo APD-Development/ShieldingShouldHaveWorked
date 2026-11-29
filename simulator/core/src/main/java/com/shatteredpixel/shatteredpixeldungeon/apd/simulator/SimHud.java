@@ -46,8 +46,9 @@ final class SimHud extends Component {
 		//The game calls a press a "long press" once the button has been held for half a second of GAME time, and a long
 		//press is not a click. At high speed hundreds of game frames pass in one drawn frame, so every tap counted as a
 		//long press and none of these buttons did anything at max speed. They act on either.
-		pause = new HudButton("Pause"){ @Override void tap(){ sim.paused = !sim.paused; refresh(); } };
-		speed = new HudButton("1x"){ @Override void tap(){ sim.cycleSpeed(); refresh(); } };
+		pause = new HudButton("Pause"){ @Override void tap(){ if (sim.stepping()){ sim.endStepping(); sim.paused = false; } else sim.paused = !sim.paused; refresh(); } };
+		//while paused the speed button is the Step button: one turn, then paused again
+		speed = new HudButton("1x"){ @Override void tap(){ if (sim.paused) sim.stepOnce(); else if (!sim.stepping()) sim.cycleSpeed(); refresh(); } };
 		skip = new HudButton("Skip"){ @Override void tap(){ sim.skipRun(); } };
 		home = new HudButton("Home"){ @Override void tap(){ sim.stopToHome(); } };
 		drive = new HudButton("Drive"){ @Override void tap(){ sim.takeOver(!sim.driving); refresh(); } };
@@ -106,8 +107,8 @@ final class SimHud extends Component {
 	}
 
 	void refresh(){
-		pause.text(sim.paused ? "Resume" : "Pause");
-		speed.text(sim.speedLabel());
+		pause.text(sim.paused || sim.stepping() ? "Resume" : "Pause");
+		speed.text(sim.paused || sim.stepping() ? "Step" : sim.speedLabel());
 		drive.text(sim.driving ? "Bot" : "Drive");
 		String t = String.format(Locale.ROOT, (sim.headless ? "HEADLESS  " : "") + "Run %d %s  %s/%s  Floor %d  Turn %.0f  Bugs %d",
 				sim.run, sim.heroClass == null ? "" : sim.heroClass.title(), sim.bot != null ? sim.bot.aggression.title + (sim.bot.habits.is("playLikeChris", "On") ? " (Chris)" : "") : sim.profile().aggression.title, sim.profile().intelligence.title,
