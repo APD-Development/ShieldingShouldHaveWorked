@@ -131,7 +131,7 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton("Run log (tap a run to watch it)", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimRuns(sim)); } });
 		buttons.add(new RedButton("Export log (runs, deaths, bugs)", 7){ @Override protected void onClick(){ sim.platform.share(RunLog.exportZip(), "APD simulator log"); } });
 		buttons.add(new RedButton("Summary", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimSummary()); } });
-		buttons.add(new RedButton("Simulator UIMSD", 7){ @Override protected void onClick(){ ShatteredPixelDungeon.switchNoFade(UimsdScene.class); } });
+		buttons.add(new RedButton("Simulator UIMSD", 7){ @Override protected void onClick(){ UimsdScene.openNow(SimHomeScene.class); } });
 		buttons.add(new RedButton("Clear simulator history", 7){ @Override protected void onClick(){ confirmClear(sim); } });
 		buttons.add(new RedButton("Close simulator", 7){ @Override protected void onClick(){ sim.setPlaying(false); sim.platform.close(); } });
 		for (RedButton b : buttons){
