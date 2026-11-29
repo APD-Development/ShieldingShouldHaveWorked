@@ -104,7 +104,7 @@ public final class WndUimsdAsk {
 		final List<Integer> ids = new ArrayList<>();
 		entries.add(Entry.item("Search UIMSD topics", "find recorded subjects and public fields by name, offline")); ids.add(SEARCH);
         if(com.shatteredpixel.shatteredpixeldungeon.apd.query.EventDatasets.EQUIPMENT.equals(q.dataset)){
-            entries.add(Entry.item("Damage after equipping", "Choose a matching equipment occurrence and an explicit following-turn window."));ids.add(WINDOW);
+            entries.add(Entry.item("Damage after equipping", "Pick the gear and how many turns after equipping it to look at."));ids.add(WINDOW);
         }
 		entries.add(Entry.item("About: " + def.title, "what to look at")); ids.add(ABOUT);
 		entries.add(Entry.item("Measure: " + q.measure.phrase + (q.measure.needsColumn() && def.column(q.column) != null ? " " + def.column(q.column).label.toLowerCase() : ""),

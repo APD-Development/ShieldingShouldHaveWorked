@@ -30,7 +30,7 @@ public final class WndGplLicense {
     public static void show() {
         final List<String> pages = GplLicense.pages(Gdx.files.internal(GplLicense.ASSET).readString("UTF-8"), 2000);
         List<String> labels = new ArrayList<>();
-        for (int i = 0; i < pages.size(); i++) labels.add("GPLv3 — part " + (i + 1) + " / " + pages.size());
+        for (int i = 0; i < pages.size(); i++) labels.add("GPLv3, part " + (i + 1) + " / " + pages.size());
         ShatteredPixelDungeon.scene().addToFront(new WndUimsdList("GNU GPLv3", "Complete license, available offline.",
                 labels, null, (index, checked) -> ShatteredPixelDungeon.scene().addToFront(
                         new WndUimsdText("GPLv3 — " + (index + 1) + " / " + pages.size(), pages.get(index), false))).keepOpen());

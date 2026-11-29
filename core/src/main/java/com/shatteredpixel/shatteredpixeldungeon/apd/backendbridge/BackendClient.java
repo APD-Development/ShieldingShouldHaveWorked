@@ -102,7 +102,7 @@ public final class BackendClient {
 						if (added > 0) msg += " " + added + " new request" + (added == 1 ? "" : "s") + " for more information; see Evidence requests.";
 					}
 				} catch (Throwable e){
-					msg = "Sending failed; the queue is unchanged.";
+					msg = "Sending failed. Nothing was removed from the queue.";
 				}
 				done.finished(msg);
 			}

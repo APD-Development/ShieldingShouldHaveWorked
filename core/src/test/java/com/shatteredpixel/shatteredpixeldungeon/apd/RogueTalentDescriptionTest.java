@@ -40,12 +40,12 @@ public class RogueTalentDescriptionTest {
         String text = Talent.CACHED_RATIONS.desc();
         assertTrue(text, text.contains("_2 supply rations_"));
         assertTrue(text, text.contains("_3 rations_"));
-        assertTrue(text, text.contains("including any already placed"));
-        assertTrue(text, text.contains("normally restore up to 5 HP"));
-        assertTrue(text, text.contains("no HP when healing is disabled"));
+        assertTrue(text, text.contains("counting any already placed"));
+        assertTrue(text, text.contains("heal up to 5 HP"));
+        assertTrue(text, text.contains("none when healing is off"));
         assertTrue(text, text.contains("1 charge"));
-        assertTrue(text, text.contains("up to capacity"));
-        assertTrue(text, text.contains("floors already generated"));
+        assertTrue(text, text.contains("up to full"));
+        assertTrue(text, text.contains("Floors generated before you learn this"));
     }
 
     @Test public void foresightNormalTextStatesEligibilityAndStableRoll() {
@@ -56,8 +56,8 @@ public class RogueTalentDescriptionTest {
         assertTrue(text, text.contains("at least one secret room"));
         assertTrue(text, text.contains("at least two on a secrets-feeling floor"));
         assertTrue(text, text.contains("revisiting does not reroll"));
-        assertTrue(text, text.contains("does not reveal an entrance"));
-        assertTrue(text, text.contains("no hint does not prove"));
+        assertTrue(text, text.contains("doesn't show where the entrance is"));
+        assertTrue(text, text.contains("hint doesn't mean"));
     }
 
     @Test public void bothRankDetailsRemainConciseWithoutDroppingConditions() {
@@ -66,13 +66,13 @@ public class RogueTalentDescriptionTest {
             assertTrue(ration, ration.startsWith("_Cached Rations_"));
             assertTrue(ration, ration.contains("_" + (rank + 1) + " supply rations_"));
             assertTrue(ration, ration.contains("including rations already placed"));
-            assertTrue(ration, ration.contains("suitable special-room tile"));
-            assertTrue(ration, ration.contains("no HP when healing is disabled"));
+            assertTrue(ration, ration.contains("when there's room for one"));
+            assertTrue(ration, ration.contains("none when healing is off"));
             String foresight = TalentExplanation.details(Talent.ROGUES_FORESIGHT, rank);
             assertTrue(foresight, foresight.contains("_" + (rank == 1 ? 75 : 100) + "% chance_"));
             assertTrue(foresight, foresight.contains("at least two on a secrets-feeling floor"));
             assertTrue(foresight, foresight.contains("revisiting does not reroll"));
-            assertTrue(foresight, foresight.contains("No hint does not prove"));
+            assertTrue(foresight, foresight.contains("hint doesn't mean"));
             assertTrue("Ration detail should remain readable", ration.length() < 650);
             assertTrue("Foresight detail should remain readable", foresight.length() < 500);
         }

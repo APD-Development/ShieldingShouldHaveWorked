@@ -89,10 +89,10 @@ public final class UimsdGuide {
 						+ "with numbers about all of them: how many you met, how often you equipped them, how often you won with them.\n\n"
 						+ "Tap a column heading to sort by it. Tap a line to open it.", "table"));
 		t.add(new Topic("research", read, "Research lab",
-                "Open Research lab on Home, inside a table, or through Options. Run DNA describes a run using explicitly defined rates and can compare two fingerprints. Tap a metric to inspect the source run and its recorded context events.\n\n"
-                        + "Luck laboratory compares recorded generation values with matching finished random-seed runs. Generation details require your explicit hidden-information choice and never expose unfinished-run secrets. Empirical ranks describe your reference history, not theoretical RNG odds or a score multiplier.\n\n"
-                        + "Automatic discoveries screen recorded class/subclass win-rate contrasts with at least 20 known outcomes per group, matching rules and version, and adjusted uncertainty bands. No result is invented when data are insufficient. Inspect both groups; association does not establish a cause.\n\n"
-                        + "For a custom investigation, apply table filters and capture population A, change the filters and capture B, then choose a numeric metric or run win rate. Pins save the question separately from your saved views; values are recalculated. Grouping and paging are not population filters. Unknown and uncertain values are excluded explicitly, and overlapping or unmatched samples suppress inference. Every analysis can be exported with its definitions and evidence.", ""));
+                "Open Research lab from Home, from a table, or from Options. Run DNA sums up a run as a set of rates, and can compare two runs. Tap a number to see the run and the events behind it.\n\n"
+                        + "Luck laboratory compares what a run's dungeon gave you with your other finished random-seed runs. It needs hidden information turned on and never shows anything from a run you're still playing. The ranks compare you to your own history, not to the game's real odds.\n\n"
+                        + "Automatic discoveries looks for big win-rate differences between classes and subclasses, once each has at least 20 finished runs under the same rules and version. With too few runs it shows nothing. A difference doesn't prove one thing causes the other, so look at both groups.\n\n"
+                        + "To compare two groups yourself, set filters and save them as group A, change the filters and save group B, then pick a number or the win rate. Pinned questions are saved apart from your saved views and recalculate each time. Grouping and pages don't change who's in a group. Unknown values are left out, and if the groups overlap or don't match, no result is shown. You can export any analysis with everything it used.", ""));
         t.add(new Topic("charts", read, "Charts",
                 "In a grouped table, open Options > Charts. Choose the count or one of the table's totals or averages. "
                         + "Bars share a zero baseline, including negative values. Unknown values have no bar. The same filters, rules, group order and uncertainty marks apply.\n\n"
@@ -118,7 +118,7 @@ public final class UimsdGuide {
                         + "and UIMSD finds matching tables and public statistic fields. Tap a result to open that table with normal filters and sorting.\n\n"
                         + "Search works offline, including Unicode text and a few common terms across languages. It does not use an AI service, "
                         + "so it does not understand arbitrary questions in every language yet. For custom calculations, use Ask a question.\n\n"
-                        + "Search does not read secret row values or expose unidentified items; incomplete recordings still show unknown data as unknown.", ""));
+                        + "Search never shows hidden values or unidentified items; incomplete recordings still show unknown data as unknown.", ""));
 		t.add(new Topic("filters", find, "Filters",
 				"A filter keeps only the lines that match a rule, for example \"Class is Mage\" or \"Deepest is at least 5\".\n\n"
 						+ "Tap Filter and follow three steps: choose what to filter on, choose how to compare (is, is not, is at least, is between, is one of...), "
@@ -165,7 +165,7 @@ public final class UimsdGuide {
 						+ "hidden information of finished runs is included only if you switched it on, and then the report says so.", "reports"));
 		t.add(new Topic("seedfloors", share, "Seed floors and canonical data",
 				"Every dungeon grows from a seed. For a finished run, open its window and choose Seed floors to see what every floor of its seed holds, including floors the run never reached.\n\n"
-						+ "Floors the run actually played show what the run recorded: that is history. All other floors are CANONICAL: they are what the seed gives when its floors are built in order "
+						+ "Floors the run played show what the run recorded: that is history. All other floors are CANONICAL: they are what the seed gives when its floors are built in order "
 						+ "under fixed rules. That is not what the run would have met, because play changes later floors (items used, loot taken, monsters killed). "
 						+ "Canonical lines carry the ~ mark and a Basis column, and are never mixed up with recorded ones.\n\n"
 						+ "Seed floors need a finished run and are not available while a game is open.", ""));
@@ -181,7 +181,7 @@ public final class UimsdGuide {
 						+ "# At least (>=)\nA lower bound: the real value may be higher.\n"
 						+ "# Hidden\nNot available: the run is not finished, or hidden information is off.\n"
 						+ "# Rules\nDifficulty, challenges and exotic-item setting. Runs with different rules are kept apart.\n"
-						+ "# Known (coverage)\nHow many of the values a number rests on were actually recorded.\n"
+						+ "# Known (coverage)\nHow many of the values a number rests on were recorded.\n"
 						+ "# Group\nLines with the same value counted together, like runs per class.", ""));
 		TOPICS = Collections.unmodifiableList(t);
 	}

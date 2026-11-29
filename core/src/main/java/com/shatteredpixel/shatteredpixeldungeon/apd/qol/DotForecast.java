@@ -45,7 +45,7 @@ public final class DotForecast {
             next=first>0 ? first+" raw (pre-rolled)" : "1-"+max+" raw (random)";
             double estimated=(first>0?first:(max+1)/2d)+Math.max(0,ticks-1)*(max+1)/2d;
             rem="~"+Math.round(estimated)+" raw expected over "+ticks+(ticks==1?" tick":" ticks");
-            caveat="Random future ticks; water/immunity may extinguish it. Do not treat estimate as guaranteed HP loss.";
+            caveat="Future ticks are random, and water or immunity can end it early. This is an estimate.";
         } else if (buff instanceof Bleeding) {
             Bleeding bleed=(Bleeding)buff;
             next=bleed.apdNextRaw()+" raw (current strength)";

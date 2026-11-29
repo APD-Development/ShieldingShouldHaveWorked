@@ -199,7 +199,7 @@ public class SubmissionQueueTest {
 		File queue = SubmissionQueue.fileIn(tmp.getRoot());
 		java.nio.file.Files.writeString(queue.toPath(), "broken entry\n");
 		String text = String.join(" ", PrivacySummary.of(tmp.getRoot()).lines());
-		assertTrue(text, text.contains("unreadable entries"));
+		assertTrue(text, text.contains("couldn't be read"));
 		assertFalse(text, text.contains("No runs are queued") || text.contains("No items are queued"));
 		assertEquals("broken entry\n", java.nio.file.Files.readString(queue.toPath()));
 	}
@@ -217,7 +217,7 @@ public class SubmissionQueueTest {
 		final String[] result = {null};
 		BackendClient.sendNow(tmp.getRoot(), true, "http://127.0.0.1:1", message -> result[0] = message);
 		assertNotNull("the refusal happens before any background sender is started", result[0]);
-		assertTrue(result[0], result[0].contains("unreadable entries"));
+		assertTrue(result[0], result[0].contains("couldn't be read"));
 		assertTrue(result[0], result[0].contains("Nothing was sent"));
 	}
 

@@ -63,7 +63,7 @@ public class MagicalHolster extends Bag {
 			if (owner != null) {
 				for (Item item : items) {
 					if (item instanceof Wand) {
-						((Wand) item).charge(owner, HOLSTER_SCALE_FACTOR);
+						if (!Wand.inactiveWhileLost(owner, item)) ((Wand) item).charge(owner, HOLSTER_SCALE_FACTOR);
 					} else if (item instanceof MissileWeapon){
 						((MissileWeapon) item).holster = true;
 					}

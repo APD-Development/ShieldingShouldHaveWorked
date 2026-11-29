@@ -72,7 +72,7 @@ public class DeathContextTest {
         assertEquals(20, context.entries().get(1).turn);
         assertTrue(context.entries().get(1).death);
         assertTrue(context.summary().contains("This death ended the run."));
-        assertTrue(context.summary().contains("does not prove survival, causation"));
+        assertTrue(context.summary().contains("doesn't prove nothing else happened"));
         assertTrue(context.summary().contains("2 records on 2 turns."));
     }
 

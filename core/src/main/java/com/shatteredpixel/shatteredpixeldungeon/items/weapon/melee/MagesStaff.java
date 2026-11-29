@@ -209,7 +209,7 @@ public class MagesStaff extends MeleeWeapon {
 	@Override
 	public boolean collect( Bag container ) {
 		if (super.collect(container)) {
-			if (container.owner != null) {
+			if (container.owner != null && !Wand.inactiveWhileLost(container.owner, this)) {
 				applyWandChargeBuff(container.owner);
 			}
 			return true;

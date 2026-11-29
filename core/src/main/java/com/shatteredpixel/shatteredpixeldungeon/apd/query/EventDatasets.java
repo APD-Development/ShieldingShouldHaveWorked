@@ -245,7 +245,7 @@ public final class EventDatasets {
 	}
 
 	static DatasetDef equipment(){
-		DatasetDef d = new DatasetDef(EQUIPMENT, "Equipment", "Everything the hero actually wore or wielded, and for how long.");
+		DatasetDef d = new DatasetDef(EQUIPMENT, "Equipment", "Everything the hero wore or wielded, and for how long.");
 		d.minTelemetry = V12;
 		d.countLabel = "Times worn";
 		d.add(ColumnDef.text("equip.run", "Run").group("When"));

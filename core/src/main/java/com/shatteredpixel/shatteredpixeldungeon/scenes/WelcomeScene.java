@@ -111,7 +111,7 @@ public class WelcomeScene extends PixelScene {
 		h -= insets.top + insets.bottom;
 
 		//APD: plain text title, no banner art, torches or glowing signs
-		RenderedTextBlock title = PixelScene.renderTextBlock( "ADHD\nPIXEL DUNGEON", 16 );
+		RenderedTextBlock title = PixelScene.renderTextBlock( com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.welcomeHeading(), 16 );
 		title.hardlight( Window.TITLE_COLOR );
 		title.align( RenderedTextBlock.CENTER_ALIGN );
 		add( title );

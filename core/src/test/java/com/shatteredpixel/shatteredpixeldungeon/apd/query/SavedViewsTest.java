@@ -203,7 +203,7 @@ public class SavedViewsTest {
                     loaded.store(target);
                     fail("An incomplete load must never silently discard " + damage + " during " + operation);
                 } catch (java.io.IOException expected) {
-                    assertTrue(expected.getMessage(), expected.getMessage().contains("preserved"));
+                    assertTrue(expected.getMessage(), expected.getMessage().contains("kept as it was"));
                 }
                 assertArrayEquals("all original bytes survive", original, Files.readAllBytes(target.toPath()));
                 assertFalse("refusal does not write a partial replacement", new File(target + ".tmp").exists());

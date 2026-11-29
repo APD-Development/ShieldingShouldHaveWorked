@@ -112,7 +112,7 @@ public class AboutScene extends PixelScene {
 		content.add(info1);
 		RedButton info2 = new RedButton("Community & Voting", 6){
 			@Override protected void onClick(){
-				AboutScene.this.addToFront(new com.shatteredpixel.shatteredpixeldungeon.windows.WndUimsdText("Community & Voting", "Available now: an offline Community preview.\n\nPlanned: player-created submissions and threaded discussions in Month 1; qualification voting selecting the top 16 in Month 2; weekly elimination rounds in Month 3. Comments are not votes.\n\nFuture ambitions include run reviews and peer feedback, community mods and content, and testing winning ideas during development. Some content remains exclusively creator-controlled. Online interaction is not available yet."));
+				AboutScene.this.addToFront(new com.shatteredpixel.shatteredpixeldungeon.windows.WndUimsdText("Community & Voting", "Available now: an offline preview of Community.\n\nPlanned: players post ideas and discuss them in Month 1, vote the top 16 through in Month 2, and knock them out week by week in Month 3. Comments don't count as votes.\n\nLater I'd like to add run reviews, feedback from other players, community mods, and testing winning ideas while they're being built. Some things will always be my call. Nothing is online yet."));
 			}
 		};
 		info2.multiline = true;

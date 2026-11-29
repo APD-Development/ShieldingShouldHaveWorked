@@ -166,10 +166,20 @@ public abstract class Wand extends Item {
 		}
 	}
 
+	//APD: when a save is loaded, the backpack is refilled through collect(). Items left in the
+	// lost pack must stay inactive until the pack is picked up, like they were before saving.
+	// (Bag.canHold already refuses new unkept items during Lost Inventory, so this only matters on load.)
+	public static boolean inactiveWhileLost( Char owner, Item item ){
+		return owner instanceof Hero
+				&& ((Hero) owner).belongings != null
+				&& ((Hero) owner).belongings.lostInventory()
+				&& !item.keptThroughLostInventory();
+	}
+
 	@Override
 	public boolean collect( Bag container ) {
 		if (super.collect( container )) {
-			if (container.owner != null) {
+			if (container.owner != null && !inactiveWhileLost( container.owner, this )) {
 				if (container instanceof MagicalHolster)
 					charge( container.owner, ((MagicalHolster) container).HOLSTER_SCALE_FACTOR );
 				else
