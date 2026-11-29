@@ -36,7 +36,7 @@ public final class ObfuscationExplanation {
     public static String summary(Armor armor,Hero hero){
         if(!applies(armor))return "";
         String meaning="Makes unaware enemies less likely to notice you.";
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity currently disables this glyph.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity is turning off this glyph.";
         if(hero!=null&&!armor.hasGlyph(Obfuscation.class,hero))return "Your current effects replace this glyph.";
         if(!armor.levelKnown)return meaning;
         float value=base(Math.max(-1,armor.buffedLvl()));

@@ -91,7 +91,7 @@ public final class EnchantmentExplanation {
         if(weapon.enchantment==null)return "";
         String fallback=weapon.enchantment.desc();
         if(weapon.enchantment.curse()||!weapon.enchantment.getClass().getPackage().getName().equals(Blazing.class.getPackage().getName()))return fallback;
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity currently disables this enchantment.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity is turning off this enchantment.";
         if(hero!=null&&!weapon.hasEnchant(weapon.enchantment.getClass(),hero))return fallback+" Your current effects replace this enchantment.";
         if(weapon.enchantment instanceof Vampiric&&hero!=null&&com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled())return "Your current rules prevent this enchantment's healing.";
         if(!weapon.levelKnown)return fallback;
@@ -155,7 +155,7 @@ public final class EnchantmentExplanation {
             case "Eldritch":effect="Creatures that can see the attacker or target receive "+n(5*strength)+" turns of fear before resistance. Spares the attacker, the struck creature and creatures allied with the attacker. If the hero witnesses someone else's strike, its target gets 5 turns of vertigo instead.";break;
             case "Elastic":effect="Attempts to knock the target back up to "+Math.round(2*strength)+" tiles, limited by terrain, collisions and target restrictions.";break;
             case "Vorpal":effect="Replaces immediate hit damage with bleeding when it activates. Bigger hits cause heavier bleeding, which weakens over time. Targets that can't bleed just take the normal hit.";break;
-            case "Lucky":effect="A kill can drop extra loot, like gold or supplies. Extra power after a guaranteed activation can change the loot generator's quality setting; this is not a guarantee of a particular item or an increase to every normal loot source.";break;
+            case "Lucky":effect="A kill can drop extra loot, like gold or supplies. Extra power past a sure trigger can improve the loot.";break;
             case "Corrupting":effect="When an ally kills an enemy, it can come back as a corrupted ally. Enemies that are already corrupted, immune or still alive don't. With sufficient excess activation power, the ally can also receive adrenaline.";break;
             case "Vampiric":effect="On activation, offers healing equal to "+n(50*strength)+"% of the attack's supplied damage, rounded to whole HP before healing rules and limited by your missing HP. Only opposing targets qualify; neutral non-mimics do not. It cannot heal a dead attacker. Chance rises as your HP falls, not with weapon upgrades.";break;
             case "Kinetic":{Kinetic.ConservedDamage stored=hero==null?null:hero.buff(Kinetic.ConservedDamage.class);effect="Adds the currently stored "+(stored==null?0:stored.damageBonus())+" damage points to the next eligible hit. New hostile overkill, after subtracting reused stored damage, is multiplied by current enchantment power and rounded to form a new stored bonus. Arcana scales new storage, not damage already stored. The stored amount fades over time.";break;}

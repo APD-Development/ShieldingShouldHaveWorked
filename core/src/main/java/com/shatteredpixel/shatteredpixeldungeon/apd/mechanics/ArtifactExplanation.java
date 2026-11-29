@@ -40,7 +40,7 @@ public final class ArtifactExplanation {
         if(artifact instanceof TalismanOfForesight)effect=TalismanExplanation.summary((TalismanOfForesight)artifact)+" "+ArtifactEconomyExplanation.summary(artifact,Dungeon.hero);
         if(effect.isEmpty())effect=ArtifactEconomyExplanation.summary(artifact,Dungeon.hero);
         if(effect.isEmpty())return "";
-        if(Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null&&(artifact instanceof ChaliceOfBlood||artifact instanceof HornOfPlenty))effect="Magic immunity currently suppresses this artifact's normal activation/recharging benefit. "+effect;
+        if(Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null&&(artifact instanceof ChaliceOfBlood||artifact instanceof HornOfPlenty))effect="Magic immunity is turning off this artifact's normal activation/recharging benefit. "+effect;
         return "\n\n"+effect;
     }
     public static String details(Artifact artifact){

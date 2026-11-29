@@ -42,7 +42,7 @@ public final class WandExplanation {
         if (levels[0] != levels[1]) result += "\nWild Magic gives two equally likely level bonuses. Its cap and any stronger Magic Charge are already included in this range.";
         if(Dungeon.hero!=null&&Dungeon.hero.subClass==com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.WARLOCK){
             result+="\n\n_Warlock Soul Mark_\nEach time it hits something other than you, mark chance = clamp(1 − (0.92^(wand level × charges used + 1) − 0.07), 0, 1). It rolls once per creature hit. The effect's charge count can differ from Wild Magic's fractional resource payment.";
-            if(wand instanceof WandOfWarding)result+=" A ward checks using its own stored wand level when it attacks; current casting level is not treated as every existing ward's level.";
+            if(wand instanceof WandOfWarding)result+=" Each ward uses the wand level it was made with.";
             else{int cost=wand.previewChargeCost();if(cost>=0){float low=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[0],cost))),high=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[1],cost)));result+=" With the current standard effect charge count "+cost+": "+ObfuscationExplanation.number(100*low)+(levels[0]==levels[1]?"":"-"+ObfuscationExplanation.number(100*high))+"% per qualifying check; offered duration "+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[0])+(levels[0]==levels[1]?"":"-"+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[1]))+" turns, before target resistances.";}}
         }
         if (wand instanceof DamageWand) {
@@ -61,7 +61,7 @@ public final class WandExplanation {
                 result += "\nFor the current charge configuration, minimum = " + direct.min(0) + " + "
                     + (direct.min(1)-direct.min(0)) + " × effective level; maximum = " + direct.max(0)
                     + " + " + (direct.max(1)-direct.max(0)) + " × effective level. "
-                    + "Multi-charge Fireblast, penetrating beams, water, target type and other situational rules can change the actual effect; those are not a universal damage multiplier.";
+                    + "Fireblast with more charges, beams that pierce, water and the target type can all change it.";
             }
             WandEmpower empower = Dungeon.hero == null ? null : Dungeon.hero.buff(WandEmpower.class);
             if (empower != null) result += "\nCurrent Wand Empower adds " + empower.dmgBoost
@@ -83,7 +83,7 @@ public final class WandExplanation {
                 + "When strength is strictly greater than the adjusted resistance, attempt corruption; immunity can substitute Doom. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Already corrupted or doomed targets follow their special restriction. The ratio is compared with a random fraction from 0 up to 1: a ratio at or below zero never passes, and a ratio of one or more always passes that check. "
                 + "The negative effect lasts 6 + 3 × wand level turns."
                 + "\nEffects in the half-resistance group: "+corruptionGroup(true,false)+". Effects in the quarter-reduction group: "+corruptionGroup(false,false)+"; other negative effects also use the quarter reduction."
-                + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". Existing or immune effects are removed from selection; among remaining effects, weight two is twice as likely as weight one. Some other effects also lower resistance.";
+                + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". Effects the target already has or is immune to are skipped. Of the rest, weight 2 is twice as likely as weight 1. Some other effects also lower resistance.";
         }
         if (wand instanceof WandOfWarding) {
             result += "\n\n_Ward capacity_\nThis wand supports " + (2+wand.previewBaseLevel())

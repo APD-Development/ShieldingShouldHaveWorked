@@ -59,7 +59,7 @@ public final class PastyExplanation {
             case HALLOWEEN:
                 return text+" Normally heals 5% of your maximum HP, rounded down, with a minimum of 3 HP. Your healing setting changes the amount restored, and healing stops at full health.";
             case WINTER_HOLIDAYS:
-                return text+" Each attached wand charger receives 0.5 charge. Existing fractional charge is retained until it reaches a whole charge; reaching capacity clears excess fractional charge. Already-full wands gain nothing. ";
+                return text+" Each attached wand charger receives 0.5 charge. Partial charge carries over until it makes a full charge. At full, extra is lost. Already-full wands gain nothing. ";
             case NEW_YEARS:
                 int offer=hero==null?0:Math.max(5,hero.HT/10);
                 Barrier barrier=hero==null?null:hero.buff(Barrier.class);

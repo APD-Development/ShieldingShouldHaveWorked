@@ -33,7 +33,7 @@ public final class RingExplanation {
         else if(ring instanceof RingOfEvasion)effect="Evasion score × 1.125^bonus = × "+n(RingOfEvasion.evasionMultiplier(b))+". This multiplies evasion, it isn't a dodge chance. The enemy's accuracy still matters.";
         else if(ring instanceof RingOfElements)effect="Supported elemental damage or duration × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". A factor below one reduces the normal amount; this is not protection from every kind of damage or every debuff.";
         else if(ring instanceof RingOfEnergy)effect="Wand/artifact/heroic-armor recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". For an otherwise unchanged recharge, time is divided by this factor. It speeds up recharging; it doesn't add charges.";
-        else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this factor; damage per hit and movement speed are separate.";
+        else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this. Damage and movement aren't affected.";
         else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Ordinary movement time is divided by this factor; attacks are separate.";
         else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum-HP factor = 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before the maximum-HP calculation's integer rounding. Strength uses the ring's ordinary bonus; temporary effective-ring bonuses can affect HP separately.";
         else if(ring instanceof RingOfSharpshooting)effect="Adds "+b+" effective upgrade levels to thrown-weapon damage calculations. Durability factor = 1.2^ordinary bonus = × "+n(RingOfSharpshooting.durabilityMultiplier(plain))+". This changes durability consumption, not damage by the same percentage; each thrown weapon's own rules and rounding still apply.";
@@ -60,7 +60,7 @@ public final class RingExplanation {
             effect+=". The weapon's augmentation and enchantment can still apply. Normal weapon-ability recharging is halved for at least 50 turns after activating the stance, even if you turn it off early.";
         }
         else return "";
-        String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity currently suppresses ring effects. These are identified equipment contributions, not active benefits.\n\n":"";
+        String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity is turning off ring effects. These are identified equipment contributions, not active benefits.\n\n":"";
         return state+"_This ring's identified contribution_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1; each upgrade adds 1. Curses and temporary effects can change that value. Displayed results are rounded.";
     }
 }

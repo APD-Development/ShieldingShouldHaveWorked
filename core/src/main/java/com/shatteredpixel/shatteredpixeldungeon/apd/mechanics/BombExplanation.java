@@ -32,13 +32,13 @@ public final class BombExplanation {
         if(bomb instanceof ArcaneBomb)text+="\n_Arcane blast_\nHits everything within 2 tiles with that roll, ignoring armor. Resistances, immunities and shields still work.";
         if(bomb instanceof HolyBomb)text+="\n_Holy bonus_\nUndead and demons take an extra roll from the same range, times 0.5. It's rolled separately, so it isn't always exactly 50% more.";
         if(bomb instanceof FlashBangBomb)text+="\n_Flashbang bonus_\nThe extra shock damage is another roll divided by 4. A surviving affected character is offered Paralysis for "+ObfuscationExplanation.number(Paralysis.DURATION)+" turns under normal resistance and escape rules.";
-        if(bomb instanceof Firebomb)text+="\n_Fire_\nEligible affected non-pit cells are seeded with 10 fire-volume units; pits use 2. Fire spread, terrain and Burning use their normal rules.";
-        if(bomb instanceof FrostBomb)text+="\n_Freezing_\nTiles in the blast freeze, and creatures there are Frozen for 2 turns. Freezing volume, Frost duration and final damage are separate; thawing and carried-item protection retain their own rules.";
+        if(bomb instanceof Firebomb)text+="\n_Fire_\nIt starts fires in the area, smaller ones over pits. Fire spread, terrain and Burning use their normal rules.";
+        if(bomb instanceof FrostBomb)text+="\n_Freezing_\nTiles in the blast freeze, and creatures there are Frozen for 2 turns.";
         if(bomb instanceof SmokeBomb)text+="\n_Smoke_\nIt fills the area with smoke, thickest in the middle. Volume is not 1000 turns or guaranteed evasion; visibility and terrain rules still apply.";
         if(bomb instanceof ShrapnelBomb)text+="\n_Shrapnel_\nIt hits everything you can see within 8 tiles, not just the small bomb area. Each target rolls damage separately, and armor reduces it. ";
         if(bomb instanceof RegrowthBomb)text+="\n_Regrowth_\nTiles in the blast grow grass. It usually grows 2 plants, sometimes 3, plus one special plant if there's room. The special choice weights are 6 Dewcatcher, 3 Seedpod and 1 Starflower. Terrain and available cells can reduce successful placements; these are conditional generation weights, not guaranteed loot drops or healing.";
         if(bomb instanceof WoollyBomb)text+="\n_Sheep_\nAfter the blast, sheep appear on open tiles nearby. The lifetime input is 20 on boss floors or 200 elsewhere; sheep use their normal lifetime processing. The blast still hurts you.";
-        if(bomb instanceof Noisemaker)text+="\n_Noisemaker fuse_\nInstead of exploding, it starts making noise and goes off when something comes near. Once triggered it cannot be picked up through the ordinary pickup path; occupancy and its own fuse logic govern detonation.";
+        if(bomb instanceof Noisemaker)text+="\n_Noisemaker fuse_\nInstead of exploding, it starts making noise and goes off when something comes near. Once it's triggered you can't pick it up.";
         return text+"";
     }
 }

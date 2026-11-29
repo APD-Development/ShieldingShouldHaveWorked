@@ -85,7 +85,7 @@ public final class TalentExplanation {
                 if(ready!=null)prepDetails.append(PreparedShotExplanation.preparation(ready));
                 return prepDetails.toString();
             case INSCRIBED_STEALTH:
-                return "_Invisibility offered by using a scroll_\nAn ordinary full-strength scroll use offers "+(1+2*rank)+" turns of Invisibility, from 1 + 2 × rank. Weaker scroll effects give less. It adds to any Invisibility you already have. Attacks and other invisibility-breaking actions still break it normally. Enemies next to you can still notice you; invisibility is not guaranteed immunity to all attacks.";
+                return "_Invisibility offered by using a scroll_\nAn ordinary full-strength scroll use offers "+(1+2*rank)+" turns of Invisibility, from 1 + 2 × rank. Weaker scroll effects give less. It adds to any Invisibility you already have. Attacks and other invisibility-breaking actions still break it normally. Enemies next to you can still notice you.";
             case WIDE_SEARCH:
                 return "_Larger normal Search area_\nSearch reaches 3 tiles for the Rogue or 2 for other classes, instead of 2 and 1. Foresight works separately. Rank 1 uses the game's rounded footprint; rank 2 uses the full square footprint at the same distance, including its corners. This changes the area checked, not the per-tile discovery probability, normal action cost or proof that a failed check contains no secret. Foresight has its own larger rounded area. The optional Floor 5 Rat King feature remains restricted by its own setting and conditions.";
             case REJUVENATING_STEPS:
@@ -117,7 +117,7 @@ public final class TalentExplanation {
             case BACKUP_BARRIER:
                 return "_Shielding before spending the last available cast_\nA qualifying wand offers "+(1+2*rank)+" Barrier points, from 1 + 2 × rank, before its zap when its charges exactly equal the cast's charge cost and its charger belongs to the hero. For the Mage, this is the wand in your staff. For other classes, it's your highest-level wand. If you already have more Barrier, you keep that instead.";
             case ARCANE_VISION:
-                return "_Tracking a wand-affected character_\nA qualifying wand effect offers awareness of the affected character for "+(5+5*rank)+" turns, from 5 + 5 × rank. Awareness tracks that character under the sensing rules; it does not reveal every room, identify equipment, discover secret doors or guarantee that a projectile can travel through intervening walls.";
+                return "_Tracking a wand-affected character_\nA qualifying wand effect offers awareness of the affected character for "+(5+5*rank)+" turns, from 5 + 5 × rank. You can see where that creature is. It doesn't find secret doors or let you shoot through walls.";
             case ALLY_WARP:
                 return "_Trading places with an ally_\nA movable ally can be interacted with from a floor-distance of up to "+(2*rank)+" tiles, from 2 × rank. This is a distance limit, not movement speed or a chance. The warp still requires a connected passable-or-avoidable route, compatible landing space and the hazard and immovable-character restrictions. You swap places; it can't teleport you through walls.";
             case ENDLESS_RAGE:
@@ -145,7 +145,7 @@ public final class TalentExplanation {
                 float visionFactor=1+.25f*rank;
                 return "_Normal vision range_\nAt this rank, multiply the normal hero vision-distance input by 1+0.25×rank = "+ObfuscationExplanation.number(visionFactor)+". It's a range in tiles. It doesn't let you see through walls. Later vision modifiers apply before rounding the normal casting radius to the nearest tile; normal shadow casting caps that radius at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what is visible."
                     +(Dungeon.hero==null?"":" Current base vision-distance input: "+Dungeon.hero.viewDistance+" tiles; after this talent alone: "+ObfuscationExplanation.number(Dungeon.hero.viewDistance*visionFactor)+" tiles before other modifiers, rounding and the cap.")
-                    +" Blindness or shadowmeld turns it off. Mind Vision and mapping work separately; their ranges are not simply added to this one.";
+                    +" Blindness or shadowmeld turns it off. Mind Vision and mapping don't add to this range.";
             case ENHANCED_COMBO:
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo combo=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.class);
                 return "_Conditional combo improvements_\nAt rank 1 and 7+ combo, Clobber knocks a living target back 3 tiles instead of 2 and gives 3 turns of Vertigo. This stronger knockback can push enemies into pits. Walls and obstacles still stop it. The pre-hit count controls this check.\nAt rank 2 and 9+ combo, Parry stays up for its whole window instead of ending after the first block.\nAt rank 3, Slam, Crush and Fury can leap to a target up to 1 + floor(combo/3) tiles away. You need a clear line to the target and a free tile next to it. Roots stop the leap. The leap is part of the finisher action, whose normal turn costs and combo-use rules are unchanged. Combo requirements and Clobber/Parry already-used restrictions still apply.\n"
@@ -175,7 +175,7 @@ public final class TalentExplanation {
             case COMBINED_ENERGY:
                 return "_Pairing ability types for one energy refund_\nA qualifying Monk ability must cost at least "+(5-rank)+" energy units, from 5−rank. Use it within 5 turns of a weapon ability, in either order. The first type records its own flag; completing the opposite type restores 1 energy and removes that record. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity; excess is not stored, and it does not refund weapon-ability charges or action time. The two flags persist through normal save/load, with their remaining effect timer.";
             case LETHAL_HASTE:
-                return "_Movement after an ability kill_\nA qualifying weapon-ability kill of an enemy sets the Greater Haste budget to 2 + 2 × rank = "+(2+2*rank)+" units. This resets what's left, it doesn't add to it. A normal movement step spends one unit and takes zero movement time; scheduled updates also spend one unit. Attacks still take normal time.";
+                return "_Movement after an ability kill_\nA qualifying weapon-ability kill of an enemy sets the Greater Haste budget to 2 + 2 × rank = "+(2+2*rank)+" units. This resets what's left, it doesn't add to it. Each step uses one and takes no time; each turn also uses one. Attacks still take normal time.";
 
             case FOCUSED_MEAL:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.DUELIST))
@@ -287,7 +287,7 @@ public final class TalentExplanation {
             case SUCKER_PUNCH:
                 return "_Added attack damage_\nA qualifying attack adds a uniformly rolled " + rank
                     + "-2 damage points at the talent damage stage. At rank 2 it's always 2. "
-                    + (talent == Talent.LINGERING_MAGIC ? "A wand or staff zap readies this benefit for five turns; the next qualifying physical attack consumes it. "
+                    + (talent == Talent.LINGERING_MAGIC ? "A wand or staff zap readies it for 5 turns; your next physical attack uses it up. "
                         : talent == Talent.PATIENT_STRIKE ? "Waiting readies this benefit while you hold that position; moving ends it, and the next qualifying non-thrown attack consumes it. "
                         : "This requires a surprise attack against a monster which has not already received this talent's bonus. Each enemy only gives it once. ")
                     + "These are added damage points, not a hit chance or permanent weapon upgrade. Later attack effects, shielding and defenses can change the final HP loss.";
@@ -305,7 +305,7 @@ public final class TalentExplanation {
                     + "The next qualifying ordinary non-thrown attack "
                     + (rank == 2 ? "uses guaranteed-hit accuracy" : "multiplies its accuracy score by 3")
                     + ", available for five turns after an ordinary potion. A normal potion gives one use; other factors offer round(factor) uses only when the factor is at least 0.5. "
-                    + "Weapon abilities, thrown weapons, a spinning Flail and a charged Crossbow shot don't use it up. A ready Precise Assault benefit takes priority instead of multiplying these two temporary bonuses. If both sides are guaranteed, the dodge wins; other special attack rules still apply.";
+                    + "Weapon abilities, thrown weapons, a spinning Flail and a charged Crossbow shot don't use it up. A ready Precise Assault benefit takes priority instead of multiplying these two temporary bonuses. If both sides are guaranteed, the dodge wins.";
             case PRECISE_ASSAULT:
                 return "_Regular-attack accuracy_\nAfter a qualifying weapon ability, the ready benefit changes the next eligible ordinary non-thrown attack's accuracy to "
                     + (rank == 3 ? "guaranteed-hit accuracy" : (rank == 2 ? "5" : "2") + " times its otherwise calculated score")

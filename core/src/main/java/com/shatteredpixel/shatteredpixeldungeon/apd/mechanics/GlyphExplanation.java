@@ -34,7 +34,7 @@ public final class GlyphExplanation {
         return (float)(Math.min(room,whole)*(1-fraction)+Math.min(room,whole+1)*fraction);
     }
     private static String brimstone(float power,Hero hero,boolean detailed){
-        String text="Protects against Burning damage. Other fire attacks still hurt. Extra glyph power can also grant Barrier shielding when something tries to ignite you; this is separate from immunity.";
+        String text="Protects against Burning damage. Other fire attacks still hurt. Extra glyph power can also give you Barrier when something tries to set you on fire.";
         if(!Float.isFinite(power))return text+" Identify contributing bonuses to see the shield preview.";
         int current=hero==null||hero.buff(Barrier.class)==null?0:hero.buff(Barrier.class).shielding();int cap=Math.max(0,Math.round(8*(power-1)));
         text+=" Current Barrier gain limit for this source: "+cap+" shield points. With your current Barrier, expected gain per eligible ignition attempt is "+n(brimstoneExpectedGain(power,current))+" shield points; a random fractional gain is not guaranteed each time.";
@@ -72,7 +72,7 @@ public final class GlyphExplanation {
         }
         if(!armor.glyph.getClass().getPackage().getName().equals(Flow.class.getPackage().getName()))return fallback;
         if(armor.glyph instanceof Obfuscation)return ObfuscationExplanation.summary(armor,hero);
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity currently disables this glyph.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity is turning off this glyph.";
         if(hero!=null&&!armor.hasGlyph(armor.glyph.getClass(),hero))return fallback+" Your current effects replace this glyph.";
         if(!armor.levelKnown)return fallback;
         int raw=armor.buffedLvl(),level=Math.max(0,raw);float ring=ArcanaInfoDisplay.knownArcanaPower(hero),power=ring+ObfuscationExplanation.aura(hero);
@@ -80,7 +80,7 @@ public final class GlyphExplanation {
         if((armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone)&&raw<0)return "This glyph is inactive at the armor's current level.";
         if(armor.glyph instanceof Flow){float base=(2+.5f*raw)*(1+ObfuscationExplanation.aura(hero)),current=(2+.5f*raw)*power;return "Move at _"+playerNumber(current)+"×_ normal speed in water"+arcanaComparison(base,current,"×",hero)+".";}
         if(armor.glyph instanceof Swiftness){float base=(1.2f+.04f*raw)*(1+ObfuscationExplanation.aura(hero)),current=(1.2f+.04f*raw)*power;return "Move at _"+playerNumber(current)+"×_ normal speed when no enemy is within a _3-tile walking path_"+arcanaComparison(base,current,"×",hero)+".";}
-        if(armor.glyph instanceof Camouflage){int base=Math.round((3+raw/2f)*(1+ObfuscationExplanation.aura(hero))),current=Math.round((3+raw/2f)*power);return "Trampling tall grass grants _"+current+" turns_ of invisibility"+arcanaComparison(base,current," turns",hero)+". Attacking or using magic can end it early; repeated activations refresh it rather than adding their durations.";}
+        if(armor.glyph instanceof Camouflage){int base=Math.round((3+raw/2f)*(1+ObfuscationExplanation.aura(hero))),current=Math.round((3+raw/2f)*power);return "Trampling tall grass grants _"+current+" turns_ of invisibility"+arcanaComparison(base,current," turns",hero)+". Attacking or using magic can end it early. Triggering it again resets it; it doesn't add.";}
         if(armor.glyph instanceof AntiMagic){
             int low=Math.round(raw*power),high=Math.round((3+1.5f*raw)*power);float without=1+ObfuscationExplanation.aura(hero);int baseLow=Math.round(raw*without),baseHigh=Math.round((3+1.5f*raw)*without);
             return "Blocks an extra _"+low+"-"+high+" damage_ from certain magical attacks"+".";
