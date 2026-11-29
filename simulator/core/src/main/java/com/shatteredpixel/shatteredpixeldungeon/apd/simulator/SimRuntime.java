@@ -1024,6 +1024,7 @@ public final class SimRuntime {
 		if (battery >= 0 && battery < 20 && !charging) reason = "battery under 20%";
 		else if (platform.hot()) reason = "the phone is hot";
 		else if (GameSettings.getBoolean("apdsim_only_charging", false) && !charging) reason = "only runs while charging";
+		if (System.getProperty("apd.sim.fakehot") != null) reason = "the phone is hot";
 		pauseReason = reason;
 	}
 
