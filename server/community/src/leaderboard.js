@@ -1,5 +1,5 @@
 // Run leaderboards: the ruleset-adjusted score, and the check a submitted run must pass before it is ranked.
-import { readLog, runStart, runEnd, sessionStart, levelEnter, EVENT, OUTCOME, SEED_REVIEW, LogError } from './runlog.js';
+import { readLog, fields, runStart, runEnd, sessionStart, levelEnter, EVENT, OUTCOME, SEED_REVIEW, LogError } from './runlog.js';
 
 // The custom-rules sliders, in the order the game stores them (CustomDungeonRules.Slider; a test reads the Java enum to
 // keep this list in step).
@@ -47,6 +47,19 @@ export function parseSliders(text) {
 
 const OUTCOME_NAME = { [OUTCOME.DIED]: 'died', [OUTCOME.WON]: 'won' };
 
+// A leaderboard run carries no device information. The game blanks the phone model (the fourth tag of the "Build and device"
+// fact, run.info) before sending; a log that still has it is refused rather than stored.
+function hasPhoneModel(log, e) {
+  const f = fields(log, e);
+  if (f.str() !== 'run.info') return false;
+  f.str(); f.str();
+  const values = f.u();
+  for (let i = 0; i < values; i++) f.s();
+  const tags = f.u();
+  for (let i = 0; i < tags; i++) { const t = f.str(); if (i === 3 && t !== '') return true; }
+  return false;
+}
+
 // Everything the run's own log says about it, worked out from the log alone.
 export function fromLog(bytes) {
   const log = readLog(bytes);
@@ -65,6 +78,7 @@ export function fromLog(bytes) {
       case EVENT.GAP: gaps++; break;
       case EVENT.RULESET_CHANGE: rulesetChanges++; break;
       case EVENT.ROLLBACK: rollbacks++; break;
+      case EVENT.FACT: case EVENT.FACT_INTERNAL: if (hasPhoneModel(log, e)) throw new LogError('log_has_device'); break;
       default:
     }
     lastClock = e.clock;

@@ -1550,6 +1550,7 @@ public final class CommunityController {
 		switch (e){
 			case "wrong_login": return "That email and password don't match.";
 			case "log_not_complete": return "This run's log isn't complete, so it can't be submitted.";
+			case "log_has_device": return "This run's log still had your phone model in it, so it wasn't sent. Update the game and try again.";
 			case "bad_log": return "This run's log couldn't be read by the server.";
 			case "log_too_large": return "This run's log is too big to send.";
 			case "too_many_leaderboardRuns": return "You've submitted a lot of runs today. Try again tomorrow.";

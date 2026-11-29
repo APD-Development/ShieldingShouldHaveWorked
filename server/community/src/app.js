@@ -1317,7 +1317,7 @@ route('POST', '/v1/runs', async (env, req) => {
   const gz = bytesFromBase64(b.log);
   const raw = await gunzipCapped(gz);
   let facts;
-  try { facts = fromLog(raw); } catch (e) { fail(422, e && e.code === 'log_not_complete' ? 'log_not_complete' : 'bad_log'); }
+  try { facts = fromLog(raw); } catch (e) { fail(422, e && (e.code === 'log_not_complete' || e.code === 'log_has_device') ? e.code : 'bad_log'); }
   const start = facts.starts[0];
   if (!start) fail(422, 'bad_log');
   const claim = { runId: b.runId, seed: b.seed, heroClass: b.heroClass, score: b.score, depth: b.depth, outcome: b.outcome,

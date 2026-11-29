@@ -35,6 +35,13 @@ public class LeaderboardRunTest {
 	static final String RULES = "1,100,125,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,15";
 
 	static File write( File f, int outcome, String customRules, boolean seal ){
+		return write(f, outcome, customRules, seal, null);
+	}
+
+	static final String PHONE = "Nubia NX809J";
+
+	//device != null adds the "Build and device" fact the newer recorder writes once per session
+	static File write( File f, int outcome, String customRules, boolean seal, String device ){
 		RunLogWriter w = RunLogWriter.create(f, new TelemetryVersion(1, 16), RUN_ID, "4.0.9-apd-test", 1_795_000_000_000L);
 		long clock = 0;
 		LifecycleEvents.RunStart s = new LifecycleEvents.RunStart();
@@ -46,6 +53,11 @@ public class LeaderboardRunTest {
 		LifecycleEvents.SessionStart ss = new LifecycleEvents.SessionStart();
 		ss.apdVersionCode = 955; ss.apdVersionName = "4.0.9-apd"; ss.platform = "android"; ss.realTimeMillis = 1_795_000_000_000L;
 		LifecycleEvents.emitSessionStart(w, clock, ss);
+		if (device != null){
+			com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.emit(w, com.shatteredpixel.shatteredpixeldungeon.apd.stats.EventTypes.FACT, clock,
+					new com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation("run.info", "", "", clock, new long[]{1, 0, -1},
+							new String[]{"4.0.9-apd", "955", "abc1234", device}));
+		}
 		for (int d = 1; d <= 3; d++){
 			clock += 100;
 			LifecycleEvents.LevelEnter l = new LifecycleEvents.LevelEnter();
@@ -102,6 +114,88 @@ public class LeaderboardRunTest {
 		}
 		assertArrayEquals(Files.readAllBytes(log.toPath()), back.toByteArray());
 		assertEquals("difficulty 3, 2 challenges, enemy damage 125%", run.rulesText());
+	}
+
+	@Test
+	public void theServerDeviceFixtureIsWhatTheGameWritesToday() throws Exception {
+		File fresh = write(new File(tmp.getRoot(), "lbd.apdlog"), LifecycleEvents.OUTCOME_DIED, RULES, true, PHONE);
+		File fixture = new File("../../../../server/community/test/fixtures/leaderboard-run-device.apdlog");
+		File sentFixture = new File("../../../../server/community/test/fixtures/leaderboard-run-device-sent.apdlog");
+		byte[] sent = gunzip(LeaderboardRun.fromLog(fresh).run.gzLog);
+		if (System.getenv("APD_WRITE_LB_FIXTURE") != null){
+			Files.copy(fresh.toPath(), fixture.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			Files.write(sentFixture.toPath(), sent);
+		}
+		assertTrue("missing " + fixture.getAbsolutePath(), fixture.isFile());
+		assertArrayEquals(Files.readAllBytes(fresh.toPath()), Files.readAllBytes(fixture.toPath()));
+		assertArrayEquals(sent, Files.readAllBytes(sentFixture.toPath()));
+	}
+
+	@Test
+	public void thePhoneModelNeverGoesUp() throws Exception {
+		File log = write(new File(tmp.getRoot(), "d.apdlog"), LifecycleEvents.OUTCOME_DIED, RULES, true, PHONE);
+		byte[] original = Files.readAllBytes(log.toPath());
+		assertTrue("the fixture really has the phone model", contains(original, PHONE.getBytes("UTF-8")));
+		LeaderboardRun.Result r = LeaderboardRun.fromLog(log);
+		assertNull(r.refusal, r.refusal);
+		byte[] sent = gunzip(r.run.gzLog);
+		assertFalse("the phone model is not in what is sent", contains(sent, PHONE.getBytes("UTF-8")));
+		assertFalse("nor in the request body", r.run.json().contains(PHONE));
+		assertArrayEquals("the log on the phone is untouched", original, Files.readAllBytes(log.toPath()));
+		assertEquals(sent.length, r.run.logBytes);
+
+		//the sent copy is still a complete, readable log with every event, and only the device tag differs
+		File copy = new File(tmp.getRoot(), "sent.apdlog");
+		Files.write(copy.toPath(), sent);
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.ReadResult a = com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunLogReader.read(log);
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.ReadResult b = com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunLogReader.read(copy);
+		assertEquals(com.shatteredpixel.shatteredpixeldungeon.apd.stats.ReadStatus.SEALED, b.status);
+		assertTrue(b.sealed);
+		assertEquals(a.events.size(), b.events.size());
+		int facts = 0;
+		for (int i = 0; i < a.events.size(); i++){
+			assertEquals(a.events.get(i).type, b.events.get(i).type);
+			assertEquals(a.events.get(i).clock, b.events.get(i).clock);
+			if (a.events.get(i).type != com.shatteredpixel.shatteredpixeldungeon.apd.stats.EventTypes.FACT) continue;
+			facts++;
+			com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation before =
+					com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.decode(a.events.get(i), a).get(0);
+			com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation after =
+					com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.decode(b.events.get(i), b).get(0);
+			assertEquals(PHONE, before.tags[3]);
+			assertEquals("", after.tags[3]);
+			assertEquals(java.util.Arrays.asList(before.tags).subList(0, 3), java.util.Arrays.asList(after.tags).subList(0, 3));
+			assertArrayEquals(before.values, after.values);
+		}
+		assertEquals(1, facts);
+	}
+
+	@Test
+	public void aLogWithoutThePhoneModelGoesUpUnchanged() throws Exception {
+		File log = write(new File(tmp.getRoot(), "e.apdlog"), LifecycleEvents.OUTCOME_DIED, RULES, true);
+		byte[] raw = Files.readAllBytes(log.toPath());
+		assertArrayEquals(raw, SubmittedLog.forLeaderboard(raw));
+		byte[] junk = {1, 2, 3};
+		assertArrayEquals(junk, SubmittedLog.forLeaderboard(junk));
+	}
+
+	private static boolean contains( byte[] hay, byte[] needle ){
+		outer:
+		for (int i = 0; i + needle.length <= hay.length; i++){
+			for (int j = 0; j < needle.length; j++) if (hay[i + j] != needle[j]) continue outer;
+			return true;
+		}
+		return false;
+	}
+
+	private static byte[] gunzip( byte[] gz ) throws java.io.IOException {
+		ByteArrayOutputStream back = new ByteArrayOutputStream();
+		try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(gz))){
+			byte[] b = new byte[8192];
+			int n;
+			while ((n = in.read(b)) > 0) back.write(b, 0, n);
+		}
+		return back.toByteArray();
 	}
 
 	@Test

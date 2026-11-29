@@ -38,7 +38,7 @@ import java.util.zip.GZIPOutputStream;
 
 //One finished run, ready to submit to the leaderboards (Chris, Nov 29). Everything in it is read from the run's own sealed log:
 //the log itself, its seed, its rules (every slider and challenge), score, class, depth, outcome and the app version. No name,
-//email or device id: the server links the run to the account from the signed-in session. The server checks these values
+//email, device id or phone model (SubmittedLog blanks it): the server links the run to the account from the signed-in session. The server checks these values
 //against the log before the run is ranked.
 public final class LeaderboardRun {
 
@@ -106,6 +106,7 @@ public final class LeaderboardRun {
 		} catch (RuntimeException notRecorded){
 			return refuse("This run's rules weren't recorded, so it can't be ranked.");
 		}
+		raw = SubmittedLog.forLeaderboard(raw);
 		byte[] gz;
 		try {
 			ByteArrayOutputStream out = new ByteArrayOutputStream(raw.length / 3 + 64);

@@ -14,6 +14,9 @@ import { SLIDERS, LEADERBOARD_SLIDER_MULTIPLIERS, adjustedScore, sliderMultiplie
 const HERE = dirname(fileURLToPath(import.meta.url));
 // written by the game's own log writer (core LeaderboardRunTest keeps it in step)
 const FIXTURE = readFileSync(join(HERE, 'fixtures', 'leaderboard-run.apdlog'));
+// the same run from a build that records the phone model, as written, and as the game sends it (phone model blanked)
+const DEVICE_FIXTURE = readFileSync(join(HERE, 'fixtures', 'leaderboard-run-device.apdlog'));
+const DEVICE_SENT = readFileSync(join(HERE, 'fixtures', 'leaderboard-run-device-sent.apdlog'));
 const SLIDER_VALUES = { ENEMY_HP: 100, ENEMY_DAMAGE: 125, ENEMY_DEFENSE: 100, ENEMY_ACCURACY: 100, ENEMY_EVASION: 100, ENEMY_SPAWN: 100,
   BOSS_HP: 100, BOSS_DAMAGE: 100, PLAYER_HP: 100, PLAYER_DAMAGE: 100, PLAYER_ACCURACY: 100, PLAYER_EVASION: 100, PLAYER_DEFENSE: 100,
   FOOD: 100, HUNGER: 100, HEALING: 100, EQUIPMENT: 100, UPGRADE_SCROLLS: 15 };
@@ -135,6 +138,20 @@ test('a damaged or unfinished log is refused, an outsized one too', async () => 
   assert.equal((await call('POST', '/v1/runs', claim({ log: gzipSync(cut).toString('base64') }), t)).status, 422);
   assert.equal((await call('POST', '/v1/runs', claim({ log: 'not base64 at all!' }), t)).status, 400);
   assert.equal((await call('POST', '/v1/runs', claim({ log: 'A'.repeat(3 * 1024 * 1024) }), t)).status, 413);
+});
+
+test('a log that still has the phone model is refused; the copy the game sends is ranked', async () => {
+  assert.ok(DEVICE_FIXTURE.includes(Buffer.from('Nubia NX809J')));
+  assert.ok(!DEVICE_SENT.includes(Buffer.from('Nubia NX809J')));
+  assert.throws(() => fromLog(DEVICE_FIXTURE), (e) => e.code === 'log_has_device');
+  const { call, join } = setup();
+  const t = await join('a@x.com', 'Ana');
+  const refused = await call('POST', '/v1/runs', claim({ log: gzipSync(DEVICE_FIXTURE).toString('base64') }), t);
+  assert.equal(refused.status, 422);
+  assert.equal(refused.body.error, 'log_has_device');
+  const ok = await call('POST', '/v1/runs', claim({ log: gzipSync(DEVICE_SENT).toString('base64') }), t);
+  assert.equal(ok.status, 201, JSON.stringify(ok.body));
+  assert.equal(ok.body.status, 'ranked', JSON.stringify(ok.body));
 });
 
 test('only a signed-in 16+ Community member can submit', async () => {
