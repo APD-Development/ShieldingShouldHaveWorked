@@ -331,3 +331,22 @@ through water killed 29 of 90 runs and was removed. (3) Cleric: the spell window
 (10 percent of actions flipping "Show calculations"); only castable spells are pressed now.
 Found, not fixed: 21 old runs "stuck (actions take no time)"; one logged run with 356,048 turns on floor 10; LEVEL_EXIT
 turnsSpent in sim logs runs short because of the save/load stress check.
+
+## Presets, Play like Chris, Headless without graphics, and the Nov 28-29 findings
+
+Builds S5 to S18 went to the owner in this stretch. What exists now, and what was measured:
+
+- **Presets** (`BotSettings.PRESETS`): Everything Auto, Most efficient, Average, Least efficient, Speedrunner, Completionist, Careful, Daredevil, Hoarder, Chaos. One tap at the top of the Bot settings page. `-Dapd.sim.preset=Name_with_underscores` on PC.
+- **Play like Chris** (`BotSettings.CHRIS`, setting `playLikeChris=On`): overrides every habit, plays Aggressive, plays Duelist. Rules that only this profile has are behind `SimBot.chris()`: crystal door choices, crystal mimic, sacrificial altar, heal only when about to die, low-health rest, dew under 25 percent, eating rules, statues only when the judge says the fight costs under 35 percent of health, tombs at 90 percent health, no armor ability, never read a suspected upgrade scroll (the unknown scroll held in the most copies, two or more) until identified. The owner's rulebook is the source; rules still not built are listed under "Next".
+- **The owner's real runs used custom rules, the simulator plays default rules.** All 118 runs had enemy spawn at 200 or 300 percent; 33 had food and equipment at 200 percent and upgrade scrolls at 60. Depth comparisons between the profile and the owner are between different dungeons until the owner decides whether the profile should also set the rules (asked Nov 29, not answered).
+- **Headless on a phone draws no game graphics** (`SimRuntime.noGraphicsMode()`): a status line and five buttons that belong to no screen of the game (`keepStatusHud`). The buttons act on touch-down and the status line also polls the touch itself (`SimHud.pollTouch`), because the game forgets its touch listeners at every change of screen. `-Dapd.sim.nographics=1` shows the same thing on PC.
+- **The Headless fast clock (40x on the screens between floors) is never used on the home screen.** When the battery was under 20 percent and not charging, the simulator sat on the home screen with playing still on, the clock ran 40x, and no tap worked. The home screen now also says what it is waiting for. `-Dapd.sim.fakehot=1` forces that waiting state on PC.
+- **Clock-based checks count every frame as one second at most**, and a frame while the app plays with the screen off is never a slow frame. Six of the owner's eight phone reports were the phone holding the app back in a pocket.
+- **Lunging weapon abilities** (the rapier and its kind) are used on an enemy exactly two tiles away. Before, the bot used them only on adjacent enemies, where the game refuses them, so no lunge ever landed. Same 240 seeds (seedbase 9000, Smart, Duelist): 5.15 to 5.64. Play like Chris: 2.98 to 3.39.
+- **Sealed floors**: with no enemy in view the bot walks tall grass and unseen tiles (`huntWhenSealed`), and a run that waits 1500 turns with nothing to do ends as stuck (`idleWaits`). One run sat in Tengu's cell for 170,000 turns behind grass from its own wand of regrowth.
+- **Bug reports page**: "Share all N reports as one file" (`ReportShare.zipAll`).
+- **Emulator check** taps Home and two home screen buttons after the app has been away and back, using positions the app prints (`APDSIM_UI ...`).
+
+What each Play like Chris habit group costs, added alone to a plain Smart Duelist (240 seeds, baseline 5.15, measured before the lunge fix): never resting 5.25, eating at starving 5.27, Aggressive 4.04, the Explorer group 3.95 (64 of 240 starve), the item group 3.84. Inside the item group: Spender 5.15, Cautious identify 5.37, never test-reading scrolls 4.14.
+
+The owner takes a median of 817 turns per floor and no run of his ended in starvation (he counts his one logged hunger death as a swarm death). The bot with his exploring habits takes 549 turns per floor and starves. Not explained yet.

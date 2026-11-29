@@ -89,3 +89,12 @@ Crashes and exceptions; stuck runs, checked against the real map (hidden doors a
 - Floor audit: generates whole dungeons without playing and checks every floor against the real map. 400 dungeons (10,400 floors): no findings.
 - Origin test: a starving hero at 1 HP with a Potion of Shielding active survives, for every class.
 - Text checks.
+
+## Presets and Play like Chris
+The Bot settings page starts with presets: one tap sets every habit below it. "Play like Chris" is a setting of its own: when it is on it overrides the habits, the play style and the class with the owner's.
+
+## Headless on a phone
+Headless shows no dungeon, only a status line and five buttons (Pause, speed, Drive, Skip, Home). Home stops the run and goes back to the home screen. The notification's Stop does the same. If the home screen says WAITING, the simulator has paused itself (battery under 20 percent and not charging, or the phone reports itself hot) and starts again by itself.
+
+## Bug reports
+The Bug reports page has "Share all reports as one file" at the top: one zip with every report, and one text file inside with all of them one after another.
