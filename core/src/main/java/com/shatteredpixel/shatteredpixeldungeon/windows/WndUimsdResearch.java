@@ -52,11 +52,11 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         add(entries,actions,"Run DNA","Defined combat, healing, equipment and exploration rates; compare two run fingerprints.",()->runs(m,r->chooseRun(m,r,"Run DNA",row->document(m,ResearchDocument.dna(r,RunDna.build(r,row))))));
         add(entries,actions,"Compare Run DNA","Choose run A and run B; inspect both original runs behind every difference.",()->runs(m,r->chooseRun(m,r,"Run A",a->chooseRun(m,r,"Run B",b->document(m,ResearchDocument.dnaComparison(r,RunDna.build(r,a),RunDna.build(r,b)))))));
-        add(entries,actions,ComparableProgressEntry.TITLE,"Use persistent population A as the earlier cohort and B as the recent cohort; choose a metric and inspect the exact definitions and contributors.",()->progressMenu(m));
+        add(entries,actions,ComparableProgressEntry.TITLE,"Use group A as your earlier runs and B as your recent ones, pick a number, and see exactly which runs count.",()->progressMenu(m));
         add(entries,actions,"Luck laboratory","Compare recorded generated loot and enemies against matching finished, random-seed runs. No scoring changes.",()->runs(m,r->chooseRun(m,r,"Luck laboratory",row->presentLuck(m,r,row))));
         add(entries,actions,"Automatic discoveries","Find exploratory win-rate contrasts with sufficient matched data, then inspect the contributors.",()->runs(m,r->work(m,"Automatic discoveries",()->ResearchDocument.discoveries(Discoveries.build(r)),d->document(m,d))));
         add(entries,actions,"Statistical investigation lab","Capture filtered populations A and B, choose a metric, compare samples and inspect evidence.",()->studyMenu(m));
-        add(entries,actions,"Saved experiments","Named questions and population definitions; results recalculate from the latest loaded history.",()->savedExperiments(m));
+        add(entries,actions,"Saved experiments","Saved questions and groups. Results recalculate from your latest history.",()->savedExperiments(m));
         add(entries,actions,"Damage after equipping","Choose an equipment occurrence and a turn window, then inspect observed damage and its source records.",()->equipmentWindows(m));
         add(entries,actions,"Healing after damage","Choose recorded damage to the hero and inspect exact HP healing in a following turn window.",()->damageRecoveryWindows(m));
         menu(m,"Research lab","These tools read recorded history. Unknowns stay unknown. Demo results are made up and are always identified as demo data.",entries,actions,()->show(m));
@@ -143,7 +143,7 @@ public final class WndUimsdResearch {
         if(!Datasets.RUNS.equals(m.query().dataset)){
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
             add(entries,actions,"Open Runs","Set your run filters there, then open Research lab.",()->UimsdScene.showResearchEvidence(m,Query.of(Datasets.RUNS).withScope(m.query().scope).withShowInternal(m.query().showInternal)));
-            menu(m,"Run analyses","Run DNA, luck and discoveries use the Runs table. Population comparisons can also use other tables.",entries,actions,()->runs(m,done));return;
+            menu(m,"Run analyses","Run DNA, luck and discoveries use the Runs table. Group comparisons can use other tables too.",entries,actions,()->runs(m,done));return;
         }
         Catalog cat=m.catalog();Query q=m.query();String rules=m.currentRuleset();work(m,"Preparing run analysis",()->ResearchData.select(cat,q,rules),done);
     }
@@ -222,9 +222,9 @@ public final class WndUimsdResearch {
     public static void studyMenu(UimsdModel m){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         add(entries,actions,"Capture current query as population A","Keeps the current dataset, filters, rules and disclosure choices; before grouping and paging.",()->pin(m,true));
-        add(entries,actions,"Capture current query as population B","Change table filters first to define the second population.",()->pin(m,false));
+        add(entries,actions,"Capture current query as population B","Change the table filters first to set up the second group.",()->pin(m,false));
         add(entries,actions,"Compare populations A and B","Pick a number or the win rate. Missing and uncertain values are left out.",()->pickMeasure(m));
-        add(entries,actions,"Save named experiment","Keep a question, both population definitions and a metric. Matching future records join when history is reloaded.",()->pickMeasure(m,true));
+        add(entries,actions,"Save named experiment","Save a question, both groups and a number. New runs that match get added when history reloads.",()->pickMeasure(m,true));
         add(entries,actions,"Saved experiments","Reopen results, inspect populations, rename or delete a saved definition.",()->savedExperiments(m));
         add(entries,actions,"Open population A","Reopen its exact captured query.",()->openPin(m,true));
         add(entries,actions,"Open population B","Reopen its exact captured query.",()->openPin(m,false));
@@ -232,8 +232,8 @@ public final class WndUimsdResearch {
     }
     private static void progressMenu(UimsdModel m){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        add(entries,actions,"Capture current query as earlier cohort (A)","Stores the exact ungrouped query, rules and disclosure choices in persistent population A.",()->pin(m,true));
-        add(entries,actions,"Capture current query as recent cohort (B)","Stores the exact ungrouped query, rules and disclosure choices in persistent population B.",()->pin(m,false));
+        add(entries,actions,"Save this as the earlier group (A)","Saves these filters, rules and hidden information setting as group A.",()->pin(m,true));
+        add(entries,actions,"Save this as the recent group (B)","Saves these filters, rules and hidden information setting as group B.",()->pin(m,false));
         add(entries,actions,"Compare earlier A with recent B","Choose a metric. Results are recent minus earlier and fail closed unless recorded conditions and dates are comparable.",()->pickProgressMeasure(m));
         add(entries,actions,"Open earlier cohort A","Reopen the exact stored query.",()->openPin(m,true));
         add(entries,actions,"Open recent cohort B","Reopen the exact stored query.",()->openPin(m,false));
@@ -314,8 +314,8 @@ public final class WndUimsdResearch {
                 Catalog cat=m.catalog();String rules=m.currentRuleset();boolean hidden=m.query().showInternal;
                 work(m,e.name,()->ExperimentReport.build(e,e.evaluate(cat,rules,hidden)),d->document(m,d));
             });
-            add(entries,actions,"Open population A","Exact saved conditions; no population filters are silently dropped.",()->openExperimentPopulation(m,e.a));
-            add(entries,actions,"Open population B","Exact saved conditions; no population filters are silently dropped.",()->openExperimentPopulation(m,e.b));
+            add(entries,actions,"Open population A","The saved filters, all of them.",()->openExperimentPopulation(m,e.a));
+            add(entries,actions,"Open population B","The saved filters, all of them.",()->openExperimentPopulation(m,e.b));
             add(entries,actions,"Rename experiment","Changes the name only.",()->renameExperiment(m,e));
             add(entries,actions,"Delete experiment","Requires confirmation; only this definition is removed.",()->deleteExperiment(m,e));
             menu(m,e.name,"Question: "+e.question+"\nMetric: "+e.measure+"\nCreated: "+new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date(e.createdAtMillis))+"\nFuture matching records join on history reload. Results describe an association, not a guaranteed cause.",entries,actions,()->experimentMenu(m,id));
@@ -323,7 +323,7 @@ public final class WndUimsdResearch {
     }
     private static void openExperimentPopulation(UimsdModel m,Query q){
         if(q.showInternal&&!m.query().showInternal){tell("Population","This group uses hidden information. Turn that on in table Options first.");return;}
-        if(ResearchData.select(m.catalog(),q,m.currentRuleset())==null){tell("Population","The saved population is unavailable in this build. No filter was ignored.");return;}
+        if(ResearchData.select(m.catalog(),q,m.currentRuleset())==null){tell("Population","This build can't open the saved group.");return;}
         UimsdScene.showResearchEvidence(m,q);
     }
     private static void renameExperiment(UimsdModel m,SavedExperiments.Experiment e){
