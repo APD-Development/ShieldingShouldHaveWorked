@@ -58,8 +58,8 @@ public final class DamageRecoveryWindow {
             return d;
         }
         d.notes.add("Interpreted question: total observed HP healing in "+window.describeStrictlyFollowing("hero-damage")
-                +". Damage source: "+ResearchData.label(anchors,anchor,"damage.source")+". The damage turn is excluded because within-turn ordering is not established by these table rows.");
-        d.notes.add("Healing is recorded HP recovery, not shielding, max-HP increases or an inferred claim that the selected damage caused a heal. This is an observed lower bound. Missing historical events, gaps and unsupported recording versions are never reconstructed. Scope and disclosure are retained; Damage-only filters are not reinterpreted as Healing filters.");
+                +". Damage source: "+ResearchData.label(anchors,anchor,"damage.source")+". The turn of the damage itself isn't counted, since the order within a turn isn't known.");
+        d.notes.add("Healing here means HP you got back. Shields and max HP gains don't count, and it doesn't mean the damage caused the heal. The real total could be higher, since anything that wasn't recorded is left out. Damage filters only apply to damage.");
 
         Dataset data=catalog==null ? null:catalog.dataset(EventDatasets.HEALS);
         boolean covered=false;
@@ -98,7 +98,7 @@ public final class DamageRecoveryWindow {
         String detail="Exact contributing healing records="+contributing.size()
                 +"; matched uncertain/invalid amounts or clocks excluded="+excluded
                 +"; filter evaluations excluded for unknown/uncertain/hidden fields="+undecidable
-                +". Zero observed means no qualifying exact HP healing was recorded, not proof that no recovery happened."
+                +". Zero means no healing was recorded, not that none happened."
                 +(overflow ? " The sum exceeds the integer range; no numeric total is reported.":"");
         d.cards.add(new ResearchDocument.Card("Observed healing, next "+turns+(turns==1?" turn":" turns"),shown,
                 overflow ? CellText.UNKNOWN:CellText.LOWER,detail,

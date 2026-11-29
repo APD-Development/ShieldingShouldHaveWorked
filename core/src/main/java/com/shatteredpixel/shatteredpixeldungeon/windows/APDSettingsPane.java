@@ -401,7 +401,7 @@ public class APDSettingsPane extends Component {
                 disclosures.add(WndUimsdList.Entry.heading("In-game actions"));
                 disclosures.add(WndUimsdList.Entry.note("Clicked game controls, available hero movement, attacks, interactions, settings changed and their numeric/boolean values. Text settings are redacted."));
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
-                disclosures.add(WndUimsdList.Entry.note("Game screens opened, error classes, memory usage samples, performance milestones, when APD goes into the background, when it returns and wall-clock time away. These do not reveal which other app you used or prove why you left."));
+                disclosures.add(WndUimsdList.Entry.note("Screens you opened, errors, memory use, load times, and when you leave and come back to APD. It never records what other app you used."));
                 disclosures.add(WndUimsdList.Entry.heading("Retention and sharing"));
                 disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MiB (oldest actions are dropped first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. Your saves are never read for this."));
                 disclosures.add(WndUimsdList.Entry.action("Enable Extended logging (I understand)"));
@@ -421,7 +421,7 @@ public class APDSettingsPane extends Component {
         chkExtendedBugLogging.checked(SPDSettings.apdExtendedBugLogging());
         add(chkExtendedBugLogging);
         row(ApdSettingsSection.ADVANCED,chkExtendedBugLogging,
-                "OFF by default. Explicit opt-in records APD actions locally between extended reports; turn off to erase the journal.");
+                "Off by default. When on, it keeps a log of your actions on your phone for extended reports. Turning it off deletes the log.");
 
         final RedButton diagnosticReport=new SettingButton("Create bug report") {
             @Override protected void onClick() {
@@ -437,7 +437,7 @@ public class APDSettingsPane extends Component {
                         if(index!=0 && index!=1)return;
                         if(index==1 && !SPDSettings.apdExtendedBugLogging()){
                             ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-                                    "Extended bug logging is OFF. Enable it explicitly in Advanced Settings "
+                                    "Extended bug logging is off. Turn it on in Advanced Settings "
                                     +"and read the full warning before collecting an action history. "
                                     +"You can still choose Standard now."));
                             return;
@@ -548,7 +548,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,chkAutoEatWaiting,"Off by default. While waiting, automatically eat available ordinary rations or safely cooked meat at the selected trigger. Pays normal eating time and consumes one food. If none is suitable, your interruption preferences apply.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoEatTrigger,"Saved independently of Auto-Eat and interruption choices. Special, raw and unknown food is never automatically consumed.");
         row(ApdSettingsSection.GAMEPLAY,chkSingleTapSearch,"On: tap to search nearby; hold to examine a tile, enemy or item. Off: tap to examine; hold to search. A search costs the normal turns; examining is free.");
-        row(ApdSettingsSection.VISIBILITY,chkAdaptiveSearchChoice,"On: choose ordinary Search first in an open room, and remembered Wall Search first when an eligible nearby wall needs checking. Off: always offer ordinary Search first. Both actions remain manually available. Does not search or spend turns automatically.");
+        row(ApdSettingsSection.VISIBILITY,chkAdaptiveSearchChoice,"On: Search comes first in open rooms, and Wall Search comes first when a nearby wall hasn't been checked. Off: Search always comes first. You can still pick either one, and nothing searches on its own.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoPickupWalkover,"Tap to switch. Walking over a normal pile picks the whole pile up, one item per pickup turn, then keeps walking to where you tapped. Only with no enemies (default): not while an enemy is in view. Even with enemies nearby: always. Chests, shop items and hidden items are never picked up this way.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoPickupWhenFull,"Off by default. When off, walking over an item you have no room for doesn't stop you or try to pick it up. Gold, energy, dew and keys are always picked up.");
         row(ApdSettingsSection.GAMEPLAY,chkFullPackSwapPrompt,"On by default. When a pickup fails because your backpack is full, opens the backpack so you can swap something out. Off: you just get the can't carry message.");
@@ -569,7 +569,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.VISIBILITY,chkTileVisibility,"Makes tiles you can see easier to tell apart. Doesn't show anything you haven't found.");
         row(ApdSettingsSection.VISIBILITY,chkDotOverlay,"Immediate display preference. Show or hide the collapsible damage-over-time panel.");
         row(ApdSettingsSection.VISIBILITY,chkTrophyOutlines,"Immediate display preference, off by default. Show bronze, silver and gold outlines on enemies you've defeated enough times. The Bestiary always shows them.");
-        row(ApdSettingsSection.VISIBILITY,chkStairNavigation,"Immediate shortcut to discovered stairs only. This does not reveal hidden stairs.");
+        row(ApdSettingsSection.VISIBILITY,chkStairNavigation,"A shortcut to stairs you've already found.");
         row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Immediate. Automatically change floors when a stair-navigation path reaches the staircase.");
         row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded statistics, queries and investigation tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");

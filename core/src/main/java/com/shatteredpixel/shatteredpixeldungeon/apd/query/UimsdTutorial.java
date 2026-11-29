@@ -78,7 +78,7 @@ public final class UimsdTutorial {
 		s.add(new Step("coverage", "How much is known", "The Notes button says what you are looking at and what is being left out. Options > How much is known shows, column by column, "
 				+ "how many values were recorded. Older runs lack some details, which is why some cells show ?.", Expect.NEXT, "notes"));
 		s.add(new Step("reports", "Sharing a report", "Options has \"Share a report of this table\": the table you are looking at, with its filters, as text, Markdown, a web page or CSV. "
-				+ "Home has a Report button for your overall numbers. Reports keep the marks and say which data is canonical (rebuilt from a seed) rather than recorded.", Expect.NEXT, "options"));
+				+ "Home has a Report button for your overall numbers. Reports keep the marks and say which data is canonical (rebuilt from a seed) and which was recorded.", Expect.NEXT, "options"));
 		s.add(new Step("home", "Home and Guide", "The Home button returns to the summary. The ? button opens the Guide, where you can read any topic "
 				+ "again or take this tour again.", Expect.NEXT, "home"));
 		STEPS = Collections.unmodifiableList(s);

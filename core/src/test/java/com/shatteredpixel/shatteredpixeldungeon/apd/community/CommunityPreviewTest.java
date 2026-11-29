@@ -32,7 +32,7 @@ public class CommunityPreviewTest {
         assertTrue(CommunityPreview.Page.QUALIFICATION.explanation.contains("top 16"));
         assertTrue(CommunityPreview.Page.REVIEWS.explanation.contains("replay scope is undecided"));
         assertTrue(CommunityPreview.Page.REVIEWS.explanation.contains("not AI-generated judgments"));
-        assertTrue(CommunityPreview.Page.WINNERS.explanation.contains("not a deadline for discarding a winner"));
+        assertTrue(CommunityPreview.Page.WINNERS.explanation.contains("won't be dropped if it takes longer"));
     }
     @Test public void playerFacingPreviewDoesNotDiscloseInternalCreativeRestrictionsOrSecrets() {
         StringBuilder text = new StringBuilder(CommunityPreview.COMMENTS)

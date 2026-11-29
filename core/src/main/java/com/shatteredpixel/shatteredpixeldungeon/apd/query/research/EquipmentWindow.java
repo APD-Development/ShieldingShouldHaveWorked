@@ -47,8 +47,8 @@ public final class EquipmentWindow {
         }catch(IllegalArgumentException bad){
             d.notes.add("The turn window is invalid or exceeds the recorded clock range.");return d;
         }
-        d.notes.add("Interpreted question: total observed hero-target damage in "+window.describeStrictlyFollowing("equipment")+". Equipment: "+ResearchData.label(anchors,anchor,"equip.item")+". The equip turn is excluded because within-turn ordering is not established by these table rows. Later equipment changes do not end this time window.");
-        d.notes.add("Damage is the recorded displayed amount, including shield absorption, not just HP lost. This is an observed lower bound, not a claim of complete recording, armor effectiveness or causation. Missing historical events, gaps and unsupported recording versions are never reconstructed. Scope and disclosure are retained; the anchor already satisfied the Equipment filters. Equipment-only filters are not reinterpreted as damage filters.");
+        d.notes.add("Interpreted question: total observed hero-target damage in "+window.describeStrictlyFollowing("equipment")+". Equipment: "+ResearchData.label(anchors,anchor,"equip.item")+". The turn you equipped it isn't counted, since the order within a turn isn't known. Swapping gear later doesn't end the window.");
+        d.notes.add("Damage is the number shown when you got hit, including what shields soaked up. The real total could be higher, since anything that wasn't recorded is left out, and it doesn't show whether the gear helped. Equipment filters only apply to equipment.");
         Dataset data=catalog==null ? null:catalog.dataset(EventDatasets.DAMAGE);boolean covered=false;
         if(data!=null)for(Dataset.RunInfo info:data.runs)if(anchor.runId.equals(info.runId) && info.covered && !info.duplicate)covered=true;
         if(!covered){d.notes.add("Damage recording coverage for this run is unavailable. Older logs may record equipment without recording damage. The total is unknown, not zero.");return d;}
@@ -69,7 +69,7 @@ public final class EquipmentWindow {
         String shown=overflow ? "?":total+" observed (at least)";
         String detail="Exact contributing damage records="+contributing.size()+"; matched uncertain/invalid amounts or clocks excluded="+excluded
                 +"; filter evaluations excluded for unknown/uncertain/hidden fields="+undecidable
-                +". Zero observed means no qualifying exact positive damage was recorded, not proof that no damage happened."
+                +". Zero means no damage was recorded, not that none happened."
                 +(overflow ? " The sum exceeds the integer range; no numeric total is reported.":"");
         d.cards.add(new ResearchDocument.Card("Observed damage, next "+turns+(turns==1?" turn":" turns"),shown,overflow ? CellText.UNKNOWN:CellText.LOWER,detail,
                 new ResearchDocument.Evidence("Anchor equipment",anchors,Collections.singletonList(anchor)),
