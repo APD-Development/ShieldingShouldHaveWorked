@@ -1092,6 +1092,13 @@ final class SimBot {
 			}
 		}
 
+		//Play like Chris: "Ranged enemies: usually break line of sight." With a shooter in view and nothing next to the
+		//hero, step to the nearest tile it cannot see and let it come round the corner into melee.
+		if (chris() && !x("los") && reach == null){
+			String hide = breakLineOfSight(foes);
+			if (hide != null) return hide;
+		}
+
 		//Smart and better: a fight that should cost more health than is left is not started if stairs are close
 		if (smart() && reach == null && fightCost >= h.HP && aggression != SimProfile.Aggression.RECKLESS){
 			String away = retreat(foes);
@@ -2051,6 +2058,56 @@ final class SimBot {
 	//Tramples grass (the Tall grass setting, and Play like Chris): once nothing is left to explore, walk onto every
 	//tile of tall grass the hero has seen and can reach. Grass hides what is behind it and drops dew and seeds.
 	int idleWaits(){ return idleThisFloor; }
+
+	private static boolean shooter(Mob m){
+		return m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollTrickster
+				|| m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman
+				|| m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Warlock
+				|| m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100
+				|| m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Eye
+				|| m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Scorpio
+				|| m instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental;
+	}
+
+	private boolean seenFrom(int from, int cell){
+		return new Ballistica(from, cell, Ballistica.PROJECTILE).collisionPos == cell;
+	}
+
+	private String breakLineOfSight(List<Mob> foes){
+		Hero h = hero();
+		List<Mob> shooters = new ArrayList<>();
+		for (Mob m : foes){
+			if (m.state == m.HUNTING && shooter(m) && level().distance(h.pos, m.pos) > 1 && level().distance(h.pos, m.pos) <= 8) shooters.add(m);
+		}
+		if (shooters.isEmpty()) return null;
+		//"usually": one decision per shooter, four times in five
+		Mob first = shooters.get(0);
+		Boolean hideFrom = hidingFrom.get(first.id());
+		if (hideFrom == null){ hideFrom = rng.nextInt(5) != 0; hidingFrom.put(first.id(), hideFrom); }
+		if (!hideFrom) return null;
+		boolean seen = false;
+		for (Mob m : shooters) if (seenFrom(m.pos, h.pos)) seen = true;
+		if (!seen){
+			//out of its sight already: wait for it to come round, but not forever
+			if (tried("hidewait" + first.id(), 12)) return null;
+			h.rest(false);
+			return "wait out of sight of " + first.name();
+		}
+		if (tried("hide" + first.id(), 10)) return null;
+		SimNav nav = nav(false);
+		int best = -1;
+		for (int c = 0; c < level().length(); c++){
+			if (!nav.reachable(c) || nav.dist[c] > 4 || c == h.pos || Actor.findChar(c) != null) continue;
+			boolean hidden = true;
+			for (Mob m : shooters) if (seenFrom(m.pos, c) || level().distance(m.pos, c) <= 1) hidden = false;
+			if (!hidden) continue;
+			if (best < 0 || nav.dist[c] < nav.dist[best]) best = c;
+		}
+		if (best < 0) return null;
+		return stepToward(nav, best, "to break line of sight with " + first.name());
+	}
+
+	private final java.util.Map<Integer, Boolean> hidingFrom = new java.util.HashMap<>();
 
 	private String huntWhenSealed(SimNav nav){
 		int best = -1, bestDist = Integer.MAX_VALUE;
