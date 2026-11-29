@@ -144,6 +144,10 @@ public class AndroidLauncher extends AndroidApplication {
 				com.shatteredpixel.shatteredpixeldungeon.apd.community.CommunityController.google = new GoogleCommunitySignIn(this, com.shatteredpixel.shatteredpixeldungeon.SPDSettings.COMMUNITY_GOOGLE_CLIENT_ID);
 		}
 
+        //APD: "Support the developer" through Play billing. Billing is only touched when the player opens it, which only
+        //exists with ApdFeatures.support() on
+        com.shatteredpixel.shatteredpixeldungeon.apd.support.SupportStore.platform = new PlaySupportStore(this);
+
         AndroidSupportDiagnostics.initialize(this);
 
 		//Shattered still overrides the back gesture behaviour, but we need to do it in a new way

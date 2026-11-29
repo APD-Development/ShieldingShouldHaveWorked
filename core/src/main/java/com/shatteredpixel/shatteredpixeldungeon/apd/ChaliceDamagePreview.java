@@ -34,7 +34,7 @@ public final class ChaliceDamagePreview {
         linked=hero.buff(LifeLink.class)!=null;delayedDeath=hero.deathMarked;
     }
     public boolean couldBeFatal(){return linked || hpMax>=hp;}
-    private static String range(int min,int max){return min==max ? Integer.toString(min) : min+"–"+max;}
+    private static String range(int min,int max){return min==max ? Integer.toString(min) : min+"-"+max;}
     public String description(){
         String text="_Next prick_\nBase damage: "+range(baseMin,baseMax)+"\n";
         if(linked) text+="Life Link: damage and HP loss cannot be reliably predicted because linked characters can return damage.\n";
@@ -42,7 +42,7 @@ public final class ChaliceDamagePreview {
         text+="Current HP: "+hp+"; shielding: "+shield;
         if(couldBeFatal()) text+="\n_WARNING: This prick could kill you!_";
         if(!linked && hpMin>=hp && hp>0) text+="\nEvery outcome can exhaust your HP.";
-        if(delayedDeath) text+="\nDeath Mark can delay death; zero HP is not a survival guarantee.";
+        if(delayedDeath) text+="\nDeath Mark can delay death, so reaching zero HP doesn't always mean you survive or die right away.";
         return text;
     }
     public static ChaliceDamagePreview calculate(Hero hero,int level){

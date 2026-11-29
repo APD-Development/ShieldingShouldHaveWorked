@@ -71,18 +71,18 @@ public final class WeaponExplanation {
         Integer strength=ArmorExplanation.knownStrength(hero);
         // Chris, Nov 20: always show the number once the item's level is known. If an unidentified ring could change
         // your strength, show the item's own maximum and say missing strength lowers it.
-        if(strength==null)return "Blocks _0–"+Math.max(0,weapon.defenseFactor(hero))+" damage_ while wielded normally (less if you lack the strength for it)."+upgrades;
+        if(strength==null)return "Blocks _0-"+Math.max(0,weapon.defenseFactor(hero))+" damage_ while wielded normally (less if you lack the strength for it)."+upgrades;
         int maximum=weapon.defenseFactor(hero),missing=Math.max(0,weapon.STRReq()-strength);
-        return "Blocks _0–"+Math.max(0,maximum-2*missing)+" damage_ while wielded normally."+upgrades;
+        return "Blocks _0-"+Math.max(0,maximum-2*missing)+" damage_ while wielded normally."+upgrades;
     }
     public static String blockDetails(Weapon weapon,Hero hero){
         if(!passiveBlockWeapon(weapon))return "";
-        String text="_Passive weapon protection_\nFor a positive block maximum, the normal wielded-weapon defense path rolls from 0 to that maximum, favoring middle results, subtracts 2 for each missing strength point and keeps only a positive contribution. This is separate from worn armor's roll, active Guard or other ability protection. Unarmed fighting rules can disable the weapon's contribution even while it is equipped. Total-defense modifiers still apply afterward.\nRapier's maximum is 1 and Quarterstaff's 2 damage points; Katana's is 3 + half its effective weapon level, rounded down. Round Shield uses 4 + effective weapon level; Greatshield uses 6 + 2×effective weapon level. Their upgrades and temporary effective-level changes affect those shield maxima under the item rules; strength requirements use their own level rule.\n";
+        String text="_Passive weapon protection_\nEach hit rolls from 0 to the block maximum, usually near the middle, minus 2 per missing Strength point. This is on top of armor and Guard. Unarmed fighting rules can disable the weapon's contribution even while it is equipped. Total-defense modifiers still apply afterward.\nRapier's maximum is 1 and Quarterstaff's 2 damage points; Katana's is 3 + half its level, rounded down. Round Shield uses 4 + weapon level; Greatshield's is 6 + 2 × its level. Their upgrades and temporary effective-level changes affect those shield maxima under the item rules; strength requirements use their own level rule.\n";
         if(!weapon.levelKnown)return text+"This item's upgrade-dependent values stay hidden until identified.";
-        int maximum=weapon.defenseFactor(hero);text+="Current positive passive block maximum: "+Math.max(0,maximum)+" points before missing-strength penalties. A non-positive formula result gives no positive passive contribution. ";Integer strength=ArmorExplanation.knownStrength(hero);
+        int maximum=weapon.defenseFactor(hero);text+="Current positive passive block maximum: "+Math.max(0,maximum)+" points before missing-strength penalties. If the formula comes out at zero or less, it gives nothing. ";Integer strength=ArmorExplanation.knownStrength(hero);
         if(strength==null)return text+"Personal penalties are withheld while contributing strength bonuses are unknown or unavailable.";
         int missing=Math.max(0,weapon.STRReq()-strength);
-        return text+"Known strength: "+strength+"; missing strength: "+missing+"; subtract "+(2*missing)+" points from each roll, with a zero lower bound. Current normal weapon contribution: 0–"+Math.max(0,maximum-2*missing)+" protection points.";
+        return text+"Known strength: "+strength+"; missing strength: "+missing+"; subtract "+(2*missing)+" points from each roll, with a zero lower bound. Current normal weapon contribution: 0-"+Math.max(0,maximum-2*missing)+" protection points.";
     }
 
     public static String summary(Weapon weapon, Hero hero) {
@@ -100,13 +100,13 @@ public final class WeaponExplanation {
         return com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart.inspect(()->detailsInInspection(weapon,hero));
     }
     private static String detailsInInspection(Weapon weapon, Hero hero) {
-        String result = "_Weapon damage, accuracy and time_\nThe displayed damage range describes a damage roll, not guaranteed HP lost. The item description states its upgrade and augmentation effects; excess strength, talents, rings, enchantments, abilities and the target's defenses can change the result. Do not treat the range as a flat percentage.\n"
-                + "In the standard weapon calculation, each missing strength point divides the weapon's accuracy factor by 1.5 and multiplies its attack time by 1.2. Upgrades reduce strength requirements at +1, +3, +6, +10 and so on; negative levels count as zero for this reduction. Mastery reduces the requirement by 2. Temporary effective levels and permanent upgrades need not affect the requirement in the same way.\n"
-                + "Speed augmentation multiplies rolled damage by 0.7 and base attack time by 2/3. Damage augmentation multiplies rolled damage by 1.5 and base attack time by 5/3. Damage rounds to whole points. These are separate factors: faster does not mean a matching percentage reduction in damage.\n"
-                + "Standard attack time = augmented base time × 1.2^missing strength / attack-speed factor. Furor contributes 1.09051^effective ring bonus to that factor. Sword Dance adds 0.6 to the factor before division; it does not multiply final time by 0.6. Other all-action effects, free attacks, unarmed stances and special abilities apply their own rules.\n";
+        String result = "_Weapon damage, accuracy and time_\nThe damage range is the roll, before the target's defenses. The item description states its upgrade and augmentation effects; excess strength, talents, rings, enchantments, abilities and the target's defenses can change the result.\n"
+                + "In the standard weapon calculation, each missing strength point divides the weapon's accuracy factor by 1.5 and multiplies its attack time by 1.2. Upgrades reduce strength requirements at +1, +3, +6, +10 and so on; negative levels count as zero for this reduction. Mastery reduces the requirement by 2. Temporary level boosts don't always change it the same way upgrades do.\n"
+                + "Speed augmentation multiplies rolled damage by 0.7 and base attack time by 2/3. Damage augmentation multiplies rolled damage by 1.5 and base attack time by 5/3. Damage rounds to whole points. Faster attacks don't mean less damage.\n"
+                + "Standard attack time = augmented base time × 1.2^missing strength / attack-speed factor. Furor multiplies it by 1.09051^ring bonus. Sword Dance adds 0.6 to the factor before division; it does not multiply final time by 0.6.\n";
         String block=blockDetails(weapon,hero);if(!block.isEmpty())result=block+"\n\n"+result;
         if (weapon instanceof SpiritBow || weapon instanceof SpiritBow.SpiritArrow)
-            return result + "Spirit Bow shots also have special Sniper-shot timing and Nature's Power bonuses; the standard timing formula alone is not a complete shot preview.";
+            return result + "Spirit Bow shots also have Sniper shot timing and Nature's Power bonuses, which aren't shown here.";
         if (!weapon.levelKnown) return result + "Personal upgrade-dependent timing stays hidden until this weapon's upgrades are identified.";
         Float delay = normalAttackDelay(weapon, hero);
         if (delay == null) return result + "Personal attack timing is withheld while contributing ring bonuses are unknown or unavailable.";
@@ -114,7 +114,7 @@ public final class WeaponExplanation {
         return result + "This weapon's base attack time: " + turns(weapon.DLY)
                 + "; after augmentation: " + turns(weapon.augment.delayFactor(weapon.DLY))
                 + "; missing strength: " + missing + (missing == 1 ? " point" : " points") + ". Normal weapon attack time with your known bonuses: "
-                + turns(delay) + " before the other exceptions above. This does not consume a waiting free attack or ability.";
+                + turns(delay) + " before the other exceptions above.";
     }
 
     /** "1 turn" for exactly one, otherwise "N turns" (decimals such as 0.667 stay plural). */

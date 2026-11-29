@@ -53,7 +53,7 @@ public class Pixel_Dungeon_Changes {
 				"**v1.9.2:** (December 1st, 2015)\n" +
 				"**-** Catalogus now show the number of currently owned identified potions and scrolls, and you can use them right from there.\n" +
 				"**-** Improved tiles, Nothing dramatic here, but the map should look less \"regular\" now.\n" +
-				"**-** New Berserker’s perk: \"The more enemies surrounding the Berserker, the faster he performs his attacks.\"\n" +
+				"**-** New Berserker's perk: \"The more enemies surrounding the Berserker, the faster he performs his attacks.\"\n" +
 				"**-** Any wand can be merged with another wand of the same type.\n" +
 				"**-** Wand of Flock spawns fewer sheep, but they block line of sight and live longer:\n" +
 				"**-** Wand of Avalanche is buffed\n" +
@@ -75,7 +75,7 @@ public class Pixel_Dungeon_Changes {
 				,
 				"**v1.9.0:** (August 1st, 2015)\n" +
 				"Initially, these features were meant to be a part of the previous update, but I was afraid to jam too many of them into a single release.\n" +
-				"So it’s more like “1.8.0, Part 2”:\n" +
+				"So it's more like “1.8.0, Part 2”:\n" +
 				"**-** Added: New room - Sacrificial Chamber\n" +
 				"**-** Added: Auto-targetting for wands and missile weapons\n" +
 				"**-** Added: Read animation\n" +
@@ -87,7 +87,7 @@ public class Pixel_Dungeon_Changes {
 				"...and much more...\n" +
 				"\n" +
 				"About changes in degradation system:\n" +
-				"When durability of an item decreases to zero, it doesn’t degrade now. Instead, it keeps its level, but it breaks. Broken items can be used as normal ones, but of course, they perform worse. For fixing them, the same means are used as for restoring durability."
+				"When durability of an item decreases to zero, it doesn't degrade now. Instead, it keeps its level, but it breaks. Broken items can be used as normal ones, but of course, they perform worse. For fixing them, the same means are used as for restoring durability."
 				,
 				"**v1.8.0:** (July 7th, 2015)\n" +
 				"**-** Added: New quest from the Sad Ghost\n" +
@@ -128,11 +128,11 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: Badges synchronization across multiple devices *\n" +
 				"**-** Added: New challenge - Forbidden runes\n" +
 				"**-** Added: Numerous UI improvements incl. the second quickslot\n" +
-				"**-** Changed: Goo’s behaviour & visuals (slightly)\n" +
+				"**-** Changed: Goo's behaviour & visuals (slightly)\n" +
 				"**-** Changed: Wands get autoidentified after a number of usages\n" +
 				"**-** Changed: King of Dwarves & Rotting Fist are now immune to vertigo\n" +
 				"**-** Changed: Challenges are renamed\n" +
-				"**-** Changed: “Sniper’s mark” is replaced with “Zeroed in”\n" +
+				"**-** Changed: “Sniper's mark” is replaced with “Zeroed in”\n" +
 				"**-** Fixed: Several minor bugs\n" +
 				"\n" +
 				"and more...\n" +
@@ -160,7 +160,7 @@ public class Pixel_Dungeon_Changes {
 				"**v1.7.1:** (May 28th, 2014)\n" +
 				"(Note from Evan: The source for v1.7.1 was released a bit later on July 27th. At that time Watabou said \"I hope to see a full-fledged mod of Pixel Dungeon one day :)\" )\n" +
 				"\n" +
-				"This is a really small update. Probably this is the smallest update of Pixel Dungeon ever! It was supposed to be a hotfix, but while working on it I’ve added a couple of new features, so it cannot be counted as a hotfix :). Anyway, here is the list of changes:\n" +
+				"This is a really small update. Probably this is the smallest update of Pixel Dungeon ever! It was supposed to be a hotfix, but while working on it I've added a couple of new features, so it cannot be counted as a hotfix :). Anyway, here is the list of changes:\n" +
 				"\n" +
 				"**-** Added: Shake effect\n" +
 				"**-** Added: New room type\n" +
@@ -170,13 +170,13 @@ public class Pixel_Dungeon_Changes {
 				"**-** Changed: Some visual are modified\n" +
 				"**-** Fixed: Several bugs\n" +
 				"\n" +
-				"Usually I add \"and more...\" here, but this time that’s actually all. "
+				"Usually I add \"and more...\" here, but this time that's actually all. "
 				,
 				"**v1.7.0:** (May 15th, 2014)\n" +
-				"**-** Added: Now it’s possible to leave the dungeon after obtaining the amulet\n" +
+				"**-** Added: Now it's possible to leave the dungeon after obtaining the amulet\n" +
 				"**-** Added: New caves tiles\n" +
 				"**-** Added: New water textures\n" +
-				"**-** Added: New Freerunner’s perk\n" +
+				"**-** Added: New Freerunner's perk\n" +
 				"**-** Changed: The dew vial can be filled in a well of health\n" +
 				"**-** Changed: Drinking from a well of awareness reveals all secrets on a level\n" +
 				"**-** Changed: Items cannot be dropped into a locked chest\n" +
@@ -227,7 +227,7 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: Dew vial\n" +
 				"**-** Changed: New Rankings screen\n" +
 				"**-** Changed: Some glyphs are tweaked\n" +
-				"**-** Changed: Items dropped atop of shopkeeper’s goods can be picked up for free\n" +
+				"**-** Changed: Items dropped atop of shopkeeper's goods can be picked up for free\n" +
 				"**-** Fixed: Loads of bugs\n" +
 				"\n" +
 				"...and more "
@@ -250,7 +250,7 @@ public class Pixel_Dungeon_Changes {
 				"...and more... "
 				,
 				"**v1.6.0:** (December 2nd, 2013)\n" +
-				"**-** It’s not beta anymore!\n" +
+				"**-** It's not beta anymore!\n" +
 				"**-** Added: Backstory texts\n" +
 				"**-** Added: New NPCs (more in next updates)\n" +
 				"**-** Added: New terrain type - chasm\n" +
@@ -286,12 +286,12 @@ public class Pixel_Dungeon_Changes {
 				"and more... "
 				,
 				"**v0.5.3:** (October 4th, 2013)\n" +
-				"Ok, Pixel Dungeon 0.5.3 is released. There is one more class now, it’s a Huntress! This character class is unlockable, you need to slain DM-300 to unlock it (but you don’t need to slain it again, if you did it before). There are also very many small changes in this update and I’m too lazy to list them all :)\n" +
+				"Ok, Pixel Dungeon 0.5.3 is released. There is one more class now, it's a Huntress! This character class is unlockable, you need to slain DM-300 to unlock it (but you don't need to slain it again, if you did it before). There are also very many small changes in this update and I'm too lazy to list them all :)\n" +
 				"\n" +
 				"**-** Added: New character class - Huntress\n" +
 				"**-** Added: New badges\n" +
 				"**-** Added: Plants descriptions\n" +
-				"**-** Changed: Rogue’s perks have been changed a little\n" +
+				"**-** Changed: Rogue's perks have been changed a little\n" +
 				"**-** Changed: Some rooms have been changed a little\n" +
 				"**-** Changed: Some effects have been changed a little\n" +
 				"**-** Fixed: Bug with blobs (i.e. fire, gases etc)\n" +
@@ -310,7 +310,7 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: New badges\n" +
 				"**-** Added: New sounds\n" +
 				"**-** Changed: Library and laboratory rooms are slightly redesigned\n" +
-				"**-** Changed: Excessive strength doesn’t grant damage bonus for missile weapons\n" +
+				"**-** Changed: Excessive strength doesn't grant damage bonus for missile weapons\n" +
 				"**-** Changed: Items can be picked up from a distance with a Wand of Telekinesis\n" +
 				"**-** Fixed: Ring of Resistance+5 bug\n" +
 				"**-** Fixed: Scroll holder bug"
@@ -325,7 +325,7 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: New sounds\n" +
 				"**-** Changed: Some monsters of the Demon Halls (incl. Yog-Dzewa) are buffed\n" +
 				"**-** Changed: Frost extinguishes fire\n" +
-				"**-** Fixed: Lots of bugs are fixed (incl. Lloyd’s Beacon bug)\n" +
+				"**-** Fixed: Lots of bugs are fixed (incl. Lloyd's Beacon bug)\n" +
 				"\n" +
 				"and more... "
 				,
@@ -356,12 +356,12 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: New badges\n" +
 				"**-** Added: New sounds\n" +
 				"**-** Changed: Ring of Haggler and Ring of Thorns are not need for unlocking “all rings\" badge\n" +
-				"**-** Changed: Wands can’t have more than 9 charges now\n" +
+				"**-** Changed: Wands can't have more than 9 charges now\n" +
 				"**-** Changed: The chance of looting a Ring of Thorns is increased\n" +
 				"**-** Fixed: Several bugs fixed (incl. critical ones)"
 				,
 				"**v0.4.4:** (June 26th, 2013)\n" +
-				"Pixel Dungeon 0.4.4 released! The main feature of this update is “specializations\". They are like sub-classes, there are 2 of them for each class (i.e. 6 in total). Here is the changelog from Google Play, it’s quite short:\n" +
+				"Pixel Dungeon 0.4.4 released! The main feature of this update is “specializations\". They are like sub-classes, there are 2 of them for each class (i.e. 6 in total). Here is the changelog from Google Play, it's quite short:\n" +
 				"\n" +
 				"**-** Added: Specializations (available after defeating the 2nd boss)\n" +
 				"**-** Added: New badges\n" +
@@ -371,12 +371,12 @@ public class Pixel_Dungeon_Changes {
 				"**-** Fixed: Several bugs fixed"
 				,
 				"**v0.4.3:** (June 18th, 2013)\n" +
-				"Pixel Dungeon 0.4.3 released! This update introduces \"Badges\" - a simple achievements system. Here is the list of what’s new from Google Play:\n" +
+				"Pixel Dungeon 0.4.3 released! This update introduces \"Badges\" - a simple achievements system. Here is the list of what's new from Google Play:\n" +
 				"\n" +
 				"**-** Added: Badges (achievements)\n" +
 				"**-** Added: Freezing traps\n" +
 				"**-** Added: Ring of Thorns\n" +
-				"**-** Changed: Upon resurrection the current floor is reset only if it’s a boss floor\n" +
+				"**-** Changed: Upon resurrection the current floor is reset only if it's a boss floor\n" +
 				"**-** Changed: Search action always succeeds now\n" +
 				"**-** Changed: Reforging preserves enchantment of an upgraded weapon\n" +
 				"**-** Changed: Scrolls of Nuclear Blast are renamed to Scrolls of Psionic Blast\n" +
@@ -386,7 +386,7 @@ public class Pixel_Dungeon_Changes {
 				"and many more... "
 				,
 				"**v0.4.2:** (May 29th, 2013)\n" +
-				"Pixel Dungeon 0.4.2 released! This is a rather small update without dramatic changes. Here is the list of what’s new from Google Play:\n" +
+				"Pixel Dungeon 0.4.2 released! This is a rather small update without dramatic changes. Here is the list of what's new from Google Play:\n" +
 				"\n" +
 				"**-** Added: Potion of Frost\n" +
 				"**-** Added: Scroll of Nuclear Blast\n" +
@@ -460,7 +460,7 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: New special room type - Crypt\n" +
 				"**-** Added: New type of trap - Lightning trap\n" +
 				"**-** Added: New sounds\n" +
-				"**-** Changed: Now it’s impossible to upgrade a Ring og Haggler\n" +
+				"**-** Changed: Now it's impossible to upgrade a Ring og Haggler\n" +
 				"**-** Changed: Unarmed hero inflicts damage based on his Strength\n" +
 				"**-** Changed: Now wells really look like wells\n" +
 				"**-** Changed: Ring of Rejuvenation is renamed into Ring of Mending\n" +
@@ -476,7 +476,7 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: New sounds\n" +
 				"**-** Changed: Scrolls of Enhancement are renamed to Scrolls of Upgrade\n" +
 				"**-** Changed: Landscape orientation is enabled on all devices\n" +
-				"**-** Changed: The hero and mobs don’t get slowed down in dense vegetation\n" +
+				"**-** Changed: The hero and mobs don't get slowed down in dense vegetation\n" +
 				"**-** Changed: Sleeping monsters less like to notice the hero while he is levitating\n" +
 				"**-** Changed: No more crabs on the second level\n" +
 				"**-** Changed: Wand of Telekinesis pushes enemies back\n" +
@@ -525,10 +525,10 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: Shop on the 6th depth\n" +
 				"**-** Added: New “trap\" type - alarm\n" +
 				"**-** Added: New special room type - healing well\n" +
-				"**-** Changed: Now it’s impossible to put out fire in the water while levitating\n" +
+				"**-** Changed: Now it's impossible to put out fire in the water while levitating\n" +
 				"**-** Changed: Now alarmed monsters are less likely to notice the hero\n" +
 				"**-** Fixed: The size of apk-file is reduced\n" +
-				"**-** Fixed: Now it’s impossible to use teleportation on Tengu’s depth\n" +
+				"**-** Fixed: Now it's impossible to use teleportation on Tengu's depth\n" +
 				"**-** Fixed: Crashes on devices with turkish locale"
 				,
 				"**v0.2.2:** (January 23rd, 2013)\n" +
@@ -537,12 +537,12 @@ public class Pixel_Dungeon_Changes {
 				"**-** Added: Several new items including rings, wands, potions and ranged weapon\n" +
 				"**-** Changed: Areas revealed with Scroll of Magic Mapping are shown in different color\n" +
 				"**-** Changed: Inventory window is slightly modified\n" +
-				"**-** Changed: Now there can’t be 2 special rooms of the same type on the same level\n" +
+				"**-** Changed: Now there can't be 2 special rooms of the same type on the same level\n" +
 				"**-** Changed: Now melee weapon do less damage without enhancement, more with enhancement\n" +
 				"**-** Changed: Now enhanced armor gains DR depending on its tier\n" +
 				"**-** Fixed: several bugs are fixed\n" +
 				"\n" +
-				"Actually there are more changes in this update, but the field for recent changes on Google Play is too short and I’m too lazy start enumerating them again :) "
+				"Actually there are more changes in this update, but the field for recent changes on Google Play is too short and I'm too lazy start enumerating them again :) "
 				,
 				"**v0.2.1:** (January 17th, 2013)\n" +
 				"As I promised, Pixel Dungeon 0.2.1 released! This is a bug-fixing update, here is the list of changes from Google Play:\n" +

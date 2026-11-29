@@ -131,7 +131,7 @@ public class StartScene extends PixelScene {
             String prefix = "Run " + (i+1) + "  ";
             if (game == null && GamesInProgress.gameExists(slot)) {
                 rows.add(WndUimsdList.Entry.item(prefix + "Save needs inspection",
-                        "Existing save file preserved; slot is not available for a new run"));
+                        "This slot already has a save, so it can't be used for a new run"));
             } else if (game == null) {
                 rows.add(WndUimsdList.Entry.item(prefix + "Empty", "Start a new " + cls.title() + " run"));
             } else {

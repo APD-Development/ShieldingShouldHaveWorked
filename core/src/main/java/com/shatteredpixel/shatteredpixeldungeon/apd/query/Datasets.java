@@ -230,7 +230,7 @@ public final class Datasets {
 		d.add(ColumnDef.text("item.type", "Type").shown().merge(Merge.LAST).format(ColumnDef.Format.CLASS_NAME).group("Item")
 				.describe("The kind of item, as the game defines it, once the player knows it: every glaive is a Glaive whatever its enchantment, "
 						+ "and a ring or potion is its real kind once its kind is known. Until then (and for runs recorded before the kind was "
-						+ "recorded) it is the name the player saw, which is the best that can honestly be said."));
+						+ "recorded) it is the name the player saw, which is all that's known."));
 		d.add(ColumnDef.enumeration("item.fate", "What happened").shown().merge(Merge.MAX).group("Journey")
 				.label(FATE_NEVER_SEEN, "Never seen").label(FATE_LEFT_BEHIND, "Seen, left behind")
 				.label(FATE_NEVER_EQUIPPED, "Acquired, never equipped").label(FATE_EQUIPPED, "Equipped"));

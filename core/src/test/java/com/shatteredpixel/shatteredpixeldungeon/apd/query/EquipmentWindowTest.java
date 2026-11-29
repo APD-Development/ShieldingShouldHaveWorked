@@ -46,7 +46,7 @@ public class EquipmentWindowTest {
     @Test public void noObservationsNeverAssertACompleteZeroAndMissingSchemaHasNoAnswer(){
         Catalog c=recorded();QueryResult a=anchors(c);Row anchor=a.rows.get(0);anchor.setNum(a.def.indexOf("equip.start"),100,Fact.PROV_RECORDED);
         ResearchDocument d=EquipmentWindow.answer(c,a,anchor,10,RULES);assertEquals("0 observed (at least)",d.cards.get(0).value);assertEquals(CellText.LOWER,d.cards.get(0).state);
-        assertTrue(d.cards.get(0).detail.contains("not proof that no damage happened"));
+        assertTrue(d.cards.get(0).detail.contains("not that none happened"));
         assertTrue(EquipmentWindow.answer(new Catalog(),a,anchor,10,RULES).cards.isEmpty());
         new SyntheticLog(tmp.getRoot(),"old",new TelemetryVersion(1,2),100).start("old",0,"WARRIOR",RULES,0,30,false).enter(1)
                 .equip("old-armor","Leather armor",ItemEvents.CAT_ARMOR).end(LifecycleEvents.OUTCOME_DIED,"rat",1,1,10).close(true);

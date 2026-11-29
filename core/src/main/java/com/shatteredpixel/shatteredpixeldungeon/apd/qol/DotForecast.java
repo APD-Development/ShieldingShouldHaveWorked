@@ -44,8 +44,8 @@ public final class DotForecast {
             duration=approx(fire.apdRemaining());
             next=first>0 ? first+" raw (pre-rolled)" : "1-"+max+" raw (random)";
             double estimated=(first>0?first:(max+1)/2d)+Math.max(0,ticks-1)*(max+1)/2d;
-            rem="~"+Math.round(estimated)+" raw expected over "+ticks+" tick(s)";
-            caveat="Random future ticks; water/immunity may extinguish it. Do not treat estimate as guaranteed HP loss.";
+            rem="~"+Math.round(estimated)+" raw expected over "+ticks+(ticks==1?" tick":" ticks");
+            caveat="Future ticks are random, and water or immunity can end it early. This is an estimate.";
         } else if (buff instanceof Bleeding) {
             Bleeding bleed=(Bleeding)buff;
             next=bleed.apdNextRaw()+" raw (current strength)";
@@ -66,9 +66,10 @@ public final class DotForecast {
         return new DotForecast(buff.name(),next,rem,duration+" | "+when,spent,caveat);
     }
 
-    private static String approx(float f){
+    static String approx(float f){
         if(!Float.isFinite(f)||f<0)return "unknown";
-        return String.format(Locale.ROOT,"~%.1f turn(s)",f);
+        String v=String.format(Locale.ROOT,"%.1f",f);
+        return "~"+v+("1.0".equals(v)?" turn":" turns");
     }
     public String details(){
         return label+"\nNext: "+next+"\nRemaining: "+remaining+"\nDuration: "+duration+

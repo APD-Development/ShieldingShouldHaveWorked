@@ -80,7 +80,7 @@ public final class WndCategoryHotbar {
         }
         List<WndUimsdList.Entry> entries = new ArrayList<>();
         for (int i=0; i<CategoryHotbar.SLOTS; i++) entries.add(WndUimsdList.Entry.item("Slot " + (i+1)));
-        show(WndUimsdList.menu("Save item to custom hotbar", "Choose its position. Classic SPD assignments are preserved.",
+        show(WndUimsdList.menu("Save item to custom hotbar", "Choose where it goes. Your normal quickslots stay as they are.",
                 entries, (slot, checked) -> {
                     if (Dungeon.hero!=null && Dungeon.hero.isAlive() && Dungeon.hero.ready
                             && Dungeon.hero.belongings.contains(item) && CategoryHotbar.chooseItem(slot,item)) refresh();

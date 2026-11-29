@@ -83,8 +83,8 @@ public final class ArchiveExporter {
 				b.append("\n").append(redactedRunLogs).append(redactedRunLogs == 1 ? " log belongs to a run" : " logs belong to runs").append(" that ")
 						.append(redactedRunLogs == 1 ? "is" : "are").append(" not finished: they are exported without their hidden information, which stays protected until the run is over.");
 			}
-			if (skippedUnreadable > 0) b.append("\n").append(skippedUnreadable).append(" file(s) were not readable as logs and were left out.");
-			if (skippedDamagedTails > 0) b.append("\n").append(skippedDamagedTails).append(" saved damaged tail(s) stay on this device only.");
+			if (skippedUnreadable > 0) b.append("\n").append(skippedUnreadable).append(skippedUnreadable == 1 ? " file was not readable as a log and was left out." : " files were not readable as logs and were left out.");
+			if (skippedDamagedTails > 0) b.append("\n").append(skippedDamagedTails).append(skippedDamagedTails == 1 ? " saved damaged tail stays on this device only." : " saved damaged tails stay on this device only.");
 			for (String n : notes) b.append("\n").append(n);
 			return b.toString();
 		}
@@ -199,21 +199,21 @@ public final class ArchiveExporter {
 				for (Plan p : included) if (p.redact) report.redactedRunLogs++;
 			}
 			manifest.notes.add("Raw evidence only. The index and the derived caches are rebuilt by the app that imports this.");
-			if (report.skippedDamagedTails > 0) manifest.notes.add(report.skippedDamagedTails + " saved damaged tails were not exported.");
+			if (report.skippedDamagedTails > 0) manifest.notes.add(report.skippedDamagedTails + (report.skippedDamagedTails == 1 ? " saved damaged tail was not exported." : " saved damaged tails were not exported."));
 
 			//second pass: write
 			CountingOutputStream counted = new CountingOutputStream(new NonClosingOutputStream(out));
 			ZipOutputStream zip = new ZipOutputStream(counted);
 			try {
 				byte[] text = manifest.encode().getBytes(ArchiveManifest.utf8());
-				put(zip, ArchiveManifest.ENTRY_NAME, text);
+				put(zip, ArchiveManifest.ENTRY_NAME, text, nowMillis);
 				for (Plan p : included){
 					byte[] bytes = content(p);
 					if (bytes == null || bytes.length != p.entry.size || !ArchiveManifest.sha256Hex(bytes).equals(p.entry.sha256)){
 						//The manifest already lists this file. Skipping it creates an archive import must reject.
 						throw new IOException(p.entry.path + " changed while exporting. The archive is incomplete; export again.");
 					}
-					put(zip, p.entry.path, bytes);
+					put(zip, p.entry.path, bytes, nowMillis);
 					// Report the number of ZIP bytes actually written, not this entry's uncompressed size.
 					if (p.entry.kind.equals(ArchiveManifest.KIND_IMPORTED)) report.importedFiles++;
 					else report.runLogs++;
@@ -260,9 +260,16 @@ public final class ArchiveExporter {
 		}
 	}
 
-	private static void put( ZipOutputStream zip, String name, byte[] bytes ) throws IOException {
+	//Entries carry the export time: time 0 showed as December 31, 1969 in phone file managers (tester report, Nov 27).
+	//ZIP's DOS time starts in 1980, so anything earlier (a bad clock or a test's 0) is stored as 1980-01-01 UTC.
+	static final long ZIP_EPOCH_MILLIS = 315532800000L;
+	static long entryTime( long nowMillis ){
+		return nowMillis < ZIP_EPOCH_MILLIS ? ZIP_EPOCH_MILLIS : nowMillis;
+	}
+
+	private static void put( ZipOutputStream zip, String name, byte[] bytes, long nowMillis ) throws IOException {
 		ZipEntry e = new ZipEntry(name);
-		e.setTime(0);
+		e.setTime(entryTime(nowMillis));
 		zip.putNextEntry(e);
 		zip.write(bytes);
 		zip.closeEntry();

@@ -146,7 +146,7 @@ public class UimsdScene extends PixelScene {
         if(model!=null)model.releaseForGameplay();
         if(mainModel!=null && mainModel!=model)mainModel.releaseForGameplay();
         cachedHome=null;cachedCatalog=null;
-        com.watabou.utils.SupportDiagnostics.event("uimsd.retire_previous", "derived viewer catalogs released; player history unchanged");
+        com.watabou.utils.SupportDiagnostics.event("uimsd.retire_previous", "viewer caches cleared; your history wasn't touched");
         com.watabou.utils.SupportDiagnostics.memoryEvent("uimsd.previous_retired");
     }
 
@@ -495,6 +495,8 @@ public class UimsdScene extends PixelScene {
 	private UimsdHome homeData(){
 		Catalog c = model.catalog();
 		if (c == null) return null;
+		if (model.sharedPicked()) homeAllRules = model.sharedAllRules();
+		else if (homeAllRules) model.shareRules(com.shatteredpixel.shatteredpixeldungeon.apd.query.Scope.Rules.ALL, "");
 		if (cachedHome == null || cachedCatalog != c || cachedAll != homeAllRules){
 			UimsdHome prepared = model.preparedHome(c, homeAllRules);
 			cachedHome = prepared == null ? UimsdHome.build(c, model.currentRuleset(), homeAllRules) : prepared;
@@ -552,7 +554,7 @@ public class UimsdScene extends PixelScene {
         reg("search",x0,y,(contentW-2)*.6f,16);
         y+=18;
 		StyledButton rules = new StyledButton(Chrome.Type.GREY_BUTTON_TR, home.mixedRulesets ? "Rules: Mixed" : homeAllRules ? "Rules: all" : "Rules: current", 6){
-			@Override protected void onClick(){ homeAllRules=!homeAllRules;dirty=true; }
+			@Override protected void onClick(){ homeAllRules=!homeAllRules;model.shareRules(homeAllRules ? com.shatteredpixel.shatteredpixeldungeon.apd.query.Scope.Rules.ALL : com.shatteredpixel.shatteredpixeldungeon.apd.query.Scope.Rules.CURRENT, "");dirty=true; }
 		};
 		rules.setRect(x0,y,contentW-22,18);ui.add(rules);
 		StyledButton scopeInfo = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "?", 7){
@@ -625,19 +627,28 @@ public class UimsdScene extends PixelScene {
 		RenderedTextBlock what = text(home.emptyMessage(), UimsdStyle.SIZE_HELP, UimsdStyle.TEXT, contentW);
 		what.setPos(x0, y);y = what.bottom() + 4;
 
-		StyledButton tour = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "Take the tour (2 minutes)", 8){
-			@Override
-			protected void onClick(){
-				startTour(0);
-			}
-		};
-		tour.setRect(x0, y, contentW, 22);
-		ui.add(tour);
-		reg("tour", x0, y, contentW, 22);
-		y += 24;
-		RenderedTextBlock sampleNote = text("The tour uses a small made-up history, so it works even before you have played. It never touches your own.", UimsdStyle.SIZE_META, UimsdStyle.FAINT, contentW);
-		sampleNote.setPos(x0, y);
-		y = sampleNote.bottom() + 4;
+		//the tour hides after the first view (Chris, Nov 26); the Guide still replays it
+		//Trial jurors 3, 9 and 10 (Nov 27): the welcome card offered the tour "even before you have played", then the tap
+		//said it opens after 10 runs. Before 10 runs the card now says so instead of offering a button that refuses.
+		if (!com.shatteredpixel.shatteredpixeldungeon.windows.UimsdGate.tourAvailable()){
+			RenderedTextBlock locked = text("The guided tour opens after you finish 10 runs of your own.", UimsdStyle.SIZE_META, UimsdStyle.FAINT, contentW);
+			locked.setPos(x0, y);
+			y = locked.bottom() + 4;
+		} else if (com.shatteredpixel.shatteredpixeldungeon.apd.demo.UimsdTourFlag.showWelcomeTourButton()){
+			StyledButton tour = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "Take the tour (2 minutes)", 8){
+				@Override
+				protected void onClick(){
+					startTour(0);
+				}
+			};
+			tour.setRect(x0, y, contentW, 22);
+			ui.add(tour);
+			reg("tour", x0, y, contentW, 22);
+			y += 24;
+			RenderedTextBlock sampleNote = text("The tour can use your own runs or a small made-up history. It never changes your own.", UimsdStyle.SIZE_META, UimsdStyle.FAINT, contentW);
+			sampleNote.setPos(x0, y);
+			y = sampleNote.bottom() + 4;
+		}
 		StyledButton read = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "Read the Guide", 7){
 			@Override
 			protected void onClick(){
@@ -1124,6 +1135,7 @@ public class UimsdScene extends PixelScene {
     private static void endTutorial(){
         synchronized(TOUR_LOCK){
             ++tourGeneration;
+            if (tutorial != null) com.shatteredpixel.shatteredpixeldungeon.apd.demo.UimsdTourFlag.tourEnded();
             tutorial = null;
             tutorialPreparing = false;
             showingSample = false;

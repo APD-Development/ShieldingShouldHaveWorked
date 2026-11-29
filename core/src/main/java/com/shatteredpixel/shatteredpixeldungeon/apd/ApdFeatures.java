@@ -8,6 +8,8 @@ import com.badlogic.gdx.Gdx;
 //  grudge           hidden Cleric Grudge humor; enabled in Developer and approved Alpha-Testers builds
 //  demoUnlock       the UIMSD unlock gate and its demo
 //  clericPlayable   Cleric can be picked to start a run (the un-ban; the ruleset changes only for runs played this way)
+//  leaderboards     run submission and leaderboards (Chris, Nov 29: off in every Play build until he says otherwise)
+//  support          "Support the developer" (in-app support purchases) and "Join the Discord" (Chris, Nov 29: off in Play builds until he says)
 //Unknown lines and '#' comments are ignored. Tests can set the switches directly.
 public final class ApdFeatures {
 
@@ -18,7 +20,7 @@ public final class ApdFeatures {
 	public static final boolean GRUDGE_LORE_IN_THIS_RELEASE = false;
 
 	private static boolean loaded;
-	private static boolean testBuild, grudge, demoUnlock, clericPlayable, extendedPlayback;
+	private static boolean testBuild, grudge, demoUnlock, clericPlayable, extendedPlayback, leaderboards, support;
 
 	private ApdFeatures(){}
 
@@ -27,6 +29,10 @@ public final class ApdFeatures {
 	public static synchronized boolean grudge(){ ensure(); return (GRUDGE_LORE_IN_THIS_RELEASE || testBuild || extendedPlayback) && grudge; }
 	public static synchronized boolean demoUnlock(){ ensure(); return demoUnlock; }
 	public static synchronized boolean clericPlayable(){ ensure(); return clericPlayable; }
+	//"Submit to leaderboard" after a run, the Leaderboards in Community and the "Submit runs to leaderboards" setting
+	public static synchronized boolean leaderboards(){ ensure(); return leaderboards; }
+	//"Support the developer" and "Join the Discord" in APD Settings (a Support section that only exists with this on)
+	public static synchronized boolean support(){ ensure(); return support; }
 
 	private static void ensure(){
 		if (loaded) return;
@@ -44,7 +50,7 @@ public final class ApdFeatures {
 	}
 
 	public static synchronized void parse( String text ){
-		testBuild = grudge = demoUnlock = clericPlayable = extendedPlayback = false;
+		testBuild = grudge = demoUnlock = clericPlayable = extendedPlayback = leaderboards = support = false;
 		loaded = true;
 		for (String raw : text.split( "\\r?\\n" )){
 			String s = raw.trim();
@@ -55,13 +61,15 @@ public final class ApdFeatures {
 				case "grudge": grudge = true; break;
 				case "demoUnlock": demoUnlock = true; break;
 				case "clericPlayable": clericPlayable = true; break;
+				case "leaderboards": leaderboards = true; break;
+				case "support": support = true; break;
 			}
 		}
 	}
 
 	//tests only: back to the normal build
 	public static synchronized void resetForTest(){
-		testBuild = grudge = demoUnlock = clericPlayable = extendedPlayback = false;
+		testBuild = grudge = demoUnlock = clericPlayable = extendedPlayback = leaderboards = support = false;
 		loaded = true;
 	}
 }

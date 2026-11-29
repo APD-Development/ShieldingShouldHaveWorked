@@ -52,6 +52,8 @@ public final class CommunityController {
 		void planned();
 		// Run reviews: start the one review playthrough from a validated claim (seed hidden, setup locked).
 		default void playReview(ReviewClaim claim){}
+		// Opens hero select to start a new run with the next-run settings as they are now.
+		default void pickHero(){}
 	}
 
 	// Runs a network call off the render thread, then hands the result back on it. Tests run both at once.
@@ -157,7 +159,7 @@ public final class CommunityController {
 	private Screen updateScreen(){
 		synchronized (CACHE){ CACHE.clear(); }
 		Screen s = new Screen("Community", "Update required");
-		s.note("Community needs the newest version of ADHD Pixel Dungeon. Download and install the update from Google Play, then open Community again. The rest of the game still works.");
+		s.note("Community needs the newest version of " + com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.name() + ". Download and install the update from Google Play, then open Community again. The rest of the game still works.");
 		s.item("Back", null, ui::leave);
 		s.back = ui::leave;
 		return s;
@@ -165,7 +167,7 @@ public final class CommunityController {
 
 	private Screen locked(){
 		Screen s = new Screen("Community", "Community is for players 16 and older.");
-		s.note("The rest of ADHD Pixel Dungeon is yours to play. Community's submissions, comments and votes are only open to players 16 and up.");
+		s.note("The rest of " + com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.name() + " is yours to play. Community's submissions, comments and votes are only open to players 16 and up.");
 		s.item("Back", null, ui::leave);
 		s.back = ui::leave;
 		return s;
@@ -309,6 +311,8 @@ public final class CommunityController {
 	// ---- hub ----
 
 	private void hub(){
+		LeaderboardRun toSubmit = pendingLeaderboard;
+		if (toSubmit != null){ pendingLeaderboard = null; confirmLeaderboard(toSubmit); return; }
 		ReviewRun pending = pendingReview;
 		if (pending != null){ pendingReview = null; sendForReview(pending); return; }
 		ReviewClaim done = finishedReview;
@@ -326,6 +330,7 @@ public final class CommunityController {
 			s.item("Voting and results", "Upvotes, the top 16 and the tournament", this::results);
 			s.item("Selected content", "Every champion and how its development is going", this::champions);
 			s.item("Run reviews", "Your runs' review progress, and runs waiting for reviewers", this::reviews);
+			if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()) s.item("Leaderboards", "This week, month and year, and this week's seed", this::leaderboards);
 			if (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModHeroSelection.ENABLED) s.item("Hero mods workshop", "Browse, download and share mod heroes", this::workshop);
 			s.item("Account", "Sign out or delete your account", this::account);
 			if (me.getBoolean("admin", false)) s.item("Moderation", "Reports, hide, remove, ban", this::moderation);
@@ -366,6 +371,49 @@ public final class CommunityController {
 	/** Pictures on ideas stay hidden in the app until Chris approves the R2 + Workers AI cost/setup (plan item 3). */
 	static final boolean IMAGES_ON = false;
 
+	/** Reads a chosen picture file; null when it is over the 1 MB limit (stops reading there). */
+	static byte[] readPicture(java.io.InputStream in) throws java.io.IOException {
+		java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+		byte[] buf = new byte[8192];
+		int n;
+		while ((n = in.read(buf)) > 0){
+			out.write(buf, 0, n);
+			if (out.size() > CommunityApi.IMAGE_MAX_BYTES) return null;
+		}
+		return out.toByteArray();
+	}
+
+	/** The plain message for a picture refused before upload, or null when it can be sent. */
+	static String pictureProblem(byte[] image){
+		if (image == null) return "That picture is over 1 MB. Try a smaller one.";
+		if (image.length == 0 || CommunityApi.imageType(image) == null) return "Only JPG and PNG pictures can be added.";
+		return null;
+	}
+
+	private void addPicture(String id){
+		com.shatteredpixel.shatteredpixeldungeon.apd.archive.ApdFiles.Provider files = com.shatteredpixel.shatteredpixeldungeon.apd.archive.ApdFiles.provider;
+		if (files == null){ done("Pictures can't be chosen on this device.", () -> detail(id)); return; }
+		files.chooseImport("image/*", new com.shatteredpixel.shatteredpixeldungeon.apd.archive.ApdFiles.ImportSource(){
+			@Override public void onStream(java.io.InputStream in, String name){
+				byte[] image;
+				try { image = readPicture(in); } catch (java.io.IOException e){ later("That file couldn't be read.", id); return; }
+				String why = pictureProblem(image);
+				if (why != null){ later(why, id); return; }
+				call(() -> api.imageUpload(id, image), r -> {
+					if (!r.ok()){ problem(r, () -> detail(id)); return; }
+					done("held".equals(r.string("status")) ? "Picture added. A moderator will look at it before anyone else sees it." : "Picture added.", () -> detail(id));
+				});
+			}
+			@Override public void onCancelled(){ later(null, id); }
+			@Override public void onFailed(String why){ later("The picture couldn't be opened.", id); }
+		});
+	}
+
+	// Picker answers can arrive off the render thread: go back through the runner before showing anything.
+	private void later(String text, String id){
+		runner.run(() -> null, x -> { if (text == null) detail(id); else done(text, () -> detail(id)); });
+	}
+
 	/** One line for an idea's pictures from GET /v1/submissions/:id/images, or null when there are none.
 	 *  Held pictures only come back to their author, so the "waiting" part only ever shows to them. */
 	static String picturesLine(JsonValue images){
@@ -378,6 +426,35 @@ public final class CommunityController {
 		String line = (shown + held) + ((shown + held) == 1 ? " picture" : " pictures");
 		if (held > 0) line += " (" + held + " waiting for a moderator; only you can see " + (held == 1 ? "it" : "them") + ")";
 		return line;
+	}
+
+	/** The subtitle for one of my pictures from GET /v1/submissions/:id/images. */
+	static String pictureLabel(JsonValue v){
+		String kind = "image/png".equals(v.getString("type", "")) ? "PNG" : "JPG";
+		String status = v.getString("status", "");
+		if ("held".equals(status)) return kind + " · waiting for a moderator (only you can see it)";
+		if ("approved".equals(status)) return kind + " · everyone can see it";
+		return kind;
+	}
+
+	private void myPictures(String id){
+		call(() -> api.images(id), r -> {
+			if (!r.ok()){ problem(r, () -> detail(id)); return; }
+			Screen s = new Screen("My pictures", "Removing a picture deletes it for good.");
+			s.back = () -> detail(id);
+			JsonValue list = r.body.get("images");
+			if (list == null || list.size == 0) s.note("No pictures on this idea yet.");
+			else {
+				int n = 1;
+				for (JsonValue v = list.child; v != null; v = v.next, n++){
+					final String imageId = v.getString("id");
+					s.item("Remove picture " + n, pictureLabel(v),
+							() -> call(() -> api.imageDelete(imageId), x -> { if (x.ok()) myPictures(id); else problem(x, () -> myPictures(id)); }));
+				}
+			}
+			s.item("Back", null, () -> detail(id));
+			ui.show(s);
+		});
 	}
 
 	static String postTypeName(String id){
@@ -401,7 +478,7 @@ public final class CommunityController {
 				String type = v.getString("type", "other");
 				if (typeFilter != null && !typeFilter.equals(postTypeName(type).equals("Other") ? "other" : type)) continue;
 				shown++;
-				s.item(v.getString("title", ""), postTypeName(type) + " · by " + v.get("author").getString("displayName", "?") + " · " + v.getInt("comments", 0) + " comments", () -> detail(id));
+				s.item(v.getString("title", ""), postTypeName(type) + " · by " + v.get("author").getString("displayName", "?") + " · " + commentCount(v.getInt("comments", 0)), () -> detail(id));
 			}
 			if (shown == 0) s.note(typeFilter == null ? "No ideas yet this season." : "No " + postTypeName(typeFilter) + " ideas yet this season.");
 			s.item("Back", null, this::hub);
@@ -471,6 +548,10 @@ public final class CommunityController {
 						call(() -> api.upvote(id, !upvoted), x -> { if (x.ok()){ uncache("submissions", "results"); detail(id); } else problem(x, () -> detail(id)); }));
 			} else if ("voting".equals(phase()) && upvotes >= 0) s.note(upvotes + (upvotes == 1 ? " upvote" : " upvotes") + " (you can't upvote your own idea)");
 			s.item("Comment", null, () -> comment(id, null));
+			if (IMAGES_ON && mine){
+				s.item("Add a picture", "JPG or PNG, up to 1 MB, 8 per idea", () -> addPicture(id));
+				s.item("My pictures", "See or remove pictures on this idea", () -> myPictures(id));
+			}
 			if (!mine){
 				s.item("Report this idea", null, () -> report("submission", id, () -> detail(id)));
 				s.item("Block " + b.get("author").getString("displayName", "this player"), "Hide everything they post from you", () -> block(authorId, this::submissions));
@@ -717,6 +798,349 @@ public final class CommunityController {
 			this.seed = seed; this.deathDepth = deathDepth; this.setup = setup; this.ending = ending;
 		}
 	}
+
+	// ---- run leaderboards (Chris, Nov 29; only with ApdFeatures.leaderboards()) ----
+
+	/** A finished run the player chose to submit from the run's ranking window; the hub shows what will be sent first. */
+	public static volatile LeaderboardRun pendingLeaderboard = null;
+
+	/** The sentence shown before a run is sent. */
+	static final String SUBMIT_NOTE = "Runs you submit are used for leaderboards and to analyze how the game is played so we can improve it. "
+			+ "Your name, email and device aren't part of the run. The leaderboard shows your Community name next to it.";
+
+	private void confirmLeaderboard(LeaderboardRun run){
+		Screen s = new Screen("Submit to leaderboard", "This sends:");
+		s.back = this::hub;
+		for (String line : run.describe()) s.note(line);
+		s.note(SUBMIT_NOTE);
+		s.note("Before it's ranked, the server checks the run's log against its seed, rules and score. A run that doesn't add up is held for review.");
+		s.item("Submit", null, () -> submitLeaderboard(run));
+		s.item("Don't send", null, this::hub);
+		ui.show(s);
+	}
+
+	private void submitLeaderboard(LeaderboardRun run){
+		ui.busy("Sending your run...");
+		call(() -> api.runSubmit(run), r -> {
+			Screen s;
+			if (!r.ok() || r.body == null){
+				s = new Screen("Submit to leaderboard", message(r));
+				s.item("Try again", null, () -> submitLeaderboard(run));
+			} else if ("ranked".equals(r.body.getString("status", ""))){
+				JsonValue rank = r.body.get("rank");
+				s = new Screen("Submit to leaderboard", rank != null && !rank.isNull()
+						? "Ranked #" + rank.asLong() + " this week." : "Ranked. Your best run this week is already higher.");
+				s.item("Leaderboards", null, this::leaderboards);
+			} else {
+				s = new Screen("Submit to leaderboard", "Your run is under review. It isn't ranked until it's checked.");
+				JsonValue why = r.body.get("reasons");
+				if (why != null) for (JsonValue w = why.child; w != null; w = w.next) s.note(capitalize(w.asString()) + ".");
+				s.item("My submitted runs", null, this::myRuns);
+			}
+			s.item("Back", null, this::hub);
+			s.back = this::hub;
+			ui.show(s);
+		});
+	}
+
+	private void leaderboards(){
+		Screen s = new Screen("Leaderboards", "Scores are adjusted for each run's rules. Every run shows the rules it was played with.");
+		s.back = this::hub;
+		s.item("This week", null, () -> board("week", "This week"));
+		s.item("This month", null, () -> board("month", "This month"));
+		s.item("This year", null, () -> board("year", "This year"));
+		s.item("This week's seed", "Everyone plays the same seed under the same rules", this::weeklySeedBoard);
+		s.item("My submitted runs", "Ranked, or under review", this::myRuns);
+		s.item("Winners", "Who won each board", this::winners);
+		s.item("My prizes", "Your wins and how to claim them", this::myPrizes);
+		s.item("Back", null, this::hub);
+		ui.show(s);
+	}
+
+	// ---- prize winners: the game only shows them, payouts happen outside the game ----
+
+	private void winners(){
+		call(api::winners, r -> {
+			Screen s = new Screen("Winners", r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			JsonValue list = r.ok() && r.body != null ? r.body.get("winners") : null;
+			if (list != null && list.child == null) s.note("No winners yet.");
+			if (list != null) for (JsonValue w = list.child; w != null; w = w.next){
+				s.item(winLabel(w) + ": " + w.getString("displayName", "?") + (w.getBoolean("claimed", false) ? "" : " (not claimed yet)"),
+						w.getString("prize", "") + ". " + runLine(w.get("run")) + ". " + rulesLine(w.get("run").get("ruleset")), null);
+			}
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	static final String CLAIM_NOTE = "Only your account can see this code. To claim your prize, post it in the Discord as the prize rules say, "
+			+ "or sign in to this account where a moderator can see it. Don't share it anywhere else.";
+
+	private void myPrizes(){
+		call(api::myWins, r -> {
+			Screen s = new Screen("My prizes", r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			JsonValue list = r.ok() && r.body != null ? r.body.get("winners") : null;
+			if (list != null && list.child == null) s.note("You haven't won a prize yet.");
+			boolean any = false;
+			if (list != null) for (JsonValue w = list.child; w != null; w = w.next){
+				String code = w.getString("claimCode", null);
+				s.heading(winLabel(w) + ": " + w.getString("prize", ""));
+				s.note(runLine(w.get("run")) + ". " + rulesLine(w.get("run").get("ruleset")) + ".");
+				if (code != null){ s.item("Claim code: " + code, null, null); any = true; }
+				else s.note("Claimed.");
+			}
+			if (any) s.note(CLAIM_NOTE);
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	/** "Week of November 23, 2026", "November 2026", "2026", "Weekly seed, week of ...", "Hardest bounty". UTC, like the boards. */
+	static String winLabel(JsonValue w){
+		String board = w.getString("board", "");
+		if ("bounty".equals(board)) return "Hardest bounty";
+		JsonValue p = w.get("periodStart");
+		if (p == null || p.isNull()) return board;
+		java.text.SimpleDateFormat f = new java.text.SimpleDateFormat(
+				"month".equals(board) ? "MMMM yyyy" : "year".equals(board) ? "yyyy" : "MMMM d, yyyy", java.util.Locale.US);
+		f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+		String when = f.format(new java.util.Date(p.asLong()));
+		if ("week".equals(board)) return "Week of " + when;
+		if ("weekly-seed".equals(board)) return "Weekly seed, week of " + when;
+		return when;
+	}
+
+	/** The run is won on the All hardest preset with all 9 challenges on: what the bounty asks for. */
+	static boolean bountyRun(JsonValue run){
+		if (run == null || !"won".equals(run.getString("outcome", ""))) return false;
+		JsonValue rules = run.get("ruleset");
+		if (rules == null || rules.getInt("challenges", 0) != (1 << 9) - 1) return false;
+		JsonValue sl = rules.get("sliders");
+		com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules hardest =
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomRulePresets.apply(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomRulePresets.Preset.HARDEST);
+		for (com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider x : com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.values()){
+			if (sl == null || !sl.has(x.name()) || sl.getInt(x.name()) != hardest.get(x)) return false;
+		}
+		return true;
+	}
+
+	// ---- naming winners and checking claim codes (moderators) ----
+
+	private static final long DAY_MS = 24L * 3600 * 1000;
+
+	private void winnersAdmin(){
+		Screen s = new Screen("Leaderboard winners", "Name a winner from a closed board, then check the code they post to claim it.");
+		s.back = this::moderation;
+		long now = System.currentTimeMillis();
+		s.item("Name last week's winner", null, () -> pickWinner("week", now - 7 * DAY_MS, "Last week"));
+		s.item("Name last month's winner", null, () -> {
+			java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+			c.setTimeInMillis(now);
+			c.set(java.util.Calendar.DAY_OF_MONTH, 1);
+			pickWinner("month", c.getTimeInMillis() - DAY_MS, "Last month");
+		});
+		s.item("Name last year's winner", null, () -> {
+			java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+			c.setTimeInMillis(now);
+			c.set(java.util.Calendar.DAY_OF_YEAR, 1);
+			pickWinner("year", c.getTimeInMillis() - DAY_MS, "Last year");
+		});
+		s.item("Name a Hardest bounty winner", "Won runs on All hardest with all 9 challenges", this::pickBounty);
+		s.item("Check a claim code", "Winners not claimed yet", this::claimsAdmin);
+		s.item("Back", null, this::moderation);
+		ui.show(s);
+	}
+
+	private void pickWinner(String period, long at, String title){
+		call(() -> api.leaderboardAt(period, at), r -> {
+			Screen s = new Screen(title, r.ok() ? "Tap the winning run." : message(r));
+			s.back = this::winnersAdmin;
+			JsonValue runs = r.ok() && r.body != null ? r.body.get("runs") : null;
+			long start = r.ok() && r.body != null && r.body.get("period") != null ? r.body.get("period").getLong("startsAt", at) : at;
+			if (runs == null || runs.child == null) s.note("No ranked runs on that board.");
+			else for (JsonValue run = runs.child; run != null; run = run.next){
+				final String id = run.getString("id", ""), name = run.getString("displayName", "?");
+				s.item("#" + run.getLong("rank", 0) + " " + name + ", " + run.getLong("adjustedScore", 0), runLine(run) + ". " + rulesLine(run.get("ruleset")),
+						() -> namePrize(id, period, start, name));
+			}
+			s.item("Back", null, this::winnersAdmin);
+			ui.show(s);
+		});
+	}
+
+	private void pickBounty(){
+		call(() -> api.adminRuns("ranked"), r -> {
+			Screen s = new Screen("Hardest bounty", r.ok() ? "Ranked runs won on All hardest with all 9 challenges, newest first." : message(r));
+			s.back = this::winnersAdmin;
+			JsonValue runs = r.ok() && r.body != null ? r.body.get("runs") : null;
+			int n = 0;
+			if (runs != null) for (JsonValue run = runs.child; run != null; run = run.next){
+				if (!bountyRun(run)) continue;
+				n++;
+				final String id = run.getString("id", ""), name = run.getString("displayName", "?");
+				s.item(name + ", " + run.getLong("score", 0), runLine(run) + ", version " + run.getString("appVersion", "?"), () -> namePrize(id, "bounty", 0, name));
+			}
+			if (n == 0) s.note("No ranked run qualifies yet.");
+			s.item("Back", null, this::winnersAdmin);
+			ui.show(s);
+		});
+	}
+
+	private void namePrize(String runId, String board, long periodStart, String name){
+		ui.ask("Prize for " + name, "What they won, as players will see it (for example $20).", "", 60, false, prize -> {
+			if (prize == null || prize.trim().isEmpty()){ winnersAdmin(); return; }
+			call(() -> api.adminNameWinner(runId, board, periodStart, prize.trim()), r -> {
+				if (r.ok()) done(name + " is named the winner. They see a claim code in My prizes.", this::winnersAdmin);
+				else problem(r, this::winnersAdmin);
+			});
+		});
+	}
+
+	private void claimsAdmin(){
+		call(api::winners, r -> {
+			Screen s = new Screen("Check a claim code", r.ok() ? "Tap the winner, then type the code they posted." : message(r));
+			s.back = this::winnersAdmin;
+			JsonValue list = r.ok() && r.body != null ? r.body.get("winners") : null;
+			int n = 0;
+			if (list != null) for (JsonValue w = list.child; w != null; w = w.next){
+				if (w.getBoolean("claimed", false)) continue;
+				n++;
+				final String id = w.getString("id", ""), name = w.getString("displayName", "?"), label = winLabel(w);
+				s.item(label + ": " + name, w.getString("prize", ""), () -> checkClaim(id, name, label));
+			}
+			if (n == 0) s.note("Every winner has claimed.");
+			s.item("Back", null, this::winnersAdmin);
+			ui.show(s);
+		});
+	}
+
+	private void checkClaim(String winnerId, String name, String label){
+		Screen s = new Screen(label + ": " + name, null);
+		s.back = this::claimsAdmin;
+		s.item("Type the code they posted", null, () -> ui.ask("Claim code", "The code " + name + " posted.", "", 20, false, code -> {
+			if (code == null || code.trim().isEmpty()){ claimsAdmin(); return; }
+			call(() -> api.adminCheckClaim(winnerId, code.trim()), r -> {
+				if (!r.ok()){ problem(r, this::claimsAdmin); return; }
+				if (r.body != null && r.body.getBoolean("match", false)) done("The code matches. " + name + "'s prize is marked claimed.", this::claimsAdmin);
+				else done("That code doesn't match. Nothing changed.", this::claimsAdmin);
+			});
+		}));
+		s.item("Remove this winner", "Takes them off the winners list", () -> call(() -> api.adminRemoveWinner(winnerId), r -> {
+			if (r.ok()) done(name + " is off the winners list.", this::claimsAdmin);
+			else problem(r, this::claimsAdmin);
+		}));
+		s.item("Back", null, this::claimsAdmin);
+		ui.show(s);
+	}
+
+	private void board(String period, String title){
+		call(() -> api.leaderboard(period), r -> {
+			Screen s = new Screen(title, r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			if (r.ok() && r.body != null) boardRows(s, r.body.get("runs"));
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	private void weeklySeedBoard(){
+		call(api::weeklySeedBoard, r -> {
+			Screen s = new Screen("This week's seed", r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			if (r.ok() && r.body != null){
+				JsonValue w = r.body.get("weeklySeed");
+				if (w == null || w.isNull()) s.note("There's no seed for this week yet.");
+				else {
+					try {
+						s.heading("Seed " + com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed.convertToCode(Long.parseLong(w.getString("seed", "0"))));
+					} catch (NumberFormatException e){
+						s.heading("Seed " + w.getString("seed", "?"));
+					}
+					s.note("Rules: " + rulesLine(w.get("ruleset")) + ". Only runs on this seed with exactly these rules count.");
+					final WeeklySeedSetup.Setup setup = WeeklySeedSetup.from(w);
+					final String rules = rulesLine(w.get("ruleset"));
+					if (setup != null && WeeklySeedSetup.prefs != null) s.item("Play this week's seed", "Sets your next run to this seed and these rules",
+							() -> confirmWeeklySeed(setup, rules));
+					else if (setup == null) s.note("This week's seed can't be played on this version of the game.");
+					boardRows(s, r.body.get("runs"));
+				}
+			}
+			if (WeeklySeedSetup.prefs != null && WeeklySeedSetup.canRestore(WeeklySeedSetup.prefs))
+				s.item("Put my usual settings back", "The seed, challenges, difficulty and sliders you had before", () -> {
+					WeeklySeedSetup.restore(WeeklySeedSetup.prefs);
+					done("Your usual seed, challenges, difficulty and sliders are back.", this::weeklySeedBoard);
+				});
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	private void confirmWeeklySeed(WeeklySeedSetup.Setup setup, String rules){
+		Screen s = new Screen("Play this week's seed", "Your next run will use seed " + setup.seedCode + " and these rules: " + rules + ". "
+				+ "You pick the class. Change any of them and the run won't count on this week's seed board.");
+		s.back = this::weeklySeedBoard;
+		s.note("Your current seed, challenges, difficulty and sliders are kept. \"Put my usual settings back\" on this week's seed screen restores them.");
+		s.item("Set it up and pick a class", null, () -> {
+			WeeklySeedSetup.apply(WeeklySeedSetup.prefs, setup);
+			ui.pickHero();
+		});
+		s.item("Cancel", null, this::weeklySeedBoard);
+		ui.show(s);
+	}
+
+	private void myRuns(){
+		call(api::myRuns, r -> {
+			Screen s = new Screen("My submitted runs", r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			JsonValue runs = r.ok() && r.body != null ? r.body.get("runs") : null;
+			if (runs != null && runs.child == null) s.note("You haven't submitted a run yet.");
+			if (runs != null) for (JsonValue run = runs.child; run != null; run = run.next){
+				boolean ranked = "ranked".equals(run.getString("status", ""));
+				s.item((ranked ? "Ranked: " : "Under review: ") + runLine(run), rulesLine(run.get("ruleset")), null);
+				JsonValue why = run.get("reasons");
+				if (!ranked && why != null) for (JsonValue w = why.child; w != null; w = w.next) s.note(capitalize(w.asString()) + ".");
+			}
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	private static void boardRows(Screen s, JsonValue runs){
+		if (runs == null || runs.child == null){ s.note("No ranked runs yet."); return; }
+		for (JsonValue run = runs.child; run != null; run = run.next){
+			s.item("#" + run.getLong("rank", 0) + " " + run.getString("displayName", "?") + ", " + run.getLong("adjustedScore", 0),
+					runLine(run) + ". " + rulesLine(run.get("ruleset")), null);
+		}
+	}
+
+	static String runLine(JsonValue run){
+		String cls = run.getString("heroClass", "");
+		cls = cls.isEmpty() ? "?" : cls.charAt(0) + cls.substring(1).toLowerCase();
+		return cls + ", " + ("won".equals(run.getString("outcome", "")) ? "won" : "died on floor " + run.getLong("depth", 0))
+				+ ", score " + run.getLong("score", 0);
+	}
+
+	/** A run's rules in one line: difficulty, challenges, and every slider that isn't at its default. */
+	static String rulesLine(JsonValue rules){
+		if (rules == null || rules.isNull()) return "rules not recorded";
+		int ch = Integer.bitCount(rules.getInt("challenges", 0));
+		StringBuilder b = new StringBuilder("difficulty " + rules.getInt("difficulty", 0) + ", " + ch + (ch == 1 ? " challenge" : " challenges"));
+		JsonValue sl = rules.get("sliders");
+		java.util.List<String> changed = new java.util.ArrayList<>();
+		for (com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider x : com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.values()){
+			if (sl == null || !sl.has(x.name())) continue;
+			int v = sl.getInt(x.name());
+			if (v != x.defaultValue()) changed.add(x.name().toLowerCase().replace('_', ' ') + " " + v
+					+ (x == com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.UPGRADE_SCROLLS ? "" : "%"));
+		}
+		b.append(changed.isEmpty() ? ", sliders at default" : ", " + String.join(", ", changed));
+		return b.toString();
+	}
+
+	private static String capitalize(String t){ return t == null || t.isEmpty() ? "" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
+
 	public static volatile ReviewRun pendingReview = null;
 
 	private void sendForReview(ReviewRun run){
@@ -1123,6 +1547,7 @@ public final class CommunityController {
 			s.item("Start a new season", "Opens on the 1st of next month", this::startSeason);
 			s.item("Find a player", "Ban or unban anyone by name or email", this::findPlayer);
 			if (IMAGES_ON) s.item("Pictures waiting", "Approve or remove held pictures", this::heldPictures);
+			if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()) s.item("Leaderboard winners", "Name winners, check claim codes", this::winnersAdmin);
 			if (!r.ok()){ s.warning(message(r)); s.item("Back", null, this::hub); ui.show(s); return; }
 			JsonValue list = r.body.get("reports");
 			if (list == null || list.size == 0) s.note("No open reports.");
@@ -1254,6 +1679,7 @@ public final class CommunityController {
 			public void leave(){ uiChanges++; inner.leave(); }
 			public void planned(){ uiChanges++; inner.planned(); }
 			public void playReview(ReviewClaim c){ uiChanges++; inner.playReview(c); }
+			public void pickHero(){ uiChanges++; inner.pickHero(); }
 		};
 	}
 
@@ -1330,6 +1756,19 @@ public final class CommunityController {
 		String e = r.error == null ? "" : r.error;
 		switch (e){
 			case "wrong_login": return "That email and password don't match.";
+			case "log_not_complete": return "This run's log isn't complete, so it can't be submitted.";
+			case "run_not_ranked": return "Only a ranked run can win.";
+			case "already_a_winner": return "That run is already a winner for that board.";
+			case "prize_already_claimed": return "That prize was already claimed.";
+			case "bad_board": return "That isn't a board a prize can be for.";
+			case "bad_prize": return "Say what the prize is, in 60 characters or fewer.";
+			case "log_has_device": return "This run's log still had your phone model in it, so it wasn't sent. Update the game and try again.";
+			case "bad_log": return "This run's log couldn't be read by the server.";
+			case "log_too_large": return "This run's log is too big to send.";
+			case "too_many_leaderboardRuns": return "You've submitted a lot of runs today. Try again tomorrow.";
+			case "bad_period": return "That leaderboard doesn't exist.";
+			case "bad_seed": return "That isn't a valid seed.";
+			case "bad_ruleset": return "Those rules are incomplete.";
 			case "email_taken": return "There's already an account with that email. Try signing in.";
 			case "weak_password": return "Passwords need at least 8 characters.";
 			case "bad_email": return "That doesn't look like an email address.";
@@ -1395,5 +1834,9 @@ public final class CommunityController {
 				if (e.startsWith("missing_")) return "Something was left empty.";
 				return "Something went wrong (" + e + "). Try again.";
 		}
+	}
+
+	static String commentCount(int n) {
+		return n + (n == 1 ? " comment" : " comments");
 	}
 }

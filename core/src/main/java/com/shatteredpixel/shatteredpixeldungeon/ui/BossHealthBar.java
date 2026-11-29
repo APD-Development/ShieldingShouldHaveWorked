@@ -241,11 +241,16 @@ public class BossHealthBar extends Component {
 				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						instance.remove(instance.skull);
-						instance.skull.destroy();
-						instance.skull = boss.sprite();
-						instance.add(instance.skull);
-						instance.layout();
+						//APD: the scene (and the bar) can be destroyed between queueing this and the GL frame that runs it
+						BossHealthBar bar = instance;
+						if (bar == null) return;
+						if (bar.skull != null){
+							bar.remove(bar.skull);
+							bar.skull.destroy();
+						}
+						bar.skull = boss.sprite();
+						bar.add(bar.skull);
+						bar.layout();
 					}
 				});
 			}
@@ -257,24 +262,27 @@ public class BossHealthBar extends Component {
 			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
-					instance.visible = instance.active = true;
+					//APD: the scene (and the bar) can be destroyed between queueing this and the GL frame that runs it
+					BossHealthBar bar = instance;
+					if (bar == null) return;
+					bar.visible = bar.active = true;
 					if (boss != null){
-						if (instance.large){
-							if (instance.skull != null){
-								instance.remove(instance.skull);
-								instance.skull.destroy();
+						if (bar.large){
+							if (bar.skull != null){
+								bar.remove(bar.skull);
+								bar.skull.destroy();
 							}
-							instance.skull = boss.sprite();
-							instance.add(instance.skull);
+							bar.skull = boss.sprite();
+							bar.add(bar.skull);
 						}
-						if (instance.buffs != null){
-							instance.remove(instance.buffs);
-							instance.buffs.destroy();
+						if (bar.buffs != null){
+							bar.remove(bar.buffs);
+							bar.buffs.destroy();
 						}
-						instance.buffs = new BuffIndicator(boss, instance.large);
-						BuffIndicator.setBossInstance(instance.buffs);
-						instance.add(instance.buffs);
-						instance.layout();
+						bar.buffs = new BuffIndicator(boss, bar.large);
+						BuffIndicator.setBossInstance(bar.buffs);
+						bar.add(bar.buffs);
+						bar.layout();
 					}
 				}
 			});

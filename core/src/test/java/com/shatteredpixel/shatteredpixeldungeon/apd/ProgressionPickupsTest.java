@@ -153,8 +153,8 @@ public class ProgressionPickupsTest {
             PotionOfStrength potion=new PotionOfStrength();potion.setKnown();
             ScrollOfUpgrade scroll=new ScrollOfUpgrade();scroll.setKnown();
             PotionOfHealing heal=new PotionOfHealing();heal.setKnown();
-            assertTrue(potion.info().contains("Floors 1–2: Not collected"));
-            assertTrue(potion.info().contains("Floors 3–4: Not collected"));
+            assertTrue(potion.info().contains("Floors 1-2: Not collected"));
+            assertTrue(potion.info().contains("Floors 3-4: Not collected"));
             assertTrue(scroll.info().contains("Scrolls of Upgrade collected by region"));
             assertFalse(potion.info().contains("\\n"));assertFalse(scroll.info().contains("\\n"));assertFalse(heal.info().contains("\\n"));
         }

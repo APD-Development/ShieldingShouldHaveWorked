@@ -132,6 +132,7 @@ public class Messages {
 
 		String value = getFromBundle(key.toLowerCase(Locale.ENGLISH));
 		if (value != null){
+			value = com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.forKey(key.toLowerCase(Locale.ENGLISH), value);
             // Select authored wording BEFORE formatting: player-entered arguments remain untouched.
             value = lang == Languages.ENGLISH
                     ? com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.english(value, SPDSettings.apdAdultHumor())

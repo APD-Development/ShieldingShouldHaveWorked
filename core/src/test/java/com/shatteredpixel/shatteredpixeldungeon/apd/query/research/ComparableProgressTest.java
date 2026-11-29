@@ -35,7 +35,7 @@ public class ComparableProgressTest {
         assertEquals(3_000, result.recentFirstMillis);
         assertEquals(4_000, result.recentLastMillis);
         assertEquals(7, result.conditions.size());
-        assertTrue(result.interpretation().contains("not proof of improvement"));
+        assertTrue(result.interpretation().contains("not why it happened"));
         assertFalse(result.comparison.intervalKnown);
     }
 
@@ -51,7 +51,7 @@ public class ComparableProgressTest {
         QueryResult second = f.result(f.query().addFilter(Filter.num(FactKeys.START_MILLIS, Op.EQ, 1_000)));
         ComparableProgress.Result reversed = ComparableProgress.compare(first, second, "result.score");
         assertFalse(reversed.available());
-        assertTrue(reversed.problem.contains("earlier cohort"));
+        assertTrue(reversed.problem.contains("earlier group"));
     }
 
     @Test public void changedOrUnknownRunConditionsAreNeverCalledProgress() {
@@ -88,7 +88,7 @@ public class ComparableProgressTest {
         ComparableProgress.Result noMetric = ComparableProgress.compare(
                 f.result(before(f, 1_000)), f.result(after(f, 2_000)), "result.score");
         assertFalse(noMetric.available());
-        assertTrue(noMetric.problem.contains("exact recorded metric"));
+        assertTrue(noMetric.problem.contains("with this number recorded"));
     }
 
     @Test public void progressDocumentExportsDefinitionsDatesConditionsAndExactContributors() {
@@ -106,7 +106,7 @@ public class ComparableProgressTest {
         assertEquals("run-new", document.cards.get(0).evidence.get(0).rows.get(0).runId);
         assertEquals("run-old", document.cards.get(0).evidence.get(1).rows.get(0).runId);
         String csv = com.shatteredpixel.shatteredpixeldungeon.apd.report.ReportRenderer.csv(document.report(1, "test", false));
-        assertTrue(csv.contains("not proof of improvement or causation"));
+        assertTrue(csv.contains("not why it happened"));
         assertTrue(csv.contains("run-new"));
         assertTrue(csv.contains("run-old"));
         assertTrue(csv.contains("Exact query"));
@@ -181,7 +181,7 @@ public class ComparableProgressTest {
 
         assertNull(blocked.result);
         assertTrue(blocked.document().cards.isEmpty());
-        assertTrue(blocked.document().notes.get(0).contains("Explicitly enable"));
+        assertTrue(blocked.document().notes.get(0).contains("Turn that on in table Options first"));
         assertEquals(earlier, QueryCodec.encode(pins.a));
         assertEquals(recent, QueryCodec.encode(pins.b));
     }
@@ -190,7 +190,7 @@ public class ComparableProgressTest {
         ResearchFixture f = new ResearchFixture();
         ComparableProgressEntry.Opened missing = ComparableProgressEntry.open(
                 f.catalog(), new ResearchPins(null, null), "rules", false, "result.score");
-        assertTrue(missing.document().notes.get(0).contains("population A is earlier"));
+        assertTrue(missing.document().notes.get(0).contains("A is the earlier runs"));
         ResearchPins other = new ResearchPins(
                 Query.of("items").withScope(Scope.DEFAULT.withRules(Scope.Rules.SPECIFIC, "rules")),
                 Query.of("items").withScope(Scope.DEFAULT.withRules(Scope.Rules.SPECIFIC, "rules")));

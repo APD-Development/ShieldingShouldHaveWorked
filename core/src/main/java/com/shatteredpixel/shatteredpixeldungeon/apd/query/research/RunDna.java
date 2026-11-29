@@ -44,7 +44,7 @@ public final class RunDna {
                     ap==Fact.PROV_INFERRED ? CellText.INFERRED:ap==Fact.PROV_LEGACY ? CellText.LEGACY:CellText.EXACT;
             shown=!known ? "?":(state==CellText.LOWER ? ">=":state==CellText.INFERRED ? "~":"")+ResearchData.value(value);
             detail=definition+". Numerator: "+ResearchData.label(r,row,n)+"; denominator: "+ResearchData.label(r,row,d)
-                    +(!known ? ". Requires a positive, exactly recorded denominator and nonnegative known numerator.":". "+CellFormatter.explain(state));
+                    +(!known ? ". Needs a recorded total above zero to divide by.":". "+CellFormatter.explain(state));
         }
     }
     public static final class Profile {

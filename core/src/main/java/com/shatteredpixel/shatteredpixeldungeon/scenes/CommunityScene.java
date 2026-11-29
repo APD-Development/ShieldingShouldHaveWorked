@@ -48,6 +48,7 @@ public class CommunityScene extends PixelScene {
     }
 
     @Override public void create() {
+        com.shatteredpixel.shatteredpixeldungeon.apd.community.WeeklySeedSetup.prefs = com.shatteredpixel.shatteredpixeldungeon.SPDSettings.WEEKLY_SEED_PREFS;
         super.create();
         com.shatteredpixel.shatteredpixeldungeon.apd.age.CommunityAgeGate.deliver = r -> Game.runOnRenderThread(r::run);
         add(new TitleBackground(Camera.main.width, Camera.main.height));
@@ -143,6 +144,12 @@ public class CommunityScene extends PixelScene {
 
         @Override public void leave() { ShatteredPixelDungeon.switchNoFade(TitleScene.class); }
 
+        // "Play this week's seed": the next-run settings are already set; the player picks a class in hero select.
+        @Override public void pickHero() {
+            if (shown != null) { shown.hide(); shown = null; }
+            ShatteredPixelDungeon.switchNoFade(HeroSelectScene.class);
+        }
+
         // Run reviews: start the claimed run with the reviewer's own class slot for the locked hero class. The seed and
         // setup come from the claim (Dungeon.initSeed/init); the player's own settings are left untouched.
         @Override public void playReview(com.shatteredpixel.shatteredpixeldungeon.apd.community.ReviewClaim claim) {
@@ -209,12 +216,12 @@ public class CommunityScene extends PixelScene {
                 entries.add(WndUimsdList.Entry.item("Community server address (Developer)", SPDSettings.communityServer().isEmpty() ? "Not set" : SPDSettings.communityServer()));
         } else {
             title = selected.title;
-            message = "Planned feature — offline preview";
+            message = "Planned feature, offline preview";
             entries.add(WndUimsdList.Entry.note(selected.explanation));
             if (selected == CommunityPreview.Page.SUBMISSIONS) {
                 entries.add(WndUimsdList.Entry.heading("Submission"));
                 entries.add(WndUimsdList.Entry.note("The author's idea and description will appear here. This preview contains no example pitches or player submissions."));
-                entries.add(WndUimsdList.Entry.heading("Comments and replies — planned"));
+                entries.add(WndUimsdList.Entry.heading("Comments and replies (planned)"));
                 entries.add(WndUimsdList.Entry.note(CommunityPreview.COMMENTS));
                 entries.add(WndUimsdList.Entry.heading("Comment threads"));
                 entries.add(WndUimsdList.Entry.note(CommunityPreview.COMMENT_PLACEHOLDER));

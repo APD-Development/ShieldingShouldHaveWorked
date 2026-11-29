@@ -23,7 +23,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.keys.*;
 public final class KeyExplanation {
     private KeyExplanation(){}
     public static String details(Key key){
-        String target=key instanceof GoldenKey?"a locked chest":key instanceof CrystalKey?"a crystal chest or crystal door":key instanceof IronKey?"an ordinary locked door":key instanceof WornKey?"a locked exit":"a matching lock";
+        String target=key instanceof GoldenKey?"a locked chest":key instanceof CrystalKey?"a crystal chest or crystal door":key instanceof IronKey?"a normal locked door":key instanceof WornKey?"a locked exit":"a matching lock";
         String text="_Using this key_\nThis key opens "+target+". ";
         text+=key.depth>0?"It belongs to Floor "+key.depth+"; a key from a different floor cannot substitute. ":"No floor is recorded for this key; a matching floor cannot be assumed. ";
         return text+"Picking it up records it in your journal; keys do not take up backpack slots. Using a key consumes it and takes "+ObfuscationExplanation.number(Key.TIME_TO_UNLOCK)+(Key.TIME_TO_UNLOCK==1?" turn.":" turns.")+" You must stand next to a locked door; you can open a chest from beside it or while standing on it. These keys work on main-dungeon floors, not side areas. Crystal doors and crystal chests on the same floor share your supply of crystal keys.";

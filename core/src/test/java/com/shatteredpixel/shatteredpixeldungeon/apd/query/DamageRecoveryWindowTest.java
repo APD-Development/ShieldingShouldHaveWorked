@@ -90,7 +90,7 @@ public class DamageRecoveryWindowTest {
         anchor.setNum(a.def.indexOf("damage.turn"),100,Fact.PROV_RECORDED);
         ResearchDocument zero=DamageRecoveryWindow.answer(c,a,anchor,10,RULES);
         assertEquals("0 observed (at least)",zero.cards.get(0).value);
-        assertTrue(zero.cards.get(0).detail.contains("not proof"));
+        assertTrue(zero.cards.get(0).detail.contains("not that none happened"));
         Dataset heals=c.dataset(EventDatasets.HEALS);
         c.add(new Dataset(heals.def,heals.rows,Collections.singletonList(
                 new Dataset.RunInfo("A",true,RULES,false,false))));

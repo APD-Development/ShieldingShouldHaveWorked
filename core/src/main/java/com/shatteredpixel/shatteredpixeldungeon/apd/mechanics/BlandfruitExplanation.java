@@ -50,15 +50,15 @@ public final class BlandfruitExplanation {
         if(fruit.potionAttrib instanceof PotionOfParalyticGas)return "_Eating releases paralysing gas around you._ Throw it to release the gas at the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfFrost)return "_Eating releases freezing cold around you._ Throw it to freeze the area around the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfHealing){
-            if(Dungeon.hero!=null&&Dungeon.isChallenged(Challenges.NO_HEALING))return "_Pharmacophobia: poisons you instead of healing._ It still cures existing ailments first.";
+            if(Dungeon.hero!=null&&Dungeon.isChallenged(Challenges.NO_HEALING))return "_Pharmacophobia: poisons you instead of healing._ It still cures ailments first.";
             if(Dungeon.hero!=null&&com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled())return "Your current rules disable healing. Still cures ailments such as poison, bleeding and blindness.";
             return "Gradually restores health and cures ailments such as poison, bleeding and blindness. Your healing setting affects how much health you recover.";
         }
         if(fruit.potionAttrib instanceof PotionOfStrength)return "Permanently increases your Strength by _1_.";
-        if(fruit.potionAttrib instanceof PotionOfExperience)return "Grants XP equal to one full level’s requirement. At maximum level, this grants Bless instead.";
+        if(fruit.potionAttrib instanceof PotionOfExperience)return "Grants XP equal to one full level's requirement. At maximum level, this grants Bless instead.";
         if(fruit.potionAttrib instanceof PotionOfInvisibility)return "Makes you invisible for _"+n(Invisibility.DURATION)+" turns_. Attacking or using certain items ends invisibility early.";
         if(fruit.potionAttrib instanceof PotionOfHaste)return "Grants Haste for _"+n(Haste.DURATION)+" turns_, speeding up movement without speeding up attacks.";
-        if(fruit.potionAttrib instanceof PotionOfMindVision)return "Reveals creatures across the floor for _"+n(MindVision.DURATION)+" turns_, even through walls. This does not let you attack through walls.";
+        if(fruit.potionAttrib instanceof PotionOfMindVision)return "Reveals creatures across the floor for _"+n(MindVision.DURATION)+" turns_, even through walls. You can't attack through walls.";
         if(fruit.potionAttrib instanceof PotionOfLevitation)return "Floats you over pits and floor traps for _"+n(Levitation.DURATION)+" turns_. Reach safe ground before it ends. Throwing it releases Confusion Gas instead.";
         if(fruit.potionAttrib instanceof PotionOfPurity)return "Protects you from harmful clouds, fire and similar environmental hazards for _"+n(BlobImmunity.DURATION)+" turns_. Throwing it clears nearby harmful clouds instead.";
         return "Its visible cooked form determines its extra effect.";
@@ -69,12 +69,12 @@ public final class BlandfruitExplanation {
         String effect=PotionExplanation.effect(fruit.potionAttrib,hero);
         String text="_Cooked fruit: "+fruit.name()+"_\n"+effect;
         if(fruit.potionAttrib instanceof PotionOfHealing&&Dungeon.isChallenged(Challenges.NO_HEALING))
-            text+="\n_Current challenge: Pharmacophobia._ The healing branch instead offers Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time; immunity and resistance still apply.";
-        if(harmfulMeal(fruit))text+="\n_Eating is hazardous:_ it releases the described shattering effect at your own location when eaten. Relieving hunger does not protect you from that effect.";
+            text+="\n_Current challenge: Pharmacophobia._ Instead of healing, it gives Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time; immunity and resistance still apply.";
+        if(harmfulMeal(fruit))text+="\n_Eating is hazardous:_ it releases the described shattering effect at your own location when eaten. Eating doesn't stop it.";
         else text+="\nEating grants the benefit as part of the meal; it takes only the displayed eating time.";
         if(releasesEffectWhenThrown(fruit)){
-            text+="\nThrowing onto ordinary ground releases this form's shattering effect at the landing tile and leaves _1 portion of edible fruit chunks_. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. The potion effect and that later meal are separate; the thrown fruit does not feed you immediately. Wells and pits instead keep their ordinary item-drop/fall behavior.";
-        }else text+="\nThrowing normally drops the _whole fruit_ without applying its eating effect or creating chunks. Wells and pits keep their ordinary item-drop/fall behavior.";
+            text+="\nThrown on the ground, it shatters where it lands and leaves _1 portion of fruit chunks_ you can eat. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. Throwing it doesn't feed you; eat the chunks after. Thrown into a well or pit, it just drops in.";
+        }else text+="\nThrowing normally drops the _whole fruit_ without applying its eating effect or creating chunks. Thrown into a well or pit, it just drops in.";
         return text;
     }
 }

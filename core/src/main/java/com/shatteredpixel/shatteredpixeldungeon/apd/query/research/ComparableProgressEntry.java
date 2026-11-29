@@ -40,13 +40,13 @@ public final class ComparableProgressEntry {
                               boolean allowInternal, String measure) {
         if (catalog == null) return failed("Recorded history is unavailable.");
         if (pins == null || pins.a == null || pins.b == null)
-            return failed("Capture both persistent cohorts first: population A is earlier and B is recent.");
+            return failed("Save both groups first: A is the earlier runs, B the recent ones.");
         if (!Datasets.RUNS.equals(pins.a.dataset) || !Datasets.RUNS.equals(pins.b.dataset))
             return failed("Both stored cohorts must use the Runs dataset. No other-table condition was ignored.");
         if (measure == null || measure.isEmpty())
             return failed("Choose a recorded numeric metric or win rate.");
         if ((pins.a.showInternal || pins.b.showInternal) && !allowInternal)
-            return failed("A stored cohort includes hidden-information viewing. Explicitly enable it in table Options first; unfinished-run secrets remain protected.");
+            return failed("A saved group uses hidden information. Turn that on in table Options first; runs still going stay hidden.");
 
         QueryResult earlier = ResearchData.select(catalog, pins.a, currentRules);
         QueryResult recent = ResearchData.select(catalog, pins.b, currentRules);

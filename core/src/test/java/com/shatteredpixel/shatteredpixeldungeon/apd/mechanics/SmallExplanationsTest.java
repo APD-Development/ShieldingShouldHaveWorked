@@ -22,7 +22,7 @@ public class SmallExplanationsTest {
 		String gold = KeyExplanation.details(new GoldenKey(4));
 		assertTrue(gold, gold.contains("a locked chest"));
 		assertTrue(gold, gold.contains("Floor 4"));
-		assertTrue(KeyExplanation.details(new IronKey(2)).contains("an ordinary locked door"));
+		assertTrue(KeyExplanation.details(new IronKey(2)).contains("a normal locked door"));
 		assertTrue(KeyExplanation.details(new CrystalKey(9)).contains("crystal chest or crystal door"));
 		assertTrue(KeyExplanation.details(new IronKey(0)).contains("No floor is recorded"));
 	}
@@ -47,5 +47,12 @@ public class SmallExplanationsTest {
 		assertEquals("", StaffExplanation.details(staff, wand, null));
 		staff.levelKnown = false;
 		assertTrue(StaffExplanation.details(staff, wand, new Hero()).startsWith("Identify the staff"));
+	}
+	@Test public void prismaticStaffAtLevelZeroSaysOneTurn(){
+		MagesStaff staff = new MagesStaff(); staff.levelKnown = true;
+		com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfPrismaticLight wand = new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfPrismaticLight(); wand.levelKnown = true;
+		String text = StaffExplanation.details(staff, wand, new Hero());
+		assertTrue(text, text.contains("= 1 turn before target"));
+		assertFalse(text, text.contains("1 turns"));
 	}
 }

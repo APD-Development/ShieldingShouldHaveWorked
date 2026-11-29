@@ -42,7 +42,7 @@ public final class SavedViews {
 
 	public static final int MAX_VIEWS = 100, MAX_NAME = 60;
 	public static final String FILE_NAME = "saved_views.txt";
-	public static final String LOAD_WARNING = "Some saved views could not be read. The original file is preserved. Saving, renaming and deleting views are paused to avoid losing those entries.";
+	public static final String LOAD_WARNING = "Some saved views couldn't be read. The file is kept as it was, and saving, renaming and deleting views is off so nothing gets lost.";
 
 	public static final class View {
 		public final String name, encodedQuery, encodedQuestion;
