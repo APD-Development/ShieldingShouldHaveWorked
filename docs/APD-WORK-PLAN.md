@@ -317,6 +317,7 @@ Server changes deploy by pushing to deploy/community-server; app changes reach p
 
 ## Run log
 - 2026-11-28 11 PM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
+- 2026-11-29 12 AM ET (scheduled Play build): skipped. No game change since Play 954 (telemetry 1.17 reverted off this branch at 4:03 PM Nov 28 on Chris's hold; only docs commits since), so no upload. Next run 8 AM.
 - 2026-11-28 10 PM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-28 8 PM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked. Daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-28 7 PM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; a next priority from Chris is needed.
