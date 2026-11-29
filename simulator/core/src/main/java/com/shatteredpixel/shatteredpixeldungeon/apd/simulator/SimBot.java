@@ -2336,7 +2336,7 @@ final class SimBot {
 		for (Item i : items()){
 			if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation && ((Potion) i).isKnown()) potion = i;
 		}
-		if (potion == null || floating) return null;
+		if (floating) return null;
 		SimNav fly = null;
 		for (Heap heap : level().heaps.valueList()){
 			if (heap.type != Heap.Type.CHEST && heap.type != Heap.Type.HEAP) continue;
@@ -2357,6 +2357,37 @@ final class SimBot {
 			}
 			//20 turns of levitation: across, open, take, and back, with a few to spare
 			if (!onlyChasmAndTraps || crossing < 1 || crossing > 7 || !nav.reachable(edge)) continue;
+			if (potion == null){
+				//seen the prize, no potion of levitation he knows: for the record (once per prize), then nothing
+				if (TurnLog.echo && !tried("levseen" + heap.pos, 1)){
+					int unknownPotions = 0;
+					boolean holdsIt = false;
+					for (Item i : items()){
+						if (i instanceof Potion && !((Potion) i).isKnown()) unknownPotions += i.quantity();
+						if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation) holdsIt = true;
+					}
+					System.out.println("APDSIM_LEV floor " + Dungeon.depth + ": prize at " + cell(heap.pos) + " across " + crossing + " tiles of chasm or traps, no KNOWN potion of levitation; unknown potions held "
+							+ unknownPotions + "; one of them is the levitation potion: " + holdsIt);
+				}
+				//The potion of levitation for this room is always somewhere on this floor, and until it has been drunk
+				//once it is one of the unknown potions. In 240 logged runs the bot stood looking at such a prize 136
+				//times and crossed afterwards 0 times, 54 of them with the potion in its pack unidentified. So: with
+				//unknown potions in the pack, he goes to the edge and drinks them there one at a time, in fair health
+				//and with nothing hunting him; the one that lifts him takes him across. (Not while -Dapd.sim.x=nolevtest.)
+				Item unknown = null;
+				for (Item i : items()){
+					if (i instanceof Potion && !((Potion) i).isKnown() && has(i, Potion.AC_DRINK)) unknown = i;
+				}
+				if (unknown == null || x("nolevtest") || h.HP < h.HT * 0.5f || !hostiles().isEmpty() || tried("levtest" + heap.pos, 8)) continue;
+				if (h.pos != edge){
+					attempts.put("levtest" + heap.pos, attempts.get("levtest" + heap.pos) - 1);   //walking there is not a try
+					String step = stepToward(nav, edge, "to the edge of the room across from a prize, to try unknown potions there");
+					if (step != null) return step;
+					continue;
+				}
+				levPrize = heap.pos; levEdge = edge; levDrunk = true;
+				return use(unknown, Potion.AC_DRINK) + " (at the edge, hoping for levitation)";
+			}
 			if (h.pos != edge){
 				String step = stepToward(nav, edge, "to the edge of the room across from a prize");
 				if (step != null) return step;
