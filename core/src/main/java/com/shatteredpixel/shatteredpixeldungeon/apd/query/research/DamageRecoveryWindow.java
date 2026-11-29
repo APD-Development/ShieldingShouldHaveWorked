@@ -40,7 +40,7 @@ public final class DamageRecoveryWindow {
                 || anchor.runId.isEmpty()
                 || !ResearchData.exact(anchors,anchor,"damage.turn")
                 || !ResearchData.exact(anchors,anchor,"damage.targetKind")){
-            d.notes.add("Select a recorded, exact hero-damage occurrence in the current filtered Damage table. Imported or duplicate records cannot establish this sequence.");
+            d.notes.add("Pick a time you took damage from the Damage table. Imported or duplicate records can't be used.");
             return d;
         }
         Long start=ResearchData.number(anchors,anchor,"damage.turn");
@@ -75,7 +75,7 @@ public final class DamageRecoveryWindow {
                 "heal.run","heal.turn");
         QueryResult heals=ResearchData.select(catalog,q,rules);
         if(heals==null){
-            d.notes.add("Healing observations are unavailable, or the schema cannot apply this question. No numeric answer can be established.");
+            d.notes.add("There's no healing data for this, so no answer can be shown.");
             return d;
         }
         List<Row> contributing=new ArrayList<>();

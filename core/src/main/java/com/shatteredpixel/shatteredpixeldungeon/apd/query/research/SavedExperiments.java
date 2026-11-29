@@ -24,7 +24,7 @@ public final class SavedExperiments {
         }
         public Evaluation evaluate(Catalog catalog,String currentRules,boolean allowInternal){
             if((a.showInternal || b.showInternal) && !allowInternal)
-                return new Evaluation(null,null,null,"This experiment includes hidden-information viewing. Explicitly enable it in table Options first; unfinished-run secrets remain protected.");
+                return new Evaluation(null,null,null,"This experiment uses hidden information. Turn that on in table Options first; runs still going stay hidden.");
             QueryResult ar=ResearchData.select(catalog,a,currentRules),br=ResearchData.select(catalog,b,currentRules);
             if(ar==null || br==null)return new Evaluation(ar,br,null,"A saved dataset, condition or rule is unavailable in this build. No condition was ignored and no answer was invented.");
             PopulationStudy.Comparison c=PopulationStudy.compare(PopulationStudy.sample(ar,measure),PopulationStudy.sample(br,measure));

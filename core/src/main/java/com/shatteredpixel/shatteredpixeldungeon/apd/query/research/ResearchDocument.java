@@ -85,7 +85,7 @@ public final class ResearchDocument {
         if(result==null){d.notes.add("The comparison is unavailable. No answer was invented.");return d;}
         d.notes.add(result.interpretation());
         if(!result.available())return d;
-        d.notes.add("Only exact metric contributors establish dates and matching conditions. Cohort definitions also retain every matching row so excluded unknown or uncertain metric values remain inspectable.");
+        d.notes.add("Only runs with exact values set the dates and conditions. Every matching run stays in the group, so you can still look at the ones left out for unknown values.");
         PopulationStudy.Comparison c=result.comparison;ColumnDef metric=recentRows.def.column(c.a.column);
         String label=PopulationStudy.WIN_RATE.equals(c.a.column) ? "Win rate (%)":metric.label;
         double divisor=1;if(!PopulationStudy.WIN_RATE.equals(c.a.column)){if(metric.format==ColumnDef.Format.HUNDREDTHS)divisor=100;if(metric.format==ColumnDef.Format.THOUSANDTHS)divisor=1000;}

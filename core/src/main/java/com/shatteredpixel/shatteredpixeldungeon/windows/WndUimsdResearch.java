@@ -68,7 +68,7 @@ public final class WndUimsdResearch {
     public static void equipmentWindows(UimsdModel m){
         if(!EventDatasets.EQUIPMENT.equals(m.query().dataset)){
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-            add(entries,actions,"Open Equipment","Set equipment and run conditions there, then choose Damage after equipping. Conditions from another table cannot be translated implicitly.",()->UimsdScene.showResearchEvidence(m,Query.of(EventDatasets.EQUIPMENT).withScope(m.query().scope).withShowInternal(m.query().showInternal)));
+            add(entries,actions,"Open Equipment","Set your equipment and run filters there, then pick Damage after equipping. Filters from other tables don't carry over.",()->UimsdScene.showResearchEvidence(m,Query.of(EventDatasets.EQUIPMENT).withScope(m.query().scope).withShowInternal(m.query().showInternal)));
             menu(m,"Damage after equipping","This question starts with one recorded equipment occurrence.",entries,actions,()->equipmentWindows(m));return;
         }
         Catalog cat=m.catalog();Query query=m.query();String rules=m.currentRuleset();
@@ -97,7 +97,7 @@ public final class WndUimsdResearch {
     public static void damageRecoveryWindows(UimsdModel m){
         if(!EventDatasets.DAMAGE.equals(m.query().dataset)){
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-            add(entries,actions,"Open Damage","Set damage and run conditions there, then choose Healing after damage. Conditions from another table cannot be translated implicitly.",()->UimsdScene.showResearchEvidence(m,Query.of(EventDatasets.DAMAGE).withScope(m.query().scope).withShowInternal(m.query().showInternal)));
+            add(entries,actions,"Open Damage","Set your damage and run filters there, then pick Healing after damage. Filters from other tables don't carry over.",()->UimsdScene.showResearchEvidence(m,Query.of(EventDatasets.DAMAGE).withScope(m.query().scope).withShowInternal(m.query().showInternal)));
             menu(m,"Healing after damage","This question starts with one exact damage occurrence against the hero.",entries,actions,()->damageRecoveryWindows(m));return;
         }
         Catalog cat=m.catalog();Query query=m.query();String rules=m.currentRuleset();
@@ -135,7 +135,7 @@ public final class WndUimsdResearch {
             final T result=value;final Throwable error=failure;
             Game.runOnRenderThread(()->{if(!loading.alive)return;loading.hide();
                 if(m.catalog()!=catalog || !m.query().equals(query)){tell(title,"History or the selected query changed. Open the lab again to use the current data.");return;}
-                if(error!=null || result==null){tell(title,error==null ? "This analysis cannot use the current schema or filters.":"Analysis could not finish: "+error.getMessage());return;}
+                if(error!=null || result==null){tell(title,error==null ? "This analysis can't use the current filters.":"Analysis could not finish: "+error.getMessage());return;}
                 done.accept(result);
             });},"UIMSD-research");worker.setDaemon(true);worker.start();
     }

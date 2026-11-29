@@ -37,7 +37,7 @@ public final class EquipmentWindow {
         if(anchors==null || !anchors.problems.isEmpty() || anchors.isGrouped() || !EventDatasets.EQUIPMENT.equals(anchors.def.id)
                 || !anchors.rows.contains(anchor) || anchor.imported || anchor.duplicate
                 || anchor.runId.isEmpty() || !ResearchData.exact(anchors,anchor,"equip.start")){
-            d.notes.add("Select a recorded equipment occurrence with an exact start turn in the current filtered Equipment table. Imported or duplicate records cannot establish this sequence.");return d;
+            d.notes.add("Pick a time you equipped something from the Equipment table. Imported or duplicate records can't be used.");return d;
         }
         Long start=ResearchData.number(anchors,anchor,"equip.start");
         RunTurnWindow window;
@@ -56,7 +56,7 @@ public final class EquipmentWindow {
                         "damage.run","damage.turn")
                 .addFilter(Filter.num("damage.targetKind",Op.EQ,CombatEvents.KIND_HERO));
         QueryResult damage=ResearchData.select(catalog,q,rules);
-        if(damage==null){d.notes.add("Damage observations are unavailable, or the schema cannot apply this question. No numeric answer can be established.");return d;}
+        if(damage==null){d.notes.add("There's no damage data for this, so no answer can be shown.");return d;}
         List<Row> contributing=new ArrayList<>();long total=0;int excluded=0;boolean overflow=false;
         for(Row r:ResearchData.distinct(damage)){
             Long n=ResearchData.number(damage,r,"damage.amount");

@@ -181,7 +181,7 @@ public class ComparableProgressTest {
 
         assertNull(blocked.result);
         assertTrue(blocked.document().cards.isEmpty());
-        assertTrue(blocked.document().notes.get(0).contains("Explicitly enable"));
+        assertTrue(blocked.document().notes.get(0).contains("Turn that on in table Options first"));
         assertEquals(earlier, QueryCodec.encode(pins.a));
         assertEquals(recent, QueryCodec.encode(pins.b));
     }

@@ -76,8 +76,8 @@ public class WndDeathContextTest {
         assertTrue(row.contains("new Action(\"Death context\""));
         assertTrue(row.contains("WndDeathContext.show(m,row)"));
         assertTrue(window.contains("new DeathContext(catalog, death, turns)"));
-        assertTrue(window.contains("Empty turns and older missing details stay unknown"));
-        assertTrue(window.contains("does not prove survival or causation"));
+        assertTrue(window.contains("Empty turns and missing details stay unknown"));
+        assertTrue(window.contains("doesn't prove what didn't happen"));
         assertFalse(window.contains("Dungeon.hero"));
         assertFalse(window.contains("Dungeon.level"));
         assertFalse(window.contains("Random."));

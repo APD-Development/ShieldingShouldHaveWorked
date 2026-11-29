@@ -223,7 +223,7 @@ public class APDSettingsPane extends Component {
                 for(com.shatteredpixel.shatteredpixeldungeon.apd.qol.SearchedWallAppearance.Color color:com.shatteredpixel.shatteredpixeldungeon.apd.qol.SearchedWallAppearance.Color.values())
                     choices.add(WndUimsdList.Entry.item(color.label+(color.ordinal()==SPDSettings.searchedWallColor()?" (current)":"")));
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Searched-wall checkmarks",
-                        "Choose a color. Changes apply immediately to remembered marks. A mark means searched, not guaranteed free of secrets. Only plausible door positions are marked.",choices,
+                        "Pick a color. It changes your marks right away. A mark means you searched there, not that nothing's hidden. Only spots that could hold a door get marked.",choices,
                         (index,checked)->{SPDSettings.searchedWallColor(index);btnSearchedWallColor.text(searchedWallColorText());}));
             }
         };add(btnSearchedWallColor);
@@ -252,7 +252,7 @@ public class APDSettingsPane extends Component {
         };chkAutoEatWaiting.checked(SPDSettings.autoEatWhileWaiting());add(chkAutoEatWaiting);
         btnAutoEatTrigger=new SettingButton("Auto-Eat trigger: "+(SPDSettings.autoEatWhenHungry()?"Hungry":"Starving")){
             @Override protected void onClick(){
-                ShatteredPixelDungeon.scene().addToFront(new WndOptions("Auto-Eat trigger","Only while continuously waiting. Uses ordinary rations or safely cooked meat, with normal eating time. Special food is left for manual use.","Hungry","Starving"){
+                ShatteredPixelDungeon.scene().addToFront(new WndOptions("Auto-Eat trigger","Only while you keep waiting. Eats rations or cooked meat and takes the normal eating time. Special food is left for you.","Hungry","Starving"){
                     @Override protected void onSelect(int index){SPDSettings.autoEatWhenHungry(index==0);btnAutoEatTrigger.text("Auto-Eat trigger: "+(SPDSettings.autoEatWhenHungry()?"Hungry":"Starving"));}
                 });
             }
@@ -545,7 +545,7 @@ public class APDSettingsPane extends Component {
         chkRatKingSearch.checked(SPDSettings.ratKingQuickSearch());add(chkRatKingSearch);
         row(ApdSettingsSection.GAMEPLAY,chkRatKingSearch,"Off by default. After you beat Goo, Search on floor 5 finds the Rat King's entrance. It still costs the turns it would take to walk there and search. Wait for temporary effects to wear off first.");
         row(ApdSettingsSection.GAMEPLAY,btnWaitingInterruptions,"Choose whether waiting stops at full health, when you start starving, or at low HP. Low HP is off by default. You can turn all three off.");
-        row(ApdSettingsSection.GAMEPLAY,chkAutoEatWaiting,"Off by default. While waiting, automatically eat available ordinary rations or safely cooked meat at the selected trigger. Pays normal eating time and consumes one food. If none is suitable, your interruption preferences apply.");
+        row(ApdSettingsSection.GAMEPLAY,chkAutoEatWaiting,"Off by default. While waiting, eats a ration or cooked meat when the trigger you picked happens. It takes normal eating time and uses one food. With nothing suitable to eat, waiting stops the way you've set it to.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoEatTrigger,"Saved independently of Auto-Eat and interruption choices. Special, raw and unknown food is never automatically consumed.");
         row(ApdSettingsSection.GAMEPLAY,chkSingleTapSearch,"On: tap to search nearby; hold to examine a tile, enemy or item. Off: tap to examine; hold to search. A search costs the normal turns; examining is free.");
         row(ApdSettingsSection.VISIBILITY,chkAdaptiveSearchChoice,"On: Search comes first in open rooms, and Wall Search comes first when a nearby wall hasn't been checked. Off: Search always comes first. You can still pick either one, and nothing searches on its own.");
@@ -555,14 +555,14 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,chkContinueTrapDiscovery,"Off by default. On: revealing a hidden trap while moving keeps your destination and held movement. Normal pathfinding still avoids discovered hazards where it normally would. Stepping onto a trap, trap confirmation, enemies, damage, blocked routes and manual cancellation keep their normal behavior. Off: trap discovery can stop movement. Manual Search and other secret discoveries keep their normal interruptions.");
         row(ApdSettingsSection.GAMEPLAY,btnPlaybackSpeed,"How fast things animate. Turns and combat work the same.");
         row(ApdSettingsSection.GAMEPLAY,btnHealingConfirmation,"Immediate. Choose which healing actions ask first, including low-health thresholds.");
-        row(ApdSettingsSection.GAMEPLAY,chkAdult,"Immediate content preference. Off keeps humor clean; verified under-18 accounts cannot enable adult humor.");
+        row(ApdSettingsSection.GAMEPLAY,chkAdult,"Off keeps humor clean. Verified under-18 accounts can't turn on adult humor.");
         row(ApdSettingsSection.RULES,optExotic,"New runs only. Your current run keeps its recorded Healing-to-Shielding chance.");
         row(ApdSettingsSection.RULES,info,"");
         row(ApdSettingsSection.RULES,btnCustomRules,"Set the 18 Custom Dungeon Rules for new runs. Runs you've already started keep theirs.");
         row(ApdSettingsSection.RULES,btnCurrentCustomRules,"Read only. Inspect the rules saved with the current run.");
         row(ApdSettingsSection.HOTBAR,btnHotbarLayout,"Immediate. Choose Classic SPD, category presets or Custom. Switching layouts retains the other layouts and Classic item assignments.");
         row(ApdSettingsSection.HOTBAR,btnHotbarCustom,"Immediate. Assign categories or known item types to six custom positions. Classic assignments are retained.");
-        row(ApdSettingsSection.HOTBAR,chkFoodInHealing,"Immediate. Also offer food from a Healing category slot; normal food costs still apply.");
+        row(ApdSettingsSection.HOTBAR,chkFoodInHealing,"Also shows food in a Healing category slot. Eating still takes normal time.");
         row(ApdSettingsSection.HOTBAR,btnWaterskinSlot,"New runs only. This starting preference never rearranges a resumed run or changes manual hotbar assignments.");
         row(ApdSettingsSection.HOTBAR,btnClericQuickCasts,"Set up Cleric quick-cast buttons. Spell costs stay the same.");
         row(ApdSettingsSection.VISIBILITY,btnSearchedWallColor,"Pick a color for searched-wall check marks. Corners and wall ends don't get marks. A mark means you searched there, not that nothing's hidden.");
@@ -570,7 +570,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.VISIBILITY,chkDotOverlay,"Immediate display preference. Show or hide the collapsible damage-over-time panel.");
         row(ApdSettingsSection.VISIBILITY,chkTrophyOutlines,"Immediate display preference, off by default. Show bronze, silver and gold outlines on enemies you've defeated enough times. The Bestiary always shows them.");
         row(ApdSettingsSection.VISIBILITY,chkStairNavigation,"A shortcut to stairs you've already found.");
-        row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Immediate. Automatically change floors when a stair-navigation path reaches the staircase.");
+        row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Takes the stairs automatically when stair navigation gets you there.");
         row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded statistics, queries and investigation tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");
         row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");

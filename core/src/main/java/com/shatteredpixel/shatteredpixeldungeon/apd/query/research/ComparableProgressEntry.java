@@ -46,7 +46,7 @@ public final class ComparableProgressEntry {
         if (measure == null || measure.isEmpty())
             return failed("Choose a recorded numeric metric or win rate.");
         if ((pins.a.showInternal || pins.b.showInternal) && !allowInternal)
-            return failed("A stored cohort includes hidden-information viewing. Explicitly enable it in table Options first; unfinished-run secrets remain protected.");
+            return failed("A saved group uses hidden information. Turn that on in table Options first; runs still going stay hidden.");
 
         QueryResult earlier = ResearchData.select(catalog, pins.a, currentRules);
         QueryResult recent = ResearchData.select(catalog, pins.b, currentRules);
