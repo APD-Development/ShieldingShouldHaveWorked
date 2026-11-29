@@ -15,7 +15,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 6. Switch between running bots without stopping them.  
    **NOT BUILT**
 7. See what the bot is trying to do right now and why, like 'heading to stairs: floor 94 percent seen'.  
-   **NOT BUILT**
+   **DONE (after S23): two lines above the status line: the bot's latest action with its reason**
 8. See the bot's planned path drawn on the map.  
    **NOT BUILT**
 9. Overlay showing tiles seen, tiles walked, and tiles never seen.  
@@ -33,7 +33,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 15. Bot decision log: every choice with its reason, like 'drank healing at 12 percent HP'.  
    **NOT BUILT**
 16. Floor progress bar showing percent seen and turns spent on this floor.  
-   **NOT BUILT**
+   **DONE as text (after S23): "Floor 3: 82% seen, 143 turns here" above the status line; no bar**
 17. Take over a run mid-game and play it yourself from where the bot is.  
    **DONE (Drive button)**
 18. Hand the run back to the bot after playing.  

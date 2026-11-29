@@ -23,6 +23,14 @@ public final class TurnLog {
 		while (turns.size() > KEEP) turns.removeFirst();
 	}
 
+	//the latest action, without its number and without the place and health in front of it: what the bot is doing now
+	public synchronized String lastAction(){
+		if (turns.isEmpty()) return "";
+		String l = turns.getLast();
+		int at = l.indexOf(": ");
+		return at >= 0 ? l.substring(at + 2) : l;
+	}
+
 	public synchronized void message(String line){
 		messages.addLast(line);
 		while (messages.size() > KEEP) messages.removeFirst();

@@ -166,7 +166,8 @@ final class SimBot {
 	private int floorGrassNow;
 	private final Set<Integer> seenEnemyIds = new HashSet<>();
 	private final Map<Integer, Integer> enemyHp = new HashMap<>();
-	private int floorSeenNow = -1, floorLeftNow, floorDepthNow = -1, statTick;
+	int floorSeenNow = -1;
+	private int floorLeftNow, floorDepthNow = -1, statTick;
 	private String whyLeaving = "";
 
 	//a last fresh look before the run's final floor is recorded (the hero may be dead: nothing here needs it alive)

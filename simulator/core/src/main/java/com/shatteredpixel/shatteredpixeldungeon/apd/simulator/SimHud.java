@@ -21,7 +21,9 @@ final class SimHud extends Component {
 	private PointerArea blocker;
 	private static boolean saidWhere;
 	private ColorBlock bg;
-	private RenderedTextBlock info;
+	private RenderedTextBlock info, doing;
+	private ColorBlock doingBg;
+	private String lastDoing = "";
 	private RedButton pause, speed, skip, home, drive, bag;
 	private String lastText = "";
 
@@ -43,6 +45,11 @@ final class SimHud extends Component {
 		add(bg);
 		info = PixelScene.renderTextBlock(6);
 		add(info);
+		doingBg = new ColorBlock(1, 1, 0xAA000000);
+		doingBg.visible = false;
+		add(doingBg);
+		doing = PixelScene.renderTextBlock(5);
+		add(doing);
 		//The game calls a press a "long press" once the button has been held for half a second of GAME time, and a long
 		//press is not a click. At high speed hundreds of game frames pass in one drawn frame, so every tap counted as a
 		//long press and none of these buttons did anything at max speed. They act on either.
@@ -63,6 +70,8 @@ final class SimHud extends Component {
 		blocker.active = false;
 		info.visible = false;
 		bg.visible = false;
+		doing.visible = false;
+		doingBg.visible = false;
 	}
 
 	void layoutFor(com.watabou.noosa.Scene scene){
@@ -116,6 +125,21 @@ final class SimHud extends Component {
 		if (!t.equals(lastText)){
 			lastText = t;
 			info.text(t);
+		}
+		//what the bot is doing right now and why, and how far along this floor is (drawn above the status line)
+		String d = "";
+		if (sim.bot != null && sim.runActive() && !sim.driving){
+			String now = sim.log.lastAction();
+			if (now.length() > 150) now = now.substring(0, 150) + "...";
+			d = "Floor " + Dungeon.depth + ": " + sim.bot.floorSeenNow + "% seen, " + (int) Math.max(0, Actor.now() - sim.bot.floorStartTurn) + " turns here\n" + now;
+		}
+		if (!d.equals(lastDoing)){
+			lastDoing = d;
+			doing.text(d);
+			doing.maxWidth((int) PixelScene.uiCamera.width - 4);
+			doing.setPos(2, bg.y - doing.height() - 2);
+			doingBg.visible = !d.isEmpty();
+			doingBg.x = 0; doingBg.y = doing.top() - 1; doingBg.size(PixelScene.uiCamera.width, doing.height() + 3);
 		}
 	}
 
