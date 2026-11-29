@@ -1628,7 +1628,7 @@ final class SimBot {
 				//and then uses it at once, on any floor
 				if (chris()){
 					hold = true;
-					for (Item c : h.belongings) if (chrisUpgradeTarget(c)) hold = false;
+					for (Item c : h.belongings) if (chrisUpgradeWeight(c) > 0) hold = false;
 				}
 				if (!hold) return use(i, Scroll.AC_READ);
 			}
@@ -2002,6 +2002,20 @@ final class SimBot {
 	//Could a hidden door be in this wall? Only if there is room for something behind it that the hero has never seen:
 	//the tile behind the wall and a 3 by 3 block of ground beyond it are all unseen, and none of it is the map's edge.
 	//A wall with a known room, corridor or more wall behind it cannot hide a door, in a room or in a hallway.
+	//Play like Chris: searches on purpose on a floor he finished and did not magic-map, from his logs, by floor
+	//(floors 2-4: 26, 28, 29; 5 and 6: 5 and 10; 7-9: 22, 19, 19; 11-14: 8, 16, 10, 10; 17-19: 8, 21, 15; all such
+	//floors 15.2; boss floors and floor 1: none). He says he searches far more than this; the logs hold one record per
+	//search and these are their numbers.
+	private int chrisSearchCap(){
+		int d = Dungeon.depth;
+		if (d <= 1 || Dungeon.bossLevel()) return 0;
+		if (d <= 4) return 28;
+		if (d == 6) return 10;
+		if (d <= 9) return 20;
+		if (d <= 14) return 11;
+		return 15;
+	}
+
 	private boolean anyDoorPossible(int floorCell){
 		int w = level().width();
 		for (int d : PathFinder.NEIGHBOURS4){
@@ -2039,7 +2053,7 @@ final class SimBot {
 		int cap = mode.equals("deadends") ? 12 : mode.equals("suspicious") ? 25 : 40;
 		//Play like Chris: his logs have 11.2 searches on purpose per floor (6364 on 570 floors). Every search also
 		//costs extra hunger in the game, and at up to 40 a floor the profile starved where he never does.
-		if (chris() && !x("search40")) cap = Math.min(cap, 12);
+		if (chris() && !x("search40")) cap = Math.min(cap, chrisSearchCap());
 		if (secretSearches >= cap) return null;
 		int w = level().width(), len = level().length();
 		int reach = hero().heroClass == HeroClass.ROGUE ? 2 : 1;
@@ -2168,12 +2182,21 @@ final class SimBot {
 
 	private boolean chris(){ return habits.is("playLikeChris", "On"); }
 
-	private boolean chrisUpgradeTarget(Item c){
-		if (c.cursedKnown && c.cursed) return false;
-		if (!c.isEquipped(hero())) return false;
-		if (c instanceof Armor) return ((Armor) c).tier >= 2;
-		if (c instanceof MeleeWeapon) return ((MeleeWeapon) c).tier >= 3;
-		return c instanceof Ring;
+	//how many of his 142 traced scrolls went into this kind of thing (0 = he never upgrades it)
+	private int chrisUpgradeWeight(Item c){
+		if ((c.cursedKnown && c.cursed) || !c.isEquipped(hero())) return 0;
+		if (c instanceof Armor) return ((Armor) c).tier >= 2 ? 45 : 0;
+		if (c instanceof MeleeWeapon){
+			int tier = ((MeleeWeapon) c).tier;
+			if (tier <= 1) return 0;
+			if (tier == 2) return Dungeon.depth <= 4 ? 10 : 0;
+			return 51;
+		}
+		if (c instanceof Ring){
+			String name = c.getClass().getSimpleName();
+			return name.equals("RingOfWealth") ? 19 : name.equals("RingOfForce") ? 12 : name.equals("RingOfMight") ? 4 : 1;
+		}
+		return 0;
 	}
 
 	private Item suspectedUpgrade(){
@@ -2471,16 +2494,27 @@ final class SimBot {
 							&& (chosen == null || r.level() < chosen.level())) chosen = r;
 				}
 			}
-			//Play like Chris, in his words: "I have not once poured SoUs into cloth", "I have never upgraded a tier 1
-			//weapon either. And hardly ever upgraded a tier 2." So a scroll only ever goes into armor of tier 2 or
-			//better, a weapon of tier 3 or better, or a worn ring: whichever of those is furthest behind. (With none
-			//of them the scroll is not read at all, see manageItems.)
+			//Play like Chris: where his own 142 traced scrolls went (43 runs). None into a tier 1 item. Armor 45 (always
+			//the armor worn at the time, tier 2 and up), weapons 61 (tier 2: 10, only on floors 1 to 4; tier 3: 18;
+			//tier 4: 31; tier 5: 2), rings 36 (Wealth 19, Force 12, Might 4, Energy 1). A scroll is dealt out in those
+			//proportions among the things he is wearing that he would upgrade (with none, it is not read at all, see
+			//manageItems).
 			if (chris()){
-				Item best = null;
+				List<Item> targets = new ArrayList<>();
+				List<Integer> weights = new ArrayList<>();
+				int totalWeight = 0;
 				for (Item c : hero().belongings){
-					if (chrisUpgradeTarget(c) && ok.contains(c) && (best == null || c.level() < best.level())) best = c;
+					int wgt = chrisUpgradeWeight(c);
+					if (wgt <= 0 || !ok.contains(c)) continue;
+					targets.add(c); weights.add(wgt); totalWeight += wgt;
 				}
-				if (best != null) return best;
+				if (totalWeight > 0){
+					int roll = rng.nextInt(totalWeight);
+					for (int k = 0; k < targets.size(); k++){
+						roll -= weights.get(k);
+						if (roll < 0) return targets.get(k);
+					}
+				}
 			}
 			if (chosen != null && ok.contains(chosen)) return chosen;
 			if (target != null && ok.contains(target)) return target;
