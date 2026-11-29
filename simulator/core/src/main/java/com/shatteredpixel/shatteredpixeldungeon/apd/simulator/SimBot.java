@@ -2019,6 +2019,9 @@ final class SimBot {
 		String mode = searchMode();
 		if (mode.equals("never")) return null;
 		int cap = mode.equals("deadends") ? 12 : mode.equals("suspicious") ? 25 : 40;
+		//Play like Chris: his logs have 11.2 searches on purpose per floor (6364 on 570 floors). Every search also
+		//costs extra hunger in the game, and at up to 40 a floor the profile starved where he never does.
+		if (chris() && !x("search40")) cap = Math.min(cap, 12);
 		if (secretSearches >= cap) return null;
 		int w = level().width(), len = level().length();
 		int reach = hero().heroClass == HeroClass.ROGUE ? 2 : 1;
