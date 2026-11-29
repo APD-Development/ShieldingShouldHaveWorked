@@ -374,8 +374,9 @@ final class SimBot {
 			//(walking past one does not wake it, so being next to it is no reason to start)
 			//(Play like Chris kills every monster on a floor, statues included, until about floor 21)
 			boolean everyFight = habits.is("playLikeChris", "On") && Dungeon.depth < 21;
-			//...when the gear allows: a statue is only woken if the fight should cost under 60 percent of the health left
-			if (m.state == m.PASSIVE && everyFight && (x("statue") || FightJudge.enabled && FightJudge.judge(m).cost >= hero().HP * 0.6f)) continue;
+			//...when the gear allows: a statue is only woken if the fight should cost under 35 percent of the health left
+			//(at 60 percent statues still killed 20 runs in 240)
+			if (m.state == m.PASSIVE && everyFight && (x("statue") || FightJudge.enabled && FightJudge.judge(m).cost >= hero().HP * 0.35f)) continue;
 			if (m.state == m.PASSIVE && !everyFight
 					&& !(optionalFights && aggression.ordinal() >= SimProfile.Aggression.AGGRESSIVE.ordinal())) continue;
 			if (m instanceof Mimic && m.alignment != Char.Alignment.ENEMY) continue;
@@ -1584,6 +1585,9 @@ final class SimBot {
 		//identify by use, like a player: read unknown scrolls, drink unknown potions at full health
 		for (Item i : items()){
 			if (habits.is("superstition", "Scrolls")) break;
+			//Play like Chris never reads a scroll he suspects is the upgrade scroll until it is identified. The upgrade
+			//scroll is the commonest scroll, so the suspect is the unknown scroll he holds most copies of (two or more).
+			if (chris() && i == suspectedUpgrade()) continue;
 			if (i instanceof Scroll && !((Scroll) i).isKnown() && has(i, Scroll.AC_READ) && !tried("read" + i.getClass().getName(), 2)
 					&& rng.nextFloat() < tryUnknownChance) return use(i, Scroll.AC_READ);
 		}
@@ -2027,6 +2031,14 @@ final class SimBot {
 	//---- Play like Chris: the crystal mimic and the sacrificial altar ---------------------------------------------
 
 	private boolean chris(){ return habits.is("playLikeChris", "On"); }
+
+	private Item suspectedUpgrade(){
+		Item best = null;
+		for (Item i : items()){
+			if (i instanceof Scroll && !((Scroll) i).isKnown() && i.quantity() >= 2 && (best == null || i.quantity() > best.quantity())) best = i;
+		}
+		return best;
+	}
 	//experiments on PC only (-Dapd.sim.x=name,name): switch single Play like Chris rules to measure what each costs
 	private static final String X = String.valueOf(System.getProperty("apd.sim.x", ""));
 	private static boolean x(String name){ return ("," + X + ",").contains("," + name + ","); }
@@ -2291,8 +2303,11 @@ final class SimBot {
 		}
 		Item best = null;
 		int bestScore = Integer.MIN_VALUE;
+		Item suspect = chris() ? suspectedUpgrade() : null;
 		for (Item i : ok){
 			int s = rng.nextInt(3);
+			//Play like Chris: a scroll of identify goes on the suspected upgrade scroll first
+			if (i == suspect && lastUsed instanceof com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify) s += 20;
 			if (i.isEquipped(hero())) s += 6;
 			if (!i.isIdentified()) s += 3;
 			if (i.cursedKnown && i.cursed) s += 4;
