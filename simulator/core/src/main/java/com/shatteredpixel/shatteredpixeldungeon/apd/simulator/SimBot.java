@@ -1635,6 +1635,12 @@ final class SimBot {
 					&& (h.belongings.ring() == null || h.belongings.misc() == null || (i instanceof Artifact && h.belongings.artifact() == null))
 					&& !tried("equip" + i.getClass().getName(), 2)) return use(i, EquipableItem.AC_EQUIP);
 		}
+		//Play like Chris: "save dew to bless the ankh". The game offers Bless on an ankh once the waterskin is full.
+		if (chris()){
+			for (Item i : items()){
+				if (i instanceof Ankh && has(i, Ankh.AC_BLESS) && !tried("bless", 3)) return use(i, Ankh.AC_BLESS);
+			}
+		}
 		//known good consumables
 		for (Item i : items()){
 			if (i instanceof PotionOfStrength && ((Potion) i).isKnown()) return use(i, Potion.AC_DRINK);
