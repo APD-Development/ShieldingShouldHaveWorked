@@ -41,7 +41,6 @@ public class StoneOfClairvoyance extends Runestone {
 	
 	@Override
 	protected void activate(final int cell) {
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteRevealCause("clairvoyance");
 		Point c = Dungeon.level.cellToPoint(cell);
 		
 		int[] rounding = ShadowCaster.rounding[DIST];

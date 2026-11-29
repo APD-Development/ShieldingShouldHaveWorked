@@ -324,7 +324,6 @@ public final class ApdRecorder {
 		try {
 			inject();
 			if (active != null && !active.ended && active.slot() == slot){
-				if (active.endReason == null) active.endReason = "erased by the player";
 				active.end(LifecycleEvents.OUTCOME_ABANDONED, null);
 				active = null;
 				refreshItemFlag();

@@ -16,8 +16,8 @@ public class PlayWiringTest {
 	//file -> number of ApdPlay.<method> calls it must contain (the restore pair counts as two)
 	private static final Map<String, Integer> HOOKS = new TreeMap<>();
 	static {
-		HOOKS.put("actors/hero/Hero.java", 17);         //turn, move, rest, talent, search, NPC interaction; 1.17: search begin/end/detail, interrupt, attack, dying, two revives, bag full, wall search mode
-		HOOKS.put("items/Item.java", 4);                //item action; 1.17: identified, upgraded, thrown
+		HOOKS.put("actors/hero/Hero.java", 7);          //turn, move, rest, talent, search, NPC interaction
+		HOOKS.put("items/Item.java", 1);                //item action
 		HOOKS.put("scenes/AlchemyScene.java", 1);       //successful alchemy craft
 		HOOKS.put("actors/buffs/Buff.java", 2);         //attached, detached
 		HOOKS.put("actors/Char.java", 3);               //restore begin / end, summon ownership
@@ -26,7 +26,7 @@ public class PlayWiringTest {
 		HOOKS.put("items/armor/curses/Overgrowth.java", 2);
 		HOOKS.put("windows/WndClericSpells.java", 2);   //spell casts
 		HOOKS.put("items/artifacts/HolyTome.java", 1);  //quick spell
-		HOOKS.put("actors/hero/abilities/ArmorAbility.java", 3);   //1.17: the target cell
+		HOOKS.put("actors/hero/abilities/ArmorAbility.java", 2);
 		HOOKS.put("items/Gold.java", 2);                //the call and its cause lookup on one line
 		HOOKS.put("windows/WndTradeItem.java", 8);      //buy: 2, sell: 3, sell one: 3
 		HOOKS.put("actors/mobs/npcs/Shopkeeper.java", 2);
@@ -45,31 +45,6 @@ public class PlayWiringTest {
 		HOOKS.put("actors/mobs/npcs/Blacksmith.java", 2); //quest given, done
 		HOOKS.put("actors/mobs/npcs/Imp.java", 4);        //quest given (old and new), done (old and new)
 		HOOKS.put("journal/Notes.java", 4);            //landmark added/removed, key added/used
-		//telemetry 1.17 (APD-telemetry-spec, Nov 28)
-		HOOKS.put("actors/mobs/Mob.java", 1);              //surprise attack
-		HOOKS.put("plants/Plant.java", 1);
-		HOOKS.put("items/KindofMisc.java", 1);             //equipped cursed
-		HOOKS.put("items/KindOfWeapon.java", 2);
-		HOOKS.put("items/armor/Armor.java", 1);
-		HOOKS.put("items/scrolls/ScrollOfRemoveCurse.java", 1);
-		HOOKS.put("levels/features/Door.java", 1);
-		HOOKS.put("items/scrolls/ScrollOfMagicMapping.java", 1);   //what revealed the next cells
-		HOOKS.put("items/stones/StoneOfClairvoyance.java", 1);
-		HOOKS.put("items/artifacts/TalismanOfForesight.java", 1);
-		HOOKS.put("actors/buffs/Healing.java", 1);
-		HOOKS.put("actors/mobs/Mimic.java", 5);            //each way a mimic stops hiding
-		HOOKS.put("items/wands/Wand.java", 1);
-		HOOKS.put("scenes/GameScene.java", 4);             //examine, pause, resume, scene closed
-		HOOKS.put("items/weapon/melee/MeleeWeapon.java", 1);
-		HOOKS.put("items/bags/Bag.java", 1);
-		HOOKS.put("items/artifacts/DriedRose.java", 4);    //the ghost's weapon and armor, given and taken back
-		HOOKS.put("windows/WndSadGhost.java", 1);          //reward choice
-		HOOKS.put("windows/WndWandmaker.java", 1);
-		HOOKS.put("windows/WndImpOld.java", 1);
-		HOOKS.put("windows/WndBlacksmith.java", 2);        //reward choice, upgrade cause
-		HOOKS.put("apd/qol/WallSearchSession.java", 1);
-		HOOKS.put("windows/WndInfoCell.java", 1);
-		HOOKS.put("windows/WndWallSearchResume.java", 1);
 	}
 
 	@Test

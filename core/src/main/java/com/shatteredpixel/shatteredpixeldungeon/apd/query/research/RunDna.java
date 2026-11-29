@@ -41,7 +41,7 @@ public final class RunDna {
             known=a!=null && b!=null && a>=0 && b>0 && ap>=Fact.PROV_RECORDED && ap<=Fact.PROV_INCOMPLETE && bp==Fact.PROV_RECORDED && (!(id.equals("accuracy") || id.equals("incoming")) || a<=b);
             value=known ? factor*((double)a/(double)b):Double.NaN;
             state=!known ? CellText.UNKNOWN:ap==Fact.PROV_INCOMPLETE ? CellText.LOWER:
-                    ap==Fact.PROV_INFERRED || ap==Fact.PROV_DERIVED ? CellText.INFERRED:ap==Fact.PROV_LEGACY ? CellText.LEGACY:CellText.EXACT;
+                    ap==Fact.PROV_INFERRED ? CellText.INFERRED:ap==Fact.PROV_LEGACY ? CellText.LEGACY:CellText.EXACT;
             shown=!known ? "?":(state==CellText.LOWER ? ">=":state==CellText.INFERRED ? "~":"")+ResearchData.value(value);
             detail=definition+". Numerator: "+ResearchData.label(r,row,n)+"; denominator: "+ResearchData.label(r,row,d)
                     +(!known ? ". Requires a positive, exactly recorded denominator and nonnegative known numerator.":". "+CellFormatter.explain(state));

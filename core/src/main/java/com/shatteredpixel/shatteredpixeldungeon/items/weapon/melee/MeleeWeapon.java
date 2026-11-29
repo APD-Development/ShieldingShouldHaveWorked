@@ -188,7 +188,6 @@ public class MeleeWeapon extends Weapon {
 	}
 
 	protected void beforeAbilityUsed(Hero hero, Char target){
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onWeaponAbility(this, target, abilityChargeUse(hero, target));
 		hero.belongings.abilityWeapon = this;
 		Charger charger = Buff.affect(hero, Charger.class);
 

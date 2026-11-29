@@ -76,7 +76,6 @@ public abstract class Plant implements Bundlable {
 	public void trigger(){
 
 		Char ch = Actor.findChar(pos);
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPlant(this, ch, pos);
 
 		if (ch instanceof Hero){
 			((Hero) ch).interrupt();

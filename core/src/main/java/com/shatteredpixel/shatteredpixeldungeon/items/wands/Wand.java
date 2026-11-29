@@ -795,7 +795,6 @@ public abstract class Wand extends Item {
 					QuickSlotButton.target(Actor.findChar(cell));
 				
 				if (curWand.tryToZap(curUser, target)) {
-					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onWandZap(curWand, cell, Actor.findChar(cell), curWand.cursed, curWand.curChargeKnown ? curWand.curCharges : -1);
 					
 					curUser.busy();
 

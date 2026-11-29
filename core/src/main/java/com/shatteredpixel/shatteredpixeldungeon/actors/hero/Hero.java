@@ -655,7 +655,6 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onHeroAttack(enemy);
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
@@ -1183,7 +1182,6 @@ public class Hero extends Char {
         if (curAction instanceof HeroAction.PickUp)
             com.watabou.utils.SupportActionJournal.record("loot.interrupt", "floor="+Dungeon.depth+" cell="+curAction.dst
                     +" action="+curAction.getClass().getSimpleName()+" kept="+(apdKeep!=null)+" enemies="+visibleEnemies());
-        com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onHeroInterrupted();
         apdInterruptCore();
         if (apdKeep != null) curAction = apdKeep;
 	}
@@ -1248,7 +1246,7 @@ public class Hero extends Char {
             com.shatteredpixel.shatteredpixeldungeon.apd.qol.WallSearchSession.Walk walk=(com.shatteredpixel.shatteredpixeldungeon.apd.qol.WallSearchSession.Walk)action;
             boolean unsafe=path!=null&&!path.isEmpty()&&!com.shatteredpixel.shatteredpixeldungeon.apd.navigation.StairNavigation.safeStep(Dungeon.level,this,path.getFirst());
             if(walk.level!=Dungeon.level||!wallSearch.matches(Dungeon.level)||com.shatteredpixel.shatteredpixeldungeon.apd.qol.SearchControlContext.noHiddenDoorRoom(Dungeon.level,action.dst)||visibleEnemies()>0||rooted||paralysed>0||Dungeon.level.locked||unsafe){interrupt();lastAction=null;ready();return false;}
-            if(pos==action.dst){curAction=null;lastAction=null;com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.noteSearchMode("wall");search(true);return false;}
+            if(pos==action.dst){curAction=null;lastAction=null;search(true);return false;}
         }
 
 
@@ -1503,7 +1501,6 @@ public class Hero extends Char {
 						//Do Nothing
 					} else {
 						GLog.newLine();
-						com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onBagFull(item);
 						GLog.n(pickupFailureMessage(item));
 					}
 
@@ -2576,7 +2573,6 @@ public class Hero extends Char {
 	public void die( Object cause ) {
 
 		ApdCombat.onHeroDying( cause );
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onHeroDying( cause );
 		
 		curAction = null;
 
@@ -2595,7 +2591,6 @@ public class Hero extends Char {
 			if (ankh.isBlessed()) {
 				this.HP = Ankh.blessedReviveHP(HT);
 				ApdCombat.onHeroRevived( ApdCombat.REVIVE_BLESSED_ANKH );
-				com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onRevive( "Blessed ankh" );
 
 				PotionOfHealing.cure(this);
 				Buff.prolong(this, Invulnerability.class, Invulnerability.DURATION);
@@ -2942,8 +2937,6 @@ public class Hero extends Char {
 
 		int left, right;
 		int curr;
-		int apdCovered = 0, apdDoors = 0, apdTraps = 0;
-		ApdPlay.onSearchBegin( intentional );
 		for (int y = Math.max(0, c.y - distance); y <= Math.min(Dungeon.level.height()-1, c.y + distance); y++) {
 			if (!circular){
 				left = c.x - distance;
@@ -2961,7 +2954,6 @@ public class Hero extends Char {
 			for (curr = left + y * Dungeon.level.width(); curr <= right + y * Dungeon.level.width(); curr++){
 
 				if ((foresight || fieldOfView[curr]) && curr != pos) {
-					apdCovered++;
 
 					if ((foresight && (!Dungeon.level.mapped[curr] || foresightScan))){
 						GameScene.checkedCell(curr, foresightScan ? pos : curr);
@@ -3017,7 +3009,6 @@ public class Hero extends Char {
 							
 							if (fieldOfView[curr]) {
                                 smthFound = true;
-                                if (oldValue == Terrain.SECRET_TRAP) apdTraps++; else apdDoors++;
                                 if (oldValue != Terrain.SECRET_TRAP) nonTrapFound = true;
                             }
 	
@@ -3080,8 +3071,6 @@ public class Hero extends Char {
 			talisman.checkAwareness();
 		}
 		
-		ApdPlay.onSearchEnd();
-		ApdPlay.onSearchDetail( intentional, pos, intentional ? Math.round(TIME_TO_SEARCH) : 0, apdCovered, apdDoors, apdTraps );
 		ApdPlay.onHeroSearched( intentional, smthFound );
 		return smthFound;
 	}
@@ -3090,7 +3079,6 @@ public class Hero extends Char {
 		HP = HT;
         apdCustomHealingFraction = 0;
 		ApdCombat.onHeroRevived( ApdCombat.REVIVE_RESURRECT );
-		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onRevive( "Ankh" );
 		live();
 
 		MagicalHolster holster = belongings.getItem(MagicalHolster.class);

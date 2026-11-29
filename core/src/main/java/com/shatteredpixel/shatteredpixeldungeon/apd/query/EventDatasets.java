@@ -56,8 +56,7 @@ public final class EventDatasets {
 
 	public static final String[] IDS = { FLOORS, ATTACKS, DAMAGE, HEALS, SHIELDS, XP, KILLS, EQUIPMENT };
 
-	private static final TelemetryVersion V11 = new TelemetryVersion(1, 1), V12 = new TelemetryVersion(1, 2), V13 = new TelemetryVersion(1, 3),
-			V117 = new TelemetryVersion(1, 17);
+	private static final TelemetryVersion V11 = new TelemetryVersion(1, 1), V12 = new TelemetryVersion(1, 2), V13 = new TelemetryVersion(1, 3);
 
 	public static boolean isEventDataset( String id ){
 		for (String s : IDS) if (s.equals(id)) return true;
@@ -209,9 +208,6 @@ public final class EventDatasets {
 		d.add(yesNo(ColumnDef.enumeration("heal.inferred", "Worked out afterwards")).group("Heal")
 				.describe("Older recordings could only see that HP went up, not why."));
 		d.add(ColumnDef.text("heal.source", "What healed").internal().since(1, 6).group("Hidden"));
-		d.add(ColumnDef.num("heal.effectTotal", "Whole Healing effect").internal().since(1, 6).group("Hidden")
-				.describe("On the first tick of a Healing effect (Potion of Healing, Vial of Blood): everything that one effect healed, over all its turns. "
-						+ "Rebuilt from the ticks: runs recorded before 1.17 show it as derived from old log."));
 		context(d, "heal");
 		d.link(new LinkDef("The run", Datasets.RUNS, "heal.run", com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.RUN_ID));
 		return d;
@@ -364,7 +360,6 @@ public final class EventDatasets {
 		long enter;
 		long activeStart;
 		boolean activeStartKnown;
-		int reloads;
 		long[] sums = new long[SUM_COLUMNS.length];
 		Map<String, Integer> facts = new HashMap<>();
 	}
@@ -399,9 +394,6 @@ public final class EventDatasets {
 		//time actually played: the log holds the running total of the current stretch (it starts again after the app was closed), so a lower
 		//value than the one before is a new stretch and counts from zero
 		long activeTotal = 0, activePrev = -1;
-		Row healSpanRow = null;
-		long healSpanSum = 0, healSpanLast = 0;
-		int healProv = atLeast(v, V117) ? Fact.PROV_RECORDED : Fact.PROV_DERIVED;
 		boolean haveActive = false;
 		for (int i = 0; i < events.size(); i++){
 			ApdEvent e = events.get(i);
@@ -409,14 +401,8 @@ public final class EventDatasets {
 			try {
 				switch (e.type){
 					case EventTypes.LEVEL_ENTER: {
-						LifecycleEvents.LevelEnter l = LifecycleEvents.decodeLevelEnter(e, r);
-						//telemetry 1.17 (spec item 60): a reload writes the floor's entry again ("CONTINUE") without an exit. That is the same visit
-						//going on, not a new one, so its turns are not split in two. Logs from before 1.17 get the joined value marked derived.
-						if (cur != null && "CONTINUE".equals(l.entryMode) && l.depth == cur.depth && l.branch == cur.branch){
-							cur.reloads++;
-							break;
-						}
 						if (cur != null) floorRows.add(closeVisit(fl, meta, v, cur, e.clock, 2, countProv, true, activeTotal, haveActive));
+						LifecycleEvents.LevelEnter l = LifecycleEvents.decodeLevelEnter(e, r);
 						cur = new Visit();
 						cur.n = visits++;
 						cur.depth = l.depth;
@@ -483,25 +469,7 @@ public final class EventDatasets {
 						base(row, dm, "damage", meta, e.clock, d.where.depth, d.where.branch);
 						num(row, dm, "damage.targetKind", d.target.kind, Fact.PROV_RECORDED);
 						text(row, dm, "damage.target", d.target.name, Fact.PROV_RECORDED);
-						String srcLabel = d.source.label;
-						int srcProv = Fact.PROV_RECORDED;
-						//spec items 21/65: a damage event from before 1.17 with no source name gets its source back from the hidden detail
-						//(the true class), once the run has ended, marked derived from old log. Never filled in when the detail is missing.
-						if ((srcLabel == null || srcLabel.isEmpty()) && meta.hasRunEnd && !atLeast(v, V117)){
-							ApdEvent dd = detailAfter(events, i, EventTypes.DAMAGE_DETAIL);
-							try {
-								if (dd != null){
-									String cls = CombatEvents.decodeDamageDetail(dd, r).srcClass;
-									if (cls != null && !cls.isEmpty()){
-										srcLabel = CellFormatter.readable(cls);
-										srcProv = Fact.PROV_DERIVED;
-									}
-								}
-							} catch (RuntimeException badDetail){
-								//the source stays unknown
-							}
-						}
-						if (srcLabel != null && !srcLabel.isEmpty() || srcProv == Fact.PROV_RECORDED) text(row, dm, "damage.source", srcLabel, srcProv);
+						text(row, dm, "damage.source", d.source.label, Fact.PROV_RECORDED);
 						num(row, dm, "damage.sourceKind", d.source.kind, Fact.PROV_RECORDED);
 						num(row, dm, "damage.amount", d.shown, Fact.PROV_RECORDED);
 						num(row, dm, "damage.killed", d.killed ? 1 : 0, Fact.PROV_RECORDED);
@@ -523,20 +491,7 @@ public final class EventDatasets {
 						num(row, he, "heal.inferred", (e.flags & CombatEvents.FLAG_INFERRED) != 0 ? 1 : 0, Fact.PROV_RECORDED);
 						ApdEvent de = detailAfter(events, i, EventTypes.HEAL_DETAIL);
 						try {
-							if (de != null){
-								String hsrc = CombatEvents.decodeHealDetail(de, r).source;
-								text(row, he, "heal.source", hsrc, Fact.PROV_RECORDED);
-								//spec items 42/65: one Healing effect heals over many turns; its ticks are joined into one total
-								if ("potion.healing".equals(hsrc)){
-									if (healSpanRow == null || e.clock - healSpanLast > 1){
-										if (healSpanRow != null) num(healSpanRow, he, "heal.effectTotal", healSpanSum, healProv);
-										healSpanRow = row;
-										healSpanSum = 0;
-									}
-									healSpanSum += h.amount;
-									healSpanLast = e.clock;
-								}
-							}
+							if (de != null) text(row, he, "heal.source", CombatEvents.decodeHealDetail(de, r).source, Fact.PROV_RECORDED);
 						} catch (RuntimeException badDetail){
 							//Keep the readable public heal; its exact source remains unknown.
 						}
@@ -655,8 +610,6 @@ public final class EventDatasets {
 				//an event this reader cannot decode contributes nothing
 			}
 		}
-		if (healSpanRow != null) num(healSpanRow, he, "heal.effectTotal", healSpanSum,
-				!meta.hasRunEnd && lastClock - healSpanLast <= 1 ? Fact.PROV_INCOMPLETE : healProv);
 		//still worn when the log ends: how long so far is only a lower bound
 		for (Row row : worn.values()) num(row, eq, "equip.turns", Math.max(0, lastClock - row.num(eq.indexOf("equip.start"))), Fact.PROV_INCOMPLETE);
 		//a floor the hero was still on when the log ends: how long so far is only a lower bound
@@ -684,7 +637,7 @@ public final class EventDatasets {
 		text(row, d, "floor.levelClass", c.levelClass, Fact.PROV_RECORDED);
 		text(row, d, "floor.feeling", c.feeling, Fact.PROV_RECORDED);
 		num(row, d, "floor.enterTurn", c.enter, Fact.PROV_RECORDED);
-		int tprov = open ? Fact.PROV_INCOMPLETE : c.reloads > 0 && !atLeast(v, V117) ? Fact.PROV_DERIVED : Fact.PROV_RECORDED;
+		int tprov = open ? Fact.PROV_INCOMPLETE : Fact.PROV_RECORDED;
 		if (!open) num(row, d, "floor.exitTurn", exitClock, Fact.PROV_RECORDED);
 		num(row, d, "floor.turns", Math.max(0, exitClock - c.enter), tprov);
 		num(row, d, "floor.exit", exit, Fact.PROV_RECORDED);

@@ -185,10 +185,6 @@ public abstract class Level implements Bundlable {
 	public ArrayList<LevelTransition> transitions;
     public final java.util.Set<String> apdLootReceipts = new java.util.HashSet<>();
 
-	//APD telemetry 1.17: what the run record needs to remember about this floor across saves (tiles walked, rooms entered, turns spent).
-	//Written and read only by the recorder (TraceTracker); the game never looks at it. Null on floors saved before 1.17.
-	public String apdTrace;
-
 	//when a boss level has become locked.
 	public boolean locked = false;
 	
@@ -420,7 +416,6 @@ public abstract class Level implements Bundlable {
 
 		visited	= bundle.getBooleanArray( VISITED );
 		mapped	= bundle.getBooleanArray( MAPPED );
-		apdTrace = bundle.contains( "apd_trace" ) ? bundle.getString( "apd_trace" ) : null;
         searchedWalls.restore(bundle, length());
 
 		transitions = new ArrayList<>();
@@ -521,7 +516,6 @@ public abstract class Level implements Bundlable {
 		bundle.put( MAP, map );
 		bundle.put( VISITED, visited );
 		bundle.put( MAPPED, mapped );
-		if (apdTrace != null) bundle.put( "apd_trace", apdTrace );
         searchedWalls.store(bundle);
 		bundle.put( TRANSITIONS, transitions );
 		bundle.put( LOCKED, locked );
