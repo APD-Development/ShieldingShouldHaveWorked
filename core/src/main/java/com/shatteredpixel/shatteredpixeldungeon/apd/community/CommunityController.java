@@ -52,6 +52,8 @@ public final class CommunityController {
 		void planned();
 		// Run reviews: start the one review playthrough from a validated claim (seed hidden, setup locked).
 		default void playReview(ReviewClaim claim){}
+		// Opens hero select to start a new run with the next-run settings as they are now.
+		default void pickHero(){}
 	}
 
 	// Runs a network call off the render thread, then hands the result back on it. Tests run both at once.
@@ -1057,12 +1059,35 @@ public final class CommunityController {
 						s.heading("Seed " + w.getString("seed", "?"));
 					}
 					s.note("Rules: " + rulesLine(w.get("ruleset")) + ". Only runs on this seed with exactly these rules count.");
+					final WeeklySeedSetup.Setup setup = WeeklySeedSetup.from(w);
+					final String rules = rulesLine(w.get("ruleset"));
+					if (setup != null && WeeklySeedSetup.prefs != null) s.item("Play this week's seed", "Sets your next run to this seed and these rules",
+							() -> confirmWeeklySeed(setup, rules));
+					else if (setup == null) s.note("This week's seed can't be played on this version of the game.");
 					boardRows(s, r.body.get("runs"));
 				}
 			}
+			if (WeeklySeedSetup.prefs != null && WeeklySeedSetup.canRestore(WeeklySeedSetup.prefs))
+				s.item("Put my usual settings back", "The seed, challenges, difficulty and sliders you had before", () -> {
+					WeeklySeedSetup.restore(WeeklySeedSetup.prefs);
+					done("Your usual seed, challenges, difficulty and sliders are back.", this::weeklySeedBoard);
+				});
 			s.item("Back", null, this::leaderboards);
 			ui.show(s);
 		});
+	}
+
+	private void confirmWeeklySeed(WeeklySeedSetup.Setup setup, String rules){
+		Screen s = new Screen("Play this week's seed", "Your next run will use seed " + setup.seedCode + " and these rules: " + rules + ". "
+				+ "You pick the class. Change any of them and the run won't count on this week's seed board.");
+		s.back = this::weeklySeedBoard;
+		s.note("Your current seed, challenges, difficulty and sliders are kept. \"Put my usual settings back\" on this week's seed screen restores them.");
+		s.item("Set it up and pick a class", null, () -> {
+			WeeklySeedSetup.apply(WeeklySeedSetup.prefs, setup);
+			ui.pickHero();
+		});
+		s.item("Cancel", null, this::weeklySeedBoard);
+		ui.show(s);
 	}
 
 	private void myRuns(){
@@ -1654,6 +1679,7 @@ public final class CommunityController {
 			public void leave(){ uiChanges++; inner.leave(); }
 			public void planned(){ uiChanges++; inner.planned(); }
 			public void playReview(ReviewClaim c){ uiChanges++; inner.playReview(c); }
+			public void pickHero(){ uiChanges++; inner.pickHero(); }
 		};
 	}
 

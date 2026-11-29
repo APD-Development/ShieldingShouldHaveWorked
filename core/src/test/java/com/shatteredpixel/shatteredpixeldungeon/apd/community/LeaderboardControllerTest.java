@@ -38,6 +38,7 @@ public class LeaderboardControllerTest {
 	private final List<String> requests = new ArrayList<>();
 	private final List<CommunityController.Screen> screens = new ArrayList<>();
 	private final java.util.ArrayDeque<String> answers = new java.util.ArrayDeque<>();
+	private int heroPicks;
 	private final CommunityController.Ui ui = new CommunityController.Ui(){
 		public void show(CommunityController.Screen s){ screens.add(s); }
 		public void ask(String title, String body, String initial, int max, boolean multi, Consumer<String> answer){ answer.accept(answers.poll()); }
@@ -45,6 +46,7 @@ public class LeaderboardControllerTest {
 		public void leave(){}
 		public void planned(){}
 		public void playReview(ReviewClaim c){}
+		public void pickHero(){ heroPicks++; }
 	};
 	private static final class Store implements CommunityController.Storage {
 		String token = "tok", age = "pass";
@@ -74,6 +76,7 @@ public class LeaderboardControllerTest {
 	}
 
 	@After public void stop(){
+		WeeklySeedSetup.prefs = null;
 		server.stop(0);
 		ApdFeatures.resetForTest();
 		CommunityController.pendingLeaderboard = null;
@@ -264,5 +267,48 @@ public class LeaderboardControllerTest {
 		assertEquals("November 2026", CommunityController.winLabel(j.parse("{\"board\":\"month\",\"periodStart\":1793491200000}")));
 		assertEquals("2026", CommunityController.winLabel(j.parse("{\"board\":\"year\",\"periodStart\":1767225600000}")));
 		assertEquals("Hardest bounty", CommunityController.winLabel(j.parse("{\"board\":\"bounty\",\"periodStart\":null}")));
+	}
+
+	@Test public void playThisWeeksSeedSetsTheRulesOnlyAfterConfirmingAndCanPutThemBack(){
+		ApdFeatures.parse("leaderboards\n");
+		WeeklySeedSetupTest.MapPrefs p = new WeeklySeedSetupTest.MapPrefs();
+		p.seed = "mine";
+		WeeklySeedSetup.prefs = p;
+		reply("GET /v1/leaderboard", 200, "{\"period\":{\"name\":\"week\"},\"weeklySeed\":{\"seed\":\"5118448767497\",\"ruleset\":{\"challenges\":3,"
+				+ "\"difficulty\":4,\"exotic\":0,\"sliders\":" + WeeklySeedSetupTest.sliders(125) + "}},\"runs\":[]}");
+		controller().start();
+		tap("Leaderboards");
+		tap("This week's seed");
+		tap("Play this week's seed");
+		assertEquals("Play this week's seed", last().title);
+		assertTrue(last().message.contains("seed " + com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed.convertToCode(5118448767497L)));
+		assertEquals("mine", p.seed);
+		assertEquals(0, heroPicks);
+		tap("Cancel");
+		assertEquals("mine", p.seed);
+		tap("Play this week's seed");
+		tap("Set it up");
+		assertEquals(1, heroPicks);
+		assertEquals(3, p.challenges);
+		assertEquals(4, p.difficulty);
+		assertTrue(p.seed.contains("-"));
+
+		controller().start();
+		tap("Leaderboards");
+		tap("This week's seed");
+		tap("Put my usual settings back");
+		assertEquals("mine", p.seed);
+		assertEquals(0, p.challenges);
+	}
+
+	@Test public void noPlayButtonWhenThereIsNoWeeklySeed(){
+		ApdFeatures.parse("leaderboards\n");
+		WeeklySeedSetup.prefs = new WeeklySeedSetupTest.MapPrefs();
+		reply("GET /v1/leaderboard", 200, "{\"period\":{\"name\":\"week\"},\"weeklySeed\":null,\"runs\":[]}");
+		controller().start();
+		tap("Leaderboards");
+		tap("This week's seed");
+		assertTrue(has(last(), "There's no seed for this week yet."));
+		assertFalse(has(last(), "Play this week's seed"));
 	}
 }

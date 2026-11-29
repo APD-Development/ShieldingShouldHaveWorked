@@ -306,3 +306,13 @@ test('a closed board can be looked back at with ?at=', async () => {
   // a time in the future is ignored: the board is the current one
   assert.equal((await call('GET', `/v1/leaderboard?period=week&at=${env.now() + 30 * 24 * 3600 * 1000}`)).body.runs.length, 0);
 });
+
+test('the weekly seed must be one players can type in', async () => {
+  const { call, join } = setup();
+  const chris = await join('chris@x.com', 'Chris');
+  const rules = { challenges: 3, difficulty: 3, exotic: 0, sliders: { ...SLIDER_VALUES } };
+  for (const seed of ['-1', '5429503678976', '99999999999999', 'abc', ''])
+    assert.equal((await call('POST', '/v1/admin/weekly-seed', { seed, ruleset: rules }, chris)).body.error, 'bad_seed', seed);
+  assert.equal((await call('POST', '/v1/admin/weekly-seed', { seed: '5429503678975', ruleset: rules }, chris)).status, 200);
+  assert.equal((await call('POST', '/v1/admin/weekly-seed', { seed: '0', ruleset: rules }, chris)).status, 200);
+});

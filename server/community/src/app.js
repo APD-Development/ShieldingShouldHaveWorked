@@ -1380,7 +1380,8 @@ route('POST', '/v1/admin/weekly-seed', async (env, req) => {
   needLeaderboards(env);
   const admin = await needAdmin(env, req);
   const b = await body(req);
-  if (typeof b.seed !== 'string' || !/^-?\d{1,20}$/.test(b.seed)) fail(400, 'bad_seed');
+  // a seed players can type in: 0 up to (not including) 26^9, the game's seed codes
+  if (typeof b.seed !== 'string' || !/^\d{1,13}$/.test(b.seed) || Number(b.seed) >= 5429503678976) fail(400, 'bad_seed');
   const r = b.ruleset || {};
   const int = (v) => Number.isInteger(v) && v >= 0;
   if (!int(r.challenges) || !int(r.difficulty) || !int(r.exotic) || !r.sliders || typeof r.sliders !== 'object') fail(400, 'bad_ruleset');
