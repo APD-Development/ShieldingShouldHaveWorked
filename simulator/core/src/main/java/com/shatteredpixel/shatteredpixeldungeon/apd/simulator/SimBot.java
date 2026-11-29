@@ -805,6 +805,8 @@ final class SimBot {
 				hero().rest(true);
 				return "rest in the closed room below the weak floor before opening the skeleton";
 			}
+			String well = useWells(nav);
+			if (well != null) return well;
 			String across = levitateForLoot(nav);
 			if (across != null) return across;
 			String pit = jumpForPitLoot(nav);
@@ -2275,6 +2277,61 @@ final class SimBot {
 		return null;
 	}
 
+	//---- Play like Chris: wells --------------------------------------------------------------------------------------
+	//"Well of health: put on cursed unknown gear first, then use it. Well of awareness: 50% use on self, 50% identify an
+	//item." A well works once. Health: he steps in when hurt (under seven tenths) or wearing something cursed; the
+	//profile already wears unknown gear when it looks better, so that gear is on by then. Awareness: half the wells he
+	//steps into (worn gear identified, the floor mapped), half he throws his best unidentified item into.
+	private String useWells(SimNav nav){
+		Hero h = hero();
+		com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob health = level().blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterOfHealth.class);
+		com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob aware = level().blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterOfAwareness.class);
+		for (int c = 0; c < level().length(); c++){
+			if (level().map[c] != Terrain.WELL || !(level().visited[c] || level().mapped[c])) continue;
+			if (attempts.getOrDefault("well" + c, 0) >= 6) continue;
+			boolean isHealth = health != null && health.cur != null && health.cur[c] > 0;
+			boolean isAware = aware != null && aware.cur != null && aware.cur[c] > 0;
+			if (!isHealth && !isAware) continue;
+			int stand = nav.approach(level(), c);
+			if (stand < 0) continue;
+			if (isHealth){
+				boolean cursedOn = false;
+				for (Item i : h.belongings) if (i.isEquipped(h) && i.cursedKnown && i.cursed) cursedOn = true;
+				if (h.HP >= h.HT * 0.7f && !cursedOn) continue;
+				tried("well" + c, 6);
+				if (level().adjacent(h.pos, c) || h.pos == c) return tap(c, "step into the well of health at");
+				String step = stepToward(nav, stand, "to the well of health");
+				if (step != null) return step;
+				continue;
+			}
+			//awareness: decided once per well, by the bot's own dice
+			if (!attempts.containsKey("wellside" + c)) attempts.put("wellside" + c, rng.nextBoolean() ? 1 : 2);
+			Item unknown = null;
+			if (attempts.get("wellside" + c) == 2){
+				int best = -1;
+				for (Item i : items()){
+					if (i.isIdentified() || i.isEquipped(h) || !has(i, Item.AC_THROW)) continue;
+					int worth = i instanceof Ring ? 5 : i instanceof com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand ? 4 : i instanceof Armor ? 3 : i instanceof MeleeWeapon ? 2 : i instanceof Potion || i instanceof Scroll ? 1 : 0;
+					if (worth > best){ best = worth; unknown = i; }
+				}
+			}
+			tried("well" + c, 6);
+			if (unknown != null){
+				if (level().distance(h.pos, c) <= 3 && level().heroFOV[c]){
+					forcedCell = c;
+					return use(unknown, Item.AC_THROW) + " into the well of awareness";
+				}
+				String step = stepToward(nav, stand, "to the well of awareness, to throw an unidentified item in");
+				if (step != null) return step;
+				continue;
+			}
+			if (level().adjacent(h.pos, c) || h.pos == c) return tap(c, "step into the well of awareness at");
+			String step = stepToward(nav, stand, "to the well of awareness");
+			if (step != null) return step;
+		}
+		return null;
+	}
+
 	//---- Play like Chris: the loot below a weak floor ---------------------------------------------------------------
 	//The room: all chasm, with one cracked tile of weak floor that a player can see. Whoever jumps in lands in a closed
 	//room on the next floor with a skeleton's loot and the crystal key that opens its door. The fall costs half the
@@ -2693,7 +2750,11 @@ final class SimBot {
 		return best;
 	}
 
+	//a tile the bot has decided to throw at (a well), used once
+	private int forcedCell = -1;
+
 	int pickCell(){
+		if (forcedCell >= 0){ int c = forcedCell; forcedCell = -1; return c; }
 		List<Mob> foes = hostiles();
 		if (focusCell >= 0 && Actor.findChar(focusCell) instanceof Mob && ((Mob) Actor.findChar(focusCell)).alignment == Char.Alignment.ENEMY) return focusCell;
 		if (!foes.isEmpty()) return foes.get(0).pos;
