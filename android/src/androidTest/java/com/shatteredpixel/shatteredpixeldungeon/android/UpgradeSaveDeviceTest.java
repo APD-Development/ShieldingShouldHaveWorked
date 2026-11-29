@@ -102,7 +102,7 @@ public class UpgradeSaveDeviceTest {
 			onRender(() -> {
 				Dungeon.hero.HP = Math.max(1, Dungeon.hero.HT - 3);
 				Dungeon.gold = 1234;
-				Dungeon.saveAll();
+				try { Dungeon.saveAll(); } catch (java.io.IOException e){ throw new RuntimeException(e); }
 				facts.set(Dungeon.seed + "\n" + Dungeon.depth + "\n" + Dungeon.hero.HP + "\n" + Dungeon.hero.HT + "\n"
 						+ Dungeon.hero.heroClass.name() + "\n" + Dungeon.gold + "\n" + Dungeon.hero.pos + "\n");
 				Game.switchScene(TitleScene.class);
