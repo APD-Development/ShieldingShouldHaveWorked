@@ -7,6 +7,9 @@ name: APD update save check
 # Builds nothing that is uploaded anywhere. Both app builds use the same committed debug key, so the
 # update is a real in-place update (same package, same signer), like a Play update.
 on:
+  # push runs on the check branch, since workflow_dispatch only works for workflows on the default branch
+  push:
+    branches: ['check/upgrade-save']
   workflow_dispatch:
     inputs:
       old_ref:
@@ -30,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.new_ref }}
+          ref: ${{ github.event.inputs.new_ref || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
@@ -52,7 +55,7 @@ jobs:
           cp .github/ci/upgrade-save-check.sh "$RUNNER_TEMP/upgrade-save-check.sh"
       - name: Check the NEW launcher label, package and version
         env:
-          EXPECT: ${{ github.event.inputs.expect_label }}
+          EXPECT: ${{ github.event.inputs.expect_label || 'ADHD PD' }}
         run: |
           set -e
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
@@ -70,7 +73,7 @@ jobs:
           "$AAPT" dump badging "$RUNNER_TEMP/new/debug.apk" | grep -E "^package:|^application-label:"
       - name: Build the OLD debug APK
         env:
-          OLD: ${{ github.event.inputs.old_ref }}
+          OLD: ${{ github.event.inputs.old_ref || '58a619253395d55d3981b2ba7090ba4bc9905603' }}
         run: |
           git checkout --force "$OLD"
           ./gradlew --no-daemon :android:assembleDebug
