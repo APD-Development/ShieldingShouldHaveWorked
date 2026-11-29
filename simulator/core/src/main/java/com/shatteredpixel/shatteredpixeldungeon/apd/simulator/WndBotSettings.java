@@ -145,6 +145,25 @@ class WndBotSettings extends Window {
 		//the window is placed first: the list inside it takes its place on screen from the window
 		resize(width, height);
 		pane.setRect(0, top, width, height - top);
+		//Find: type a word, the list moves to the first setting whose name, choices or explanation has it
+		final ScrollPane list = pane;
+		com.shatteredpixel.shatteredpixeldungeon.ui.RedButton find = new com.shatteredpixel.shatteredpixeldungeon.ui.RedButton("Find", 6){
+			@Override protected void onClick(){
+				com.watabou.noosa.Game.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.windows.WndTextInput("Find a setting", "A word from its name, its choices or what it does.", "", 30, false, "Find", "Cancel"){
+					@Override public void onSelect(boolean positive, String text){
+						if (!positive || text == null || text.trim().isEmpty()) return;
+						String want = text.trim().toLowerCase(java.util.Locale.ROOT);
+						for (Object[] r : rows){
+							BotSettings.Def d = (BotSettings.Def) r[0];
+							String all = (d.title + " " + String.join(" ", d.values) + " " + (BotSettings.HELP.containsKey(d.key) ? BotSettings.HELP.get(d.key) : "")).toLowerCase(java.util.Locale.ROOT);
+							if (all.contains(want)){ list.scrollTo(0, (Float) r[1]); return; }
+						}
+					}
+				});
+			}
+		};
+		find.setRect(width - 34, 0, 34, 11);
+		add(find);
 	}
 
 	private static final int PRESET_ROW = 24;

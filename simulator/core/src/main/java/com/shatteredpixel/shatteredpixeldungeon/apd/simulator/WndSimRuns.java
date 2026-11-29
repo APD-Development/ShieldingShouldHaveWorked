@@ -19,9 +19,23 @@ final class WndSimRuns extends Window {
 		float y = 0;
 		for (final String[] r : RunLog.rows(150)){
 			String label = "Run " + r[0] + " " + r[3].toLowerCase() + " (" + r[2] + "): " + r[11] + "\nfloor " + r[13] + ", level " + r[14] + ", turn " + r[15]
-					+ ", seed " + r[4] + (r[16].equals("0") ? "" : ", " + r[16] + " reports") + "  [tap: watch it]";
+					+ ", seed " + r[4] + (r[16].equals("0") ? "" : ", " + r[16] + " reports") + "  [tap: summary]";
 			RedButton b = new RedButton(label, 6){
 				@Override protected void onClick(){
+					//the run's summary page: everything the simulator wrote down about it, and a button to watch it again
+					String[] names = RunLog.HEADER.split(",");
+					String[] words = {"Run", "Played", "App", "Class", "Seed", "Seed number", "Bot seed", "Play style", "Intelligence", "Difficulty", "Challenges", "How it ended",
+							"Floor it ended on", "Deepest floor", "Hero level", "Turns", "Bug reports", "Crashes", "Real time (ms)", "Digest", "Build", "Started from checkpoint",
+							"Replay", "Profile", "Exploration setting", "Share of each floor seen", "Why each floor was left", "Items seen and left", "Gold collected",
+							"Enemies seen", "Damage dealt", "Searches on purpose", "Bot settings"};
+					StringBuilder t = new StringBuilder();
+					for (int i = 0; i < names.length && i < r.length; i++){
+						if (i == 19 || i == 23) continue;   //the digest and the packed profile are for the machine
+						String v = r[i] == null || r[i].trim().isEmpty() ? "not recorded" : r[i].trim();
+						t.append(i < words.length ? words[i] : names[i]).append(": ").append(v).append(i >= 24 ? "\n\n" : "\n");
+					}
+					java.util.LinkedHashMap<String, Runnable> actions = new java.util.LinkedHashMap<>();
+					final Runnable watch = () -> {
 					hide();
 					try {
 						String prof = r.length > 23 ? r[23].replace('|', '\t') : "";
@@ -31,6 +45,11 @@ final class WndSimRuns extends Window {
 					} catch (RuntimeException bad){
 						sim.botProblem("replaying a logged run", bad);
 					}
+					};
+					actions.put("Watch it", watch);
+					final String text = t.toString();
+					actions.put("Copy", () -> com.badlogic.gdx.Gdx.app.getClipboard().setContents(text));
+					com.watabou.noosa.Game.scene().addToFront(new WndSimText("Run " + r[0], text, actions));
 				}
 			};
 			b.multiline = true;
