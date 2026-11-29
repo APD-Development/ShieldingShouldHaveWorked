@@ -2538,21 +2538,45 @@ final class SimBot {
 		return false;
 	}
 
-	//how many of his 142 traced scrolls went into this kind of thing (0 = he never upgrades it)
+	//How many of his 142 traced scrolls went into this kind of thing (0 = he never upgrades it).
+	//Armor and weapons: the BEST one he owns, worn or still in the pack. Every upgrade lowers the strength a piece
+	//needs, which is how heavier gear gets worn at all; upgrading only what was already on left the bot in leather
+	//with a tier 2 weapon for the whole run (owner: "so the bot will never get past tier 2 gear"). Rings: worn ones.
 	private int chrisUpgradeWeight(Item c){
-		if ((c.cursedKnown && c.cursed) || !c.isEquipped(hero())) return 0;
-		if (c instanceof Armor) return ((Armor) c).tier >= 2 ? 45 : 0;
+		if (c.cursedKnown && c.cursed) return 0;
+		if (c instanceof Armor){
+			if (((Armor) c).tier < 2 || c != bestOwned(true)) return 0;
+			return 45;
+		}
 		if (c instanceof MeleeWeapon){
 			int tier = ((MeleeWeapon) c).tier;
-			if (tier <= 1) return 0;
+			if (tier <= 1 || c != bestOwned(false)) return 0;
 			if (tier == 2) return Dungeon.depth <= 4 ? 10 : 0;
 			return 51;
 		}
 		if (c instanceof Ring){
+			if (!c.isEquipped(hero())) return 0;
 			String name = c.getClass().getSimpleName();
 			return name.equals("RingOfWealth") ? 19 : name.equals("RingOfForce") ? 12 : name.equals("RingOfMight") ? 4 : 1;
 		}
 		return 0;
+	}
+
+	//the highest tier armor (or melee weapon) he owns that is not known to be cursed; of two the same tier, the one
+	//with more upgrades already in it, then the one he has on
+	private Item bestOwned(boolean armor){
+		Item best = null;
+		int bestScore = -1;
+		for (Item i : hero().belongings){
+			if (i.cursedKnown && i.cursed) continue;
+			int tier;
+			if (armor && i instanceof Armor) tier = ((Armor) i).tier;
+			else if (!armor && i instanceof MeleeWeapon) tier = ((MeleeWeapon) i).tier;
+			else continue;
+			int score = tier * 100 + (i.levelKnown ? i.level() : 0) * 2 + (i.isEquipped(hero()) ? 1 : 0);
+			if (score > bestScore){ bestScore = score; best = i; }
+		}
+		return best;
 	}
 
 	//the unknown scroll he holds three or more of, when it is the only one in threes
