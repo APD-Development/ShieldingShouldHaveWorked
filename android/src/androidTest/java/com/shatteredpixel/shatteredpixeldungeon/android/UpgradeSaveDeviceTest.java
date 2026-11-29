@@ -34,7 +34,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-//Update check for a release change (first used for the Play rename to "ADHD PD"): the OLD build creates a save,
+//Update check for a release change (first used for the Play rename to "ADHDPD"): the OLD build creates a save,
 //the new build is installed over it with adb install -r, and the NEW build must continue that exact save.
 //Both steps only run when .github/workflows/apd-upgrade-save-check.yml asks for them, so the normal device suite skips them.
 @RunWith(AndroidJUnit4.class)
