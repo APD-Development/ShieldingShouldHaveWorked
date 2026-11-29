@@ -436,6 +436,10 @@ public final class SimRuntime {
 			hud = new SimHud(this);
 			scene.addToFront(hud);
 			hud.layoutFor(scene);
+			//the map overlays are drawn in the dungeon itself, above the fog and under the game's own buttons
+			if (scene instanceof GameScene && !noGraphicsMode()){
+				try { GameScene.effectOverFog(new SimOverlay(this)); } catch (Throwable t){ botProblem("map overlay", t); }
+			}
 		} else if (hud != null){
 			scene.bringToFront(hud);
 		}

@@ -23,7 +23,7 @@ final class SimHud extends Component {
 	private ColorBlock bg;
 	private RenderedTextBlock info, doing;
 	private ColorBlock doingBg;
-	private PointerArea doingTap;
+	private PointerArea doingTap, overlayTap;
 	private String lastDoing = "";
 	private RedButton pause, speed, skip, home, drive, bag;
 	private String lastText = "";
@@ -57,6 +57,15 @@ final class SimHud extends Component {
 		};
 		doingTap.camera = PixelScene.uiCamera;
 		add(doingTap);
+		//tapping the status line itself moves through the map overlays (off, seen and walked, searched, planned path)
+		overlayTap = new PointerArea(0, 0, 1, 1){
+			@Override protected void onPointerDown(PointerEvent event){
+				SimOverlay.mode = (SimOverlay.mode + 1) % SimOverlay.MODES.length;
+				lastText = "";
+			}
+		};
+		overlayTap.camera = PixelScene.uiCamera;
+		add(overlayTap);
 		//The game calls a press a "long press" once the button has been held for half a second of GAME time, and a long
 		//press is not a click. At high speed hundreds of game frames pass in one drawn frame, so every tap counted as a
 		//long press and none of these buttons did anything at max speed. They act on either.
@@ -91,6 +100,8 @@ final class SimHud extends Component {
 		bg.x = 0; bg.y = y; bg.size(w, barH);
 		info.maxWidth((int) w - 4);
 		info.setPos(2, y + 1);
+		overlayTap.x = 0; overlayTap.y = y; overlayTap.width = w; overlayTap.height = 11;
+		overlayTap.active = scene instanceof com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene && !sim.noGraphicsMode();
 		//(the Bag button opens a window of the game's, which the no-graphics Headless screen cannot show)
 		boolean withBag = scene instanceof com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene && !sim.noGraphicsMode();
 		bag.visible = bag.active = withBag;
@@ -128,7 +139,8 @@ final class SimHud extends Component {
 		drive.text(sim.driving ? "Bot" : "Drive");
 		String t = String.format(Locale.ROOT, (sim.headless ? "HEADLESS  " : "") + "Run %d %s  %s/%s  Floor %d  Turn %.0f  Bugs %d",
 				sim.run, sim.heroClass == null ? "" : sim.heroClass.title(), sim.bot != null ? sim.bot.aggression.title + (sim.bot.habits.is("playLikeChris", "On") ? " (Chris)" : "") : sim.profile().aggression.title, sim.profile().intelligence.title,
-				Dungeon.depth, (float) com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn(), sim.bugsThisRun);
+				Dungeon.depth, (float) com.shatteredpixel.shatteredpixeldungeon.Statistics.apdTurn(), sim.bugsThisRun)
+				+ (sim.noGraphicsMode() ? "" : "  Map: " + SimOverlay.MODES[SimOverlay.mode]);
 		if (!t.equals(lastText)){
 			lastText = t;
 			info.text(t);

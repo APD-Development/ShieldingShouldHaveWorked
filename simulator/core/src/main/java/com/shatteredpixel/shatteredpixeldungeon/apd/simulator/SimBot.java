@@ -440,6 +440,7 @@ final class SimBot {
 		if (bannedGoals.contains(goal)) return null;
 		int step = nav.firstStep(target);
 		if (step < 0) return null;
+		headingFor = target;
 		//Two rules pulling opposite ways (to a door and out of its gas, to a dewdrop and to a slime) made the hero pace
 		//between two tiles, 40 steps at a time before the old check caught it. Now: a step straight back to the tile
 		//just left, for a different reason than the last step, is a flip. On the third flip in a row one of the two
@@ -483,8 +484,69 @@ final class SimBot {
 	String oscillation = null;
 	private boolean lastWasMove;
 
+	//---- searching the ground after a hidden trap ------------------------------------------------------------------
+	private final Set<Integer> trapsSeenBefore = new HashSet<>();   //traps that were in plain sight before the hero got there
+	private final Set<Integer> groundSearched = new HashSet<>();
+	private int trapAlertSteps, trapSearchesThisFloor, trapFloor = -1;
+
+	//called every decision, before anything else: notes traps in view, and notices one going off that was not
+	private void watchTraps(){
+		if (trapFloor != Dungeon.depth){
+			trapFloor = Dungeon.depth;
+			trapsSeenBefore.clear(); groundSearched.clear(); trapSearchesThisFloor = 0;
+			//the game says so when a floor has many more traps than usual
+			trapAlertSteps = level().feeling == Level.Feeling.TRAPS ? 40 : 0;
+		}
+		com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap here = level().traps.get(hero().pos);
+		if (here != null && !here.active && !trapsSeenBefore.contains(hero().pos)){
+			trapsSeenBefore.add(hero().pos);
+			trapAlertSteps = Math.max(trapAlertSteps, 14);
+		}
+		for (int c = 0; c < level().length(); c++){
+			if (!level().heroFOV[c]) continue;
+			com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap t = level().traps.get(c);
+			if (t != null && t.visible) trapsSeenBefore.add(c);
+		}
+	}
+
+	private String searchGroundForTraps(){
+		if (clueless() || trapAlertSteps <= 0 || trapSearchesThisFloor >= 12) return null;
+		Hero h = hero();
+		Hunger hg = h.buff(Hunger.class);
+		if (hg != null && hg.isStarving()) return null;   //each search costs food
+		trapAlertSteps--;
+		//one search covers the tiles next to the hero: search again only after moving two tiles from the last one
+		for (int c : groundSearched) if (level().distance(c, h.pos) <= 1) return null;
+		groundSearched.add(h.pos);
+		trapSearchesThisFloor++;
+		searchesOnPurpose++;
+		searchCounts.put(h.pos, searchCounts.getOrDefault(h.pos, 0) + 1);
+		h.search(true);
+		return "search the ground for more traps (" + (level().feeling == Level.Feeling.TRAPS ? "this floor is full of them" : "a hidden one just went off") + ")";
+	}
+
+	//for the map overlays: tiles walked on and spots searched on this floor, and where the bot is heading
+	final Set<Integer> walkedCells = new HashSet<>();
+	final Map<Integer, Integer> searchCounts = new HashMap<>();
+	private int headingFor = -1, countedFloor = -1;
+	List<Integer> plannedPath(){
+		List<Integer> path = new ArrayList<>();
+		try {
+			if (headingFor < 0 || hero() == null) return path;
+			SimNav n = nav(false);
+			if (!n.reachable(headingFor)) return path;
+			int c = headingFor, guard = 0;
+			while (c != n.origin && guard++ < 2000){ path.add(0, c); c = n.from[c]; }
+		} catch (Throwable ignored){}
+		return path;
+	}
+
 	String act(){
 		newFloorCheck();
+		watchTraps();
+		if (countedFloor != Dungeon.depth){ countedFloor = Dungeon.depth; walkedCells.clear(); searchCounts.clear(); }
+		walkedCells.add(hero().pos);
+		headingFor = -1;
 		if (!lastWasMove) recent.clear();
 		lastWasMove = false;
 		if (recent.size() >= 40 && new HashSet<>(recent).size() <= 3){
@@ -723,6 +785,12 @@ final class SimBot {
 		//Play like Chris: a crystal mimic is always fought (he wins about 99 times in 100) before the key is spent
 		String mimic = crystalMimic(nav);
 		if (mimic != null) return mimic;
+
+		//A hidden trap just went off under the hero, or this floor is one the game calls full of traps: a player then
+		//searches the ground as he goes, because where one trap was hidden there are usually more (owner: "It isn't
+		//searching the ground for traps when it should know there are traps around").
+		String ground = searchGroundForTraps();
+		if (ground != null) return ground;
 
 		String loot = loot(nav);
 		if (loot != null) return loot;
@@ -2120,6 +2188,7 @@ final class SimBot {
 			}
 			secretSearches++;
 			searchesOnPurpose++;
+			searchCounts.put(best, searchCounts.getOrDefault(best, 0) + 1);
 			hero().search(true);
 			return "search for a hidden door at " + cell(best) + " (unseen ground behind this wall; " + secretSearches + " of up to " + cap + " on this floor)";
 		}
@@ -2636,6 +2705,7 @@ final class SimBot {
 		searchGoal = -1;
 		searchesThisFloor++;
 		searchesOnPurpose++;
+		searchCounts.put(c, searchCounts.getOrDefault(c, 0) + 1);
 		hero().search(true);
 		return "search at " + cell(c);
 	}
@@ -2736,6 +2806,19 @@ final class SimBot {
 						if (roll < 0) return targets.get(k);
 					}
 				}
+				//Nothing he would upgrade is being worn, but the scroll is already read (an unknown scroll that turned
+				//out to be upgrade, which is how cloth armor got +1 on his phone): it goes into the best thing in the
+				//pack that he would upgrade once he wears it, not into the cloth or the tier 1 weapon he has on.
+				Item packed = null;
+				int packedTier = 0;
+				for (Item c : hero().belongings){
+					if (!ok.contains(c) || (c.cursedKnown && c.cursed)) continue;
+					int tier = c instanceof Armor ? ((Armor) c).tier : c instanceof MeleeWeapon ? ((MeleeWeapon) c).tier - 1 : c instanceof Ring ? 3 : 0;
+					if (c instanceof Armor && ((Armor) c).tier < 2) continue;
+					if (c instanceof MeleeWeapon && ((MeleeWeapon) c).tier < 2) continue;
+					if (tier > packedTier){ packedTier = tier; packed = c; }
+				}
+				if (packed != null) return packed;
 			}
 			if (chosen != null && ok.contains(chosen)) return chosen;
 			if (target != null && ok.contains(target)) return target;
