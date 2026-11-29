@@ -1624,13 +1624,11 @@ final class SimBot {
 				//for the first three floors while still in tier 1 armor (a Mage's go into the staff either way)
 				boolean hold = !clueless() && Dungeon.depth < 4 && !(h.belongings.weapon() instanceof MagesStaff)
 						&& (h.belongings.armor() == null || h.belongings.armor().tier <= 1);
-				//Play like Chris keeps the scroll for as long as cloth armor is all it could go into: no weapon of
-				//tier 2 or better in hand and no ring worn. With either of those, it is used at once, on any floor.
+				//Play like Chris keeps the scroll until there is something he would put it into (see chrisUpgradeTarget),
+				//and then uses it at once, on any floor
 				if (chris()){
-					boolean clothOnly = h.belongings.armor() == null || h.belongings.armor().tier <= 1;
-					boolean otherTarget = (h.belongings.weapon() instanceof MeleeWeapon && ((MeleeWeapon) h.belongings.weapon()).tier >= 2)
-							|| h.belongings.ring() instanceof Ring || h.belongings.misc() instanceof Ring;
-					hold = clothOnly && !otherTarget;
+					hold = true;
+					for (Item c : h.belongings) if (chrisUpgradeTarget(c)) hold = false;
 				}
 				if (!hold) return use(i, Scroll.AC_READ);
 			}
@@ -2170,6 +2168,14 @@ final class SimBot {
 
 	private boolean chris(){ return habits.is("playLikeChris", "On"); }
 
+	private boolean chrisUpgradeTarget(Item c){
+		if (c.cursedKnown && c.cursed) return false;
+		if (!c.isEquipped(hero())) return false;
+		if (c instanceof Armor) return ((Armor) c).tier >= 2;
+		if (c instanceof MeleeWeapon) return ((MeleeWeapon) c).tier >= 3;
+		return c instanceof Ring;
+	}
+
 	private Item suspectedUpgrade(){
 		Item best = null;
 		for (Item i : items()){
@@ -2465,16 +2471,16 @@ final class SimBot {
 							&& (chosen == null || r.level() < chosen.level())) chosen = r;
 				}
 			}
-			//Play like Chris never puts an upgrade into cloth armor ("I have not once poured SoUs into cloth"): the
-			//weapon or a worn ring gets it instead (and the scroll is not read at all while cloth is the only choice,
-			//see manageItems)
-			if (chris() && chosen instanceof Armor && ((Armor) chosen).tier <= 1){
-				Item other = weaponNow != null && ok.contains(weaponNow) ? weaponNow : null;
-				for (Item r : hero().belongings){
-					if (r instanceof Ring && r.isEquipped(hero()) && !(r.cursedKnown && r.cursed) && ok.contains(r)
-							&& (other == null || r.level() < other.level())) other = r;
+			//Play like Chris, in his words: "I have not once poured SoUs into cloth", "I have never upgraded a tier 1
+			//weapon either. And hardly ever upgraded a tier 2." So a scroll only ever goes into armor of tier 2 or
+			//better, a weapon of tier 3 or better, or a worn ring: whichever of those is furthest behind. (With none
+			//of them the scroll is not read at all, see manageItems.)
+			if (chris()){
+				Item best = null;
+				for (Item c : hero().belongings){
+					if (chrisUpgradeTarget(c) && ok.contains(c) && (best == null || c.level() < best.level())) best = c;
 				}
-				if (other != null) chosen = other;
+				if (best != null) return best;
 			}
 			if (chosen != null && ok.contains(chosen)) return chosen;
 			if (target != null && ok.contains(target)) return target;
