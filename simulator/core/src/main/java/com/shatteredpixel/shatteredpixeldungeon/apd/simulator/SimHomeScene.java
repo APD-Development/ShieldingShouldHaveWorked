@@ -89,6 +89,23 @@ public class SimHomeScene extends PixelScene {
 			p.intelligence = SimProfile.Intelligence.values()[(p.intelligence.ordinal() + 1) % SimProfile.Intelligence.values().length]; save(p); } });
 		buttons.add(new RedButton("Bot settings: " + p.habits.presetName() + (p.habits.encode().isEmpty() ? "" : " (" + p.habits.encode().split(";").length + " changed)"), 7){ @Override protected void onClick(){
 			com.watabou.noosa.Game.scene().add(new WndBotSettings(p){ @Override public void hide(){ super.hide(); refresh(); } }); } });
+		//testing an item: named items put into the pack at the start of every run
+		final String startWith = com.watabou.utils.GameSettings.getString("apdsim_startitems", "");
+		buttons.add(new RedButton("Start with: " + (startWith.isEmpty() ? "nothing extra" : startWith), 7){ @Override protected void onClick(){
+			ShatteredPixelDungeon.scene().add(new WndTextInput("Start with", "Items put into the bot's pack at the start of every run, identified. The game's own names without spaces, separated by commas, with a count if you like. Example: PotionOfLevitation, ScrollOfUpgrade x3. Empty for none.",
+					startWith, 120, false, "OK", "Cancel"){
+				@Override public void onSelect(boolean positive, String text){
+					if (!positive) return;
+					String bad = SimRuntime.unknownStartItems(text == null ? "" : text);
+					if (!bad.isEmpty()){
+						ShatteredPixelDungeon.scene().add(new WndOptions("Start with", "Not found: " + bad + ". Nothing was changed. Use the game's names for items, like PotionOfHealing, RingOfWealth, Longsword, PlateArmor.", "OK"));
+						return;
+					}
+					com.watabou.utils.GameSettings.put("apdsim_startitems", text == null ? "" : text.trim());
+					refresh();
+				}
+			});
+		} });
 		//the dungeon's own rules for bot runs: default, or the two sets the owner plays his real runs on (from his logs)
 		buttons.add(new RedButton("Dungeon rules: " + rulesName(p.customRules), 7){ @Override protected void onClick(){
 			int at = 0;
@@ -144,6 +161,7 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton("Run log (tap a run to watch it)", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimRuns(sim)); } });
 		buttons.add(new RedButton("Export log (runs, deaths, bugs)", 7){ @Override protected void onClick(){ sim.platform.share(RunLog.exportZip(), "APD simulator log"); } });
 		buttons.add(new RedButton("Benchmark report (how the bots are doing)", 7){ @Override protected void onClick(){ WndBenchmark.open(); } });
+		buttons.add(new RedButton("Back up everything (one file)", 7){ @Override protected void onClick(){ sim.platform.share(RunLog.backupZip(), "APD simulator backup"); } });
 		buttons.add(new RedButton("Summary", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimSummary()); } });
 		buttons.add(new RedButton("Simulator UIMSD", 7){ @Override protected void onClick(){ UimsdScene.openNow(SimHomeScene.class); } });
 		buttons.add(new RedButton("Reset every setting to default", 7){ @Override protected void onClick(){

@@ -441,6 +441,12 @@ public final class SimRuntime {
 		}
 		if (hud != null) hud.refresh();
 
+		//testing an item: the "Start with" setting puts the named items into the pack at the start of every run
+		if (runActive && !startItemsGiven && Dungeon.hero != null && scene instanceof GameScene){
+			startItemsGiven = true;
+			String want = GameSettings.getString("apdsim_startitems", "");
+			if (!want.isEmpty() && startedFrom.isEmpty()) giveStartItems(want);
+		}
 		if (runActive && !runTagsRecorded && com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdFacts.isActive()){
 			runTagsRecorded = true;
 			SimFacts.recordRun(runProfile, replaying, runSettings + (startedFrom.isEmpty() ? "" : ",checkpoint=" + startedFrom), botSeed);
@@ -881,6 +887,7 @@ public final class SimRuntime {
 		}
 		runSettings = runProfile.applyForRun(new java.util.Random(botSeed));
 		runTagsRecorded = false;
+		startItemsGiven = false;
 		boolean chris = runProfile.habits.is("playLikeChris", "On");
 		bot = new SimBot(botSeed, chris ? SimProfile.Aggression.valueOf(BotSettings.CHRIS_PLAY_STYLE) : runProfile.aggression,
 				runProfile.intelligence, runProfile.habits.effective());
@@ -1128,6 +1135,45 @@ public final class SimRuntime {
 		}
 	}
 
+	private boolean startItemsGiven;
+	private static final String[] ITEM_PACKAGES = {"potions", "potions.exotic", "potions.elixirs", "potions.brews", "scrolls", "scrolls.exotic", "wands", "rings",
+			"artifacts", "weapon.melee", "weapon.missiles", "weapon.missiles.darts", "armor", "food", "bombs", "stones", "spells", "trinkets", "keys", "quest", "bags", ""};
+	//"PotionOfLevitation, ScrollOfUpgrade x3": the game's own names for its items, without spaces. Returns what it could not find.
+	public static String unknownStartItems(String want){
+		StringBuilder bad = new StringBuilder();
+		for (String part : want.split(",")){
+			String name = part.trim().replaceAll("\\s*x\\s*\\d+$", "").replace(" ", "");
+			if (!name.isEmpty() && itemClass(name) == null) bad.append(bad.length() > 0 ? ", " : "").append(name);
+		}
+		return bad.toString();
+	}
+	private static Class<?> itemClass(String name){
+		for (String pkg : ITEM_PACKAGES){
+			try {
+				Class<?> c = Class.forName("com.shatteredpixel.shatteredpixeldungeon.items." + (pkg.isEmpty() ? "" : pkg + ".") + name);
+				if (Item.class.isAssignableFrom(c)) return c;
+			} catch (Throwable notHere){ /* next package */ }
+		}
+		return null;
+	}
+	private void giveStartItems(String want){
+		for (String part : want.split(",")){
+			try {
+				String p = part.trim();
+				int count = 1;
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.*?)\\s*x\\s*(\\d+)$").matcher(p);
+				if (m.matches()){ p = m.group(1); count = Math.min(20, Integer.parseInt(m.group(2))); }
+				Class<?> c = itemClass(p.replace(" ", ""));
+				if (c == null) continue;
+				for (int i = 0; i < count; i++){
+					Item it = (Item) com.watabou.utils.Reflection.newInstance(c);
+					if (it != null){ it.identify(); it.collect(); }
+				}
+			} catch (Throwable t){ botProblem("giving a starting item", t); }
+		}
+		log.turn(where() + " given at the start (Start with setting): " + want);
+	}
+
 	private boolean stepping;
 	private float stepFrom;
 	private int stepFrames;
@@ -1201,6 +1247,16 @@ public final class SimRuntime {
 		if (!runActive) return;
 		if (outcome.startsWith("won")) firstWinHit = true;
 		runActive = false;
+		//the daily summary: the first run that ends on a new day reports the day before
+		try {
+			String today = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date());
+			String lastDay = GameSettings.getString("apdsim_day", "");
+			if (!today.equals(lastDay)){
+				GameSettings.put("apdsim_day", today);
+				String sum = lastDay.isEmpty() ? "" : RunLog.daySummary(lastDay);
+				if (!sum.isEmpty() && notifyLevel() == 1) platform.notifyBug(9004, "APD Simulator: daily summary", sum);
+			}
+		} catch (Throwable t){ botProblem("daily summary", t); }
 		//notifications beyond bugs (the Notifications setting): a win, a new deepest floor
 		try {
 			if (notifyLevel() == 1 && !replaying && startedFrom.isEmpty()){

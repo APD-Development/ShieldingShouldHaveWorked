@@ -75,6 +75,54 @@ final class RunLog {
 	}
 
 	//simlog.csv + the run list + every bug report, zipped for the share sheet
+	//Backup: everything the simulator keeps (run logs, checkpoints, reports, its lists and its settings) in one zip
+	static File backupZip(){
+		try {
+			FileHandle dir = FileUtils.getFileHandle("simshare/");
+			dir.mkdirs();
+			for (FileHandle old : dir.list()) old.delete();
+			File out = dir.child("apd-simulator-backup-" + System.currentTimeMillis() + ".zip").file();
+			try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out))){
+				for (String name : new String[]{"apd", "simcheckpoints", ReportStore.DIR.replace("/", ""), FILE, "simruns.txt", "simlast.txt", "simseeds.txt", "simulator-settings.xml"}){
+					addToZip(zip, FileUtils.getFileHandle(name), name);
+				}
+			}
+			return out;
+		} catch (Throwable t){
+			return null;
+		}
+	}
+	private static void addToZip(ZipOutputStream zip, FileHandle f, String path) throws java.io.IOException {
+		if (f == null || !f.exists()) return;
+		if (f.isDirectory()){ for (FileHandle c : f.list()) addToZip(zip, c, path + "/" + c.name()); return; }
+		zip.putNextEntry(new ZipEntry(path));
+		zip.write(f.readBytes());
+		zip.closeEntry();
+	}
+
+	//yesterday in one sentence, from this file's lines (for the daily summary notification); "" when nothing was played
+	static String daySummary(String day){
+		try {
+			FileHandle f = FileUtils.getFileHandle(FILE);
+			if (!f.exists()) return "";
+			String[] lines = f.readString("UTF-8").split("\n");
+			java.util.List<String> head = java.util.Arrays.asList(lines[0].trim().split(","));
+			int iTime = head.indexOf("time"), iDeep = head.indexOf("deepest"), iOut = head.indexOf("outcome"), iBugs = head.indexOf("bug_reports");
+			int runs = 0, wins = 0, bugs = 0; long deep = 0;
+			for (int i = 1; i < lines.length; i++){
+				String[] c = lines[i].split(",");
+				if (iTime < 0 || c.length <= Math.max(iTime, Math.max(iDeep, Math.max(iOut, iBugs))) || !c[iTime].startsWith(day)) continue;
+				runs++;
+				try { deep += Long.parseLong(c[iDeep].trim()); bugs += Integer.parseInt(c[iBugs].trim()); } catch (NumberFormatException skip){ /* a shifted line */ }
+				if (c[iOut].contains("won")) wins++;
+			}
+			if (runs == 0) return "";
+			return String.format(java.util.Locale.ROOT, "%s: %d runs, average deepest floor %.1f, %d wins, %d bug reports.", day, runs, deep / (double) runs, wins, bugs);
+		} catch (Throwable t){
+			return "";
+		}
+	}
+
 	static File exportZip(){
 		try {
 			FileHandle dir = FileUtils.getFileHandle("simshare/");

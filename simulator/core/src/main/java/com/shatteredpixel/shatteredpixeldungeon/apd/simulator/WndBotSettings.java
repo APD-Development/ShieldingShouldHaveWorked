@@ -21,11 +21,26 @@ class WndBotSettings extends Window {
 	private final SimProfile profile;
 	private final int width;
 	private float explainWidth;
+	//settings no finished run on this device has used at anything but Auto (from the simulator's line per run)
+	private static String runSettingsText;
+	private static boolean neverRun(BotSettings.Def d){
+		if (d.key.equals("playLikeChris")) return runSettingsText != null && !runSettingsText.contains("Play like Chris");
+		//(every run lists every setting, most of them as Auto: only another value counts as having been run)
+		return runSettingsText != null && !java.util.regex.Pattern.compile(d.key + "=(?!Auto)").matcher(runSettingsText).find();
+	}
+	static void loadRunSettings(){
+		try {
+			com.badlogic.gdx.files.FileHandle f = com.watabou.utils.FileUtils.getFileHandle(RunLog.FILE);
+			runSettingsText = f.exists() ? f.readString("UTF-8") : "";
+		} catch (Throwable t){ runSettingsText = null; }
+	}
+
 	private final List<Object[]> rows = new ArrayList<>();   //{setting, top, value text, name text}
 
 	WndBotSettings(final SimProfile p){
 		super();
 		profile = p;
+		loadRunSettings();
 		width = PixelScene.landscape() ? 240 : 150;
 		explainWidth = width * 0.55f;
 		int height = (int) (PixelScene.uiCamera.height * 0.86f);
@@ -114,7 +129,7 @@ class WndBotSettings extends Window {
 				bg.x = 0;
 				bg.y = y;
 				c.add(bg);
-				RenderedTextBlock name = PixelScene.renderTextBlock(d.title + (d.built ? "" : " (not active yet)"), 6);
+				RenderedTextBlock name = PixelScene.renderTextBlock(d.title + (d.built ? "" : " (not active yet)") + (neverRun(d) ? " (never run)" : ""), 6);
 				if (!d.built) name.hardlight(OFF);
 				name.setPos(3, y + (ROW - 1 - name.height()) / 2f);
 				c.add(name);
