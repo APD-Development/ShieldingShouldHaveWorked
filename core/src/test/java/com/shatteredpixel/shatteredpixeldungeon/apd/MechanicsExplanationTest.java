@@ -1657,7 +1657,7 @@ public class MechanicsExplanationTest {
    for(com.shatteredpixel.shatteredpixeldungeon.actors.Char target:qualified)assertEquals(target.getClass().getSimpleName(),expected,pick.pierceDamageBoost(target));
    assertEquals(0,pick.pierceDamageBoost(ordinary));assertEquals(0,pick.pierceDamageBoost(null));
   }
-  String detail=WeaponAbilityExplanation.details(pick,hero);assertTrue(detail.contains("only to inorganic targets"));assertTrue(detail.contains("three scheduled turns"));assertTrue(detail.contains("not a universal 100%"));
+  String detail=WeaponAbilityExplanation.details(pick,hero);assertTrue(detail.contains("only to inorganic targets"));assertTrue(detail.contains("3 turns of Vulnerable"));assertTrue(detail.contains("doesn't double all damage"));
  }
  @Test public void pickaxeAbilityInspectionKeepsHiddenLevelsAndStatePrivate(){
   com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe pick=new com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe();pick.levelKnown=false;pick.cursedKnown=true;pick.level(0);String low=WeaponAbilityExplanation.details(pick,hero);pick.level(7);assertEquals(low,WeaponAbilityExplanation.details(pick,hero));
@@ -1670,7 +1670,7 @@ public class MechanicsExplanationTest {
   for(int level:new int[]{0,3,9,10}){
    com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood chalice=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood();chalice.level(level);chalice.levelKnown=chalice.cursedKnown=true;hero.belongings.artifact=chalice;chalice.activate(hero);
    Regeneration regen=Buff.affect(hero,Regeneration.class);regen.act();com.watabou.utils.Bundle state=new com.watabou.utils.Bundle();regen.storeInBundle(state);float actualDelay=1/state.getFloat(Regeneration.PARTIAL_REGEN);
-   assertEquals(10f-(1.33f+level*.667f),actualDelay,.00001f);String detail=ArtifactExplanation.details(chalice);assertTrue(detail,detail.contains(ObfuscationExplanation.number(actualDelay)+" turns per HP"));String summary=ArtifactExplanation.summary(chalice);assertTrue(summary,summary.contains("1 HP every "+ObfuscationExplanation.number(actualDelay)+" turns"));assertTrue(summary.contains("Does not heal while starving"));assertFalse(summary.contains("Pricking upgrades"));assertEquals(level<10,detail.contains("next prick"));assertEquals(level==10,detail.contains("cannot be pricked again"));
+   assertEquals(10f-(1.33f+level*.667f),actualDelay,.00001f);String detail=ArtifactExplanation.details(chalice);assertTrue(detail,detail.contains(ObfuscationExplanation.number(actualDelay)+" turns per HP"));String summary=ArtifactExplanation.summary(chalice);assertTrue(summary,summary.contains("1 HP every "+ObfuscationExplanation.number(actualDelay)+" turns"));assertTrue(summary.contains("Doesn't heal while starving"));assertFalse(summary.contains("Pricking upgrades"));assertEquals(level<10,detail.contains("next prick"));assertEquals(level==10,detail.contains("cannot be pricked again"));
    regen.detach();hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood.chaliceRegen.class).detach();
   }
  }
