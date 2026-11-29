@@ -505,6 +505,17 @@ public class SPDSettings extends GameSettings {
 		put( KEY_APD_DEMO_UNLOCK_USED, value );
 	}
 
+	//"Submit runs to leaderboards": off unless the player turns it on (only shown when ApdFeatures.leaderboards())
+	public static final String KEY_APD_LEADERBOARD_SUBMIT = "apd_leaderboard_submit";
+
+	public static void apdLeaderboardSubmit( boolean value ){
+		put( KEY_APD_LEADERBOARD_SUBMIT, value );
+	}
+
+	public static boolean apdLeaderboardSubmit(){
+		return getBoolean( KEY_APD_LEADERBOARD_SUBMIT, false );
+	}
+
 	public static final String KEY_APD_SENDING = "apd_sending";
 	public static final String KEY_APD_SERVER = "apd_server";
 

@@ -309,6 +309,8 @@ public final class CommunityController {
 	// ---- hub ----
 
 	private void hub(){
+		LeaderboardRun toSubmit = pendingLeaderboard;
+		if (toSubmit != null){ pendingLeaderboard = null; confirmLeaderboard(toSubmit); return; }
 		ReviewRun pending = pendingReview;
 		if (pending != null){ pendingReview = null; sendForReview(pending); return; }
 		ReviewClaim done = finishedReview;
@@ -326,6 +328,7 @@ public final class CommunityController {
 			s.item("Voting and results", "Upvotes, the top 16 and the tournament", this::results);
 			s.item("Selected content", "Every champion and how its development is going", this::champions);
 			s.item("Run reviews", "Your runs' review progress, and runs waiting for reviewers", this::reviews);
+			if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()) s.item("Leaderboards", "This week, month and year, and this week's seed", this::leaderboards);
 			if (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModHeroSelection.ENABLED) s.item("Hero mods workshop", "Browse, download and share mod heroes", this::workshop);
 			s.item("Account", "Sign out or delete your account", this::account);
 			if (me.getBoolean("admin", false)) s.item("Moderation", "Reports, hide, remove, ban", this::moderation);
@@ -793,6 +796,146 @@ public final class CommunityController {
 			this.seed = seed; this.deathDepth = deathDepth; this.setup = setup; this.ending = ending;
 		}
 	}
+
+	// ---- run leaderboards (Chris, Nov 29; only with ApdFeatures.leaderboards()) ----
+
+	/** A finished run the player chose to submit from the run's ranking window; the hub shows what will be sent first. */
+	public static volatile LeaderboardRun pendingLeaderboard = null;
+
+	/** The sentence shown before a run is sent. */
+	static final String SUBMIT_NOTE = "Runs you submit are used for leaderboards and to analyze how the game is played so we can improve it. "
+			+ "Your name, email and device aren't part of the run. The leaderboard shows your Community name next to it.";
+
+	private void confirmLeaderboard(LeaderboardRun run){
+		Screen s = new Screen("Submit to leaderboard", "This sends:");
+		s.back = this::hub;
+		for (String line : run.describe()) s.note(line);
+		s.note(SUBMIT_NOTE);
+		s.note("Before it's ranked, the server checks the run's log against its seed, rules and score. A run that doesn't add up is held for review.");
+		s.item("Submit", null, () -> submitLeaderboard(run));
+		s.item("Don't send", null, this::hub);
+		ui.show(s);
+	}
+
+	private void submitLeaderboard(LeaderboardRun run){
+		ui.busy("Sending your run...");
+		call(() -> api.runSubmit(run), r -> {
+			Screen s;
+			if (!r.ok() || r.body == null){
+				s = new Screen("Submit to leaderboard", message(r));
+				s.item("Try again", null, () -> submitLeaderboard(run));
+			} else if ("ranked".equals(r.body.getString("status", ""))){
+				JsonValue rank = r.body.get("rank");
+				s = new Screen("Submit to leaderboard", rank != null && !rank.isNull()
+						? "Ranked #" + rank.asLong() + " this week." : "Ranked. Your best run this week is already higher.");
+				s.item("Leaderboards", null, this::leaderboards);
+			} else {
+				s = new Screen("Submit to leaderboard", "Your run is under review. It isn't ranked until it's checked.");
+				JsonValue why = r.body.get("reasons");
+				if (why != null) for (JsonValue w = why.child; w != null; w = w.next) s.note(capitalize(w.asString()) + ".");
+				s.item("My submitted runs", null, this::myRuns);
+			}
+			s.item("Back", null, this::hub);
+			s.back = this::hub;
+			ui.show(s);
+		});
+	}
+
+	private void leaderboards(){
+		Screen s = new Screen("Leaderboards", "Scores are adjusted for each run's rules. Every run shows the rules it was played with.");
+		s.back = this::hub;
+		s.item("This week", null, () -> board("week", "This week"));
+		s.item("This month", null, () -> board("month", "This month"));
+		s.item("This year", null, () -> board("year", "This year"));
+		s.item("This week's seed", "Everyone plays the same seed under the same rules", this::weeklySeedBoard);
+		s.item("My submitted runs", "Ranked, or under review", this::myRuns);
+		s.item("Back", null, this::hub);
+		ui.show(s);
+	}
+
+	private void board(String period, String title){
+		call(() -> api.leaderboard(period), r -> {
+			Screen s = new Screen(title, r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			if (r.ok() && r.body != null) boardRows(s, r.body.get("runs"));
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	private void weeklySeedBoard(){
+		call(api::weeklySeedBoard, r -> {
+			Screen s = new Screen("This week's seed", r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			if (r.ok() && r.body != null){
+				JsonValue w = r.body.get("weeklySeed");
+				if (w == null || w.isNull()) s.note("There's no seed for this week yet.");
+				else {
+					try {
+						s.heading("Seed " + com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed.convertToCode(Long.parseLong(w.getString("seed", "0"))));
+					} catch (NumberFormatException e){
+						s.heading("Seed " + w.getString("seed", "?"));
+					}
+					s.note("Rules: " + rulesLine(w.get("ruleset")) + ". Only runs on this seed with exactly these rules count.");
+					boardRows(s, r.body.get("runs"));
+				}
+			}
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	private void myRuns(){
+		call(api::myRuns, r -> {
+			Screen s = new Screen("My submitted runs", r.ok() ? null : message(r));
+			s.back = this::leaderboards;
+			JsonValue runs = r.ok() && r.body != null ? r.body.get("runs") : null;
+			if (runs != null && runs.child == null) s.note("You haven't submitted a run yet.");
+			if (runs != null) for (JsonValue run = runs.child; run != null; run = run.next){
+				boolean ranked = "ranked".equals(run.getString("status", ""));
+				s.item((ranked ? "Ranked: " : "Under review: ") + runLine(run), rulesLine(run.get("ruleset")), null);
+				JsonValue why = run.get("reasons");
+				if (!ranked && why != null) for (JsonValue w = why.child; w != null; w = w.next) s.note(capitalize(w.asString()) + ".");
+			}
+			s.item("Back", null, this::leaderboards);
+			ui.show(s);
+		});
+	}
+
+	private static void boardRows(Screen s, JsonValue runs){
+		if (runs == null || runs.child == null){ s.note("No ranked runs yet."); return; }
+		for (JsonValue run = runs.child; run != null; run = run.next){
+			s.item("#" + run.getLong("rank", 0) + " " + run.getString("displayName", "?") + ", " + run.getLong("adjustedScore", 0),
+					runLine(run) + ". " + rulesLine(run.get("ruleset")), null);
+		}
+	}
+
+	static String runLine(JsonValue run){
+		String cls = run.getString("heroClass", "");
+		cls = cls.isEmpty() ? "?" : cls.charAt(0) + cls.substring(1).toLowerCase();
+		return cls + ", " + ("won".equals(run.getString("outcome", "")) ? "won" : "died on floor " + run.getLong("depth", 0))
+				+ ", score " + run.getLong("score", 0);
+	}
+
+	/** A run's rules in one line: difficulty, challenges, and every slider that isn't at its default. */
+	static String rulesLine(JsonValue rules){
+		if (rules == null || rules.isNull()) return "rules not recorded";
+		int ch = Integer.bitCount(rules.getInt("challenges", 0));
+		StringBuilder b = new StringBuilder("difficulty " + rules.getInt("difficulty", 0) + ", " + ch + (ch == 1 ? " challenge" : " challenges"));
+		JsonValue sl = rules.get("sliders");
+		java.util.List<String> changed = new java.util.ArrayList<>();
+		for (com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider x : com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.values()){
+			if (sl == null || !sl.has(x.name())) continue;
+			int v = sl.getInt(x.name());
+			if (v != x.defaultValue()) changed.add(x.name().toLowerCase().replace('_', ' ') + " " + v
+					+ (x == com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.UPGRADE_SCROLLS ? "" : "%"));
+		}
+		b.append(changed.isEmpty() ? ", sliders at default" : ", " + String.join(", ", changed));
+		return b.toString();
+	}
+
+	private static String capitalize(String t){ return t == null || t.isEmpty() ? "" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
+
 	public static volatile ReviewRun pendingReview = null;
 
 	private void sendForReview(ReviewRun run){
@@ -1406,6 +1549,13 @@ public final class CommunityController {
 		String e = r.error == null ? "" : r.error;
 		switch (e){
 			case "wrong_login": return "That email and password don't match.";
+			case "log_not_complete": return "This run's log isn't complete, so it can't be submitted.";
+			case "bad_log": return "This run's log couldn't be read by the server.";
+			case "log_too_large": return "This run's log is too big to send.";
+			case "too_many_leaderboardRuns": return "You've submitted a lot of runs today. Try again tomorrow.";
+			case "bad_period": return "That leaderboard doesn't exist.";
+			case "bad_seed": return "That isn't a valid seed.";
+			case "bad_ruleset": return "Those rules are incomplete.";
 			case "email_taken": return "There's already an account with that email. Try signing in.";
 			case "weak_password": return "Passwords need at least 8 characters.";
 			case "bad_email": return "That doesn't look like an email address.";

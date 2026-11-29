@@ -158,6 +158,19 @@ public final class CommunityApi {
 		return obj(kv.toArray(new String[0]));
 	}
 
+	// ---- run leaderboards (Chris, Nov 29; off unless ApdFeatures.leaderboards()) ----
+
+	/** Submits one finished run: its log, seed, rules, score, class, depth, outcome and app version (LeaderboardRun.json). */
+	public Result runSubmit(LeaderboardRun run){ return call("POST", "/v1/runs", run.json()); }
+	/** period: "week", "month", "year" or "all". */
+	public Result leaderboard(String period){
+		if (!"week".equals(period) && !"month".equals(period) && !"year".equals(period) && !"all".equals(period)) throw new IllegalArgumentException("period");
+		return call("GET", "/v1/leaderboard?limit=50&period=" + period, null);
+	}
+	/** This week's same-seed, same-rules board. */
+	public Result weeklySeedBoard(){ return call("GET", "/v1/leaderboard?limit=50&board=weekly-seed", null); }
+	public Result myRuns(){ return call("GET", "/v1/runs/mine", null); }
+
 	public Result reviewsOpen(){ return call("GET", "/v1/reviews/open", null); }
 	public Result reviewsMine(){ return call("GET", "/v1/reviews/mine", null); }
 	public Result reviewClaim(String requestId){ return call("POST", "/v1/reviews/" + id(requestId) + "/claim", null); }

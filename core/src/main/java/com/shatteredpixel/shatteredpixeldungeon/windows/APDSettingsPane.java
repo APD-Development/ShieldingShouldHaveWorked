@@ -66,6 +66,7 @@ public class APDSettingsPane extends Component {
     private CheckBox chkTrophyOutlines;
     private CheckBox chkUimsdTour;
 	private CheckBox chkAdult;
+	private CheckBox chkLeaderboardSubmit;
     private CheckBox chkTileVisibility;
     private RedButton btnSearchedWallColor;
     private CheckBox chkStairNavigation;
@@ -216,6 +217,18 @@ public class APDSettingsPane extends Component {
 		};
 		chkAdult.checked( SPDSettings.apdAdultHumor() );
 		add( chkAdult );
+
+		if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()){
+			chkLeaderboardSubmit = new SettingCheckBox( "Submit runs to leaderboards" ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.apdLeaderboardSubmit( checked() );
+				}
+			};
+			chkLeaderboardSubmit.checked( SPDSettings.apdLeaderboardSubmit() );
+			add( chkLeaderboardSubmit );
+		}
 
         btnSearchedWallColor=new SettingButton(searchedWallColorText()){
             @Override protected void onClick(){
@@ -573,6 +586,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Takes the stairs automatically when stair navigation gets you there.");
         row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded statistics, queries and investigation tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");
+        row(ApdSettingsSection.HISTORY,chkLeaderboardSubmit,"Off by default. On: after a run, you can choose Submit to leaderboard. Nothing is sent unless you tap it, and it needs a Community account.");
         row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");
         row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of run history using the platform file chooser.");
         row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");

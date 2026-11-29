@@ -20,7 +20,7 @@ android {
         def apdFeaturesDir = project.layout.buildDirectory.dir('apdTestAssets').get().asFile
         def apdFeaturesFile = new File(apdFeaturesDir, 'apd/features.txt')
         apdFeaturesFile.parentFile.mkdirs()
-        apdFeaturesFile.text = "testBuild\ngrudge\ndemoUnlock\nclericPlayable\n"
+        apdFeaturesFile.text = "testBuild\ngrudge\ndemoUnlock\nclericPlayable\nleaderboards\n"
         sourceSets.main.assets.srcDir(apdFeaturesDir)
     } else if ((project.findProperty('apdBuild') ?: '').toString().startsWith('P')) {
         // Owner-approved Alpha Testers playback and hidden Grudge, without Developer switches.

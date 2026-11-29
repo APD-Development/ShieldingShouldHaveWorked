@@ -57,7 +57,7 @@ Status: the client side is built and tested; there is NO server, NO provider and
 Schemas are `apd.<name>` + major.minor. Add a field = minor bump (append only). Anything else = new major, old major served until retired. Event/fact ids in run logs are already permanent (see APD-UIMSD-UNIVERSAL.md); submissions carry telemetry version and ruleset id + balance revision so old runs stay interpretable. Trust roots are data: keys rotate/revoke without a release.
 
 ## Privacy assumptions
-No hidden analytics. Nothing is sent unless the player signs in AND chooses a feature (submit, vote, publish, sync preferences). Unfinished runs are never submitted (hidden information). Reports and ballots are not public. Account deletion/export are required before any real server (see decisions).
+Leaderboards (docs/APD-LEADERBOARDS.md, Nov 29) are the one place a run's log leaves the device: only the run the player picks, only after they confirm, only with a Community account. No hidden analytics. Nothing is sent unless the player signs in AND chooses a feature (submit, vote, publish, sync preferences). Unfinished runs are never submitted (hidden information). Reports and ballots are not public. Account deletion/export are required before any real server (see decisions).
 
 ## Not built (needs a decision or later work)
 A real server and its address, a sign-in method (what produces the session token), a sign-in screen, an "Account data" screen (export/delete buttons: the requests exist, nothing queues them yet), ballot/report screens (wire forms exist), cloud sync of preferences (needs tombstones in saved views and a signed-in session), anti-cheat beyond digest + policy, moderation tooling, secure token storage in the platform keystore.
