@@ -2598,44 +2598,122 @@ final class SimBot {
 		return room != null && x >= room.left && x <= room.right && y >= room.top && y <= room.bottom;
 	}
 
-	//The room with two rows of crystal doors (potions down one side, scrolls down the other) and three crystal keys.
-	//The owner's habit, nine times in ten: the second scroll, the last scroll behind it, and the second potion. The
-	//nearest potion and scroll (the first ones) stay behind their doors. These are the doors for that: the further of
-	//the two scroll doors, the prize door behind it, the further of the two potion doors. He says the choice depends
-	//on what the first scroll is; that exception is not built (he has not said what it is).
+	//The room with six closets behind crystal doors and three crystal keys on the floor. Down one side: a potion in
+	//the near closet, a potion in the far one, and a prize potion in a closet that can only be entered through the far
+	//one. Down the other side the same with scrolls.
+	//The owner, nine times in ten: "the second scroll and the 3rd scroll as well as the 2nd potion". In walking order
+	//that is the far scroll, the prize scroll behind it, and the far potion. The near potion and near scroll stay shut.
+	//The three doors are decided ONCE, the first time the room's four visible closets can all be seen, and kept for the
+	//floor. They used to be worked out again at every look, from what was still lying there: once the far scroll had
+	//been taken, the near scroll was "the furthest scroll left", so its door was opened too and the potion never was
+	//(the owner: "It just did the closest 3 doors").
+	//He says the choice depends on what the first scroll is; that exception is not built (he has not said what it is).
+	//how far along the corridor a closet is: the steps to the corridor tile just outside its door
+	private int closetSteps(int closetCell, int[] from, int[] steps){
+		for (int c = closetCell; c >= 0; c = from[c]){
+			if (steps[c] != Integer.MAX_VALUE) return steps[c];
+		}
+		return Integer.MAX_VALUE;
+	}
+
+	private Set<Integer> crystalPlan;
+	private int crystalPlanDepth = -1;
+
 	private Set<Integer> chrisCrystalDoors(){
 		com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room room = crystalPathRoom();
 		if (room == null) return null;
+		if (crystalPlanDepth == Dungeon.depth && crystalPlan != null) return crystalPlan;
 		int w = level().width();
 		//the room's way in: the ordinary door in its outer wall
-		int entry = hero().pos;
+		int entry = -1;
 		for (int y = room.top; y <= room.bottom; y++) for (int x = room.left; x <= room.right; x++){
 			if (x != room.left && x != room.right && y != room.top && y != room.bottom) continue;
 			int t = level().map[x + y * w];
 			if (t == Terrain.DOOR || t == Terrain.OPEN_DOOR) entry = x + y * w;
 		}
-		Heap scrollFar = null, potionFar = null, scrollPrize = null;
+		if (entry < 0) return new HashSet<>();
+		//how many crystal doors stand between the way in and each tile of the room, and which ones
+		int len = level().length();
+		int[] doorsTo = new int[len], from = new int[len];
+		java.util.Arrays.fill(doorsTo, Integer.MAX_VALUE);
+		java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+		doorsTo[entry] = 0; from[entry] = -1;
+		queue.add(entry);
+		while (!queue.isEmpty()){
+			int c = queue.poll();
+			//(eight ways: the hero steps diagonally, and in the smallest rooms the prize closet's door is on a corner)
+			for (int d : PathFinder.NEIGHBOURS8){
+				int n = c + d;
+				if (n < 0 || n >= len || Math.abs(n % w - c % w) > 1) continue;
+				int nx = n % w, ny = n / w;
+				if (nx <= room.left || nx >= room.right || ny <= room.top || ny >= room.bottom) continue;
+				int t = level().map[n];
+				if (t == Terrain.WALL || t == Terrain.WALL_DECO) continue;
+				int cost = doorsTo[c] + (t == Terrain.CRYSTAL_DOOR ? 1 : 0);
+				if (cost < doorsTo[n]){
+					doorsTo[n] = cost; from[n] = c;
+					if (t == Terrain.CRYSTAL_DOOR) queue.addLast(n); else queue.addFirst(n);
+				}
+			}
+		}
+		//steps from the way in along the corridor (no door crossed), for telling the near closets from the far ones:
+		//a closet is as far as the corridor tile its door opens onto
+		int[] steps = new int[len];
+		java.util.Arrays.fill(steps, Integer.MAX_VALUE);
+		steps[entry] = 0;
+		queue.clear();
+		queue.add(entry);
+		while (!queue.isEmpty()){
+			int c = queue.poll();
+			for (int d : PathFinder.NEIGHBOURS8){
+				int n = c + d;
+				if (n < 0 || n >= len || Math.abs(n % w - c % w) > 1) continue;
+				if (doorsTo[n] != 0 || steps[n] != Integer.MAX_VALUE) continue;
+				steps[n] = steps[c] + 1;
+				queue.add(n);
+			}
+		}
+		//the four closets a player can see into: one door away. Near and far by steps from the way in.
+		Heap scrollNear = null, scrollFar = null, potionNear = null, potionFar = null;
 		for (Heap heap : level().heaps.valueList()){
-			if (heap == null || heap.isEmpty() || !inCrystalPathRoom(heap.pos)) continue;
+			if (heap == null || heap.isEmpty() || !inCrystalPathRoom(heap.pos) || doorsTo[heap.pos] != 1) continue;
+			if (!(level().visited[heap.pos] || level().mapped[heap.pos])) continue;
 			Item it = heap.peek();
-			boolean prize = level().map[heap.pos] == Terrain.PEDESTAL;
 			if (it instanceof Scroll){
-				if (prize) scrollPrize = heap;
-				else if (scrollFar == null || level().distance(heap.pos, entry) > level().distance(scrollFar.pos, entry)) scrollFar = heap;
-			} else if (it instanceof Potion && !prize){
-				if (potionFar == null || level().distance(heap.pos, entry) > level().distance(potionFar.pos, entry)) potionFar = heap;
+				if (scrollNear == null) scrollNear = heap;
+				else if (closetSteps(heap.pos, from, steps) < closetSteps(scrollNear.pos, from, steps)){ scrollFar = scrollNear; scrollNear = heap; }
+				else scrollFar = heap;
+			} else if (it instanceof Potion){
+				if (potionNear == null) potionNear = heap;
+				else if (closetSteps(heap.pos, from, steps) < closetSteps(potionNear.pos, from, steps)){ potionFar = potionNear; potionNear = heap; }
+				else potionFar = heap;
 			}
 		}
+		//not all four seen yet: no decision, and no crystal door is opened in this room until there is one
+		if (scrollNear == null || scrollFar == null || potionNear == null || potionFar == null) return new HashSet<>();
 		Set<Integer> doors = new HashSet<>();
-		for (Heap heap : new Heap[]{scrollFar, scrollPrize, potionFar}){
-			if (heap == null) continue;
-			int best = -1;
-			for (int c = 0; c < level().length(); c++){
-				if (level().map[c] != Terrain.CRYSTAL_DOOR || !inCrystalPathRoom(c)) continue;
-				if (best < 0 || level().distance(c, heap.pos) < level().distance(best, heap.pos)) best = c;
+		//the far scroll's door and the far potion's door
+		int scrollDoor = -1;
+		for (Heap heap : new Heap[]{scrollFar, potionFar}){
+			for (int c = heap.pos; c >= 0; c = from[c]){
+				if (level().map[c] == Terrain.CRYSTAL_DOOR){ doors.add(c); if (heap == scrollFar) scrollDoor = c; }
 			}
-			if (best >= 0) doors.add(best);
 		}
+		//the prize closet behind the far scroll: the tile two doors in whose way goes through the far scroll's door
+		for (int c = 0; c < len; c++){
+			if (doorsTo[c] != 2 || level().map[c] == Terrain.CRYSTAL_DOOR) continue;
+			boolean throughScroll = false;
+			int prizeDoor = -1;
+			for (int k = c; k >= 0; k = from[k]){
+				if (level().map[k] == Terrain.CRYSTAL_DOOR){ if (prizeDoor < 0) prizeDoor = k; if (k == scrollDoor) throughScroll = true; }
+			}
+			if (throughScroll && prizeDoor >= 0) doors.add(prizeDoor);
+		}
+		crystalPlan = doors;
+		crystalPlanDepth = Dungeon.depth;
+		if (TurnLog.echo) System.out.println("APDSIM_CRYSTAL floor " + Dungeon.depth + ": far scroll " + nameOf(scrollFar.peek()) + " at " + cell(scrollFar.pos)
+				+ ", near scroll " + nameOf(scrollNear.peek()) + " at " + cell(scrollNear.pos) + ", far potion " + nameOf(potionFar.peek()) + " at " + cell(potionFar.pos)
+				+ ", near potion " + nameOf(potionNear.peek()) + " at " + cell(potionNear.pos) + "; doors to open " + doors.size() + ": " + doors.stream().map(SimBot::cell).collect(java.util.stream.Collectors.joining(" ")));
 		return doors;
 	}
 
