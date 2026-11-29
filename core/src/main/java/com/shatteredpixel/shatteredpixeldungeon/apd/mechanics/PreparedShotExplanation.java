@@ -36,8 +36,8 @@ public final class PreparedShotExplanation {
         return result;
     }
     public static String sniper(SnipersMark mark){
-        String result="_Marked special shot_\nThe bow's normal rolled damage is first multiplied by 1 + the Shared Upgrades contribution recorded when this mark was created, then rounded. ";
-        if(mark.bonusIsKnown())result+="Known recorded contribution: "+n(100*mark.percentDmgBonus)+"%; first factor "+n(1+mark.percentDmgBonus)+". ";
+        String result="_Marked special shot_\nThe bow's normal damage roll is first multiplied by 1 + the Shared Upgrades bonus saved when this mark was made, then rounded. ";
+        if(mark.bonusIsKnown())result+="Saved bonus: "+n(100*mark.percentDmgBonus)+"%; damage multiplied by "+n(1+mark.percentDmgBonus)+". ";
         else result+="Upgrades on unidentified weapons and rings aren't counted, so nothing hidden is shown. ";
         result+="The selected bow mode applies a separate step: snapshot rounds damage ×0.667; each of a three-arrow volley rounds damage ×0.5; a damage-augmented shot rounds damage × min(3, 1.2 × 1.125 raised to (tile distance − 1)). This last factor is capped at3, not an unlimited bonus per tile. Each step rounds separately, before later target defenses. No hidden marked-target position or future damage roll is queried for this inspector.\nSnapshot base firing time is zero; volley base time is one for the sequence; damage-augmented base time is two turns. The resulting normal delay divides that base time by the bow's attack-speed factor. Free actions and time-stopping effects aren't shown here.";
         Hero hero=Dungeon.hero;

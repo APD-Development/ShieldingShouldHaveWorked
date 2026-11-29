@@ -99,9 +99,9 @@ public final class TalentExplanation {
             case EXCESS_CHARGE:
                 return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank the level factor is "+ObfuscationExplanation.number(.67f*rank)+" shield points per level before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
             case SOUL_SIPHON:
-                return "_Soul-mark benefits from another attacker's hit_\nAgainst a soul-marked enemy, physical damage from someone other than the hero scales the restoration input by 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal ceil(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
+                return "_Soul-mark benefits from another attacker's hit_\nAgainst a soul-marked enemy, physical damage from someone other than you counts for 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal ceil(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
             case SOUL_EATER:
-                return "_Soul-mark hunger relief and meal benefits_\nA positive soul-mark restoration input gives input × rank / 3 = "+ObfuscationExplanation.number(rank/3f)+" hunger units per input point. Damage past the enemy's HP and shield doesn't count. Allies' hits count for less, per Soul Siphon. A soul-marked enemy's loot/death processing also has a "+(10*rank)+"% chance (rank out of 10) to trigger the hero's food-eaten talent benefits with zero food energy.";
+                return "_Soul-mark hunger relief and meal benefits_\nDamage dealt to a soul-marked enemy gives damage × rank / 3 = "+ObfuscationExplanation.number(rank/3f)+" hunger points per damage point. Damage past the enemy's HP and shield doesn't count. Allies' hits count for less, per Soul Siphon. When a soul-marked enemy dies there is also a "+(10*rank)+"% chance (rank out of 10) to trigger the hero's food-eaten talent benefits with zero food energy.";
             case NECROMANCERS_MINIONS:
                 return "_An allied wraith from a soul-marked death_\nA dying soul-marked monster that is not itself a wraith has a 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"% chance to attempt a wraith spawn at its position. A successfully spawned wraith is corrupted to fight for the hero. It rolls once per death. Occupancy and the spawn rules can prevent a successful summon even when the roll qualifies.";
             case IRON_WILL:
@@ -124,7 +124,7 @@ public final class TalentExplanation {
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
                 return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage; the extra storage does not raise that damage cap. When activating berserk above 100%, shield amount is multiplied by the stored rage fraction, and the recovery counters are multiplied by (2 − that fraction), with their normal rounding.";
             case ENRAGED_CATALYST:
-                return "_Rage strengthens weapon enchantment power_\nAt 100% rage the added contribution is "+ObfuscationExplanation.number(.15f*rank)+" to the enchantment-power factor. At lower rage: min(1, rage fraction) ×0.15×rank. It's added after Arcana is applied. Rage above 100% adds no further Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules; there is no universal final trigger percentage. It doesn't add weapon damage.";
+                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage fraction) ×0.15×rank. It's added after Arcana is applied. Rage above 100% adds no further Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules; there is no universal final trigger percentage. It doesn't add weapon damage.";
             case CLEAVE:
                 return "_Combo time after a kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula:15 +15×rank. This resets the timer to that, it doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay. No free attack or extra damage is granted by the longer timer.";
             case LETHAL_DEFENSE:
@@ -160,7 +160,7 @@ public final class TalentExplanation {
                 if(Dungeon.hero!=null){
                     com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor worn=Dungeon.hero.belongings.armor();Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
                     if(worn==null)evasion+=" You're not wearing armor, so this part is zero.";
-                    else if(worn.levelKnown&&strength!=null)evasion+=" With your known strength and armor at this described talent rank, the extra Evasive Armor contribution would be "+(rank*Math.max(0,strength-worn.STRReq()))+" score points while freerunning.";
+                    else if(worn.levelKnown&&strength!=null)evasion+=" With your known strength and armor at this described talent rank, Evasive Armor would add "+(rank*Math.max(0,strength-worn.STRReq()))+" score points while freerunning.";
                     else evasion+=" A personal armor-strength number is withheld while contributing upgrades or bonuses are unknown or unavailable.";
                 }
                 return evasion;
@@ -260,7 +260,7 @@ public final class TalentExplanation {
                     + "If the incoming level is below " + (3+rank) + ", add the selected bonus but stop at " + (3+rank)
                     + ". Wands already above that aren't lowered. A stronger Magic Charge is considered afterward. These are temporary casting levels, not permanent upgrades or added damage points.";
             case POINT_BLANK:
-                return "_Thrown-attack accuracy by range_\nAt adjacent range, multiply the bow or thrown weapon's accuracy contribution by "
+                return "_Thrown-attack accuracy by range_\nAt adjacent range, the bow or thrown weapon's accuracy is multiplied by "
                     + ObfuscationExplanation.number(.5f+.25f*rank) + "; without the talent it is 0.5. At non-adjacent range, the factor remains 1.5. "
                     + "Formula at adjacent range: 0.5 + 0.25 × rank. These multiply accuracy, they aren't hit chances. Target evasion, other accuracy effects and special hit rules still matter.";
             case PROJECTILE_MOMENTUM:

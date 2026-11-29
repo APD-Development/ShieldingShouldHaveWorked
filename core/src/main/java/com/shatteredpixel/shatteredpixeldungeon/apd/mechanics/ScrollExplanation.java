@@ -51,7 +51,7 @@ public final class ScrollExplanation {
             case "ScrollOfRecharging":text="Gives Recharging for "+n(Recharging.DURATION)+" turns, added to any you already have. Each turn, wands gain up to 0.25 charge, up to full. Charging rates and capacity remain item-specific.";break;
             case "ScrollOfMysticalEnergy":text="Gives 30 turns of Artifact Recharging. If you already have longer, that's kept; they don't add. The effect permits Horn recharge for this source. Each artifact recharges at its own rate.";break;
             case "ScrollOfAntiMagic":text="Gives Magic Immunity for "+n(MagicImmune.DURATION)+" turns. It blocks magical effects and also suppresses beneficial magic and item bonuses.";break;
-            case "ScrollOfForesight":text="Gives Foresight for "+n(Foresight.DURATION)+" turns. Its normal Search footprint uses the rounded distance input of "+Foresight.DISTANCE+" tiles.";break;
+            case "ScrollOfForesight":text="Gives Foresight for "+n(Foresight.DURATION)+" turns. Its Search area reaches "+Foresight.DISTANCE+" tiles.";break;
             case "ScrollOfLullaby":text="Gives Drowsy for "+n(Drowsy.DURATION)+" turns to the hero and the normal visible creatures, including allies. Drowsy can then put them to sleep. Damage can wake it up.";break;
             case "ScrollOfTerror":text="Gives Terror for "+n(Terror.DURATION)+" turns to enemies you can see, fleeing from you. Resistance, immunity, movement and interruption rules still apply.";break;
             case "ScrollOfDread":text="Enemies you can see get Dread and flee from you. An immune target instead receives Terror for "+n(Terror.DURATION)+" turns, unless it resists or is immune.";break;

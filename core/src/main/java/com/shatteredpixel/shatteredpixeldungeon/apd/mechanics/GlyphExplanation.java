@@ -35,9 +35,9 @@ public final class GlyphExplanation {
     }
     private static String brimstone(float power,Hero hero,boolean detailed){
         String text="Protects against Burning damage. Other fire attacks still hurt. Extra glyph power can also give you Barrier when something tries to set you on fire.";
-        if(!Float.isFinite(power))return text+" Identify contributing bonuses to see the shield preview.";
+        if(!Float.isFinite(power))return text+" Identify the bonuses that affect it to see the shield preview.";
         int current=hero==null||hero.buff(Barrier.class)==null?0:hero.buff(Barrier.class).shielding();int cap=Math.max(0,Math.round(8*(power-1)));
-        text+=" Current Barrier gain limit for this source: "+cap+" shield points. With your current Barrier, expected gain per ignition attempt is "+n(brimstoneExpectedGain(power,current))+" shield points; a random fractional gain is not guaranteed each time.";
+        text+=" Current Barrier gain limit for this source: "+cap+" shield points. With your current Barrier, expected gain per ignition attempt is "+n(brimstoneExpectedGain(power,current))+" shield points. The part after the whole number is a chance, so you won't always get it.";
         if(detailed)text+="\n\nGain = floor(2 × (power − 1)), plus one more point by chance from the leftover fraction. Limit = round(8 × (power − 1)). You only gain Barrier up to the limit. A bigger Barrier you already have stays. Armor upgrades don't change this extra shield. It checks each time something tries to set you on fire.";
         return text;
     }
@@ -127,7 +127,7 @@ public final class GlyphExplanation {
         else if(armor.glyph instanceof Entanglement)strength="Gives "+Math.round((5+2*level)*Math.max(1,multiplied))+" Earthroot points, apart from its per-hit block limit. Moving ends that protection.";
         else if(armor.glyph instanceof Repulsion)strength="Only adjacent attackers qualify; push distance is up to "+Math.round(2*Math.max(1,multiplied))+" tiles before collisions and target restrictions.";
         else if(armor.glyph instanceof Affection)strength="Gives "+Math.round(Charm.DURATION*Math.max(1,multiplied))+" charm turns before resistance. The attacker cannot directly attack its charmer; damage can shorten the effect.";
-        else strength="Only opposing-alignment attackers qualify; gives "+Math.round((4+level)*Math.max(1,multiplied))+" bleeding input points before its random initial reduction and diminishing ticks.";
+        else strength="Only opposing-alignment attackers qualify; gives "+Math.round((4+level)*Math.max(1,multiplied))+" points of bleeding, before it is cut at random and gets weaker each turn.";
         return "Current activation chance: "+pct(multiplied)+" on each armor activation. "+strength;
     }
     public static String details(Armor armor,Hero hero){
@@ -142,10 +142,10 @@ public final class GlyphExplanation {
         boolean passive=armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone;
         if(passive&&raw<0)return "This glyph does nothing at your armor's current level.";
         String amount="Known Arcana and current protective aura together give glyph power "+n(power)+". Arcana multiplies its own ring bonuses; the protective aura adds to that power before the glyph applies it. Other sources with hidden identity or upgrades are withheld.\n\n";
-        if(!Float.isFinite(power))amount="Combined power is withheld because contributing equipment is unidentified or unavailable. The formulas below don't include hidden bonuses.\n\n";
+        if(!Float.isFinite(power))amount="Combined power isn't shown because some of the gear that adds to it is unidentified or not available. The formulas below don't include hidden bonuses.\n\n";
         String effect;
-        if(armor.glyph instanceof Flow)effect="_Flow_\nWhen moving through water, movement-rate contribution = (2 + 0.5 × armor level) × power. Base before power: "+n(2+.5f*raw)+" times normal."+(Float.isFinite(power)?" With current known power: "+n((2+.5f*raw)*power)+" times normal.":"")+" Divide a step's time by this factor. It doesn't work on dry ground or for attacks. Each armor level adds 0.5.";
-        else if(armor.glyph instanceof Swiftness)effect="_Swiftness_\nWith no enemy within 3 tiles, movement speed bonus = (1.2 + 0.04 × armor level) × power. Base before power: "+n(1.2f+.04f*raw)+" times normal."+(Float.isFinite(power)?" With current known power: "+n((1.2f+.04f*raw)*power)+" times normal.":"")+" Each armor level adds 0.04. This is a conditional potential benefit, not a report that no unseen enemy is nearby. It doesn't speed up attacks.";
+        if(armor.glyph instanceof Flow)effect="_Flow_\nWhen moving through water, speed = (2 + 0.5 × armor level) × power. Base before power: "+n(2+.5f*raw)+" times normal."+(Float.isFinite(power)?" With current known power: "+n((2+.5f*raw)*power)+" times normal.":"")+" Each step takes that many times less time. It doesn't work on dry ground or for attacks. Each armor level adds 0.5.";
+        else if(armor.glyph instanceof Swiftness)effect="_Swiftness_\nWith no enemy within 3 tiles, movement speed bonus = (1.2 + 0.04 × armor level) × power. Base before power: "+n(1.2f+.04f*raw)+" times normal."+(Float.isFinite(power)?" With current known power: "+n((1.2f+.04f*raw)*power)+" times normal.":"")+" Each armor level adds 0.04. It only works while no enemy is that close, and it doesn't mean no hidden enemy is near. It doesn't speed up attacks.";
         else if(armor.glyph instanceof Camouflage)effect="_Camouflage_\nWalking into grass makes you invisible for round((3 + armor level / 2) × power) turns."+(Float.isFinite(power)?" Current duration: "+Math.round((3+raw/2f)*power)+" turns.":"")+" It keeps the longer invisibility; they don't add. Each armor level adds half a turn. Invisibility can still end early through an action that breaks it.";
         else if(armor.glyph instanceof AntiMagic)effect="_Anti-magic_\nSupported magical damage gains a protection roll from round(armor level × power) to round((3 + 1.5 × armor level) × power) damage points."+(Float.isFinite(power)?" Current range: "+Math.round(raw*power)+"-"+Math.round((3+1.5f*raw)*power)+" points.":"")+" This is damage blocked per hit, not a percentage. Armor tier does not enter this glyph's range; level and power do. Rolls are biased toward the middle.";
         else if(armor.glyph instanceof Brimstone)effect="_Brimstone_\n"+brimstone(power,hero,true);

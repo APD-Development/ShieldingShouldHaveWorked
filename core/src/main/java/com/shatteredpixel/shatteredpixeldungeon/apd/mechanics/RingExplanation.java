@@ -60,7 +60,7 @@ public final class RingExplanation {
             effect+=". The weapon's augmentation and enchantment can still apply. Normal weapon-ability recharging is halved for at least 50 turns after activating the stance, even if you turn it off early.";
         }
         else return "";
-        String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity is turning off ring effects. These are identified equipment contributions, not active benefits.\n\n":"";
-        return state+"_This ring's identified contribution_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1; each upgrade adds 1. Curses and temporary effects can change that value. Displayed results are rounded.";
+        String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity is turning off ring effects. These are what your identified gear would give, not what is working right now.\n\n":"";
+        return state+"_What this ring gives_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1; each upgrade adds 1. Curses and temporary effects can change that value. Displayed results are rounded.";
     }
 }

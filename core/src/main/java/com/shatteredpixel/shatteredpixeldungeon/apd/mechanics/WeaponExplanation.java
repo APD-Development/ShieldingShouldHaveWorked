@@ -77,12 +77,12 @@ public final class WeaponExplanation {
     }
     public static String blockDetails(Weapon weapon,Hero hero){
         if(!passiveBlockWeapon(weapon))return "";
-        String text="_Passive weapon protection_\nEach hit rolls from 0 to the block maximum, usually near the middle, minus 2 per missing Strength point. This is on top of armor and Guard. Unarmed fighting rules can disable the weapon's contribution even while it is equipped. Total-defense modifiers still apply afterward.\nRapier's maximum is 1 and Quarterstaff's 2 damage points; Katana's is 3 + half its level, rounded down. Round Shield uses 4 + weapon level; Greatshield's is 6 + 2 × its level. Their upgrades and temporary effective-level changes affect those shield maxima under the item rules; strength requirements use their own level rule.\n";
+        String text="_Passive weapon protection_\nEach hit rolls from 0 to the block maximum, usually near the middle, minus 2 per missing Strength point. This is on top of armor and Guard. When you fight unarmed, the weapon gives no block even while it is equipped. Other defense changes still apply after this.\nRapier's maximum is 1 and Quarterstaff's 2 damage points; Katana's is 3 + half its level, rounded down. Round Shield uses 4 + weapon level; Greatshield's is 6 + 2 × its level. Their upgrades and temporary effective-level changes affect those shield maxima under the item rules; strength requirements use their own level rule.\n";
         if(!weapon.levelKnown)return text+"This item's upgrade-dependent values stay hidden until identified.";
         int maximum=weapon.defenseFactor(hero);text+="Current positive passive block maximum: "+Math.max(0,maximum)+" points before missing-strength penalties. If the formula comes out at zero or less, it gives nothing. ";Integer strength=ArmorExplanation.knownStrength(hero);
         if(strength==null)return text+"Personal penalties are withheld while contributing strength bonuses are unknown or unavailable.";
         int missing=Math.max(0,weapon.STRReq()-strength);
-        return text+"Known strength: "+strength+"; missing strength: "+missing+"; subtract "+(2*missing)+" points from each roll, with a zero lower bound. Current normal weapon contribution: 0-"+Math.max(0,maximum-2*missing)+" protection points.";
+        return text+"Known strength: "+strength+"; missing strength: "+missing+"; subtract "+(2*missing)+" points from each roll, but never below 0. Current block from this weapon: 0-"+Math.max(0,maximum-2*missing)+" protection points.";
     }
 
     public static String summary(Weapon weapon, Hero hero) {
