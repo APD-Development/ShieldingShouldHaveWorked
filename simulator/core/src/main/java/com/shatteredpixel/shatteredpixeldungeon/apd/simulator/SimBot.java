@@ -801,6 +801,10 @@ final class SimBot {
 				hero().rest(false);
 				return "wait for the bleeding from the fall to stop before opening the skeleton";
 			}
+			if (pitLootPending() && hero().HP < hero().HT * 0.8f && !pitTooHungryToRest() && hostiles().isEmpty()){
+				hero().rest(true);
+				return "rest in the closed room below the weak floor before opening the skeleton";
+			}
 			String across = levitateForLoot(nav);
 			if (across != null) return across;
 			String pit = jumpForPitLoot(nav);
@@ -1649,6 +1653,9 @@ final class SimBot {
 		}
 		//identify by use, like a player: read unknown scrolls, drink unknown potions at full health
 		for (Item i : items()){
+			//not while shut in the room below a weak floor: an unknown scroll read there was teleportation, and the loot
+			//and the key stayed behind
+			if (pitLootPending()) break;
 			//(PC experiment -Dapd.sim.x=readscrolls: the profile test-reads unknown scrolls, all but the suspected upgrade)
 			if (habits.is("superstition", "Scrolls") && !(chris() && x("readscrolls"))) break;
 			//Play like Chris never reads a scroll he suspects is the upgrade scroll until it is identified. The upgrade
@@ -1715,7 +1722,10 @@ final class SimBot {
 				if (clueless()) return true;
 				//(the skeleton in the closed room below a weak floor holds the key out of it: there is no waiting for
 				//full health there, only for the bleeding from the fall to stop)
-				if (chris() && pitLootPending()) return hero().buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class) == null;
+				//(a cursed item in it lets a wraith out, and one run died to that at 8 health of 25: the closed room is
+				//safe to rest in, so he rests to four fifths health first unless he is hungry)
+				if (chris() && pitLootPending()) return hero().buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class) == null
+						&& (hero().HP >= hero().HT * 0.8f || pitTooHungryToRest());
 				if (chris()) return hero().HP >= hero().HT * 0.9f;
 				if (aggression == SimProfile.Aggression.CAUTIOUS) return false;
 				if (aggression == SimProfile.Aggression.NORMAL) return hero().lvl >= 5 && hero().HP >= hero().HT * 0.9f;
@@ -2314,6 +2324,11 @@ final class SimBot {
 
 	//the floor the hero jumped down to, until he holds the crystal key that was in the room's skeleton
 	private int pitLandingDepth = -1;
+	private boolean pitTooHungryToRest(){
+		Hunger hg = hero().buff(Hunger.class);
+		return hg != null && hg.isHungry();
+	}
+
 	private boolean pitLootPending(){
 		if (pitLandingDepth != Dungeon.depth) return false;
 		for (Item i : items()){
