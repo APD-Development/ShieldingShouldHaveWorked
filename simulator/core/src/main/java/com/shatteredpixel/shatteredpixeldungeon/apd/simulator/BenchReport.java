@@ -383,6 +383,18 @@ final class BenchReport {
 		t.append("Where bot runs ended most: ").append(top(bots, 6, true)).append(".\n");
 		if (you) t.append("What killed you most: ").append(top(real, 6, false)).append(".\n");
 
+		//each intelligence level against the win rate the owner set for it
+		StringBuilder levels = new StringBuilder();
+		for (SimProfile.Intelligence level : SimProfile.Intelligence.values()){
+			int runsAt = 0, winsAt = 0;
+			for (Run r : bots) if (r.intel.equalsIgnoreCase(level.title)){ runsAt++; if (r.won) winsAt++; }
+			if (runsAt == 0) continue;
+			levels.append(level.title).append(": ").append(winsAt).append(" wins in ").append(runsAt).append(" runs (")
+					.append(String.format(Locale.ROOT, "%.1f%%", 100.0 * winsAt / runsAt)).append(", target ").append(level.targetWinPercent).append("%")
+					.append(runsAt < 200 ? ", too few runs to judge" : "").append("). ");
+		}
+		t.append("Win rate by intelligence against its target: ").append(levels.length() == 0 ? "not recorded" : levels.toString().trim()).append("\n");
+
 		t.append("\nTIME\n");
 		t.append("A bot run lasts ").append(both(bots, real, r -> r.turns, 0)).append(" turns on average, and spends ")
 				.append(bothRatio(bots, real, r -> r.turns, r -> r.floors, 0)).append(" turns on each floor.\n");

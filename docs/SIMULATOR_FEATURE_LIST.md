@@ -25,7 +25,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 11. Open the bot's inventory, bags, equipped gear and gold.  
    **DONE (S22): Bag button opens the game's own inventory window, every bag tab, look only; Visual only**
 12. Open the bot's hero screen: stats, talents, subclass, buffs, hunger.  
-   **NOT BUILT**
+   **DONE (after S23): Hero button in the log window opens the game's own hero window (stats, talents, buffs); Visual only**
 13. Tap any enemy or item on screen to see its info, like in the game.  
    **NOT BUILT**
 14. Scrolling message log of everything the game said.  
@@ -89,7 +89,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 43. Alerts when a new build makes things worse, like lower depth, more starving, or new crashes.  
    **NOT BUILT**
 44. Win rate per intelligence level against its target.  
-   **NOT BUILT**
+   **DONE (after S23): in the Benchmark report, each intelligence level with its wins, runs, rate and target, and a warning under 200 runs**
 45. Show how many runs each number is based on, so small samples aren't trusted.  
    **PARTLY (S22): the Benchmark report states how many runs it is based on and warns under 30**
 46. Where runs end: deaths by floor, and top killers.  

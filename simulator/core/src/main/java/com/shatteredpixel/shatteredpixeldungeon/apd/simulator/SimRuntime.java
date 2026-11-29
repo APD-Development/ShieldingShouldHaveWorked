@@ -1045,7 +1045,9 @@ public final class SimRuntime {
 		final String text = t.toString();
 		java.util.LinkedHashMap<String, Runnable> actions = new java.util.LinkedHashMap<>();
 		actions.put("Copy", () -> com.badlogic.gdx.Gdx.app.getClipboard().setContents(text));
-		Game.scene().add(new WndSimText("The bot's decisions and the game's messages", text, actions){
+		//the game's own hero window: stats, talents, subclass, buffs and hunger
+		actions.put("Hero", () -> Game.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.windows.WndHero()));
+		Game.scene().add(new WndSimText("The bot's decisions and the game's messages", text, actions, 0.55f){
 			@Override public void hide(){ super.hide(); paused = wasPaused; }
 		});
 	}

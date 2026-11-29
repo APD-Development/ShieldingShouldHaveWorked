@@ -14,9 +14,15 @@ import java.util.Map;
 class WndSimText extends Window {
 
 	WndSimText(String title, String body, LinkedHashMap<String, Runnable> actions){
+		this(title, body, actions, 0.8f);
+	}
+
+	//heightShare: how much of the screen's height the window takes (less on the run screen, where the status line and
+	//the simulator's buttons sit along the bottom and must stay clear of the window's own buttons)
+	WndSimText(String title, String body, LinkedHashMap<String, Runnable> actions, float heightShare){
 		super();
 		int width = PixelScene.landscape() ? 240 : 150;
-		int height = (int) (PixelScene.uiCamera.height * 0.8f);
+		int height = (int) (PixelScene.uiCamera.height * heightShare);
 		RenderedTextBlock t = PixelScene.renderTextBlock(title, 8);
 		t.hardlight(Window.TITLE_COLOR);
 		t.maxWidth(width);
