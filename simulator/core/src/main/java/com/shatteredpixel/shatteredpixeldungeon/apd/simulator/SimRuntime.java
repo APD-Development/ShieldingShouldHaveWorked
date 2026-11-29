@@ -999,6 +999,33 @@ public final class SimRuntime {
 
 	boolean firstBugHit, floorStopHit;
 
+	//The Bag button: what the bot is wearing and carrying, as a list. The run is paused while it is open.
+	public void showBag(){
+		Hero h = Dungeon.hero;
+		if (h == null || !(Game.scene() instanceof GameScene) || SimUi.topWindow() != null) return;
+		StringBuilder t = new StringBuilder();
+		t.append("Level ").append(h.lvl).append(", strength ").append(h.STR()).append(", health ").append(h.HP).append("/").append(h.HT)
+				.append(", gold ").append(Dungeon.gold).append(", floor ").append(Dungeon.depth).append("\n\nWEARING\n");
+		com.shatteredpixel.shatteredpixeldungeon.items.Item[] worn = {h.belongings.weapon(), h.belongings.armor(), h.belongings.artifact(), h.belongings.misc(), h.belongings.ring()};
+		String[] slot = {"Weapon", "Armor", "Artifact", "Misc", "Ring"};
+		for (int i = 0; i < worn.length; i++) t.append(slot[i]).append(": ").append(worn[i] == null ? "nothing" : worn[i].title()).append("\n");
+		t.append("\nCARRYING\n");
+		int n = 0;
+		for (com.shatteredpixel.shatteredpixeldungeon.items.Item i : h.belongings){
+			boolean isWorn = false;
+			for (com.shatteredpixel.shatteredpixeldungeon.items.Item x : worn) if (x == i) isWorn = true;
+			if (isWorn) continue;
+			n++;
+			t.append(i.title()).append(i.isIdentified() ? "" : " (not identified)").append("\n");
+		}
+		if (n == 0) t.append("nothing\n");
+		final boolean wasPaused = paused;
+		paused = true;
+		Game.scene().add(new WndSimText("What the bot has", t.toString(), null){
+			@Override public void hide(){ super.hide(); paused = wasPaused; }
+		});
+	}
+
 	public void takeOver(boolean player){
 		driving = player;
 		if (!player) thinkTimer = 0;

@@ -22,7 +22,7 @@ final class SimHud extends Component {
 	private static boolean saidWhere;
 	private ColorBlock bg;
 	private RenderedTextBlock info;
-	private RedButton pause, speed, skip, home, drive;
+	private RedButton pause, speed, skip, home, drive, bag;
 	private String lastText = "";
 
 	SimHud(SimRuntime sim){
@@ -51,13 +51,14 @@ final class SimHud extends Component {
 		skip = new HudButton("Skip"){ @Override void tap(){ sim.skipRun(); } };
 		home = new HudButton("Home"){ @Override void tap(){ sim.stopToHome(); } };
 		drive = new HudButton("Drive"){ @Override void tap(){ sim.takeOver(!sim.driving); refresh(); } };
-		add(pause); add(speed); add(skip); add(home); add(drive);
+		bag = new HudButton("Bag"){ @Override void tap(){ sim.showBag(); } };
+		add(pause); add(speed); add(skip); add(home); add(drive); add(bag);
 	}
 
 	//On the loading screen between floors only the speed button is shown. At max speed a run spends most of its time on
 	//that screen, and with no button there the speed could not be turned back down.
 	void speedOnly(){
-		for (RedButton b : new RedButton[]{pause, skip, home, drive}){ b.visible = false; b.active = false; }
+		for (RedButton b : new RedButton[]{pause, skip, home, drive, bag}){ b.visible = false; b.active = false; }
 		blocker.active = false;
 		info.visible = false;
 		bg.visible = false;
@@ -73,13 +74,18 @@ final class SimHud extends Component {
 		bg.x = 0; bg.y = y; bg.size(w, barH);
 		info.maxWidth((int) w - 4);
 		info.setPos(2, y + 1);
-		float bw = (w - 12) / 5f;
+		//(the Bag button opens a window of the game's, which the no-graphics Headless screen cannot show)
+		boolean withBag = scene instanceof com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene && !sim.noGraphicsMode();
+		bag.visible = bag.active = withBag;
+		int n = withBag ? 6 : 5;
+		float bw = (w - 2 - 2 * n) / n;
 		float by = y + 12;
 		pause.setRect(2, by, bw, 16);
 		speed.setRect(4 + bw, by, bw, 16);
 		drive.setRect(6 + 2 * bw, by, bw, 16);
 		skip.setRect(8 + 3 * bw, by, bw, 16);
 		home.setRect(10 + 4 * bw, by, bw, 16);
+		if (withBag){ bag.setRect(10 + 4 * bw, by, bw, 16); home.setRect(12 + 5 * bw, by, bw, 16); }
 		if (!saidWhere){
 			saidWhere = true;
 			com.watabou.utils.Point at = PixelScene.uiCamera.cameraToScreen(home.centerX(), home.centerY());

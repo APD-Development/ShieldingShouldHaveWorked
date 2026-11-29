@@ -29,7 +29,7 @@ public class SimHomeScene extends PixelScene {
 		int w = Camera.main.width, h = Camera.main.height;
 		add(new ColorBlock(w, h, 0xFF1A1A22));
 
-		ScrollPane pane = new ScrollPane(new Component());
+		pane = new ScrollPane(new Component());
 		add(pane);
 		Component c = pane.content();
 		float width = Math.min(w - 8, 220);
@@ -143,6 +143,8 @@ public class SimHomeScene extends PixelScene {
 		pane.setRect(0, 0, w, h);
 		//a swipe that starts on a button still scrolls the list (a tap still presses the button)
 		pane.allowDragFromButtons();
+		//tapping a setting makes this screen again: put the list back where it was, not at the top
+		pane.scrollTo(0, Math.max(0, Math.min(keptScroll, c.height() - h)));
 		//for the automatic phone test: where two of the buttons are on the screen, so it can tap them
 		try {
 			for (RedButton b : buttons){
@@ -153,6 +155,15 @@ public class SimHomeScene extends PixelScene {
 			}
 		} catch (Throwable ignored){}
 		fadeIn();
+	}
+
+	private ScrollPane pane;
+	private static float keptScroll;
+
+	@Override
+	public void update(){
+		super.update();
+		if (pane != null && pane.content().camera != null) keptScroll = pane.content().camera.scroll.y;
 	}
 
 	private static void refresh(){
