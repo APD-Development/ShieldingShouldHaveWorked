@@ -60,6 +60,7 @@ public class SimHomeScene extends PixelScene {
 				+ (sim.benchResult.isEmpty() ? "" : sim.benchResult + "\n")
 				+ "Runs played: " + Math.max(0, sim.run) + ". Bug reports: " + sim.reportCount() + "."
 				+ (sim.lastRunSummary.isEmpty() ? "" : "\nLast: " + sim.lastRunSummary)
+				+ "\n" + SimRuntime.storageUse()
 				+ (sim.playing && !sim.pauseReason.isEmpty() ? "\nWAITING: " + sim.pauseReason + ". Runs start again by themselves when that clears." : "");
 		RenderedTextBlock st = renderTextBlock(status, 6);
 		st.maxWidth((int) width);
@@ -73,6 +74,8 @@ public class SimHomeScene extends PixelScene {
 			buttons.add(new RedButton("Play the 10 benchmark seeds", 7){ @Override protected void onClick(){ sim.startBenchmark(); } });
 		buttons.add(new RedButton("Run in the background: " + (sim.runInBackground ? "always" : "off"), 7){ @Override protected void onClick(){
 			sim.setRunInBackground(!sim.runInBackground); refresh(); } });
+		buttons.add(new RedButton("Only while charging: " + (com.watabou.utils.GameSettings.getBoolean("apdsim_only_charging", false) ? "on" : "off"), 7){ @Override protected void onClick(){
+			com.watabou.utils.GameSettings.put("apdsim_only_charging", !com.watabou.utils.GameSettings.getBoolean("apdsim_only_charging", false)); refresh(); } });
 		buttons.add(new RedButton("Speed: " + sim.speedLabel(), 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } });
 		buttons.add(new RedButton("Class: " + p.classTitle(), 7){ @Override protected void onClick(){
 			p.heroClass = p.heroClass + 1 >= HeroClass.values().length ? -1 : p.heroClass + 1; save(p); } });
@@ -133,6 +136,12 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton("Benchmark report (how the bots are doing)", 7){ @Override protected void onClick(){ WndBenchmark.open(); } });
 		buttons.add(new RedButton("Summary", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimSummary()); } });
 		buttons.add(new RedButton("Simulator UIMSD", 7){ @Override protected void onClick(){ UimsdScene.openNow(SimHomeScene.class); } });
+		buttons.add(new RedButton("Reset every setting to default", 7){ @Override protected void onClick(){
+			add(new WndOptions("Reset every setting", "This puts every simulator setting back to how a fresh install has it: class, play style, intelligence, bot settings, seeds, stop rule and the rest. Runs, bug reports and history are kept.",
+					"Reset the settings", "Keep them"){
+				@Override protected void onSelect(int index){ if (index == 0){ sim.resetSettings(); refresh(); } }
+			});
+		} });
 		buttons.add(new RedButton("Clear simulator history", 7){ @Override protected void onClick(){ confirmClear(sim); } });
 		buttons.add(new RedButton("Close simulator", 7){ @Override protected void onClick(){ sim.setPlaying(false); sim.platform.close(); } });
 		for (RedButton b : buttons){

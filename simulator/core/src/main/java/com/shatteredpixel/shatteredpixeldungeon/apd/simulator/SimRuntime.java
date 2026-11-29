@@ -1032,6 +1032,55 @@ public final class SimRuntime {
 		if (viewingBag && SimUi.topWindow() == null){ viewingBag = false; paused = bagWasPaused; }
 	}
 
+	//The log window (tap the two lines that say what the bot is doing): its latest decisions with their reasons, and
+	//what the game said. The run is paused while it is open.
+	public void showLog(){
+		if (!(Game.scene() instanceof GameScene) || SimUi.topWindow() != null) return;
+		StringBuilder t = new StringBuilder("WHAT THE BOT DID (latest last)\n");
+		for (String l : log.turns()) t.append(l).append("\n");
+		t.append("\nWHAT THE GAME SAID (latest last)\n");
+		for (String l : log.messages()) t.append(l).append("\n");
+		final boolean wasPaused = paused;
+		paused = true;
+		final String text = t.toString();
+		java.util.LinkedHashMap<String, Runnable> actions = new java.util.LinkedHashMap<>();
+		actions.put("Copy", () -> com.badlogic.gdx.Gdx.app.getClipboard().setContents(text));
+		Game.scene().add(new WndSimText("The bot's decisions and the game's messages", text, actions){
+			@Override public void hide(){ super.hide(); paused = wasPaused; }
+		});
+	}
+
+	//everything the simulator keeps on this device, in megabytes: run logs, checkpoints, reports, its own lists
+	public static String storageUse(){
+		try {
+			long[] sum = new long[1];
+			int[] logs = new int[1];
+			for (String name : new String[]{"apd", "simcheckpoints", "simreports", "simshare", RunLog.FILE, "simruns.txt", "simlast.txt"}){
+				addSize(FileUtils.getFileHandle(name), sum, logs);
+			}
+			return String.format(Locale.ROOT, "Simulator data on this device: %.1f MB (%d run logs).", sum[0] / 1048576.0, logs[0]);
+		} catch (Throwable t){
+			return "Simulator data on this device: not known.";
+		}
+	}
+	private static void addSize(com.badlogic.gdx.files.FileHandle f, long[] sum, int[] logs){
+		if (f == null || !f.exists()) return;
+		if (f.isDirectory()){ for (com.badlogic.gdx.files.FileHandle c : f.list()) addSize(c, sum, logs); return; }
+		sum[0] += f.length();
+		if (f.name().endsWith(".apdlog")) logs[0]++;
+	}
+
+	//every simulator setting back to how a fresh install has it (runs, reports and history are kept)
+	public void resetSettings(){
+		for (int i = 0; i < 8; i++) GameSettings.put("apdsim_profile_" + i, "");
+		GameSettings.put("apdsim_profile_current", 0);
+		GameSettings.put("apdsim_only_charging", false);
+		setRunInBackground(true);
+		setSpeed(0);
+		setPlaying(false);
+		reloadProfile();
+	}
+
 	private boolean stepping;
 	private float stepFrom;
 	private int stepFrames;

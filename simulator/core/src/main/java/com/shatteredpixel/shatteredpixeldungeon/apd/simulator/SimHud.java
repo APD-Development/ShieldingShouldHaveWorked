@@ -23,6 +23,7 @@ final class SimHud extends Component {
 	private ColorBlock bg;
 	private RenderedTextBlock info, doing;
 	private ColorBlock doingBg;
+	private PointerArea doingTap;
 	private String lastDoing = "";
 	private RedButton pause, speed, skip, home, drive, bag;
 	private String lastText = "";
@@ -50,6 +51,12 @@ final class SimHud extends Component {
 		add(doingBg);
 		doing = PixelScene.renderTextBlock(5);
 		add(doing);
+		//tapping those two lines opens the log of the bot's decisions and the game's messages
+		doingTap = new PointerArea(0, 0, 1, 1){
+			@Override protected void onPointerDown(PointerEvent event){ if (doingBg.visible) sim.showLog(); }
+		};
+		doingTap.camera = PixelScene.uiCamera;
+		add(doingTap);
 		//The game calls a press a "long press" once the button has been held for half a second of GAME time, and a long
 		//press is not a click. At high speed hundreds of game frames pass in one drawn frame, so every tap counted as a
 		//long press and none of these buttons did anything at max speed. They act on either.
@@ -140,6 +147,8 @@ final class SimHud extends Component {
 			doing.setPos(2, bg.y - doing.height() - 2);
 			doingBg.visible = !d.isEmpty();
 			doingBg.x = 0; doingBg.y = doing.top() - 1; doingBg.size(PixelScene.uiCamera.width, doing.height() + 3);
+			doingTap.x = 0; doingTap.y = doingBg.y; doingTap.width = PixelScene.uiCamera.width; doingTap.height = doing.height() + 3;
+			doingTap.active = !d.isEmpty() && !sim.noGraphicsMode();
 		}
 	}
 

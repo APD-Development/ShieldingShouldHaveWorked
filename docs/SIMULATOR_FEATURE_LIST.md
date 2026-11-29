@@ -29,9 +29,9 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 13. Tap any enemy or item on screen to see its info, like in the game.  
    **NOT BUILT**
 14. Scrolling message log of everything the game said.  
-   **NOT BUILT**
+   **DONE (after S23): tap the two "what the bot is doing" lines; the window lists the last 50 game messages (Visual)**
 15. Bot decision log: every choice with its reason, like 'drank healing at 12 percent HP'.  
-   **NOT BUILT**
+   **DONE (after S23): same window, the last 50 decisions with their reasons, with Copy**
 16. Floor progress bar showing percent seen and turns spent on this floor.  
    **DONE as text (after S23): "Floor 3: 82% seen, 143 turns here" above the status line; no bar**
 17. Take over a run mid-game and play it yourself from where the bot is.  
@@ -117,7 +117,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 57. Import logs from other devices, like your PC or Pie's phone, and merge them into one dataset.  
    **NOT BUILT**
 58. Storage meter showing how much the logs use.  
-   **NOT BUILT**
+   **DONE (after S23): the home screen says how many MB the simulator keeps and how many run logs**
 59. Auto-cleanup: keep full logs for bugs, crashes and wins plus a sample, and only summaries for the rest.  
    **NOT BUILT**
 60. Delete selected runs or everything older than a date.  
@@ -125,7 +125,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 61. Back up and restore all simulator data.  
    **NOT BUILT**
 62. Run only while charging.  
-   **PARTLY: the rule exists in code (apdsim_only_charging), no button for it**
+   **DONE (after S23): "Only while charging" switch on the home screen**
 63. Pause automatically when the phone gets hot or the battery is low.  
    **DONE (battery under 20 percent, phone hot)**
 64. Control the running notification: pause, resume, and stop from the notification.  
@@ -161,7 +161,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 79. Explanation for every setting when you tap it.  
    **NOT BUILT**
 80. Reset everything to defaults.  
-   **PARTLY: the Everything Auto preset resets bot settings only**
+   **DONE (after S23): "Reset every setting to default" on the home screen (asks first; runs and reports are kept)**
 81. Mark settings that have never been tested in any run.  
    **NOT BUILT**
 82. View and edit the Play like Chris profile, with the evidence behind each value.  
