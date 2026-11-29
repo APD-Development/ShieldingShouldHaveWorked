@@ -796,6 +796,10 @@ final class SimBot {
 		//Play like Chris: two rooms of loot he never leaves behind. The prize across a chasm or a floor of traps, with a
 		//potion of levitation; and the loot below a weak floor, by jumping in once this floor is done.
 		if (chris()){
+			if (pitLootPending() && hero().buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class) != null){
+				hero().rest(false);
+				return "wait for the bleeding from the fall to stop before opening the skeleton";
+			}
 			String across = levitateForLoot(nav);
 			if (across != null) return across;
 			String pit = jumpForPitLoot(nav);
@@ -1708,6 +1712,9 @@ final class SimBot {
 				//a wraith dodges about nine melee swings in ten, so a weak hero loses that fight: Normal bots wait until
 				//they have some health to spend (level 5 and up, nearly full health); bold bots just need to be healthy
 				if (clueless()) return true;
+				//(the skeleton in the closed room below a weak floor holds the key out of it: there is no waiting for
+				//full health there, only for the bleeding from the fall to stop)
+				if (chris() && pitLootPending()) return hero().buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding.class) == null;
 				if (chris()) return hero().HP >= hero().HT * 0.9f;
 				if (aggression == SimProfile.Aggression.CAUTIOUS) return false;
 				if (aggression == SimProfile.Aggression.NORMAL) return hero().lvl >= 5 && hero().HP >= hero().HT * 0.9f;
@@ -1994,6 +2001,8 @@ final class SimBot {
 		if (Dungeon.depth <= 1 && !clueless()) return "never";
 		//nor does a boss floor
 		if (Dungeon.bossLevel() && !clueless()) return "never";
+		//just landed in the closed room below a weak floor: its loot and key first
+		if (pitLootPending()) return "never";
 		if (habits.is("wallSearch", "Never")) return "never";
 		if (habits.is("wallSearch", "Dead ends only")) return "deadends";
 		if (habits.is("wallSearch", "Every room")) return "everyroom";
@@ -2298,7 +2307,21 @@ final class SimBot {
 			if (step != null) return step;
 			return null;
 		}
+		pitLandingDepth = Dungeon.depth + 1;
 		return tap(into, "jump into the chasm, down to the loot below the weak floor, at");
+	}
+
+	//the floor the hero jumped down to, until he holds the crystal key that was in the room's skeleton
+	private int pitLandingDepth = -1;
+	private boolean pitLootPending(){
+		if (pitLandingDepth != Dungeon.depth) return false;
+		for (Item i : items()){
+			if (i instanceof com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey) return false;
+		}
+		for (Heap heap : level().heaps.valueList()){
+			if (heap.type == Heap.Type.SKELETON && (level().visited[heap.pos] || level().heroFOV[heap.pos])) return true;
+		}
+		return false;
 	}
 
 	//how many of his 142 traced scrolls went into this kind of thing (0 = he never upgrades it)
