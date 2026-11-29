@@ -73,7 +73,7 @@ public final class WeaponAbilityExplanation {
             case "WornShortsword":case "Shortsword":case "Sword":case "Longsword":case "Greatsword":
                 effect="Cleave adds its bonus to a normal attack and always hits. A kill takes no time. It uses up a ready Cleave, or readies one for 4 turns. That benefit makes the next Cleave charge-free. A surviving target costs normal attack time and clears that benefit. Special dodges and defenses still apply.";break;
             case "Cudgel":case "HandAxe":case "Mace":case "BattleAxe":case "WarHammer":
-                effect="Heavy Blow adds its bonus only when the monster is surprised by the hero; against an unsurprised monster the added bonus is zero. If the target survives, it's Dazed. The attack uses guaranteed-hit accuracy in the ordinary contest and normal attack time; it is not guaranteed final damage or a bonus on every ordinary attack.";break;
+                effect="Heavy Blow adds its bonus only when the monster is surprised by the hero; against an unsurprised monster the added bonus is zero. If the target survives, it's Dazed. The attack always hits and takes normal attack time.";break;
             case "Spear":case "Glaive":
                 effect="Spike requires a nonadjacent visible target in legal attack reach. It adds its bonus and always hits. If the target survives, it's pushed back 1 tile. Collision and immovability can limit movement; normal attack time and defenses remain.";break;
             case "Rapier":case "Katana":case "Tanto":case "Wakizashi":case "Tachi":case "Nodachi":

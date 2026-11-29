@@ -32,7 +32,7 @@ public final class MissileExplanation {
     public static String details(MissileWeapon weapon,Hero hero){
         if(weapon instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow.SpiritArrow)return "";
         String text="_Thrown-weapon durability units_\nA full durability reserve is 100 points. The ordinary expected-use input starts at "+n(weapon.baseDurabilityUses())+" × 1.5^(ordinary weapon level). Durable Projectiles, the holster, augmentation and Sharpshooting all change it. Temporary level boosts don't count here. Crystal halves that and caps it at 50. For the ordinary rounded path, an unrounded input of at least 100 gives no wear; otherwise round the use input to whole uses and spend 100 / rounded uses + 0.001 durability points per qualifying use. Subclasses such as tipped darts apply their additional wear rules and their own rounding stage. The uses shown above are estimates. ";
-        if(weapon instanceof Bolas)text+="\n_Bolas_\nA qualifying hit offers Cripple for "+n(Cripple.DURATION/2)+" turns before normal resistance and reapplication rules. This slows movement; it is not extra damage or a guaranteed number of missed enemy attacks.";
+        if(weapon instanceof Bolas)text+="\n_Bolas_\nA qualifying hit offers Cripple for "+n(Cripple.DURATION/2)+" turns before normal resistance and reapplication rules. This slows movement.";
         if(weapon instanceof Tomahawk){
             text+="\n_Tomahawk bleeding_\nA hit causes Bleeding between 3 + level / 2 and 6 + level, usually near the middle, then damage augmentation applies. Level includes the weapon's level and Sharpshooting. Bleeding weakens as it ticks.";
             Integer sharpshooting=RingItemEffects.knownBonus(hero,RingOfSharpshooting.class,true);
@@ -42,7 +42,7 @@ public final class MissileExplanation {
         if(weapon instanceof Shuriken)text+="\n_Shuriken's time-free throw_\nWhen it's off cooldown, the throw takes no time and starts a 19-turn cooldown (the counter shows 20). While the tracker is present, subsequent throws use normal cast timing.";
         if(weapon instanceof HeavyBoomerang)text+="\n_Returning boomerang_\nA surviving boomerang schedules a return after five updates on the recorded floor and branch. It comes back to where you threw it from, not to where you are now. A return to the hero can be collected with no normal pickup delay; an occupied destination follows the return-hit rules and can attack another character occupying that return cell. Collision, durability, inventory space and floor changes keep their normal effects.";
         if(weapon instanceof ForceCube)text+="\n_Force cube impact area_\nA impact processes the center cell and its eight immediate neighbors: a 3 × 3 area. Each creature there is hit separately, including you and your allies. Cell presses can trigger traps, with the Tengu-dart-trap exception for neighboring cells. Thrown into an empty pit, it just falls.";
-        if(weapon instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart)text+="\n_Dart tips_\nTip wear follows the dart's special calculation, including Durable Tips, lotus preservation and Charged Shot. Used-up tips return ordinary darts under the normal rules; a status effect's strength or duration is separate from how many tipped uses remain. ";
+        if(weapon instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart)text+="\n_Dart tips_\nTip wear follows the dart's special calculation, including Durable Tips, lotus preservation and Charged Shot. A used-up tip leaves a normal dart. ";
         return text+dartEffect(weapon)+MetalExplanation.forWeapon(weapon);
     }
     private static String dartEffect(MissileWeapon weapon){
@@ -52,8 +52,8 @@ public final class MissileExplanation {
             case "BlindingDart":effect="Offers Blindness for "+n(Blindness.DURATION)+" scheduled units; Charged Shot applies this status only across opposing alignments.";break;
             case "ChillingDart":effect="Offers Chill for 6 scheduled units on dry terrain, or "+n(Chill.DURATION)+" in water. Charged Shot applies it only across opposing alignments.";break;
             case "ParalyticDart":effect="Paralyzes for 5 turns. Charged Shot applies it only across opposing alignments.";break;
-            case "PoisonDart":effect="Offers Poison for 3 + floor(scaling floor / 2) turns, currently "+(3+Dungeon.scalingDepth()/2)+" units. This duration also controls Poison's separate damage-per-tick rule; it is not guaranteed total damage. Charged Shot applies it only across opposing alignments.";break;
-            case "RotDart":effect="Offers Corrosion with a 10-unit duration input and strength equal to the scaling floor; bosses and minibosses instead use 5 units and floor(scaling floor / 3) strength. Current ordinary/boss strengths: "+Dungeon.scalingDepth()+" / "+(Dungeon.scalingDepth()/3)+". Each use wears the tip by 20, so it lasts 5 uses, whatever your dart talents. Charged Shot excludes allied targets from this corrosion.";break;
+            case "PoisonDart":effect="Offers Poison for 3 + floor(scaling floor / 2) turns, currently "+(3+Dungeon.scalingDepth()/2)+" units. The longer the Poison, the more each tick hurts. Charged Shot applies it only across opposing alignments.";break;
+            case "RotDart":effect="Causes Corrosion for 10 turns with strength equal to the scaling floor; bosses and minibosses get 5 turns at floor(scaling floor / 3). Current ordinary/boss strengths: "+Dungeon.scalingDepth()+" / "+(Dungeon.scalingDepth()/3)+". Each use wears the tip by 20, so it lasts 5 uses, whatever your dart talents. Charged Shot excludes allied targets from this corrosion.";break;
             case "ShockingDart":effect="Offers a separate middle-biased electricity damage roll from 5 + floor(scaling floor / 4) to 10 + floor(scaling floor / 4), currently "+(5+Dungeon.scalingDepth()/4)+"-"+(10+Dungeon.scalingDepth()/4)+" base damage points. Attribution, damage modifiers and defenses still apply. With Charged Shot it only hits enemies.";break;
             case "HealingDart":effect="Cures like a Potion of Healing and heals floor(0.5 × target max HP + 30) over time. Hitting an ally does no damage and no on-hit effects. Charged Shot excludes the thrower and opposing-alignment targets from this healing. ";break;
             case "HolyDart":effect="Allied hits offer Bless for "+Math.round(Bless.DURATION)+" scheduled units and return zero ordinary hit damage. Undead or demonic enemies instead receive a separate middle-biased bonus roll from 10 + floor(scaling floor / 3) to 20 + floor(scaling floor / 3), currently "+(10+Dungeon.scalingDepth()/3)+"-"+(20+Dungeon.scalingDepth()/3)+" base damage points before later modifiers. A normal shot can Bless enemies too. Charged Shot doesn't Bless you or enemies.";break;
@@ -62,7 +62,7 @@ public final class MissileExplanation {
             case "IncendiaryDart":effect="A hit sets the target on fire. With Charged Shot it only burns enemies. Landing on an empty tile, or your own, starts a small fire instead.";break;
             default:return "";
         }
-        return "\n_Dart's on-hit effect_\n"+effect+" Durations are in turns, before resistance. The effect is separate from physical hit damage, accuracy and durability; inspection applies none of them.";
+        return "\n_Dart's on-hit effect_\n"+effect+" Durations are in turns, before resistance. The effect is on top of the hit's damage.";
     }
 
 }

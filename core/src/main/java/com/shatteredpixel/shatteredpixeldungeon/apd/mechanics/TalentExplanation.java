@@ -165,7 +165,7 @@ public final class TalentExplanation {
                 }
                 return evasion;
             case UNENCUMBERED_SPIRIT:
-                return "_Equipment-tier energy gain_\nKill energy is multiplied by 1 plus your armor bonus plus your weapon bonus. At rank 3, tier 1 or lower contributes 1; otherwise at rank 2 or higher, tier 2 or lower contributes 0.75; otherwise at rank 1 or higher, tier 3 or lower contributes 0.5. Higher tiers or absent items contribute zero. The armor and weapon bonuses add together first. Active Brawler's Stance excludes the weapon contribution. Tier isn't the hidden upgrade level; upgrades do not turn a high-tier item into a qualifying low-tier item. This increases energy gained, not capacity or damage. The normal energy cap still applies. Rank 3 also gives you identified cloth armor and gloves.";
+                return "_Equipment-tier energy gain_\nKill energy is multiplied by 1 plus your armor bonus plus your weapon bonus. At rank 3, tier 1 or lower contributes 1; otherwise at rank 2 or higher, tier 2 or lower contributes 0.75; otherwise at rank 1 or higher, tier 3 or lower contributes 0.5. Higher tiers or absent items contribute zero. The armor and weapon bonuses add together first. Active Brawler's Stance excludes the weapon contribution. Tier isn't the upgrade level; upgrading doesn't lower an item's tier. This increases energy gained, not capacity or damage. The normal energy cap still applies. Rank 3 also gives you identified cloth armor and gloves.";
             case MONASTIC_VIGOR:
                 float ratio=1.2f-.2f*rank;
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy monk=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy.class);
@@ -237,7 +237,7 @@ public final class TalentExplanation {
                     return "_Alternate targeted protection_\nWhen a qualifying incoming attack comes from the currently selected enemy, the six-outcome check succeeds on 1 + rank outcomes: current chance " + ObfuscationExplanation.number(100f*(1+rank)/6f)
                         + "% for that matching attack. A success subtracts one damage point at this defense step. Only that enemy's attacks are affected. This is the version other classes get, not the Cleric spell.";
                 return "_Targeted spell protection_\nThe spell offers a middle-favoring block roll from " + (1+rank) + " to " + (2*(1+rank))
-                    + " damage points against its selected enemy. This is extra armor against that enemy, not Barrier. The spell costs one Tome charge and takes no game time to cast; its four scheduled units normally appear as five on the counter because of the following status update.";
+                    + " damage points against its selected enemy. This is extra armor against that enemy, not Barrier. The spell costs one Tome charge and takes no time to cast. It lasts 4 turns (the counter shows 5).";
             case BLESS:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate allied accuracy and evasion_\nAllied characters, including the hero, multiply the normal accuracy and evasion rolls by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
@@ -288,7 +288,7 @@ public final class TalentExplanation {
                 return "_Added attack damage_\nA qualifying attack adds a uniformly rolled " + rank
                     + "-2 damage points at the talent damage stage. At rank 2 it's always 2. "
                     + (talent == Talent.LINGERING_MAGIC ? "A wand or staff zap readies it for 5 turns; your next physical attack uses it up. "
-                        : talent == Talent.PATIENT_STRIKE ? "Waiting readies this benefit while you hold that position; moving ends it, and the next qualifying non-thrown attack consumes it. "
+                        : talent == Talent.PATIENT_STRIKE ? "Waiting readies it while you stay put. Moving ends it, and your next melee attack uses it up. "
                         : "This requires a surprise attack against a monster which has not already received this talent's bonus. Each enemy only gives it once. ")
                     + "These are added damage points, not a hit chance or permanent weapon upgrade. Later attack effects, shielding and defenses can change the final HP loss.";
             case FOLLOWUP_STRIKE:
@@ -304,7 +304,7 @@ public final class TalentExplanation {
                     + ". It lasts through the current action's remaining time, with extra time if the consumed item's talent-effect factor exceeds one. "
                     + "The next qualifying ordinary non-thrown attack "
                     + (rank == 2 ? "uses guaranteed-hit accuracy" : "multiplies its accuracy score by 3")
-                    + ", available for five turns after an ordinary potion. A normal potion gives one use; other factors offer round(factor) uses only when the factor is at least 0.5. "
+                    + ", available for five turns after an ordinary potion. A normal potion gives one use; other amounts give round(factor) uses when the factor is at least 0.5. "
                     + "Weapon abilities, thrown weapons, a spinning Flail and a charged Crossbow shot don't use it up. A ready Precise Assault benefit takes priority instead of multiplying these two temporary bonuses. If both sides are guaranteed, the dodge wins.";
             case PRECISE_ASSAULT:
                 return "_Regular-attack accuracy_\nAfter a qualifying weapon ability, the ready benefit changes the next eligible ordinary non-thrown attack's accuracy to "

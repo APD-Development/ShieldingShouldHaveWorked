@@ -760,7 +760,7 @@ public class MechanicsExplanationTest {
  @Test public void weaponTimingHidesUnknownLevelsAndRingEffectsAndDoesNotPretendBowIsOrdinary(){
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon weapon=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Glaive();weapon.levelKnown=false;String hidden=WeaponExplanation.details(weapon,hero);weapon.level(8);assertEquals(hidden,WeaponExplanation.details(weapon,hero));assertNull(WeaponExplanation.normalAttackDelay(weapon,hero));
   weapon.levelKnown=true;RingOfFuror furor=new RingOfFuror();furor.levelKnown=false;hero.belongings.ring=furor;String unknown=WeaponExplanation.details(weapon,hero);furor.level(8);assertEquals(unknown,WeaponExplanation.details(weapon,hero));assertNull(WeaponExplanation.normalAttackDelay(weapon,hero));
-  com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow bow=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow();assertNull(WeaponExplanation.normalAttackDelay(bow,hero));assertTrue(WeaponExplanation.details(bow,hero).contains("Sniper-shot timing"));
+  com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow bow=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow();assertNull(WeaponExplanation.normalAttackDelay(bow,hero));assertTrue(WeaponExplanation.details(bow,hero).contains("Sniper shot timing"));
  }
  public static class QuietScrySprite extends QuietMovementSprite {int lastZap=-1;@Override public void zap(int cell){lastZap=cell;}}
  @Test public void conciseTalismanRangeAndCostMatchActualEmptyFloorScrying()throws Exception{
@@ -1248,7 +1248,7 @@ public class MechanicsExplanationTest {
   float[] weights=Armor.Glyph.typeChances;float[] saved=weights.clone();
   try{
    Random.pushGenerator(214);int expected=Random.Int();Random.popGenerator();Random.pushGenerator(214);
-   try{String ordinary=UtilityItemExplanation.details(stylus,hero);assertTrue(ordinary.contains(ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.items.Stylus.inscriptionTime())+" turns"));assertTrue(ordinary.contains("common 50%"));assertTrue(ordinary.contains("uncommon 40%"));assertTrue(ordinary.contains("rare 10%"));assertTrue(ordinary.contains("12.5% per glyph"));assertTrue(ordinary.contains("not a glyph's chance to trigger"));assertEquals(expected,Random.Int());}finally{Random.popGenerator();}
+   try{String ordinary=UtilityItemExplanation.details(stylus,hero);assertTrue(ordinary.contains(ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.items.Stylus.inscriptionTime())+" turns"));assertTrue(ordinary.contains("common 50%"));assertTrue(ordinary.contains("uncommon 40%"));assertTrue(ordinary.contains("rare 10%"));assertTrue(ordinary.contains("12.5% per glyph"));assertTrue(ordinary.contains("not trigger chances"));assertEquals(expected,Random.Int());}finally{Random.popGenerator();}
    weights[0]=weights[1]=0;weights[2]=100;
    String changed=UtilityItemExplanation.details(stylus,hero);assertTrue(changed.contains("rare 100%"));
    Random.pushGenerator(216);try{for(int draw=0;draw<100;draw++){Armor.Glyph actual=Armor.Glyph.random();assertTrue(java.util.Arrays.asList(Armor.Glyph.rare).contains(actual.getClass()));}}finally{Random.popGenerator();}

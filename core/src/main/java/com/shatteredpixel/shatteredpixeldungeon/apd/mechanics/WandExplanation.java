@@ -71,14 +71,14 @@ public final class WandExplanation {
         } else if (wand instanceof WandOfCorrosion) {
             result += "\n\n_Corrosive gas_\nStarting unmodified gas damage uses 2 + effective wand level: "
                 + (2+levels[0]) + (levels[0]==levels[1]?"":" to "+(2+levels[1]))
-                + " damage points. This is the starting tick strength, not total damage from the entire cloud. Remaining in the gas and later Corrosion ticks have their own timing and increasing-strength rules; immunity and protection can change actual HP loss.";
+                + " damage points. This is the starting tick strength, not total damage from the entire cloud. Corrosion gets stronger each turn you stay in the gas.";
         }
         if (wand instanceof WandOfCorruption) {
             result += "\n\n_Corruption strength, not damage_\nCorrupting strength = 3 + wand level / 3. Current strength: "
                 + ObfuscationExplanation.number(WandOfCorruption.corruptionPower(levels[0]))
                 + (levels[0]==levels[1]?"":" to "+ObfuscationExplanation.number(WandOfCorruption.corruptionPower(levels[1])))
-                + ". This is compared with the target's corruption resistance; it is not a damage amount or a universal success percentage. "
-                + "Resistance uses a monster-specific base, multiplied by 1 + 4 × (current HP / maximum HP)². Each major negative effect halves that resistance; a minor or other qualifying negative effect multiplies it by 0.75. These multiply together. "
+                + ". It's compared to the target's corruption resistance. "
+                + "Resistance uses a monster-specific base, multiplied by 1 + 4 × (current HP / maximum HP)². Each major negative effect halves that resistance; a minor one multiplies it by 0.75. These multiply together. "
                 + "An enemy's resistance is 1 + its XP value, more when ascended. Mimics and statues instead use 1 + floor depth; piranhas and bees use 1 + floor depth / 2; wraiths use (1 + scaling depth / 4) / 5; swarms use their special experience fallback. "
                 + "When strength is strictly greater than the adjusted resistance, attempt corruption; immunity can substitute Doom. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Already corrupted or doomed targets follow their special restriction. The ratio is compared with a random fraction from 0 up to 1: a ratio at or below zero never passes, and a ratio of one or more always passes that check. "
                 + "The negative effect lasts 6 + 3 × wand level turns."

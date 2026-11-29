@@ -103,7 +103,7 @@ public final class GlyphExplanation {
         if(armor.glyph instanceof Entanglement)return "Has a "+chance+" chance when you are hit to surround you with protective roots. They block up to _"+new com.shatteredpixel.shatteredpixeldungeon.plants.Earthroot.Armor().perHitLimit()+" damage per hit_, absorbing _"+Math.round((5+2*level)*strength)+" damage_ or more before breaking. Moving ends the protection; repeated activations can refresh it.";
         if(armor.glyph instanceof Repulsion)return "Has a "+chance+" chance to push an adjacent attacker back up to _"+Math.round(2*strength)+" tiles_.";
         if(armor.glyph instanceof Affection)return "Has a "+chance+" chance to charm your attacker for _"+Math.round(Charm.DURATION*strength)+" turns_, stopping it from attacking you. Damage can shorten the charm.";
-        return "Has a "+chance+" chance to make an attacker bleed. Upgrades strengthen the bleeding; extra power beyond a guaranteed activation strengthens it further.";
+        return "Has a "+chance+" chance to make an attacker bleed. Upgrades make the bleeding stronger, and extra power past a sure trigger makes it stronger still.";
     }
     public static String summary(Armor armor,Hero hero){
         if(armor.glyph==null||armor.glyph.curse()||armor.glyph instanceof Obfuscation||!armor.glyph.getClass().getPackage().getName().equals(Flow.class.getPackage().getName()))return "";
@@ -113,7 +113,7 @@ public final class GlyphExplanation {
         if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);
         if((armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone)&&raw<0)return "This glyph does nothing at your armor's current level.";
         if(armor.glyph instanceof Brimstone)return brimstone(power,hero,false);
-        if(armor.glyph instanceof Stone)return "Replaces normal evasion-based dodging with conditional damage reduction. Better would-be evasion helps, but the attacker matters. This glyph's own reduction step cannot remove more than 75% of damage; it is not a fixed 75% reduction.";
+        if(armor.glyph instanceof Stone)return "Replaces normal evasion-based dodging with conditional damage reduction. Better would-be evasion helps, but the attacker matters. This glyph can block at most 75% of a hit.";
         if(!Float.isFinite(power))return "Combined glyph values are withheld while contributing bonuses are unidentified or unavailable.";
         if(armor.glyph instanceof Flow)return "When moving through water, this glyph's current movement rate is "+n((2+.5f*raw)*power)+" times normal before other movement effects. Higher rate means less game time per step, not faster attacks.";
         if(armor.glyph instanceof Swiftness)return "When no enemy is within a 3-tile passable path, this glyph's current movement rate is "+n((1.2f+.04f*raw)*power)+" times normal before other movement effects.";
@@ -154,7 +154,7 @@ public final class GlyphExplanation {
         else {
             float chance;String formula,strength;
             if(armor.glyph instanceof Potential){chance=(level+1f)/(level+6f);formula="(level + 1) / (level + 6)";strength="When it triggers, each wand gains max(1, multiplied chance) charge, up to full.";}
-            else if(armor.glyph instanceof Entanglement){chance=.25f;formula="1 / 4";strength="When it triggers, Earthroot points = round((5 + 2 × level) × max(1, multiplied chance)). This is a damage reserve, separate from Earthroot's depth-based per-hit block limit; moving ends Earthroot protection.";}
+            else if(armor.glyph instanceof Entanglement){chance=.25f;formula="1 / 4";strength="When it triggers, Earthroot points = round((5 + 2 × level) × max(1, multiplied chance)). This is a pool of damage it can block, apart from Earthroot's per-hit limit. Moving ends it.";}
             else if(armor.glyph instanceof Repulsion){chance=(level+1f)/(level+5f);formula="(level + 1) / (level + 5)";strength="Only adjacent attackers qualify. Push distance = round(2 × max(1, multiplied chance)) tiles before walls, collisions and target restrictions.";}
             else if(armor.glyph instanceof Affection){chance=(level+3f)/(level+20f);formula="(level + 3) / (level + 20)";strength="On activation, charm duration offered = round("+n(Charm.DURATION)+" × max(1, multiplied chance)) turns before the target's resistance. Charm blocks attacks against the charmer, not against every other target; damage can shorten it.";}
             else if(armor.glyph instanceof Thorns){chance=(level+2f)/(level+12f);formula="(level + 2) / (level + 12)";strength="Only opposing-alignment attackers qualify. Bleeding = round((4 + level) × max(1, multiplied chance)), and it weakens as it ticks.";}
