@@ -20,7 +20,7 @@ android {
         def apdFeaturesDir = project.layout.buildDirectory.dir('apdTestAssets').get().asFile
         def apdFeaturesFile = new File(apdFeaturesDir, 'apd/features.txt')
         apdFeaturesFile.parentFile.mkdirs()
-        apdFeaturesFile.text = "testBuild\ngrudge\ndemoUnlock\nclericPlayable\nleaderboards\n"
+        apdFeaturesFile.text = "testBuild\ngrudge\ndemoUnlock\nclericPlayable\nleaderboards\nsupport\n"
         sourceSets.main.assets.srcDir(apdFeaturesDir)
     } else if ((project.findProperty('apdBuild') ?: '').toString().startsWith('P')) {
         // Owner-approved Alpha Testers playback and hidden Grudge, without Developer switches.
@@ -134,6 +134,8 @@ dependencies {
     //APD: Community's 16+ gate asks Google Play for an age range first (see PlayAgeSignals)
     implementation 'com.google.android.play:age-signals:0.0.4'
     //APD: Community "Sign in with Google" (see GoogleCommunitySignIn)
+    //APD: Play billing for "Support the developer" (in-app support purchases; the feature is off unless the build's feature file says support)
+    implementation 'com.android.billingclient:billing:8.3.0'
     implementation 'androidx.credentials:credentials:1.5.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
