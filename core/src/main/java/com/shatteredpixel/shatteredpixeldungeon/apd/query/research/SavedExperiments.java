@@ -45,7 +45,7 @@ public final class SavedExperiments {
             if(text.isEmpty() || text.length()>MAX_QUESTION || text.chars().anyMatch(Character::isISOControl))throw new IOException("Use a question of 1-240 characters on one line.");
             if(a==null || b==null || !a.dataset.equals(b.dataset) || measure==null || measure.isEmpty())throw new IOException("Capture both populations from the same table and choose a metric first.");
             ResearchPins pins;
-            try{pins=new ResearchPins(null,null).with(true,a,rules).with(false,b,rules);}catch(RuntimeException e){throw new IOException("The population definitions could not be saved safely.",e);}
+            try{pins=new ResearchPins(null,null).with(true,a,rules).with(false,b,rules);}catch(RuntimeException e){throw new IOException("The groups couldn't be saved safely.",e);}
             List<Experiment> all=read(file);unique(all,n,null);
             if(all.size()>=MAX_EXPERIMENTS)throw new IOException("The limit is 50 saved experiments. Delete an unused definition first.");
             Experiment e=new Experiment(UUID.randomUUID().toString(),n,text,pins.a,pins.b,measure,now);all.add(e);write(file,all);return e;
