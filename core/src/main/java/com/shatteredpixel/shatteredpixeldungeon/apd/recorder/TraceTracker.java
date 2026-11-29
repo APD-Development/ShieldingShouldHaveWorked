@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents;
 import com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKind;
 import com.shatteredpixel.shatteredpixeldungeon.apd.stats.GameFacts;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -728,6 +729,30 @@ final class TraceTracker {
 		StringBuilder sb = new StringBuilder();
 		if (options != null) for (String o : options){ if (sb.length() > 0) sb.append(';'); sb.append(o); }
 		rec(GameFacts.CHOICE, window, "", null, new String[]{ chosen == null ? "" : chosen, sb.toString() });
+	}
+
+	//pick-one rows (spec: Chris, Nov 29); the shared row builder adds floor, branch and hero at the end, rec adds them again from now
+	void onPickOne( String giver, List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> opts, int taken,
+	                com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option other ){
+		List<FactEvents.Observation> rows = com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.made(giver, opts, taken,
+				com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.LIVE,
+				taken < 0 && other != null ? "took something else: " + other.describe() : taken < 0 ? "left with none of them" : "", 0, 0, 0, 0);
+		for (FactEvents.Observation o : rows){
+			//live: leaving without one of them is passing every option, not "never picked" (that is for a rebuilt offer with no pick found)
+			if (taken < 0) o.tags[2] = com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.PASSED;
+			recPick(o);
+		}
+	}
+
+	void onPickOneBackedOut( String giver, List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> opts, int viewed ){
+		recPick(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.backedOut(giver, opts, viewed,
+				com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.LIVE, 0, 0, 0, 0));
+	}
+
+	private void recPick( FactEvents.Observation o ){
+		long[] v = new long[o.values.length - 3];
+		System.arraycopy(o.values, 0, v, 0, v.length);
+		rec(GameFacts.PICK_ONE, o.subject, "", v, o.tags);
 	}
 
 	void onWandZap( Item wand, int cell, Char target, boolean cursed, int chargesLeftKnown ){

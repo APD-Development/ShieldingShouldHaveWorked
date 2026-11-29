@@ -41,13 +41,33 @@ public final class RunUpgrade {
 
 	public static final String FOLDER = "upgrades";
 	//bump when what is rebuilt changes: older upgrade files are then written again
-	public static final int VERSION = 1;
+	//2: pick-one choices rebuilt (Chris, Nov 29)
+	public static final int VERSION = 2;
 	public static final String WRITER_PREFIX = "APD-UPGRADE ";
 	public static final TelemetryVersion FROM_BELOW = new TelemetryVersion(1, 17);
 
+	//Rebuilt observations that need the game itself (the seed's floors, the trinket deck): supplied by the game side, so this class stays pure.
+	public interface Extras {
+		//what it adds to an upgrade, part of the writer string: an upgrade written without it is written again once it is there
+		String id();
+		//the extra observations for this old log, or null when they cannot be worked out right now (a game is open): the log is then
+		//left for a later upgrade instead of being written without them
+		List<FactEvents.Observation> extra( ReadResult r );
+	}
+
+	private static volatile Extras extras;
+
+	public static void setExtras( Extras e ){
+		extras = e;
+	}
+
+	//logs left for later by the last upgradeAll (their extras could not be worked out then)
+	public static final Set<String> deferred = java.util.Collections.synchronizedSet(new HashSet<String>());
+
 	//the writer build an upgrade of this log carries: the upgrade version and the original log's length, so a changed original is upgraded again
 	public static String writerFor( long originalLength ){
-		return WRITER_PREFIX + VERSION + " len=" + originalLength;
+		Extras e = extras;
+		return WRITER_PREFIX + VERSION + " len=" + originalLength + (e == null ? "" : " " + e.id());
 	}
 
 	public static File fileFor( File root, String logId ){
@@ -99,6 +119,26 @@ public final class RunUpgrade {
 
 	static boolean write( File root, String logId, ReadResult r, long originalLength ){
 		List<FactEvents.Observation> obs = build(r);
+		Extras e = extras;
+		if (e != null){
+			List<FactEvents.Observation> more;
+			try {
+				more = e.extra(r);
+			} catch (RuntimeException failed){
+				more = new ArrayList<>();
+			}
+			if (more == null){
+				deferred.add(logId);
+				return false;
+			}
+			deferred.remove(logId);
+			if (!more.isEmpty()){
+				obs = new ArrayList<>(obs);
+				obs.addAll(more);
+				//in the order they happened; equal turns keep their order (the sort is stable)
+				java.util.Collections.sort(obs, (a, b) -> Long.compare(a.clock, b.clock));
+			}
+		}
 		File dir = new File(root, FOLDER);
 		if (!dir.isDirectory() && !dir.mkdirs()) return false;
 		File target = fileFor(root, logId);

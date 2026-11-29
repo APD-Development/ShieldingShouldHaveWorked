@@ -80,6 +80,8 @@ public class ShatteredPixelDungeon extends Game {
 
 		updateSystemUI();
 		SPDAction.loadBindings();
+		//APD: old runs' upgrade files get their pick-one choices rebuilt (needs the game, so it is supplied from here)
+		com.shatteredpixel.shatteredpixeldungeon.apd.replay.PickOneRebuild.install();
 		//APD: existing players keep the settings that used to be on by default (new installs start with them off)
 		SPDSettings.keepOldDefaultsForExistingPlayers();
 		com.watabou.utils.SupportDiagnostics.appSettings = SPDSettings::apdSettingsReport;

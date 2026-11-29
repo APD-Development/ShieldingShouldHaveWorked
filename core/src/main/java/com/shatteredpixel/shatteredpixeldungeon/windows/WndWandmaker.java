@@ -112,6 +112,14 @@ public class WndWandmaker extends Window {
 		resize(WIDTH, (int) btnWand2.bottom());
 	}
 	
+	private boolean apdPicked;
+
+	@Override
+	public void onBackPressed() {
+		if (!apdPicked) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.WANDMAKER, java.util.Arrays.asList(Wandmaker.Quest.wand1, Wandmaker.Quest.wand2), null, null, null);
+		super.onBackPressed();
+	}
+
 	private void selectReward( Item reward ) {
 
 		if (reward == null){
@@ -119,6 +127,8 @@ public class WndWandmaker extends Window {
 		}
 
 		hide();
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOne(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.WANDMAKER, java.util.Arrays.asList(Wandmaker.Quest.wand1, Wandmaker.Quest.wand2), reward, null, null);
+		apdPicked = true;
 		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onChoice("Wandmaker reward", reward.name(), java.util.Arrays.asList((Wandmaker.Quest.wand1 == null ? "" : Wandmaker.Quest.wand1.name()), (Wandmaker.Quest.wand2 == null ? "" : Wandmaker.Quest.wand2.name())));
 
 		questItem.detach( Dungeon.hero.belongings.backpack );
@@ -141,8 +151,19 @@ public class WndWandmaker extends Window {
 
 	private class RewardWindow extends WndInfoItem {
 
+		private final Item apdItem;
+		private boolean apdDone;
+
+		@Override
+		public void onBackPressed() {
+			if (!apdDone) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.WANDMAKER, java.util.Arrays.asList(Wandmaker.Quest.wand1, Wandmaker.Quest.wand2), apdItem, null, null);
+			apdDone = true;
+			super.onBackPressed();
+		}
+
 		public RewardWindow( Item item ) {
 			super(item);
+			apdItem = item;
 
 			RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
 				@Override
@@ -158,6 +179,7 @@ public class WndWandmaker extends Window {
 			RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
 				@Override
 				protected void onClick() {
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.WANDMAKER, java.util.Arrays.asList(Wandmaker.Quest.wand1, Wandmaker.Quest.wand2), item, null, null);
 					hide();
 				}
 			};

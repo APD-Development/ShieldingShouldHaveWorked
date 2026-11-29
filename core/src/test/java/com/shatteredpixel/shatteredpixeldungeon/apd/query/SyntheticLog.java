@@ -19,6 +19,8 @@ final class SyntheticLog {
 	final File file;
 	long clock = 1;
 	int depth = 1;
+	int branch = 0;
+	long seed = 4242;
 
 	SyntheticLog( File root, String logId, TelemetryVersion v, long createdAt ){
 		file = new File(new File(root, "runs"), logId + ".apdlog");
@@ -28,7 +30,7 @@ final class SyntheticLog {
 	SyntheticLog start( String runId, int segment, String heroClass, String ruleset, int challenges, int exotic, boolean partial ){
 		LifecycleEvents.RunStart s = new LifecycleEvents.RunStart();
 		s.runId = runId; s.segment = segment; s.heroClass = heroClass; s.rulesetId = ruleset; s.challenges = challenges; s.exoticChance = exotic;
-		s.seed = 4242; s.apdVersionName = "4.0.8-apd"; s.realTimeMillis = 1_700_000_000_000L;
+		s.seed = seed; s.apdVersionName = "4.0.8-apd"; s.realTimeMillis = 1_700_000_000_000L;
 		LifecycleEvents.emitRunStart(w, clock++, partial, s);
 		return this;
 	}
@@ -85,6 +87,52 @@ final class SyntheticLog {
 		return this;
 	}
 
+	//---- pick-one choices (PickOneRebuildTest) ----
+
+	SyntheticLog enterBranch( int d, int b ){
+		depth = d;
+		branch = b;
+		LifecycleEvents.LevelEnter l = new LifecycleEvents.LevelEnter();
+		l.depth = d;
+		l.branch = b;
+		LifecycleEvents.emitLevelEnter(w, clock++, l);
+		return this;
+	}
+
+	//a quest reward as level generation records it (owner = the quest giver's class, as the recorder writes it)
+	SyntheticLog questReward( String uid, String trueClass, int level, String enchant, String owner ){
+		GenerationEvents.ItemGenerated g = new GenerationEvents.ItemGenerated();
+		g.uid = uid; g.container = GenerationEvents.C_QUEST_REWARD; g.owner = owner; g.trueClass = trueClass; g.trueLevel = level;
+		g.enchant = enchant == null ? "" : enchant;
+		g.where = new GenerationEvents.Where();
+		g.where.depth = depth;
+		GenerationEvents.emitItemGenerated(w, clock, g);
+		return this;
+	}
+
+	SyntheticLog registeredAs( String uid, String trueClass, int trueLevel, String enchant, int origin ){
+		ItemEvents.Registered r = new ItemEvents.Registered();
+		r.uid = uid; r.trueClass = trueClass; r.trueLevel = trueLevel; r.enchant = enchant == null ? "" : enchant; r.origin = origin; r.where = iw();
+		ItemEvents.emitRegistered(w, clock, 0, r);
+		return this;
+	}
+
+	//an item leaving the hero on this same turn (does not move the clock)
+	SyntheticLog leftNow( String uid, int reason ){
+		ItemEvents.Left l = new ItemEvents.Left();
+		l.uid = uid; l.where = iw(); l.reason = reason;
+		ItemEvents.emitLeft(w, clock, 0, l);
+		return this;
+	}
+
+	SyntheticLog questStep( String npc, String step ){
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKind k = com.shatteredpixel.shatteredpixeldungeon.apd.stats.GameFacts.QUEST;
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.emit(w, k.eventType(), clock,
+				new com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactEvents.Observation(k.key, npc, "", clock, new long[]{ depth }, new String[]{ step }));
+		clock++;
+		return this;
+	}
+
 	SyntheticLog tick( long n ){
 		clock += n;
 		return this;
@@ -93,6 +141,7 @@ final class SyntheticLog {
 	private ItemEvents.Where iw(){
 		ItemEvents.Where x = new ItemEvents.Where();
 		x.depth = depth;
+		x.branch = branch;
 		return x;
 	}
 

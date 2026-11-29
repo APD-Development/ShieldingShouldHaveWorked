@@ -91,3 +91,4 @@ dungeon.seed|P|-|cell,width,floor,branch,hero|how
 item.pickupIntoStack|P|-|floor,branch,hero|uid
 item.sold|P|-|price,floor,branch,hero|uid
 damage.source|I|-|amount,floor,branch,hero|
+pick.one|I|-|level,option,options,floor,branch,hero|item,enchant,outcome,recorded,offered,note

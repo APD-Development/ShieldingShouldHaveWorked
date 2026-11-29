@@ -162,6 +162,7 @@ public class EscapeCrystal extends Item {
 							Messages.get(EscapeCrystal.class, "leaving_no")) {
 						@Override
 						protected void onSelect(int index) {
+							if (index != 0) apdBackedOut(null);
 							if (index == 0) {
 								if (finalScore >= 500) {
 									GameScene.selectItem(new WndBag.ItemSelector(){
@@ -200,6 +201,7 @@ public class EscapeCrystal extends Item {
 
 										@Override
 										public void onSelect(Item item) {
+											if (item == null) apdBackedOut(null);
 											if (item != null){
 
 												String desc = Messages.get(EscapeCrystal.class, "leaving_item");
@@ -222,6 +224,7 @@ public class EscapeCrystal extends Item {
 														Messages.get(EscapeCrystal.class, "leaving_no")){
 													@Override
 													protected void onSelect(int index) {
+														if (index != 0) apdBackedOut(finalItem);
 														if (index == 0){
 															leaveVault(finalItem, finalScore);
 														}
@@ -256,7 +259,41 @@ public class EscapeCrystal extends Item {
 
 	}
 
+	//---- APD pick-one recording (the Imp's vault: leave with one item) ----
+
+	private static java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> apdOffered(){
+		java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> out = new ArrayList<>();
+		for (String e : Imp.Quest.apdOffered){
+			com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option o = com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option.decode(e);
+			if (o != null) out.add(o);
+		}
+		return out;
+	}
+
+	private static int apdIndexOf( java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> offered, Item it ){
+		if (it == null) return -1;
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option o = com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.pickOption(it, null, null);
+		for (int i = 0; i < offered.size(); i++) if (offered.get(i).sameAs(o)) return i;
+		return -1;
+	}
+
+	private static void apdBackedOut( Item looked ){
+		try {
+			java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> offered = apdOffered();
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.IMP, offered, apdIndexOf(offered, looked));
+		} catch (Throwable ignored){}
+	}
+
+	private static void apdLeft( Item preserve ){
+		try {
+			java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> offered = apdOffered();
+			int at = apdIndexOf(offered, preserve);
+			com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOne(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.IMP, offered, at, at < 0 && preserve != null ? com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.pickOption(preserve, null, null) : null);
+		} catch (Throwable ignored){}
+	}
+
 	private void leaveVault( Item preserve, int score ){
+		if (!Imp.Quest.isOld()) apdLeft(preserve);
 		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
 		Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen

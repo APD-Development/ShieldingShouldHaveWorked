@@ -62,10 +62,13 @@ public class PlayWiringTest {
 		HOOKS.put("items/weapon/melee/MeleeWeapon.java", 1);
 		HOOKS.put("items/bags/Bag.java", 1);
 		HOOKS.put("items/artifacts/DriedRose.java", 4);    //the ghost's weapon and armor, given and taken back
-		HOOKS.put("windows/WndSadGhost.java", 1);          //reward choice
-		HOOKS.put("windows/WndWandmaker.java", 1);
+		HOOKS.put("windows/WndSadGhost.java", 5);          //reward choice; pick-one: taken, option put back (cancel, back), window closed
+		HOOKS.put("windows/WndWandmaker.java", 5);         //reward choice; pick-one: taken, option put back (cancel, back), window closed
 		HOOKS.put("windows/WndImpOld.java", 1);
-		HOOKS.put("windows/WndBlacksmith.java", 2);        //reward choice, upgrade cause
+		HOOKS.put("items/trinkets/TrinketCatalyst.java", 3); //pick-one: taken, option put back (cancel, back)
+		HOOKS.put("items/quest/EscapeCrystal.java", 4);   //pick-one (Imp vault): left with an item, backed out, option descriptions
+		HOOKS.put("levels/rooms/quest/vault/VaultFinalRoom.java", 1); //pick-one: the vault's treasures as placed
+		HOOKS.put("windows/WndBlacksmith.java", 5);        //reward choice, upgrade cause; pick-one: taken, option put back (cancel, back)
 		HOOKS.put("apd/qol/WallSearchSession.java", 1);
 		HOOKS.put("windows/WndInfoCell.java", 1);
 		HOOKS.put("windows/WndWallSearchResume.java", 1);

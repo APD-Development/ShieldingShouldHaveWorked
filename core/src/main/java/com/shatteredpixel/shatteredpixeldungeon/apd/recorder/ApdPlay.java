@@ -311,6 +311,80 @@ public final class ApdPlay {
 	//a window offered a choice and the player made it
 	public static void onChoice( final String window, final String chosen, final List<String> options ){ trace(t -> t.onChoice(window, chosen, options)); }
 
+	//---- pick-one choices (GameFacts.PICK_ONE) ----
+	//The options are read at once (the game changes the taken item right after), as they really are. enchant/glyph: the quest's own enchant
+	//or glyph that goes onto a weapon or armor when it is taken (Sad ghost, Blacksmith), null for none.
+
+	public static java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> pickOptions( java.util.List<? extends Item> items, Object enchant, Object glyph ){
+		java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> out = new java.util.ArrayList<>();
+		if (items == null) return out;
+		for (Item it : items){
+			if (it == null) continue;
+			out.add(pickOption(it, enchant, glyph));
+		}
+		return out;
+	}
+
+	//an item class as the recording writes it ("items.wands.WandOfFrost")
+	public static String className( Class<?> c ){
+		return GameSnapshot.shortName(c);
+	}
+
+	public static com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option pickOption( Item it, Object enchant, Object glyph ){
+		ItemFacts.Truth t = ItemFacts.truth(it);
+		com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option o = new com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option(t.trueClass, t.level, t.enchant);
+		if (o.enchant.isEmpty()){
+			if (it instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon && enchant != null) o.enchant = enchant.getClass().getSimpleName();
+			else if (it instanceof com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor && glyph != null) o.enchant = glyph.getClass().getSimpleName();
+		}
+		return o;
+	}
+
+	//a choice was made: taken is one of items (by identity), or null when none of them was taken
+	public static void onPickOne( final String giver, java.util.List<? extends Item> items, Item taken, Object enchant, Object glyph ){
+		if (!ApdFacts.isActive()) return;
+		try {
+			final java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> opts = pickOptions(items, enchant, glyph);
+			int idx = -1;
+			if (items != null) for (int i = 0, k = 0; i < items.size(); i++){
+				if (items.get(i) == null) continue;
+				if (items.get(i) == taken) idx = k;
+				k++;
+			}
+			final int at = idx;
+			trace(t -> t.onPickOne(giver, opts, at, null));
+		} catch (Throwable ignored){}
+	}
+
+	//the same with options already described (the Imp's vault treasures, kept in the quest's save); other: what was taken when it was not
+	//one of the options, null for nothing
+	public static void onPickOne( final String giver, final java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> opts, final int taken,
+	                              final com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option other ){
+		if (!ApdFacts.isActive()) return;
+		trace(t -> t.onPickOne(giver, opts, taken, other));
+	}
+
+	//the player backed out: viewed is the option looked at and put back, null when the whole window was closed
+	public static void onPickOneBackedOut( final String giver, java.util.List<? extends Item> items, Item viewed, Object enchant, Object glyph ){
+		if (!ApdFacts.isActive()) return;
+		try {
+			final java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> opts = pickOptions(items, enchant, glyph);
+			int idx = -1;
+			if (items != null) for (int i = 0, k = 0; i < items.size(); i++){
+				if (items.get(i) == null) continue;
+				if (items.get(i) == viewed) idx = k;
+				k++;
+			}
+			final int at = idx;
+			trace(t -> t.onPickOneBackedOut(giver, opts, at));
+		} catch (Throwable ignored){}
+	}
+
+	public static void onPickOneBackedOut( final String giver, final java.util.List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> opts, final int viewed ){
+		if (!ApdFacts.isActive()) return;
+		trace(t -> t.onPickOneBackedOut(giver, opts, viewed));
+	}
+
 	public static void onItemChange( final String before, final String after, final String how ){ trace(t -> t.onItemChange(before, after, how)); }
 
 	public static void noteIdentifyHow( final String how ){ trace(t -> t.noteIdentifyHow(how)); }

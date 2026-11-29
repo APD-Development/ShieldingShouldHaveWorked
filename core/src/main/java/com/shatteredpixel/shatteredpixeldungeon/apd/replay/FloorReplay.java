@@ -157,6 +157,73 @@ public final class FloorReplay {
 		}
 	}
 
+	//The TRINKET deck of a seed, outside any game, drawn in the order given (Chris, Nov 29: catalyst rolls and Scroll of Transmutation into
+	//a trinket all draw from the same deck). Each step is null for a catalyst window (TrinketCatalyst.WndTrinket draws 4) or the class of
+	//the trinket being transmuted (ScrollOfTransmutation.changeTrinket draws until it gets another kind that is not blocked). Returns, per
+	//step, the trinket classes it drew, as ITEM_GENERATED writes them. Same isolation as replay().
+	public static List<List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option>> trinketDraws( long seed, int challenges, List<String> steps ) throws Refused {
+		String why = refusal();
+		if (why != null) throw new Refused(why);
+		synchronized (LOCK){
+			why = refusal();
+			if (why != null) throw new Refused(why);
+			running = true;
+			Saved saved = null;
+			boolean[] hooks = ApdRecorder.suspendHooks();
+			try {
+				saved = new Saved();
+				Dungeon.seed = seed;
+				Dungeon.challenges = challenges;
+				//the same start as Dungeon.init: the deck's own seed comes from Generator.fullReset under seed+1
+				Random.pushGenerator(seed + 1);
+				try {
+					Scroll.initLabels();
+					Potion.initColors();
+					Ring.initGems();
+					SpecialRoom.initForRun();
+					SecretRoom.initForRun();
+					Generator.fullReset();
+				} finally {
+					Random.popGenerator();
+				}
+				List<List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option>> out = new ArrayList<>();
+				for (String step : steps){
+					List<com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option> drew = new ArrayList<>();
+					if (step == null){
+						for (int i = 0; i < CATALYST_OPTIONS; i++) drew.add(option(Generator.random(Generator.Category.TRINKET)));
+					} else {
+						com.shatteredpixel.shatteredpixeldungeon.items.Item n;
+						int guard = 0;
+						do {
+							n = Generator.random(Generator.Category.TRINKET);
+						} while ((com.shatteredpixel.shatteredpixeldungeon.Challenges.isItemBlocked(n) || shortName(n).equals(step)) && ++guard < 1000);
+						drew.add(option(n));
+					}
+					out.add(drew);
+				}
+				return out;
+			} finally {
+				try {
+					if (saved != null) saved.restore();
+				} finally {
+					ApdRecorder.resumeHooks(hooks);
+					running = false;
+				}
+			}
+		}
+	}
+
+	//TrinketCatalyst.WndTrinket.NUM_TRINKETS
+	public static final int CATALYST_OPTIONS = 4;
+
+	private static com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option option( com.shatteredpixel.shatteredpixeldungeon.items.Item it ){
+		return com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.pickOption(it, null, null);
+	}
+
+	private static String shortName( Object o ){
+		return com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.className(o.getClass());
+	}
+
 	//Generates with whatever state exists, for tests that manage isolation themselves.
 	private static List<ReplayFloor> generate( long seed, int challenges, HeroClass heroClass, int maxDepth, Observer observer ){
 		Dungeon.seed = seed;

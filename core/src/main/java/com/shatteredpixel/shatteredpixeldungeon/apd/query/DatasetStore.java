@@ -188,7 +188,13 @@ public final class DatasetStore {
 		}
 		if (!any) return;
 		com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.upgradeAll(root);
-		for (File f : logs) upgradeChecked.put(f.getAbsolutePath(), f.length());
+		for (File f : logs){
+			String n = f.getName();
+			String id = n.endsWith(RunIndex.LOG_SUFFIX) ? n.substring(0, n.length() - RunIndex.LOG_SUFFIX.length()) : n;
+			//a log left for later (its rebuild needs the game, which was busy) is tried again next time
+			if (com.shatteredpixel.shatteredpixeldungeon.apd.stats.RunUpgrade.deferred.contains(id)) continue;
+			upgradeChecked.put(f.getAbsolutePath(), f.length());
+		}
 	}
 
 	//the upgrade file of a recorded run's log, or null for an imported ranking record

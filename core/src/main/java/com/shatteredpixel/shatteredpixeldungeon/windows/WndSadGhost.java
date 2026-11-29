@@ -110,11 +110,21 @@ public class WndSadGhost extends Window {
 		resize(WIDTH, (int) btnArmor.bottom() + BTN_GAP);
 	}
 	
+	private boolean apdPicked;
+
+	@Override
+	public void onBackPressed() {
+		if (!apdPicked) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.GHOST, java.util.Arrays.asList(Ghost.Quest.weapon, Ghost.Quest.armor), null, Ghost.Quest.enchant, Ghost.Quest.glyph);
+		super.onBackPressed();
+	}
+
 	private void selectReward( Item reward ) {
 		
 		hide();
 		
 		if (reward == null) return;
+		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOne(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.GHOST, java.util.Arrays.asList(Ghost.Quest.weapon, Ghost.Quest.armor), reward, Ghost.Quest.enchant, Ghost.Quest.glyph);
+		apdPicked = true;
 		com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onChoice("Ghost reward", reward.name(), java.util.Arrays.asList((Ghost.Quest.weapon == null ? "" : Ghost.Quest.weapon.name()), (Ghost.Quest.armor == null ? "" : Ghost.Quest.armor.name())));
 
 		if (reward instanceof Weapon && Ghost.Quest.enchant != null){
@@ -139,8 +149,19 @@ public class WndSadGhost extends Window {
 
 	private class RewardWindow extends WndInfoItem {
 
+		private final Item apdItem;
+		private boolean apdDone;
+
+		@Override
+		public void onBackPressed() {
+			if (!apdDone) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.GHOST, java.util.Arrays.asList(Ghost.Quest.weapon, Ghost.Quest.armor), apdItem, Ghost.Quest.enchant, Ghost.Quest.glyph);
+			apdDone = true;
+			super.onBackPressed();
+		}
+
 		public RewardWindow( Item item ) {
 			super(item);
+			apdItem = item;
 
 			RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
 				@Override
@@ -156,6 +177,7 @@ public class WndSadGhost extends Window {
 			RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
 				@Override
 				protected void onClick() {
+					com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.GHOST, java.util.Arrays.asList(Ghost.Quest.weapon, Ghost.Quest.armor), item, Ghost.Quest.enchant, Ghost.Quest.glyph);
 					RewardWindow.this.hide();
 				}
 			};

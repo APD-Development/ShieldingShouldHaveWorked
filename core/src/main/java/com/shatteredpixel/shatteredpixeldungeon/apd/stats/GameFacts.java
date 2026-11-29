@@ -603,4 +603,19 @@ public final class GameFacts {
 			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
 			.since(1, 17).build());
 
+	//Every pick-one choice (Chris, Nov 29: trinket catalyst, Sad Ghost, Wandmaker, Blacksmith, Imp): one row per option offered, taken or
+	//passed, and one row each time the player backed out without picking. Hidden truth (true level, enchant or glyph). Runs before 1.17
+	//get these rebuilt in their upgrade file, with "Recorded" saying how; a choice that could not be rebuilt says so and lists no options.
+	public static final FactKind PICK_ONE = FactKinds.register(FactKind.builder("pick.one", "Pick-one choice").plural("Pick-one choices").area("Items")
+			.description("Every pick-one choice: trinket catalyst, Sad ghost, Wandmaker, Blacksmith and Imp. Each option offered, which one was taken, which were passed, and every time you backed out without picking.").subject("Offered by").internal()
+			.value("level", "Level", "The option's true upgrade level.", FactKind.PLAIN)
+			.value("option", "Option", "Its place among the options, from 1. 0 when you backed out without looking at one.", FactKind.PLAIN)
+			.value("options", "Options offered", "How many options there were.", FactKind.PLAIN)
+			.tag("item", "Item", "").tag("enchant", "Enchant or glyph", "empty when it had none")
+			.tag("outcome", "Outcome", "taken, passed, backed out, or never picked")
+			.tag("recorded", "Recorded", "live, rebuilt from recorded items, rebuilt from the seed, or could not be rebuilt")
+			.tag("offered", "All options", "separated by ;").tag("note", "Note", "")
+			.value("floor", "Floor", "The floor (depth) it happened on.", FactKind.PLAIN).value("branch", "Branch", "The floor's branch (0 is the main dungeon).", FactKind.PLAIN).value("hero", "Hero cell", "Where the hero stood (row times floor width plus column), -1 when not known.", FactKind.PLAIN)
+			.since(1, 17).build());
+
 }

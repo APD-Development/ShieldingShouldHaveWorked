@@ -201,6 +201,7 @@ public class UimsdScene extends PixelScene {
         retirePreviousViewer();
 		atHome = true;
 		com.shatteredpixel.shatteredpixeldungeon.apd.replay.FloorReplay.setLiveGameCheck(liveGameCheck());
+		com.shatteredpixel.shatteredpixeldungeon.apd.replay.PickOneRebuild.install();
 		final long generation = ++openGeneration;
 		final File openRoot = root;
 		final String openRulesId = rulesId, openRulesLabel = rulesLabel;

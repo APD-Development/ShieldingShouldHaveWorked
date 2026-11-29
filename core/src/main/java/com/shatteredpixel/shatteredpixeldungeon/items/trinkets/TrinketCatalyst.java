@@ -160,7 +160,11 @@ public class TrinketCatalyst extends Item {
 
 		private static final int NUM_TRINKETS = 4;
 
+		//the catalyst whose options this window shows (pick-one recording)
+		private final TrinketCatalyst apdCata;
+
 		public WndTrinket( TrinketCatalyst cata ){
+			apdCata = cata;
 
 			IconTitle titlebar = new IconTitle();
 			titlebar.icon(new ItemSprite(cata));
@@ -202,14 +206,27 @@ public class TrinketCatalyst extends Item {
 
 		private class RewardWindow extends WndInfoItem {
 
+			private final Item apdItem;
+			private boolean apdDone;
+
+			@Override
+			public void onBackPressed() {
+				if (!apdDone) com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.CATALYST, new ArrayList<Item>(apdCata.rolledTrinkets), apdItem, null, null);
+				apdDone = true;
+				super.onBackPressed();
+			}
+
 			public RewardWindow( Item item ) {
 				super(item);
+				apdItem = item;
 
 				RedButton btnConfirm = new RedButton(Messages.get(WndSadGhost.class, "confirm")){
 					@Override
 					protected void onClick() {
 						RewardWindow.this.hide();
 						WndTrinket.this.hide();
+						apdDone = true;
+						com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOne(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.CATALYST, new ArrayList<Item>(apdCata.rolledTrinkets), item, null, null);
 
 						Item result = item;
 						if (result instanceof RandomTrinket){
@@ -251,6 +268,8 @@ public class TrinketCatalyst extends Item {
 				RedButton btnCancel = new RedButton(Messages.get(WndSadGhost.class, "cancel")){
 					@Override
 					protected void onClick() {
+						apdDone = true;
+						com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.onPickOneBackedOut(com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.CATALYST, new ArrayList<Item>(apdCata.rolledTrinkets), item, null, null);
 						hide();
 					}
 				};

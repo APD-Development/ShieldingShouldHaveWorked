@@ -230,6 +230,12 @@ public class VaultFinalRoom extends SpecialRoom {
 
 		Random.shuffle(treasureSpots);
 
+		//APD: what the vault offers, kept for the pick-one record when the hero leaves (true class, level, enchant or glyph)
+		Imp.Quest.apdOffered = new ArrayList<>();
+		for (com.shatteredpixel.shatteredpixeldungeon.apd.stats.PickOne.Option o
+				: com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdPlay.pickOptions(Imp.Quest.rewardOptions, null, null)){
+			Imp.Quest.apdOffered.add(o.encode());
+		}
 		for (Item i : Imp.Quest.rewardOptions){
 			level.drop(i, treasureSpots.remove(0));
 		}

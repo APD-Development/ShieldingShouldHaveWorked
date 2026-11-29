@@ -224,6 +224,9 @@ public class Imp extends NPC {
 		public static ArrayList<Item> rewardOptions = new ArrayList<>();
 		public static int hazardFreebies; //player gets two free hits from hazards before they start penalizing score
 		public static boolean mirrorUsed = false;
+		//APD pick-one recording: the vault treasures as they were placed (PickOne.Option encoded), so leaving the vault can name what was
+		//offered, taken and passed. Only a description; the items themselves are on the vault floor.
+		public static ArrayList<String> apdOffered = new ArrayList<>();
 		private static int score; //Not the score used in rankings! This score has no penalty applied
 		
 		public static void reset() {
@@ -235,6 +238,7 @@ public class Imp extends NPC {
 
 			reward = null;
 			rewardOptions.clear();
+			apdOffered = new ArrayList<>();
 			hazardFreebies = 2;
 			mirrorUsed = false;
 			score = 0;
@@ -255,6 +259,7 @@ public class Imp extends NPC {
 		private static final String SCORE       = "score";
 		private static final String REWARD_OPTIONS = "reward_options";
 		private static final String MIRROR_USED = "mirror_used";
+		private static final String APD_OFFERED = "apd_offered";
 
 		
 		public static void storeInBundle( Bundle bundle ) {
@@ -275,6 +280,7 @@ public class Imp extends NPC {
 				node.put( SCORE, score );
 				node.put( REWARD_OPTIONS, rewardOptions );
 				node.put( MIRROR_USED, mirrorUsed );
+				if (!apdOffered.isEmpty()) node.put( APD_OFFERED, apdOffered.toArray(new String[0]) );
 			}
 			
 			bundle.put( NODE, node );
@@ -304,6 +310,11 @@ public class Imp extends NPC {
 					mirrorUsed = node.getBoolean( MIRROR_USED );
 					score = node.getInt( SCORE );
 					rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection( REWARD_OPTIONS ));
+					//saves from before this was recorded have none: leaving the vault then records what was taken without the offer
+					if (node.contains( APD_OFFERED )){
+						String[] o = node.getStringArray( APD_OFFERED );
+						if (o != null) apdOffered = new ArrayList<>(java.util.Arrays.asList(o));
+					}
 				}
 
 				reward = (Item)node.get( REWARD );
