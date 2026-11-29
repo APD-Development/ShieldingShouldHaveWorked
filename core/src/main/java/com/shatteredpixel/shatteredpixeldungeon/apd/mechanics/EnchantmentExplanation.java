@@ -169,7 +169,7 @@ public final class EnchantmentExplanation {
         String result=Float.isFinite(base)?"Current activation chance: "+pct(multiplied)+" on a hit. "+effect:effect;
         if(!detailed)return result;
         String formula=chanceFormula(name);String special="";
-        if(name.equals("Grim"))special="Execution chance = (0.5 + 0.05 × level) × power × (target missing-HP fraction after the hit)², capped by a probability of 100%. Current factor before target HP: "+n((.5f+.05f*level)*power)+".\n\n";
+        if(name.equals("Grim"))special="Execution chance = (0.5 + 0.05 × level) × power × (target missing-HP fraction after the hit)², at most 100%. Current value before target HP: "+n((.5f+.05f*level)*power)+".\n\n";
         if(name.equals("Blazing"))special="An already-burning target's extra fire damage = round(a depth-based roll × 0.67 × strength). If it sets something on fire, this extra damage uses 1 less strength.\n\n";
         if(name.equals("Kinetic"))special="Stored force decays by max(2.5% of the stored amount, 0.1 damage point) per tick. The public bonus rounds the stored amount upward.\n\n";
         if(name.equals("Vorpal"))special="Bleeding input = "+n(strength)+" × (2 + attack damage at the conversion stage / 2), before initial random reduction and subsequent ticks.\n\n";

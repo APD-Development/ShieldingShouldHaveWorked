@@ -515,7 +515,7 @@ public class MechanicsExplanationTest {
  @Test public void ratSkullDetailsPreserveHalfBonusForActualArmoredStatueGeneration(){
   com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull skull=new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull();skull.levelKnown=skull.cursedKnown=true;hero.belongings.backpack.items.add(skull);com.watabou.utils.Bundle generation=new com.watabou.utils.Bundle();com.shatteredpixel.shatteredpixeldungeon.items.Generator.storeInBundle(generation);
   try{for(int level=0;level<=3;level++){
-   skull.level(level);float factor=com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull.exoticChanceMultiplier(level),halfBonusFactor=1+(factor-1)/2f;String text=TrinketExplanation.details(skull);assertTrue(text,text.contains("only the increase above the normal chance is halved"));assertTrue(text.contains("effective factor at this level is "+ObfuscationExplanation.number(halfBonusFactor)));
+   skull.level(level);float factor=com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull.exoticChanceMultiplier(level),halfBonusFactor=1+(factor-1)/2f;String text=TrinketExplanation.details(skull);assertTrue(text,text.contains("only the increase above the normal chance is halved"));assertTrue(text.contains("at this level they are this many times as likely: "+ObfuscationExplanation.number(halfBonusFactor)));
    for(int seed=0;seed<100;seed++){
     Random.pushGenerator(seed);boolean expected=Random.Float()<.1f*halfBonusFactor;Random.popGenerator();Random.pushGenerator(seed);try{assertEquals(expected,com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue.random(false) instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ArmoredStatue);}finally{Random.popGenerator();}
    }
@@ -2327,7 +2327,7 @@ public class MechanicsExplanationTest {
  @Test public void empoweredStrikeDamageDetailsMatchActualStaffProcAndPowerFactor(){
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff staff=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff();PlainStatusTarget target=new PlainStatusTarget();
   for(int rank=1;rank<=3;rank++){hero.talents.get(2).put(Talent.EMPOWERED_STRIKE,rank);for(int damage:new int[]{1,7,18}){Buff.affect(hero,Talent.EmpoweredStrikeTracker.class);assertEquals(Math.round(damage*(1f+rank/6f)),staff.proc(hero,target,damage));assertNull(hero.buff(Talent.EmpoweredStrikeTracker.class));}
-   String text=MechanicsDetails.talent(Talent.EMPOWERED_STRIKE,rank,"");assertTrue(text.contains("by "+ObfuscationExplanation.number(1f+rank/6f)));Buff.affect(hero,Talent.EmpoweredStrikeTracker.class);assertTrue(text.contains("factor of "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand.procChanceMultiplier(hero))));hero.buff(Talent.EmpoweredStrikeTracker.class).detach();}
+   String text=MechanicsDetails.talent(Talent.EMPOWERED_STRIKE,rank,"");assertTrue(text.contains("by "+ObfuscationExplanation.number(1f+rank/6f)));Buff.affect(hero,Talent.EmpoweredStrikeTracker.class);assertTrue(text.contains("own power of "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand.procChanceMultiplier(hero))));hero.buff(Talent.EmpoweredStrikeTracker.class).detach();}
  }
 
  @Test public void adrenalineTimingExplanationMatchesHeroAndMonsterActualPaths()throws Exception{

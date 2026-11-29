@@ -97,7 +97,7 @@ public final class TalentExplanation {
             case MYSTICAL_CHARGE:
                 return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power, from rank / 2. Each equipped artifact charges at its own rate. Artifact-specific details show how each item uses recharge power.";
             case EXCESS_CHARGE:
-                return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank the level factor is "+ObfuscationExplanation.number(.67f*rank)+" shield points per level before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
+                return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank that is "+ObfuscationExplanation.number(.67f*rank)+" shield points per wand level, before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
             case SOUL_SIPHON:
                 return "_Soul-mark benefits from another attacker's hit_\nAgainst a soul-marked enemy, physical damage from someone other than you counts for 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal ceil(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
             case SOUL_EATER:
@@ -241,7 +241,7 @@ public final class TalentExplanation {
             case BLESS:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate allied accuracy and evasion_\nAllied characters, including the hero, multiply the normal accuracy and evasion rolls by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
-                        + ". These are factors, not added percentage points to hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
+                        + ". These multiply accuracy and evasion; they are not added percentage points of hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
                 return "_Bless spell amounts_\nOn the hero, give " + (2+4*rank) + " turns of Bless and " + (5+5*rank)
                     + " Barrier points. On another creature, give " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)
                     + " HP healing, and any extra becomes Barrier. If you already have more Barrier, you keep that instead. The temporary Bless status multiplies accuracy and evasion scores by 1.25; it does not add 25 percentage points to either chance.";
@@ -261,20 +261,20 @@ public final class TalentExplanation {
                     + ". Wands already above that aren't lowered. A stronger Magic Charge is considered afterward. These are temporary casting levels, not permanent upgrades or added damage points.";
             case POINT_BLANK:
                 return "_Thrown-attack accuracy by range_\nAt adjacent range, the bow or thrown weapon's accuracy is multiplied by "
-                    + ObfuscationExplanation.number(.5f+.25f*rank) + "; without the talent it is 0.5. At non-adjacent range, the factor remains 1.5. "
+                    + ObfuscationExplanation.number(.5f+.25f*rank) + "; without the talent it is 0.5. At longer range it stays 1.5. "
                     + "Formula at adjacent range: 0.5 + 0.25 × rank. These multiply accuracy, they aren't hit chances. Target evasion, other accuracy effects and special hit rules still matter.";
             case PROJECTILE_MOMENTUM:
                 return "_Thrown weapons while freerunning_\n_"+(50*rank)+"% more accuracy_ and _"+(15*rank)+"% more damage_. The damage bonus includes extra damage from strength and is rounded to the nearest point. You need to be freerunning, not just have momentum. Accuracy goes against the enemy's evasion; it isn't a hit chance.";
             case SPEEDY_STEALTH:
                 return "_Invisible momentum and movement_\nWhile invisible, with freerunning ready and not already active, each normal one-turn momentum update adds two stacks, capped at ten. Cooldown blocks this stack gain. "
                     + (rank >= 2 ? "At this rank, invisibility also pauses the active freerunning countdown. " : "")
-                    + (rank == 3 ? "Invisible movement uses a speed factor of 2 even outside freerunning, so steps take half their usual game time. It is the same factor while freerunning, not 2 × 2. " : "")
+                    + (rank == 3 ? "While invisible you move twice as fast even when not freerunning, so steps take half the usual time. Freerunning doesn't double it again. " : "")
                     + "It doesn't speed up attacks.";
             case EMPOWERED_STRIKE:
                 return "_Ready staff strike_\nThe ready staff strike multiplies damage at its staff-effect step by "
                     + ObfuscationExplanation.number(1f+rank/6f) + " and rounds to a whole damage point. Formula: round(damage × (1 + rank / 6)). "
-                    + "Its staff on-hit effect uses a separate power factor of " + ObfuscationExplanation.number(1f+rank/2f)
-                    + ". That second factor strengthens the particular wand's staff effect; it does not multiply all weapon damage again. Chance, duration or amount can use it differently for different wands. Your next staff hit uses it up.";
+                    + "Its staff on-hit effect gets its own power of " + ObfuscationExplanation.number(1f+rank/2f)
+                    + ". That power only strengthens this wand's staff effect; it does not multiply all weapon damage again. Chance, duration or amount can use it differently for different wands. Your next staff hit uses it up.";
             case SHARED_ENCHANTMENT:
                 return "_Borrowing the bow's enchantment_\nChance each time = talent rank / 3. Current chance "
                     + ObfuscationExplanation.number(100f*rank/3f) + "%. The bow's enchantment gets a chance to trigger. "

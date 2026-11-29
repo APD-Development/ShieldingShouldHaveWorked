@@ -47,7 +47,7 @@ public final class ArmorExplanation {
         int missing = Math.max(0, armor.STRReq() - strength);
         return result + "Known strength: " + strength + "; missing strength: " + missing + "; protection-roll penalty: " + 2 * missing
                 + " points. Armor after that penalty: " + Math.max(0, armor.DRMin() - 2 * missing) + "-" + Math.max(0, armor.DRMax() - 2 * missing)
-                + " points. Evasion-score factor before later effects: " + ObfuscationExplanation.number((float)Math.pow(1.5, -missing))
-                + "; walking-time factor before other movement effects: " + ObfuscationExplanation.number((float)Math.pow(1.2, missing)) + ".";
+                + " points. Evasion is multiplied by this before other effects: " + ObfuscationExplanation.number((float)Math.pow(1.5, -missing))
+                + "; walking time is multiplied by this before other movement effects: " + ObfuscationExplanation.number((float)Math.pow(1.2, missing)) + ".";
     }
 }
