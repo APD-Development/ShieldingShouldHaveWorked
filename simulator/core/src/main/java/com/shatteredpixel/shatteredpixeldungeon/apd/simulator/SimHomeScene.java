@@ -70,7 +70,7 @@ public class SimHomeScene extends PixelScene {
 		List<RedButton> buttons = new ArrayList<>();
 		buttons.add(new RedButton(sim.playing ? "Keep playing" : "Start", 8){ @Override protected void onClick(){ sim.paused = false; sim.setPlaying(true); sim.resetStopClock(); sim.startRun(); } });
 		if (SimRuntime.headlessApp())
-			buttons.add(new RedButton("Benchmark (10 fixed seeds)", 7){ @Override protected void onClick(){ sim.startBenchmark(); } });
+			buttons.add(new RedButton("Play the 10 benchmark seeds", 7){ @Override protected void onClick(){ sim.startBenchmark(); } });
 		buttons.add(new RedButton("Run in the background: " + (sim.runInBackground ? "always" : "off"), 7){ @Override protected void onClick(){
 			sim.setRunInBackground(!sim.runInBackground); refresh(); } });
 		buttons.add(new RedButton("Speed: " + sim.speedLabel(), 7){ @Override protected void onClick(){ sim.cycleSpeed(); refresh(); } });
@@ -130,6 +130,7 @@ public class SimHomeScene extends PixelScene {
 		buttons.add(new RedButton("Bug reports (" + sim.reportCount() + ")", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimReports(sim)); } });
 		buttons.add(new RedButton("Run log (tap a run to watch it)", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimRuns(sim)); } });
 		buttons.add(new RedButton("Export log (runs, deaths, bugs)", 7){ @Override protected void onClick(){ sim.platform.share(RunLog.exportZip(), "APD simulator log"); } });
+		buttons.add(new RedButton("Benchmark report (how the bots are doing)", 7){ @Override protected void onClick(){ WndBenchmark.open(); } });
 		buttons.add(new RedButton("Summary", 7){ @Override protected void onClick(){ com.watabou.noosa.Game.scene().add(new WndSimSummary()); } });
 		buttons.add(new RedButton("Simulator UIMSD", 7){ @Override protected void onClick(){ UimsdScene.openNow(SimHomeScene.class); } });
 		buttons.add(new RedButton("Clear simulator history", 7){ @Override protected void onClick(){ confirmClear(sim); } });
