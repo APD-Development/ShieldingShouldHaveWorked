@@ -316,6 +316,7 @@ reseeded each round, one changeable vote per matchup, ties to higher seed, champ
 Server changes deploy by pushing to deploy/community-server; app changes reach players through the 8-hour Play builds.
 
 ## Run log
+- 2026-11-29 5 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-29 4 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-29 3 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-29 2 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
