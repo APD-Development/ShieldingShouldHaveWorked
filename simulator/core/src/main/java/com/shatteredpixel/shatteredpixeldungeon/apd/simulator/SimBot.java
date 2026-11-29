@@ -2002,17 +2002,17 @@ final class SimBot {
 	//Could a hidden door be in this wall? Only if there is room for something behind it that the hero has never seen:
 	//the tile behind the wall and a 3 by 3 block of ground beyond it are all unseen, and none of it is the map's edge.
 	//A wall with a known room, corridor or more wall behind it cannot hide a door, in a room or in a hallway.
-	//Play like Chris: searches on purpose on a floor he finished and did not magic-map, from his logs, by floor
-	//(floors 2-4: 26, 28, 29; 5 and 6: 5 and 10; 7-9: 22, 19, 19; 11-14: 8, 16, 10, 10; 17-19: 8, 21, 15; all such
-	//floors 15.2; boss floors and floor 1: none). He says he searches far more than this; the logs hold one record per
-	//search and these are their numbers.
+	//Play like Chris: searches on purpose on a floor he finished and did not magic-map, from his logs, by region:
+	//Sewers 2-4: 27.4 a floor (102 floors); Prison 6-9: 18.4 (65); Caves 11-14: 14.4 (37); City 16-19: 18.8 (10 floors,
+	//a small sample); Halls 21-24: only 2 floors, so the all-floors figure of 15 is used there. Floor 1 and boss
+	//floors: none.
 	private int chrisSearchCap(){
 		int d = Dungeon.depth;
 		if (d <= 1 || Dungeon.bossLevel()) return 0;
-		if (d <= 4) return 28;
-		if (d == 6) return 10;
-		if (d <= 9) return 20;
-		if (d <= 14) return 11;
+		if (d <= 4) return 27;
+		if (d <= 9) return 18;
+		if (d <= 14) return 14;
+		if (d <= 19) return 19;
 		return 15;
 	}
 
