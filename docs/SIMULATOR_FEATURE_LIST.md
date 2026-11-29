@@ -5,7 +5,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 1. Pause and resume any run.  
    **DONE (Pause button)**
 2. Step forward one turn at a time while paused.  
-   **NOT BUILT**
+   **DONE (S22): while paused the speed button reads Step and plays one turn**
 3. Speed control, with max speed wrapping back to 1x.  
    **DONE (S11)**
 4. Follow the hero, or pan and zoom the map freely.  
@@ -23,7 +23,7 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 10. Overlay showing every spot the bot searched, colored by how many times.  
    **NOT BUILT**
 11. Open the bot's inventory, bags, equipped gear and gold.  
-   **DONE as a list (S21 Bag button); the game's own bag window is not opened**
+   **DONE (S22): Bag button opens the game's own inventory window, every bag tab, look only; Visual only**
 12. Open the bot's hero screen: stats, talents, subclass, buffs, hunger.  
    **NOT BUILT**
 13. Tap any enemy or item on screen to see its info, like in the game.  
@@ -77,11 +77,11 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 37. Replay a bug report from the exact moment it happened.  
    **DONE**
 38. Benchmark button: averages and breakdown in plain sentences, like the How Chris plays report.  
-   **PARTLY: Benchmark gives an average only**
+   **DONE first version (S22): Benchmark report button, sentences in sections, from the run logs**
 39. Filter every stat by build, date, class, and any bot setting.  
-   **NOT BUILT**
+   **PARTLY (S22): filters for class, play style, intelligence, exploration, Play like Chris, build and last 1/7/30 days; no free date range, no other bot settings**
 40. Bots compared side by side with your real runs.  
-   **NOT BUILT**
+   **DONE first version (S22): each number in the Benchmark report shows the owner's real runs next to it where the logs have it; needs the real history to be reachable on the device**
 41. Per-run summary page.  
    **PARTLY: one line per run in the Run log, plus Summary**
 42. Charts across builds, showing whether a change made the bots better or worse.  
@@ -91,9 +91,9 @@ The owner's list of 82 things the simulator itself should do ("Here do this too"
 44. Win rate per intelligence level against its target.  
    **NOT BUILT**
 45. Show how many runs each number is based on, so small samples aren't trusted.  
-   **NOT BUILT**
+   **PARTLY (S22): the Benchmark report states how many runs it is based on and warns under 30**
 46. Where runs end: deaths by floor, and top killers.  
-   **PARTLY: in PC measurement scripts only**
+   **DONE (S22): in the Benchmark report (top killers, floors where runs end, runs past each boss)**
 47. Export any report as a PDF for ElevenReader, or as a spreadsheet.  
    **NOT BUILT**
 48. Automatic bug reports.  
