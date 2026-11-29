@@ -68,6 +68,42 @@ public final class BotSettings {
 		new Def("playLikeChris", "Play like Chris", true, "On"),
 	};
 
+	//what each setting does, in a sentence or two: shown when its name is tapped on the settings page
+	public static final java.util.Map<String, String> HELP = new java.util.HashMap<>();
+	static {
+		HELP.put("exploration", "How much of each floor the bot sees before it takes the stairs. Explorer sees everything it can reach safely, twice over. Diver goes for the stairs as soon as it knows where they are. Thorough, Normal and Hasty have no rule of their own yet and play as Auto. Auto: explores until nothing easy is left, then leaves.");
+		HELP.put("hungryExploring", "What the bot does about exploring when it is hungry and has no food. Finish floor: carries on. Leave when starving or Leave when hungry: stops exploring and heads down.");
+		HELP.put("wallSearch", "Searching for hidden doors. Never: no searching on purpose. Dead ends only: only at the end of corridors. Every room: beside every wall that has unexplored space behind it. It never searches on floor 1, on a boss floor, or beside a wall with nothing unknown behind it.");
+		HELP.put("grass", "Tall grass. Only on the way: walks through grass only when it is on the route. Trample all of it: once the floor is explored, walks onto every tile of tall grass it can reach (dew and seeds drop from it).");
+		HELP.put("turnBudget", "A limit on turns spent on one floor. Past it, the bot stops exploring and goes down. No limit: stays as long as its other settings say.");
+		HELP.put("subclass", "Which subclass it picks after the second boss: the first or second offered, or a random one. Auto: the simulator's default pick.");
+		HELP.put("armorAbility", "Which armor ability it picks after the fourth boss. Play like Chris picks one and never uses it.");
+		HELP.put("talent1", "Which talents get the points in tier 1: the ones that add damage (Offense), protection (Defense) or everything else (Utility). Talents are sorted by their names and descriptions.");
+		HELP.put("talent2", "The same choice for tier 2 talents.");
+		HELP.put("talent3", "The same choice for tier 3 talents.");
+		HELP.put("talent4", "The same choice for tier 4 talents.");
+		HELP.put("eating", "When it eats. At Hungry: as soon as the game says hungry. At Starving: waits until starving, which wastes no food. Early: before hungry.");
+		HELP.put("resting", "Resting to heal with no enemy near. To full or To half health, or Never. Resting costs turns, and turns cost food.");
+		HELP.put("shopping", "What it buys in shops, from nothing to everything it can afford.");
+		HELP.put("selling", "Selling to shopkeepers. Recorded only: the bot does not sell yet.");
+		HELP.put("firstBag", "Which bag it buys first when a shop offers one.");
+		HELP.put("greed", "Gold. Always: goes out of its way for every pile. Never: only takes what is on its route.");
+		HELP.put("itemUse", "How freely it uses consumables. Hoarder keeps them for emergencies, Spender uses them as soon as they help.");
+		HELP.put("identifying", "How it learns what unknown potions and scrolls are. Cautious tests them only when safe, Gambler tests them at once.");
+		HELP.put("upgrades", "Where upgrade scrolls go. All into one: the item that is already ahead. Spread out: the item that is behind. Weapon first or Armor first. Play like Chris uses the proportions of his own runs instead.");
+		HELP.put("retreat", "The health percentage at which it backs away from a fight it is losing.");
+		HELP.put("positioning", "Where it likes to fight a group. Doorway and Corridor step into a narrow spot within three steps so fewer enemies reach it. Open fights where it stands.");
+		HELP.put("ranged", "Thrown weapons and wands. Never, first thing in every fight, or only against dangerous enemies.");
+		HELP.put("revenge", "Chasing an enemy that hurt it and ran. Recorded only: the bot does not act on this yet.");
+		HELP.put("traps", "Visible traps. Avoid all, avoid the ones it knows are bad, or walk over them.");
+		HELP.put("curseRisk", "Wearing gear it has not identified, which may be cursed.");
+		HELP.put("favorite", "An item type it prefers: it is picked up first and gets upgrades first when Upgrades is on Auto.");
+		HELP.put("superstition", "An item type it refuses to use until identified. Scrolls means it never reads an unknown scroll.");
+		HELP.put("mistakes", "How often it makes a deliberate small mistake, the way a person does: a wasted turn, a worse target.");
+		HELP.put("quests", "The Ghost, the Wandmaker, the Blacksmith and the Imp: ignored, only the easy ones, or all of them.");
+		HELP.put("playLikeChris", "A profile built from the owner's own run logs and his answers. When it is on, it replaces every setting on this page, plays Aggressive and plays the Duelist. It also has rules no other bot has: the crystal rooms, the sacrificial altar, the room across the chasm, the jump below a weak floor, and where his upgrade scrolls go.");
+	}
+
 	//how the settings screen groups them: a heading, then the settings under it
 	public static final String[][] GROUPS = {
 		{"Exploring", "exploration", "hungryExploring", "wallSearch", "grass", "turnBudget"},

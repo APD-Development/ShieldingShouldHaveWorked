@@ -20,19 +20,21 @@ class WndBotSettings extends Window {
 
 	private final SimProfile profile;
 	private final int width;
+	private float explainWidth;
 	private final List<Object[]> rows = new ArrayList<>();   //{setting, top, value text, name text}
 
 	WndBotSettings(final SimProfile p){
 		super();
 		profile = p;
 		width = PixelScene.landscape() ? 240 : 150;
+		explainWidth = width * 0.55f;
 		int height = (int) (PixelScene.uiCamera.height * 0.86f);
 
 		RenderedTextBlock title = PixelScene.renderTextBlock("Bot settings", 9);
 		title.hardlight(TITLE);
 		title.setPos(0, 0);
 		add(title);
-		RenderedTextBlock hint = PixelScene.renderTextBlock("Tap a setting to change it. Auto: the bot plays as it did before this setting existed.", 5);
+		RenderedTextBlock hint = PixelScene.renderTextBlock("Tap a value (right) to change it. Tap a name (left) for what it does. Auto: the bot plays as it did before this setting existed.", 5);
 		hint.maxWidth(width);
 		hint.hardlight(AUTO);
 		hint.setPos(0, title.bottom() + 2);
@@ -55,6 +57,14 @@ class WndBotSettings extends Window {
 					float rowTop = (Float) r[1];
 					if (y >= rowTop && y < rowTop + ROW){
 						BotSettings.Def d = (BotSettings.Def) r[0];
+						//the name (the left part of the row) explains the setting; the value (the right part) changes it
+						if (x < explainWidth){
+							StringBuilder t = new StringBuilder(BotSettings.HELP.containsKey(d.key) ? BotSettings.HELP.get(d.key) : "No explanation written yet.");
+							t.append("\n\nChoices: ").append(String.join(", ", d.values)).append(".");
+							if (!d.built) t.append("\n\nThis setting is recorded with every run but the bot does not act on it yet.");
+							com.watabou.noosa.Game.scene().addToFront(new WndSimText(d.title, t.toString(), null, 0.4f));
+							return;
+						}
 						profile.habits.cycle(d.key);
 						profile.save();
 						if (d.key.equals("playLikeChris")) for (Object[] row : rows) show(row); else show(r);
