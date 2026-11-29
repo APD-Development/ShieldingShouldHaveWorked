@@ -131,7 +131,7 @@ public final class AbilityExplanation {
         }
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.SmokeBomb){
             int retreat=hero.pointsInTalent(Talent.HASTY_RETREAT),body=hero.pointsInTalent(Talent.BODY_REPLACEMENT),step=hero.pointsInTalent(Talent.SHADOW_STEP);
-            String result="\n\n_Smoke Bomb_\nChoose a visible, empty tile within _6 reachable steps_, or your own tile. Roots prevents moving. Normal use takes _1 turn_, blinds adjacent non-allied monsters for _"+n(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness.DURATION/2f)+" turns_ before resistance, and makes hunting monsters wander. Landing can still trigger hazards.";
+            String result="\n\n_Smoke Bomb_\nChoose a visible, empty tile within _6 reachable steps_, or your own tile. Roots prevents moving. Normal use takes _1 turn_, blinds adjacent enemy monsters for _"+n(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness.DURATION/2f)+" turns_ before resistance, and makes hunting monsters wander. Landing can still trigger hazards.";
             if(retreat>0)result+="\nHasty Retreat grants _"+n(.67f+retreat)+" turns each of Haste and Invisibility_; casting uses part of that duration.";
             if(body>0)result+=" Body Replacement leaves a log with _"+(20*body)+" HP_ and _"+body+"-"+(3*body)+" armor protection_, replacing your previous log.";
             if(step>0)result+="\n\n_Shadow Step_\nWhile invisible, instead move instantly for _"+n(100*(float)Math.pow(.84,step))+"%_ of the normal charge (0.84^rank). This mode adds no blindness, log, Haste or Invisibility. Destination restrictions still apply.";
@@ -164,7 +164,7 @@ public final class AbilityExplanation {
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.HeroicLeap){
             int slam=hero.pointsInTalent(Talent.BODY_SLAM),impact=hero.pointsInTalent(Talent.IMPACT_WAVE);
             String result="\n\n_Heroic Leap_\nLeap in a straight line toward the selected tile, stopping before solid terrain. If the landing is occupied, land on an empty tile earlier along the route. Roots prevents leaping. Takes _1 turn_, ends invisibility and triggers the landing tile's normal effects.";
-            if(slam>0)result+="\nBody Slam hits adjacent non-allied creatures for _"+slam+"-"+(4*slam)+" base damage_, plus _"+(25*slam)+"%_ of a normal protection roll, rounded, before other damage modifiers and enemy armor. The protection bonus is rolled each attack.";
+            if(slam>0)result+="\nBody Slam hits adjacent enemies for _"+slam+"-"+(4*slam)+" base damage_, plus _"+(25*slam)+"%_ of a normal protection roll, rounded, before other damage modifiers and enemy armor. The protection bonus is rolled each attack.";
             if(impact>0)result+=" Impact Wave pushes them outward up to _"+(1+impact)+" tiles_, with reduced distance against bosses and normal terrain and movement restrictions. Has a _"+(25*impact)+"% chance_ to make them Vulnerable for _5 turns_, before resistance.";
             return result+" A ready Double Jump discount is consumed by this leap; otherwise the learned talent readies a three-turn opportunity.";
         }

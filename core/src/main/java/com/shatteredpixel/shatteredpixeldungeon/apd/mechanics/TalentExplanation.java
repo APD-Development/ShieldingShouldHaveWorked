@@ -85,7 +85,7 @@ public final class TalentExplanation {
                 if(ready!=null)prepDetails.append(PreparedShotExplanation.preparation(ready));
                 return prepDetails.toString();
             case INSCRIBED_STEALTH:
-                return "_Invisibility offered by using a scroll_\nA normal full-strength scroll use gives "+(1+2*rank)+" turns of Invisibility, from 1 + 2 × rank. Weaker scroll effects give less. It adds to any Invisibility you already have. Attacks and other invisibility-breaking actions still break it normally. Enemies next to you can still notice you.";
+                return "_Invisibility by using a scroll_\nA normal full-strength scroll use gives "+(1+2*rank)+" turns of Invisibility, from 1 + 2 × rank. Weaker scroll effects give less. It adds to any Invisibility you already have. Attacks and other invisibility-breaking actions still break it normally. Enemies next to you can still notice you.";
             case WIDE_SEARCH:
                 return "_Larger normal Search area_\nSearch reaches 3 tiles for the Rogue or 2 for other classes, instead of 2 and 1. Foresight works separately. Rank 1 uses the game's rounded footprint; rank 2 uses the full square footprint at the same distance, including its corners. This changes the area checked, not the per-tile discovery probability, normal action cost or proof that a failed check contains no secret. Foresight has its own larger rounded area. The optional Floor 5 Rat King feature remains restricted by its own setting and conditions.";
             case REJUVENATING_STEPS:
@@ -111,7 +111,7 @@ public final class TalentExplanation {
                     return "_Keeping an armor glyph during upgrades_\nThe normal glyph-loss check starts when upgrading from +"+(5+rank)+" instead of +4. The chance is min(100%, 10 × 2^(armor level before the upgrade − 4)%). Curses and inscribing upgrades work as normal. Hidden glyphs and levels stay hidden.";
                 return "_Moving a glyph with the seal_\nRank 1 supports common and uncommon glyphs; rank 2 also supports rare glyphs. The seal must actually carry a glyph for transfer to be available. The glyph moves over as it is. Nothing hidden gets identified.";
             case LETHAL_MOMENTUM:
-                return "_A chance for a time-free attack_\nOn an enemy-aligned monster's death attributed to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. Success readies a benefit consumed when an attack or throw checks its time cost. This can be the killing action itself. That action takes no time, but still uses ammo. It doesn't stack. Inspection never consumes a pending benefit.";
+                return "_A chance for a time-free attack_\nOn an enemy-aligned monster's death to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. Success readies a benefit consumed when an attack or throw checks its time cost. This can be the killing action itself. That action takes no time, but still uses ammo. It doesn't stack. Inspection never consumes a pending benefit.";
             case IMPROVISED_PROJECTILES:
                 return "_Blinding with a thrown non-missile item_\nThrowing an item that is not a thrown weapon at a differently aligned character gives Blindness for "+(1+rank)+" turns, from 1 + rank, when this talent is ready. When it triggers, it goes on a 50-turn cooldown. The throw takes its normal time.";
             case BACKUP_BARRIER:
@@ -268,7 +268,7 @@ public final class TalentExplanation {
             case SPEEDY_STEALTH:
                 return "_Invisible momentum and movement_\nWhile invisible, with freerunning ready and not already active, each normal one-turn momentum update adds two stacks, capped at ten. Cooldown blocks this stack gain. "
                     + (rank >= 2 ? "At this rank, invisibility also pauses the active freerunning countdown. " : "")
-                    + (rank == 3 ? "Invisible movement uses a speed factor of 2 even outside freerunning, so otherwise unchanged steps take half their usual game time. It is the same factor while freerunning, not 2 × 2. " : "")
+                    + (rank == 3 ? "Invisible movement uses a speed factor of 2 even outside freerunning, so steps take half their usual game time. It is the same factor while freerunning, not 2 × 2. " : "")
                     + "It doesn't speed up attacks.";
             case EMPOWERED_STRIKE:
                 return "_Ready staff strike_\nThe ready staff strike multiplies damage at its staff-effect step by "
