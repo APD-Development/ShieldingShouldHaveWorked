@@ -187,7 +187,7 @@ public final class HeroModRun {
 	public static String loadMessage(){
 		if (!damaged) return null;
 		return "This save's hero mod could not be read. The run continues with its base class, stays a Mod run"
-				+ " (local only, no normal badges) and the saved mod record is kept unchanged.";
+				+ " (local only, no normal badges), and the saved mod is left as it was.";
 	}
 
 	/** The name shown for this run's hero (mod name for a mod run). */

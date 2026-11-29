@@ -137,7 +137,7 @@ public final class LootTransfers {
         if (exotic && destination < 0) return "There is no shop destination. The scroll is not consumed.";
         final boolean[] reach = reachableWithoutKeys(level, Dungeon.hero.pos);
         GroundLootPlan plan = GroundLootPlan.capture(level, LootTransfers::eligible, c -> cellAllowed(level, c) && (reach == null || reach[c]));
-        if (plan.stacks() == 0) return "There is no eligible loose loot to gather. The scroll is not consumed.";
+        if (plan.stacks() == 0) return "There's no loose loot to gather. The scroll wasn't used up.";
         if (exotic) for (GroundLootPlan.Source source : plan.sources) for (Item item : source.items)
             if (item instanceof Bomb && ((Bomb)item).fuse != null)
                 return "An armed bomb cannot be sent between floors. Let its fuse finish first. The scroll is not consumed.";

@@ -14,9 +14,9 @@ public final class ReportRenderer {
 
 	public static final String SYNTHETIC_NOTICE = "SYNTHETIC DEMO DATA: made up for testing. This is NOT real play history.";
 
-	public static final String CANONICAL_NOTICE = "CANONICAL DATA: entries marked canonical are what the run's seed gives in an in-order replay under APD's "
-			+ "reference rules. They are NOT recorded history and NOT what this run would have met: play changes what later floors hold. "
-			+ "Rows marked recorded come from the run's own log and are authoritative.";
+	public static final String CANONICAL_NOTICE = "CANONICAL DATA: entries marked canonical are what the run's seed gives when its floors are rebuilt in order under APD's "
+			+ "standard rules. They are NOT recorded history and NOT what this run would have met, because how you play changes later floors. "
+			+ "Rows marked recorded come from the run's own log.";
 
 	private static String when( long millis ){
 		//yyyy-MM-dd HH:mm UTC without java.time

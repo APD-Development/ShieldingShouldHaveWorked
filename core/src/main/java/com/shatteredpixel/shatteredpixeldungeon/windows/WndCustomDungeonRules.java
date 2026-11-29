@@ -214,7 +214,7 @@ public class WndCustomDungeonRules extends Window {
         com.watabou.noosa.Game.scene().addToFront(new WndUimsdChoices(
                 saving?"Save settings":"Load settings",
                 saving?"Save these sliders to a slot. Anything already in that slot is replaced."
-                      :"Load a stored slider configuration into the next-run draft. Empty slots cannot be loaded.",options){
+                      :"Load saved sliders for your next run. Empty slots can't be loaded.",options){
             @Override protected void onSelect(int index){
                 if(index<0||index>=SPDSettings.APD_CUSTOM_RULE_SLOT_COUNT)return;
                 int slot=index+1;

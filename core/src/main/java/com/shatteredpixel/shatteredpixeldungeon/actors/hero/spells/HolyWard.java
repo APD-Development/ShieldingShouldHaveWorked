@@ -74,7 +74,7 @@ public class HolyWard extends ClericSpell {
         float ring=com.shatteredpixel.shatteredpixeldungeon.apd.ArcanaInfoDisplay.knownArcanaPower(hero);
         String text;
         if(hero!=null&&hero.belongings.armor()==null)text="Protects you without armor, but the amount blocked varies with the attacker. ";
-        else if(hero!=null&&hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune.class)!=null)text="Magic immunity currently disables the armor's holy protection. ";
+        else if(hero!=null&&hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune.class)!=null)text="Magic immunity is turning off the armor's holy protection. ";
         else if(Float.isFinite(ring))text="Blocks up to _"+Math.round((paladin?3:1)*(ring+com.shatteredpixel.shatteredpixeldungeon.apd.mechanics.ObfuscationExplanation.aura(hero)))+" extra attack damage_ per hit. ";
         else text="Blocks extra attack damage. ";
         text+=casting?"Lasts _"+turns+" turns_ and casts instantly. ":"Turns remaining: _"+turns+"_. ";

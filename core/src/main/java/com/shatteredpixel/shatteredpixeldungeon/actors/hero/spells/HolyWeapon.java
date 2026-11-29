@@ -81,7 +81,7 @@ public class HolyWeapon extends ClericSpell {
         String text="Weapon and unarmed hits deal "+amount+" to surviving targets. ";
         text+=casting?"Lasts _"+turns+" turns_ and casts instantly. ":"Turns remaining: _"+turns+"_. ";
         text+=paladin?"Keeps your weapon's enchantment. Other spells extend shorter durations toward 100 turns, by 10 turns per Tome charge spent.":"Temporarily replaces your weapon's beneficial enchantment.";
-        if(hero!=null&&hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune.class)!=null)text+=" Magic immunity currently disables this bonus on weapons.";
+        if(hero!=null&&hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune.class)!=null)text+=" Magic immunity is turning off this bonus on weapons.";
         return text;
     }
 

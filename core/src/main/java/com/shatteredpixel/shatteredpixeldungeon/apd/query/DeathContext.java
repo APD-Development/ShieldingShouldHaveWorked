@@ -167,7 +167,7 @@ public final class DeathContext {
                 .append(observedRecords() == 1 ? " record on " : " records on ")
                 .append(recordedTurns).append(recordedTurns == 1 ? " turn. " : " turns. ")
                 .append("Empty turns may be unrecorded; ")
-                .append("this does not prove survival, causation, or absence of other events.");
+                .append("so this doesn't prove nothing else happened.");
         for (Entry entry : entries) {
             out.append("\n- Turn ").append(entry.turn).append(": ").append(entry.text);
         }

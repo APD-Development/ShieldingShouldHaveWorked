@@ -60,10 +60,9 @@ public final class ComparableProgress {
 
         public String interpretation() {
             if (!available()) return problem;
-            return "Recent minus earlier for the same recorded APD version, class, difficulty, "
-                    + "balance, challenges, exact Custom Rules and rules identity. This is an "
-                    + "observational difference, not proof of improvement or causation. Unknown "
-                    + "conditions and metric values are not treated as defaults or zero.";
+            return "Your recent runs minus your earlier ones, with the same APD version, class, difficulty, "
+                    + "balance, challenges and Custom Rules. It shows a change, not why it happened. "
+                    + "Unknown settings and values aren't counted as defaults or zero.";
         }
     }
 
@@ -76,7 +75,7 @@ public final class ComparableProgress {
         if (earlier == null || recent == null)
             return failed("The selected metric is unavailable for one of these run cohorts.");
         if (earlier.n == 0 || recent.n == 0)
-            return failed("Each cohort needs at least one exact recorded metric value.");
+            return failed("Each group needs at least one run with this number recorded.");
 
         PopulationStudy.Comparison comparison = PopulationStudy.compare(recent, earlier);
         if (comparison == null)
@@ -102,7 +101,7 @@ public final class ComparableProgress {
         if (earlierRange == null || recentRange == null)
             return failed("Every metric contributor needs an exact positive recorded start date.");
         if (earlierRange[1] >= recentRange[0])
-            return failed("The earlier cohort must end before the recent cohort begins.");
+            return failed("The earlier group has to end before the recent group starts.");
 
         return new Result(earlier, recent, comparison, conditions,
                 earlierRange[0], earlierRange[1], recentRange[0], recentRange[1], "");

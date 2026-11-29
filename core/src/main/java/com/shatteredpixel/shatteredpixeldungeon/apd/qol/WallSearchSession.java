@@ -89,9 +89,9 @@ public final class WallSearchSession {
         Level l=Dungeon.level;
         if(hero==null||!hero.isAlive()||!hero.ready)return "Wait until you can act.";
         if(!matches(l))return "The saved search is on another floor or is no longer available.";
-        if(!DoorSearchEligibility.supportsDoors(l))return "Hidden doors do not generate on this floor. Ordinary Search still works.";
-        if(SearchControlContext.noHiddenDoorRoom(l,anchor))return "Saved wall-search position is in a room that cannot hide a door. Ordinary Search remains available.";
-        if(target>=0&&!DoorSearchEligibility.couldHaveDoor(l,target))return "The saved tile cannot be a doorway. Ordinary Search still works.";
+        if(!DoorSearchEligibility.supportsDoors(l))return "This floor has no hidden doors. Normal Search still works.";
+        if(SearchControlContext.noHiddenDoorRoom(l,anchor))return "The saved wall-search spot is in a room that can't hide a door. Normal Search still works.";
+        if(target>=0&&!DoorSearchEligibility.couldHaveDoor(l,target))return "The saved tile can't be a doorway. Normal Search still works.";
         if(hero.visibleEnemies()>0)return "An enemy is visible. Your search position is still remembered.";
         if(hero.rooted||hero.paralysed>0||l.locked)return "You cannot return to the search position right now.";
         if(!StairNavigation.safeStep(l,hero,anchor))return "The saved search position is blocked or unsafe.";

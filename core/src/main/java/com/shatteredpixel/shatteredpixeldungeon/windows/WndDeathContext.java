@@ -58,7 +58,7 @@ public final class WndDeathContext {
 
         WndUimsdList menu = WndUimsdList.menu(
                 "Death context",
-                "Choose how far back to look. Empty turns and older missing details stay unknown; this does not prove survival or causation.",
+                "Pick how far back to look. Empty turns and missing details stay unknown, so this doesn't prove what didn't happen.",
                 entries,
                 (index, checked) -> {
                     if (model.catalog() != catalog) {

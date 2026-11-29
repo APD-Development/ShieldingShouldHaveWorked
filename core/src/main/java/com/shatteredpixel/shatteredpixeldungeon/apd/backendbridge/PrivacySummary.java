@@ -73,7 +73,7 @@ public final class PrivacySummary {
 		} else if (queued == 0){
 			out.add("No items are queued for sending.");
 		} else {
-			out.add(queued + " item" + (queued == 1 ? " is" : "s are") + " queued on this device. Run submissions contain short summaries; full logs are queued only when you explicitly agree to an evidence request.");
+			out.add(queued + " item" + (queued == 1 ? " is" : "s are") + " queued on this device. Run submissions are short summaries; full logs are only added if you say yes to a request for them.");
 		}
 		out.add("You can read and remove each queued item first.");
 		return out;

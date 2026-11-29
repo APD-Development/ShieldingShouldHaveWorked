@@ -36,18 +36,18 @@ public final class ResearchPins {
     public ResearchPins(Query a,Query b){this.a=a;this.b=b;}
     public ResearchPins with(boolean first,Query q,String currentRules){
         Query pinned=ResearchData.rows(q);
-        if(pinned.scope.rules==Scope.Rules.CURRENT && (currentRules==null || currentRules.isEmpty()))throw new IllegalArgumentException("Current rules are unknown; choose explicit rules first.");
+        if(pinned.scope.rules==Scope.Rules.CURRENT && (currentRules==null || currentRules.isEmpty()))throw new IllegalArgumentException("The current rules aren't known; pick the rules first.");
         if(pinned.scope.rules==Scope.Rules.CURRENT)pinned=pinned.withScope(pinned.scope.withRules(Scope.Rules.SPECIFIC,currentRules));
         pinned=QueryCodec.decode(QueryCodec.encode(pinned));
-        if(pinned==null)throw new IllegalArgumentException("The population query cannot be stored safely.");
+        if(pinned==null)throw new IllegalArgumentException("This group can't be saved safely.");
         return first ? new ResearchPins(pinned,b):new ResearchPins(a,pinned);
     }
     public static File file(File root){return new File(root,"research-populations-v1.properties");}
     public static ResearchPins load(File file)throws IOException{
         if(!file.exists())return new ResearchPins(null,null);
-        if(file.length()>524288)throw new IOException("Population snapshot file is too large; left untouched.");
-        Properties p=new Properties();try(InputStream in=new FileInputStream(file)){try{p.load(in);}catch(IllegalArgumentException e){throw new IOException("Damaged population encoding; file left untouched.",e);}}
-        if(!"1".equals(p.getProperty("version")))throw new IOException("Unsupported population snapshot version; left untouched.");
+        if(file.length()>524288)throw new IOException("The saved groups file is too big, so it was left alone.");
+        Properties p=new Properties();try(InputStream in=new FileInputStream(file)){try{p.load(in);}catch(IllegalArgumentException e){throw new IOException("The saved groups file is damaged, so it was left alone.",e);}}
+        if(!"1".equals(p.getProperty("version")))throw new IOException("The saved groups file is from a version this one can't read, so it was left alone.");
         Query a=decode(p,"a"),b=decode(p,"b");return new ResearchPins(a,b);
     }
     private static Query decode(Properties p,String key)throws IOException{
@@ -60,7 +60,7 @@ public final class ResearchPins {
     }
     public void store(File file)throws IOException{
         Properties p=new Properties();p.setProperty("version","1");if(a!=null){p.setProperty("a",QueryCodec.encode(a));p.setProperty("a.sha256",hash(QueryCodec.encode(a)));}if(b!=null){p.setProperty("b",QueryCodec.encode(b));p.setProperty("b.sha256",hash(QueryCodec.encode(b)));}
-        if(p.toString().length()>400000)throw new IOException("Population snapshots are too large to save safely");
+        if(p.toString().length()>400000)throw new IOException("The groups are too big to save safely");
         File parent=file.getAbsoluteFile().getParentFile();if(!parent.exists()&&!parent.mkdirs())throw new IOException("Cannot create population folder");
         File tmp=File.createTempFile("research-", ".tmp",parent);
         try{try(FileOutputStream out=new FileOutputStream(tmp)){p.store(out,"UIMSD research query snapshots");out.getFD().sync();}
