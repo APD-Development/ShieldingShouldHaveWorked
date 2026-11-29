@@ -170,6 +170,27 @@ public final class CommunityApi {
 	/** This week's same-seed, same-rules board. */
 	public Result weeklySeedBoard(){ return call("GET", "/v1/leaderboard?limit=50&board=weekly-seed", null); }
 	public Result myRuns(){ return call("GET", "/v1/runs/mine", null); }
+	/** The board for the period that the time at (ms) falls in: for looking back at a closed board. */
+	public Result leaderboardAt(String period, long at){
+		if (!"week".equals(period) && !"month".equals(period) && !"year".equals(period)) throw new IllegalArgumentException("period");
+		return call("GET", "/v1/leaderboard?limit=50&period=" + period + "&at=" + at, null);
+	}
+	/** Every prize winner, newest first. */
+	public Result winners(){ return call("GET", "/v1/winners", null); }
+	/** This account's own wins, with the claim code for any not yet claimed. */
+	public Result myWins(){ return call("GET", "/v1/winners/mine", null); }
+	/** board: "week", "month", "year", "weekly-seed" or "bounty" (periodStart is ignored for a bounty). */
+	public Result adminNameWinner(String runId, String board, long periodStart, String prize){
+		return call("POST", "/v1/admin/winners", "{\"runId\":" + quote(id(runId)) + ",\"board\":" + quote(board)
+				+ ("bounty".equals(board) ? "" : ",\"periodStart\":" + periodStart) + ",\"prize\":" + quote(prize) + "}");
+	}
+	public Result adminCheckClaim(String winnerId, String code){ return call("POST", "/v1/admin/winners/" + id(winnerId) + "/claim", obj("code", code)); }
+	public Result adminRemoveWinner(String winnerId){ return call("POST", "/v1/admin/winners/" + id(winnerId) + "/remove", "{}"); }
+	/** Runs with a status ("ranked", "under_review", "removed"): ranked newest first, held runs oldest first. */
+	public Result adminRuns(String status){
+		if (!"ranked".equals(status) && !"under_review".equals(status) && !"removed".equals(status)) throw new IllegalArgumentException("status");
+		return call("GET", "/v1/admin/runs?status=" + status, null);
+	}
 
 	public Result reviewsOpen(){ return call("GET", "/v1/reviews/open", null); }
 	public Result reviewsMine(){ return call("GET", "/v1/reviews/mine", null); }

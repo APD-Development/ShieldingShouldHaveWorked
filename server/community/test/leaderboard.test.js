@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handle } from '../src/app.js';
+import { handle, periodOf } from '../src/app.js';
 import { testDb } from './d1-node.js';
 import { readLog, runStart, EVENT } from '../src/runlog.js';
 import { SLIDERS, LEADERBOARD_SLIDER_MULTIPLIERS, adjustedScore, sliderMultiplier, fromLog, check } from '../src/leaderboard.js';
@@ -235,4 +235,74 @@ test('the weekly same-seed board only ranks runs on this week\'s seed under exac
   assert.equal((await call('GET', '/v1/leaderboard?period=week')).body.runs.length, 1);
   await call('POST', '/v1/admin/weekly-seed', { seed: '42', ruleset: rules }, chris);
   assert.equal((await call('GET', '/v1/leaderboard?board=weekly-seed')).body.runs.length, 0);
+});
+
+test('prize winners: only the winning account sees the claim code, the admin checks it once, everyone sees the winner', async () => {
+  const { call, join, env } = setup();
+  const chris = await join('chris@x.com', 'Chris');
+  const ana = await join('a@x.com', 'Ana');
+  const bo = await join('b@x.com', 'Bo');
+  const run = await call('POST', '/v1/runs', claim(), ana);
+  const held = await call('POST', '/v1/runs', claim({ score: 5 }), bo);
+  const week = periodOf('week', env.now()).startsAt;
+  // only the admin names winners, and only ranked runs can win
+  assert.equal((await call('POST', '/v1/admin/winners', { runId: run.body.id, board: 'week', periodStart: week, prize: '$20' }, ana)).status, 403);
+  assert.deepEqual((await call('POST', '/v1/admin/winners', { runId: held.body.id, board: 'week', periodStart: week, prize: '$20' }, chris)).body.error, 'run_not_ranked');
+  assert.equal((await call('POST', '/v1/admin/winners', { runId: run.body.id, board: 'daily', periodStart: week, prize: '$20' }, chris)).body.error, 'bad_board');
+  const win = await call('POST', '/v1/admin/winners', { runId: run.body.id, board: 'week', periodStart: week + 3600_000, prize: '$20' }, chris);
+  assert.equal(win.status, 201);
+  assert.equal(win.body.periodStart, week, 'any time in the week names that week');
+  assert.ok(!('claimCode' in win.body), 'the admin is not shown the code: the winner has to bring it');
+  assert.equal((await call('POST', '/v1/admin/winners', { runId: run.body.id, board: 'week', periodStart: week, prize: '$20' }, chris)).body.error, 'already_a_winner');
+
+  // public list: the winner's display name, run and prize, never the code or email
+  const pub = await call('GET', '/v1/winners');
+  assert.equal(pub.body.winners.length, 1);
+  const w = pub.body.winners[0];
+  assert.deepEqual([w.displayName, w.board, w.prize, w.claimed, w.run.score, w.run.heroClass], ['Ana', 'week', '$20', false, 1234, 'DUELIST']);
+  assert.ok(!JSON.stringify(pub.body).includes('APD-') && !JSON.stringify(pub.body).includes('a@x.com'));
+
+  // only Ana sees her code
+  assert.equal((await call('GET', '/v1/winners/mine', null, bo)).body.winners.length, 0);
+  assert.equal((await call('GET', '/v1/winners/mine')).status, 401);
+  const mine = await call('GET', '/v1/winners/mine', null, ana);
+  const code = mine.body.winners[0].claimCode;
+  assert.match(code, /^APD-[0-9A-F]{5}-[0-9A-F]{5}$/);
+
+  // a wrong code doesn't claim it; the right one (any case, stray spaces) does, once
+  const wrong = await call('POST', `/v1/admin/winners/${win.body.id}/claim`, { code: 'APD-00000-00000' }, chris);
+  assert.deepEqual([wrong.body.match, wrong.body.status], [false, 'announced']);
+  assert.equal((await call('POST', `/v1/admin/winners/${win.body.id}/claim`, { code }, ana)).status, 403);
+  const right = await call('POST', `/v1/admin/winners/${win.body.id}/claim`, { code: ` ${code.toLowerCase()} ` }, chris);
+  assert.deepEqual([right.body.match, right.body.status], [true, 'claimed']);
+  assert.equal((await call('POST', `/v1/admin/winners/${win.body.id}/claim`, { code }, chris)).body.error, 'prize_already_claimed');
+  assert.equal((await call('GET', '/v1/winners')).body.winners[0].claimed, true);
+  assert.ok(!('claimCode' in (await call('GET', '/v1/winners/mine', null, ana)).body.winners[0]), 'a used code is not shown again');
+
+  // a bounty has no period; a removed win disappears and can be named again
+  const bounty = await call('POST', '/v1/admin/winners', { runId: run.body.id, board: 'bounty', prize: 'Hardest bounty' }, chris);
+  assert.deepEqual([bounty.status, bounty.body.periodStart], [201, null]);
+  assert.equal((await call('POST', `/v1/admin/winners/${bounty.body.id}/remove`, {}, chris)).status, 200);
+  assert.equal((await call('GET', '/v1/winners')).body.winners.length, 1);
+  assert.equal((await call('POST', '/v1/admin/winners', { runId: run.body.id, board: 'bounty', prize: 'Hardest bounty' }, chris)).status, 201);
+});
+
+test('with the server switch off, the winners routes are not there', async () => {
+  const { call } = setup(false);
+  assert.equal((await call('GET', '/v1/winners')).status, 404);
+  assert.equal((await call('GET', '/v1/winners/mine')).status, 404);
+});
+
+test('a closed board can be looked back at with ?at=', async () => {
+  const { call, join, tick, env } = setup();
+  const ana = await join('a@x.com', 'Ana');
+  await call('POST', '/v1/runs', claim(), ana);
+  const then = env.now();
+  tick(8 * 24 * 3600 * 1000);
+  assert.equal((await call('GET', '/v1/leaderboard?period=week')).body.runs.length, 0);
+  const back = await call('GET', `/v1/leaderboard?period=week&at=${then}`);
+  assert.equal(back.body.runs.length, 1);
+  assert.equal(back.body.period.startsAt, periodOf('week', then).startsAt);
+  // a time in the future is ignored: the board is the current one
+  assert.equal((await call('GET', `/v1/leaderboard?period=week&at=${env.now() + 30 * 24 * 3600 * 1000}`)).body.runs.length, 0);
 });

@@ -1346,12 +1346,15 @@ route('POST', '/v1/runs', async (env, req) => {
   return json(201, publicRun(row, { status, reasons, rank }));
 });
 
-// GET /v1/leaderboard?period=week|month|year|all (default week), or ?board=weekly-seed for this week's same-seed board
+// GET /v1/leaderboard?period=week|month|year|all (default week), or ?board=weekly-seed for this week's same-seed board.
+// &at=<ms> shows the period that time falls in instead of the current one.
 route('GET', '/v1/leaderboard', async (env, req) => {
   needLeaderboards(env);
   const url = new URL(req.url);
   const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit')) || 50));
-  const t = now(env);
+  // ?at= a time inside an earlier period, to look back at a board that has closed (naming its winners)
+  const at = Number(url.searchParams.get('at'));
+  const t = Number.isInteger(at) && at > 0 && at <= now(env) ? at : now(env);
   let list, period, weekly = null;
   if (url.searchParams.get('board') === 'weekly-seed') {
     weekly = await weeklySeed(env, t);
@@ -1403,7 +1406,8 @@ route('GET', '/v1/admin/runs', async (env, req) => {
   await needAdmin(env, req);
   const status = new URL(req.url).searchParams.get('status') || 'under_review';
   const { results } = await env.DB.prepare(
-    `SELECT r.*, a.display_name FROM leaderboard_runs r JOIN accounts a ON a.id = r.account_id WHERE r.status = ? ORDER BY r.created_at ASC LIMIT 100`)
+    `SELECT r.*, a.display_name FROM leaderboard_runs r JOIN accounts a ON a.id = r.account_id WHERE r.status = ?
+      ORDER BY r.created_at ${status === 'under_review' ? 'ASC' : 'DESC'} LIMIT 100`)
     .bind(status).all();
   return json(200, { runs: results.map((r) => publicRun(r, { status: r.status, reasons: JSON.parse(r.reasons_json), displayName: r.display_name, accountId: r.account_id })) });
 });
@@ -1429,6 +1433,97 @@ route('POST', '/v1/admin/runs/([0-9a-f]+)/status', async (env, req, [id]) => {
   if (!r.meta.changes) fail(404, 'not_found');
   await audit(env, admin, `run_${b.status}`, id);
   return json(200, { id, status: b.status });
+});
+
+// ---- prize winners ----
+// The admin picks a ranked run as a board's winner. The win gets a one-time claim code that only the winning account can see;
+// the winner proves the run is theirs by signing in to that account or by posting the code where the prize rules say. The
+// admin checks the code here. Payouts happen outside the game: the game only shows winners.
+const WIN_BOARDS = ['week', 'month', 'year', 'weekly-seed', 'bounty'];
+
+function claimCode() {
+  const h = randomHex(5).toUpperCase();
+  return `APD-${h.slice(0, 5)}-${h.slice(5)}`;
+}
+
+function publicWin(w, run, extra = {}) {
+  return { id: w.id, board: w.board, periodStart: w.period_start, prize: w.prize, claimed: w.status === 'claimed',
+    announcedAt: w.created_at, displayName: run.display_name, run: publicRun(run), ...extra };
+}
+
+async function winsWithRuns(env, where, ...args) {
+  const { results } = await env.DB.prepare(
+    `SELECT w.*, r.id AS r_id, r.hero_class, r.depth, r.outcome, r.score, r.ruleset_json, r.app_version, r.created_at AS r_created_at,
+            a.display_name FROM leaderboard_winners w JOIN leaderboard_runs r ON r.id = w.run_id JOIN accounts a ON a.id = w.account_id
+      WHERE ${where} ORDER BY w.created_at DESC LIMIT 100`).bind(...args).all();
+  return results.map((x) => ({ w: x, run: { id: x.r_id, hero_class: x.hero_class, depth: x.depth, outcome: x.outcome, score: x.score,
+    ruleset_json: x.ruleset_json, app_version: x.app_version, created_at: x.r_created_at, display_name: x.display_name } }));
+}
+
+route('GET', '/v1/winners', async (env) => {
+  needLeaderboards(env);
+  const list = await winsWithRuns(env, "w.status != 'removed' AND a.banned = 0");
+  return json(200, { winners: list.map(({ w, run }) => publicWin(w, run)) });
+});
+
+// the signed-in account's own wins, with the claim code for any not claimed yet
+route('GET', '/v1/winners/mine', async (env, req) => {
+  needLeaderboards(env);
+  const a = await need(env, req);
+  const list = await winsWithRuns(env, "w.status != 'removed' AND w.account_id = ?", a.id);
+  return json(200, { winners: list.map(({ w, run }) => publicWin(w, run, w.status === 'announced' ? { claimCode: w.claim_code } : {})) });
+});
+
+route('POST', '/v1/admin/winners', async (env, req) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  if (!WIN_BOARDS.includes(b.board)) fail(400, 'bad_board');
+  if (typeof b.prize !== 'string' || !b.prize.trim() || b.prize.length > 60) fail(400, 'bad_prize');
+  let periodStart = null;
+  if (b.board !== 'bounty') {
+    if (!Number.isInteger(b.periodStart)) fail(400, 'bad_period');
+    const p = periodOf(b.board === 'weekly-seed' ? 'week' : b.board, b.periodStart);
+    periodStart = p.startsAt;
+  }
+  const run = await env.DB.prepare('SELECT * FROM leaderboard_runs WHERE id = ?').bind(String(b.runId || '')).first();
+  if (!run) fail(404, 'not_found');
+  if (run.status !== 'ranked') fail(409, 'run_not_ranked');
+  const dupe = await env.DB.prepare("SELECT id FROM leaderboard_winners WHERE board = ? AND period_start IS ? AND run_id = ? AND status != 'removed'")
+    .bind(b.board, periodStart, run.id).first();
+  if (dupe) fail(409, 'already_a_winner');
+  const id = newId();
+  await env.DB.prepare(`INSERT INTO leaderboard_winners (id, run_id, account_id, board, period_start, prize, claim_code, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'announced', ?)`).bind(id, run.id, run.account_id, b.board, periodStart, b.prize.trim(), claimCode(), now(env)).run();
+  await audit(env, admin, 'winner_announced', id);
+  return json(201, { id, board: b.board, periodStart, prize: b.prize.trim(), status: 'announced' });
+});
+
+// checks a code the winner posted. A matching code marks the win claimed; it can't be used again.
+route('POST', '/v1/admin/winners/([0-9a-f]+)/claim', async (env, req, [id]) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  const w = await env.DB.prepare('SELECT * FROM leaderboard_winners WHERE id = ?').bind(id).first();
+  if (!w || w.status === 'removed') fail(404, 'not_found');
+  if (w.status === 'claimed') fail(409, 'prize_already_claimed');
+  const given = typeof b.code === 'string' ? b.code.trim().toUpperCase() : '';
+  if (!constantTimeEqual(given, w.claim_code)) {
+    await audit(env, admin, 'winner_code_wrong', id);
+    return json(200, { id, match: false, status: w.status });
+  }
+  await env.DB.prepare("UPDATE leaderboard_winners SET status = 'claimed', claimed_at = ? WHERE id = ?").bind(now(env), id).run();
+  await audit(env, admin, 'winner_claimed', id);
+  return json(200, { id, match: true, status: 'claimed' });
+});
+
+route('POST', '/v1/admin/winners/([0-9a-f]+)/remove', async (env, req, [id]) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const r = await env.DB.prepare("UPDATE leaderboard_winners SET status = 'removed' WHERE id = ?").bind(id).run();
+  if (!r.meta.changes) fail(404, 'not_found');
+  await audit(env, admin, 'winner_removed', id);
+  return json(200, { id, status: 'removed' });
 });
 
 route('POST', '/v1/reports', async (env, req) => {

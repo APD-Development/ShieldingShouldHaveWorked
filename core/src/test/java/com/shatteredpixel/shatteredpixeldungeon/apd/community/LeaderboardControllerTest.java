@@ -37,9 +37,10 @@ public class LeaderboardControllerTest {
 	private final Map<String, String[]> replies = new HashMap<>();
 	private final List<String> requests = new ArrayList<>();
 	private final List<CommunityController.Screen> screens = new ArrayList<>();
+	private final java.util.ArrayDeque<String> answers = new java.util.ArrayDeque<>();
 	private final CommunityController.Ui ui = new CommunityController.Ui(){
 		public void show(CommunityController.Screen s){ screens.add(s); }
-		public void ask(String title, String body, String initial, int max, boolean multi, Consumer<String> answer){ answer.accept(null); }
+		public void ask(String title, String body, String initial, int max, boolean multi, Consumer<String> answer){ answer.accept(answers.poll()); }
 		public void busy(String m){}
 		public void leave(){}
 		public void planned(){}
@@ -157,5 +158,111 @@ public class LeaderboardControllerTest {
 		boolean asked = false;
 		for (String q : requests) if (q.startsWith("GET /v1/leaderboard")) asked = true;
 		assertTrue(asked);
+	}
+
+	private static final String WIN_RUN = "{\"id\":\"ab12\",\"heroClass\":\"DUELIST\",\"depth\":3,\"outcome\":\"died\",\"score\":1234,\"adjustedScore\":1234,"
+			+ "\"ruleset\":{\"challenges\":3,\"difficulty\":3,\"sliders\":{\"ENEMY_DAMAGE\":125}}}";
+	// Monday November 23, 2026 00:00 UTC
+	private static final long WEEK = 1795392000000L;
+
+	private String body(String start){ for (String q : requests) if (q.startsWith(start)) return q; return null; }
+
+	@Test public void winnersShowTheRunAndPrizeAndOnlyTheWinnerSeesTheirCode(){
+		ApdFeatures.parse("leaderboards\n");
+		reply("GET /v1/winners", 200, "{\"winners\":[{\"id\":\"w1\",\"board\":\"week\",\"periodStart\":" + WEEK + ",\"prize\":\"$20\",\"claimed\":false,"
+				+ "\"displayName\":\"Ana\",\"run\":" + WIN_RUN + "}]}");
+		controller().start();
+		tap("Leaderboards");
+		tap("Winners");
+		assertTrue(has(last(), "Week of November 23, 2026: Ana (not claimed yet)"));
+		assertTrue(has(last(), "$20. Duelist, died on floor 3, score 1234. difficulty 3, 2 challenges, enemy damage 125%"));
+		assertFalse(has(last(), "APD-"));
+
+		reply("GET /v1/winners/mine", 200, "{\"winners\":[{\"id\":\"w1\",\"board\":\"week\",\"periodStart\":" + WEEK + ",\"prize\":\"$20\",\"claimed\":false,"
+				+ "\"displayName\":\"Ana\",\"claimCode\":\"APD-1A2B3-C4D5E\",\"run\":" + WIN_RUN + "},"
+				+ "{\"id\":\"w0\",\"board\":\"month\",\"periodStart\":1793491200000,\"prize\":\"$50\",\"claimed\":true,\"displayName\":\"Ana\",\"run\":" + WIN_RUN + "}]}");
+		tap("Back");
+		tap("My prizes");
+		assertTrue(has(last(), "Week of November 23, 2026: $20"));
+		assertTrue(has(last(), "Claim code: APD-1A2B3-C4D5E"));
+		assertTrue(has(last(), "November 2026: $50"));
+		assertTrue(has(last(), "Claimed."));
+		assertTrue(has(last(), CommunityController.CLAIM_NOTE));
+	}
+
+	@Test public void aModeratorNamesLastWeeksWinnerFromTheClosedBoard(){
+		ApdFeatures.parse("leaderboards\n");
+		reply("GET /v1/me", 200, "{\"id\":\"aa01\",\"displayName\":\"Chris\",\"emailVerified\":true,\"ageOk\":true,\"admin\":true}");
+		reply("GET /v1/admin/reports", 200, "{\"reports\":[]}");
+		reply("GET /v1/leaderboard", 200, "{\"period\":{\"name\":\"week\",\"startsAt\":" + WEEK + "},\"runs\":[{\"rank\":1,\"displayName\":\"Ana\",\"id\":\"ab12\","
+				+ "\"heroClass\":\"DUELIST\",\"depth\":3,\"outcome\":\"died\",\"score\":1234,\"adjustedScore\":1234,\"ruleset\":{\"challenges\":3,\"difficulty\":3,\"sliders\":{}}}]}");
+		reply("POST /v1/admin/winners", 201, "{\"id\":\"w1\",\"status\":\"announced\"}");
+		controller().start();
+		tap("Moderation");
+		tap("Leaderboard winners");
+		tap("Name last week's winner");
+		String asked = null;
+		for (String q : requests) if (q.startsWith("GET /v1/leaderboard")) asked = q;
+		assertTrue("asks for the closed board", asked != null);
+		answers.add("$20");
+		tap("#1 Ana");
+		String sent = body("POST /v1/admin/winners ");
+		assertTrue(sent, sent.contains("\"runId\":\"ab12\"") && sent.contains("\"board\":\"week\"") && sent.contains("\"periodStart\":" + WEEK)
+				&& sent.contains("\"prize\":\"$20\""));
+		assertTrue(has(last(), "Ana is named the winner"));
+	}
+
+	@Test public void aModeratorChecksTheCodeAWinnerPosted(){
+		ApdFeatures.parse("leaderboards\n");
+		reply("GET /v1/me", 200, "{\"id\":\"aa01\",\"displayName\":\"Chris\",\"emailVerified\":true,\"ageOk\":true,\"admin\":true}");
+		reply("GET /v1/admin/reports", 200, "{\"reports\":[]}");
+		reply("GET /v1/winners", 200, "{\"winners\":[{\"id\":\"c0ffee\",\"board\":\"bounty\",\"periodStart\":null,\"prize\":\"$100\",\"claimed\":false,"
+				+ "\"displayName\":\"Ana\",\"run\":" + WIN_RUN + "}]}");
+		reply("POST /v1/admin/winners/c0ffee/claim", 200, "{\"id\":\"c0ffee\",\"match\":false,\"status\":\"announced\"}");
+		controller().start();
+		tap("Moderation");
+		tap("Leaderboard winners");
+		tap("Check a claim code");
+		tap("Hardest bounty: Ana");
+		answers.add("APD-00000-00000");
+		tap("Type the code");
+		assertTrue(has(last(), "That code doesn't match. Nothing changed."));
+		reply("POST /v1/admin/winners/c0ffee/claim", 200, "{\"id\":\"c0ffee\",\"match\":true,\"status\":\"claimed\"}");
+		tap("OK");
+		tap("Hardest bounty: Ana");
+		answers.add(" apd-1a2b3-c4d5e ");
+		tap("Type the code");
+		assertTrue(body("POST /v1/admin/winners/c0ffee/claim ").contains("APD-00000-00000"));
+		String lastClaim = null;
+		for (String q : requests) if (q.startsWith("POST /v1/admin/winners/c0ffee/claim ")) lastClaim = q;
+		assertTrue(lastClaim, lastClaim.contains("\"code\":\"apd-1a2b3-c4d5e\""));
+		assertTrue(has(last(), "The code matches. Ana's prize is marked claimed."));
+	}
+
+	@Test public void theBountyIsAWinOnAllHardestWithAllNineChallenges(){
+		com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules h = com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomRulePresets.apply(
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomRulePresets.Preset.HARDEST);
+		StringBuilder sl = new StringBuilder("{");
+		for (com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider x : com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.values()){
+			if (sl.length() > 1) sl.append(',');
+			sl.append('"').append(x.name()).append("\":").append(h.get(x));
+		}
+		sl.append('}');
+		String hardest = sl.toString();
+		com.badlogic.gdx.utils.JsonReader j = new com.badlogic.gdx.utils.JsonReader();
+		assertTrue(CommunityController.bountyRun(j.parse("{\"outcome\":\"won\",\"ruleset\":{\"challenges\":511,\"sliders\":" + hardest + "}}")));
+		assertFalse("died", CommunityController.bountyRun(j.parse("{\"outcome\":\"died\",\"ruleset\":{\"challenges\":511,\"sliders\":" + hardest + "}}")));
+		assertFalse("8 challenges", CommunityController.bountyRun(j.parse("{\"outcome\":\"won\",\"ruleset\":{\"challenges\":255,\"sliders\":" + hardest + "}}")));
+		String oneOff = hardest.replace("\"FOOD\":" + h.get(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.FOOD), "\"FOOD\":100");
+		assertFalse("a slider off hardest", CommunityController.bountyRun(j.parse("{\"outcome\":\"won\",\"ruleset\":{\"challenges\":511,\"sliders\":" + oneOff + "}}")));
+	}
+
+	@Test public void winLabelsNameTheBoardAndPeriodInUtc(){
+		com.badlogic.gdx.utils.JsonReader j = new com.badlogic.gdx.utils.JsonReader();
+		assertEquals("Week of November 23, 2026", CommunityController.winLabel(j.parse("{\"board\":\"week\",\"periodStart\":" + WEEK + "}")));
+		assertEquals("Weekly seed, week of November 23, 2026", CommunityController.winLabel(j.parse("{\"board\":\"weekly-seed\",\"periodStart\":" + WEEK + "}")));
+		assertEquals("November 2026", CommunityController.winLabel(j.parse("{\"board\":\"month\",\"periodStart\":1793491200000}")));
+		assertEquals("2026", CommunityController.winLabel(j.parse("{\"board\":\"year\",\"periodStart\":1767225600000}")));
+		assertEquals("Hardest bounty", CommunityController.winLabel(j.parse("{\"board\":\"bounty\",\"periodStart\":null}")));
 	}
 }
