@@ -142,6 +142,15 @@ public class SimHomeScene extends PixelScene {
 		pane.setRect(0, 0, w, h);
 		//a swipe that starts on a button still scrolls the list (a tap still presses the button)
 		pane.allowDragFromButtons();
+		//for the automatic phone test: where two of the buttons are on the screen, so it can tap them
+		try {
+			for (RedButton b : buttons){
+				String t = b.text();
+				if (!t.startsWith("Bot settings") && !t.startsWith("Speed")) continue;
+				com.watabou.utils.Point at = c.camera().cameraToScreen(b.centerX(), b.centerY());
+				System.out.println("APDSIM_UI home " + t.split("[ :]")[0] + " " + at.x + " " + at.y);
+			}
+		} catch (Throwable ignored){}
 		fadeIn();
 	}
 

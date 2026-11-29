@@ -285,6 +285,7 @@ public final class SimRuntime {
 	//that time things by the clock ("loading took over 90 seconds", "the game stopped responding") must not count
 	//that gap: on the owner's phone a run was reported stuck on the loading screen just because the app had been away.
 	private long lastFrameAt;
+	private String lastHomeWindow = "";
 
 	private void frameInner(){
 		long nowMs = System.currentTimeMillis();
@@ -295,6 +296,19 @@ public final class SimRuntime {
 		}
 		lastFrameAt = nowMs;
 		try { keepStatusHud(); } catch (Throwable t){ botProblem("status line", t); }
+		//for the automatic phone test: say when a window opens or closes on the home screen
+		try {
+			com.watabou.noosa.Scene sc = Game.scene();
+			if (sc instanceof SimHomeScene){
+				String top = "none";
+				java.lang.reflect.Field mf = com.watabou.noosa.Group.class.getDeclaredField("members");
+				mf.setAccessible(true);
+				for (Object g : new ArrayList<>((java.util.List<?>) mf.get(sc))){
+					if (g instanceof com.shatteredpixel.shatteredpixeldungeon.ui.Window) top = g.getClass().getName().replaceAll(".*\\.", "");
+				}
+				if (!top.equals(lastHomeWindow)){ lastHomeWindow = top; System.out.println("APDSIM_UI homewindow " + top); }
+			} else lastHomeWindow = "";
+		} catch (Throwable ignored){}
 		if (stopRequested){
 			stopRequested = false;
 			//the notification's Stop ends the run and goes to the home screen, the same as the Home button
@@ -1472,6 +1486,9 @@ public final class SimRuntime {
 		}
 		statusHud.update();
 		statusHud.refresh();
+		//(last: a touch on Home ends the run and drops this status line)
+		SimHud hud = statusHud;
+		hud.pollTouch();
 	}
 
 	void drawStatusOnly(){

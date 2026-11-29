@@ -19,6 +19,7 @@ final class SimHud extends Component {
 
 	private final SimRuntime sim;
 	private PointerArea blocker;
+	private static boolean saidWhere;
 	private ColorBlock bg;
 	private RenderedTextBlock info;
 	private RedButton pause, speed, skip, home, drive;
@@ -79,7 +80,23 @@ final class SimHud extends Component {
 		drive.setRect(6 + 2 * bw, by, bw, 16);
 		skip.setRect(8 + 3 * bw, by, bw, 16);
 		home.setRect(10 + 4 * bw, by, bw, 16);
+		if (!saidWhere){
+			saidWhere = true;
+			com.watabou.utils.Point at = PixelScene.uiCamera.cameraToScreen(home.centerX(), home.centerY());
+			System.out.println("APDSIM_UI hud Home " + at.x + " " + at.y);
+		}
 		refresh();
+	}
+
+	//The standalone status line (Headless) asks the screen directly whether it was just touched, every frame. The game
+	//forgets its touch listeners at every change of screen, and at speed that is several times a second, so a touch
+	//that landed between two screens reached no button at all.
+	void pollTouch(){
+		if (!com.badlogic.gdx.Gdx.input.justTouched()) return;
+		com.watabou.utils.PointF p = PixelScene.uiCamera.screenToCamera(com.badlogic.gdx.Gdx.input.getX(), com.badlogic.gdx.Gdx.input.getY());
+		for (RedButton b : new RedButton[]{pause, speed, drive, skip, home}){
+			if (b.visible && b.active && b.inside(p.x, p.y)){ ((HudButton) b).fire(); return; }
+		}
 	}
 
 	void refresh(){
@@ -98,7 +115,20 @@ final class SimHud extends Component {
 	abstract static class HudButton extends RedButton {
 		HudButton(String label){ super(label, 7); }
 		abstract void tap();
-		@Override protected void onClick(){ tap(); }
-		@Override protected boolean onLongClick(){ tap(); return true; }
+		//These act the moment the finger goes down. Waiting for the release lost taps: in Headless the status line is
+		//made again at every change of screen, several times a second at speed, and a press on a button that is gone
+		//before the finger lifts never became a click (Home did nothing during a fast run).
+		private long lastFired;
+		//(a touch can arrive both ways, from the game's own touch handling and from the direct check below: once only)
+		void fire(){
+			long now = System.currentTimeMillis();
+			if (now - lastFired < 350) return;
+			lastFired = now;
+			System.out.println("APDSIM_UI tap " + text());
+			tap();
+		}
+		@Override protected void onPointerDown(){ super.onPointerDown(); fire(); }
+		@Override protected void onClick(){}
+		@Override protected boolean onLongClick(){ return true; }
 	}
 }

@@ -47,6 +47,21 @@ sleep 40
 echo "HEADLESS runs 40 s after coming back: $(runs)"
 adb exec-out screencap -p > shots/headless-back.png
 adb logcat -d | grep -E "APDSIM_BACKGROUND|AndroidRuntime|FATAL" | tail -60
+echo "===== HEADLESS TAPS ====="
+# After being away and coming back: tap Home on the status line, then two buttons on the home screen. The app
+# prints where its buttons are (APDSIM_UI ...), every tap it acts on, and every window that opens.
+at(){ adb logcat -d | grep -E "APDSIM_UI $1 " | tail -1 | awk '{print $(NF-1), $NF}'; }
+adb logcat -d | grep "APDSIM_UI" | tail -5
+P=$(at "hud Home"); echo "HEADLESS tap Home at: $P"; [ -n "$P" ] && adb shell input tap $P
+sleep 8
+adb exec-out screencap -p > shots/headless-home.png
+P=$(at "home Speed"); echo "HEADLESS tap Speed at: $P"; [ -n "$P" ] && adb shell input tap $P
+sleep 4
+P=$(at "home Bot"); echo "HEADLESS tap Bot settings at: $P"; [ -n "$P" ] && adb shell input tap $P
+sleep 5
+adb exec-out screencap -p > shots/headless-page.png
+echo "HEADLESS speed setting now: $(adb shell run-as $HPKG cat files/simulator-settings.xml 2>/dev/null | grep -o 'apdsim_speed[^/]*' | head -1)"
+adb logcat -d | grep -E "APDSIM_UI|APDSIM_SPEED" | tail -20
 echo "===== HEADLESS REPORTS ====="
 for f in $(adb shell run-as $HPKG ls files/simreports 2>/dev/null); do echo "--- $f"; adb shell run-as $HPKG cat files/simreports/$f | head -40; done
 echo "===== SCREENSHOTS (base64 PNG) ====="
