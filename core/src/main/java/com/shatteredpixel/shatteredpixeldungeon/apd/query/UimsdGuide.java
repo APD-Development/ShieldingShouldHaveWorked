@@ -165,7 +165,7 @@ public final class UimsdGuide {
 						+ "hidden information of finished runs is included only if you switched it on, and then the report says so.", "reports"));
 		t.add(new Topic("seedfloors", share, "Seed floors and canonical data",
 				"Every dungeon grows from a seed. For a finished run, open its window and choose Seed floors to see what every floor of its seed holds, including floors the run never reached.\n\n"
-						+ "Floors the run actually played show what the run recorded: that is history. All other floors are CANONICAL: they are what the seed gives when its floors are built in order "
+						+ "Floors the run played show what the run recorded: that is history. All other floors are CANONICAL: they are what the seed gives when its floors are built in order "
 						+ "under fixed rules. That is not what the run would have met, because play changes later floors (items used, loot taken, monsters killed). "
 						+ "Canonical lines carry the ~ mark and a Basis column, and are never mixed up with recorded ones.\n\n"
 						+ "Seed floors need a finished run and are not available while a game is open.", ""));
@@ -181,7 +181,7 @@ public final class UimsdGuide {
 						+ "# At least (>=)\nA lower bound: the real value may be higher.\n"
 						+ "# Hidden\nNot available: the run is not finished, or hidden information is off.\n"
 						+ "# Rules\nDifficulty, challenges and exotic-item setting. Runs with different rules are kept apart.\n"
-						+ "# Known (coverage)\nHow many of the values a number rests on were actually recorded.\n"
+						+ "# Known (coverage)\nHow many of the values a number rests on were recorded.\n"
 						+ "# Group\nLines with the same value counted together, like runs per class.", ""));
 		TOPICS = Collections.unmodifiableList(t);
 	}

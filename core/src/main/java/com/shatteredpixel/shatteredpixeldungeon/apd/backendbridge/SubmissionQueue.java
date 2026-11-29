@@ -80,10 +80,10 @@ public final class SubmissionQueue {
 		synchronized (LOCK){
 			try {
 				if (OutboxStore.load(new Outbox(), fileIn(historyRoot)).skipped > 0){
-					return "The queue has unreadable entries. Its count is incomplete; existing data was preserved. Queue updates and sending are blocked.";
+					return "Some queue entries couldn't be read, so the count is incomplete. Nothing was deleted. Sending is off until this is fixed.";
 				}
 			} catch (IOException e){
-				return "The queue could not be read. Its count is unknown; existing data was preserved.";
+				return "The queue couldn't be read, so the count is unknown. Nothing was deleted.";
 			}
 			return null;
 		}

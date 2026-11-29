@@ -34,7 +34,7 @@ public final class ChaliceDamagePreview {
         linked=hero.buff(LifeLink.class)!=null;delayedDeath=hero.deathMarked;
     }
     public boolean couldBeFatal(){return linked || hpMax>=hp;}
-    private static String range(int min,int max){return min==max ? Integer.toString(min) : min+"–"+max;}
+    private static String range(int min,int max){return min==max ? Integer.toString(min) : min+"-"+max;}
     public String description(){
         String text="_Next prick_\nBase damage: "+range(baseMin,baseMax)+"\n";
         if(linked) text+="Life Link: damage and HP loss cannot be reliably predicted because linked characters can return damage.\n";

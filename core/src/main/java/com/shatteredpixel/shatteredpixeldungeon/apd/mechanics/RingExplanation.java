@@ -31,7 +31,7 @@ public final class RingExplanation {
         int b=ring.soloBuffedBonus(),plain=ring.soloBonus();String effect;
         if(ring instanceof RingOfAccuracy)effect="Attack accuracy score × 1.3^bonus = × "+n(RingOfAccuracy.accuracyMultiplier(b))+". This scales the attack score, not a fixed hit probability. The enemy's evasion still matters.";
         else if(ring instanceof RingOfEvasion)effect="Evasion score × 1.125^bonus = × "+n(RingOfEvasion.evasionMultiplier(b))+". This scales the defense score, not a fixed dodge probability. The enemy's accuracy still matters.";
-        else if(ring instanceof RingOfElements)effect="Supported elemental damage or duration × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". A factor below one reduces the supported amount; this is not protection from every kind of damage or every debuff.";
+        else if(ring instanceof RingOfElements)effect="Supported elemental damage or duration × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". A factor below one reduces the normal amount; this is not protection from every kind of damage or every debuff.";
         else if(ring instanceof RingOfEnergy)effect="Wand/artifact/heroic-armor recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". For an otherwise unchanged recharge, time is divided by this factor. This does not add that many charges or lower a charge cost.";
         else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this factor; damage per hit and movement speed are separate.";
         else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Ordinary movement time is divided by this factor; attacks are separate.";
@@ -52,12 +52,12 @@ public final class RingExplanation {
         else if(ring instanceof RingOfForce){
             Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
             if(strength==null)effect="Identify equipped rings to see your unarmed damage. ";
-            else effect="At _"+strength+" Strength_, this ring alone gives _"+RingOfForce.unarmedMinimum(strength,b)+"–"+RingOfForce.unarmedMaximum(strength,b)+" damage points_ unarmed. ";
+            else effect="At _"+strength+" Strength_, this ring alone gives _"+RingOfForce.unarmedMinimum(strength,b)+"-"+RingOfForce.unarmedMaximum(strength,b)+" damage points_ unarmed. ";
             effect+=(b<0?"With a melee weapon, it reduces damage by _"+(-b)+"_. ":"With a melee weapon, it adds _"+b+" damage_. ")+"These amounts are before other damage bonuses and defenses.\n\n";
             effect+="For the formulas below, Strength gives T = max(1, (Strength − 8) / 2). Above T = 5, keep only half the excess. Use D = T for a positive ring value, or D = 1 otherwise. Unarmed minimum = max(0, round(D + ring value)); maximum = max(0, round((D + 1) × (5 + ring value))).\n\n";
-            effect+="Duelist’s Brawler’s Stance adds round(3 + T + ring value × (4 + 2T) / 8) damage";
-            if(strength!=null){float tier=RingOfForce.unarmedTier(strength);effect+=" — _"+Math.round(3+tier+b*(4+2*tier)/8f)+" extra damage_ at your known Strength";}
-            effect+=". The weapon’s augmentation and enchantment can still apply. Normal weapon-ability recharging is halved for at least 50 turns after activating the stance, even if you turn it off early.";
+            effect+="Duelist's Brawler's Stance adds round(3 + T + ring value × (4 + 2T) / 8) damage";
+            if(strength!=null){float tier=RingOfForce.unarmedTier(strength);effect+=", _"+Math.round(3+tier+b*(4+2*tier)/8f)+" extra damage_ at your known Strength";}
+            effect+=". The weapon's augmentation and enchantment can still apply. Normal weapon-ability recharging is halved for at least 50 turns after activating the stance, even if you turn it off early.";
         }
         else return "";
         String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity currently suppresses ring effects. These are identified equipment contributions, not active benefits.\n\n":"";

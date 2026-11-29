@@ -424,7 +424,7 @@ public final class ArchiveImporter {
 						if (kept <= MAX_DIFFERENT_EXISTING_DETAILS){
 							notes.add(st.entry.path + ": a different log with this name is already here, yours was kept.");
 						} else if (kept == MAX_DIFFERENT_EXISTING_DETAILS + 1){
-							notes.add("Additional archived files differed from existing history; original files were kept (details omitted).");
+							notes.add("More files in the ZIP didn't match your history. Your files were kept.");
 						}
 					}
 					st.tmp.delete();

@@ -104,7 +104,7 @@ public class ArchiveImporterExistingCollisionDetailsTest {
                 report.details.get(0));
         assertEquals("runs/collision-099.apdlog: a different log with this name is already here, yours was kept.",
                 report.details.get(99));
-        assertEquals("Additional archived files differed from existing history; original files were kept (details omitted).",
+        assertEquals("More files in the ZIP didn't match your history. Your files were kept.",
                 report.details.get(100));
         assertTrue(report.summary().contains("250 differ from a log already here"));
         assertFalse(report.summary().contains("runs/collision-249.apdlog"));

@@ -316,7 +316,7 @@ public final class WndUimsdResearch {
             });
             add(entries,actions,"Open population A","Exact saved conditions; no population filters are silently dropped.",()->openExperimentPopulation(m,e.a));
             add(entries,actions,"Open population B","Exact saved conditions; no population filters are silently dropped.",()->openExperimentPopulation(m,e.b));
-            add(entries,actions,"Rename experiment","Changes the name, preserving its question, populations and metric.",()->renameExperiment(m,e));
+            add(entries,actions,"Rename experiment","Changes the name only.",()->renameExperiment(m,e));
             add(entries,actions,"Delete experiment","Requires confirmation; only this definition is removed.",()->deleteExperiment(m,e));
             menu(m,e.name,"Question: "+e.question+"\nMetric: "+e.measure+"\nCreated: "+new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date(e.createdAtMillis))+"\nFuture matching records join on history reload. Results describe an association, not a guaranteed cause.",entries,actions,()->experimentMenu(m,id));
         }catch(IOException e){tell("Saved experiments",e.getMessage());}
@@ -328,7 +328,7 @@ public final class WndUimsdResearch {
     }
     private static void renameExperiment(UimsdModel m,SavedExperiments.Experiment e){
         Catalog cat=m.catalog();Query q=m.query();
-        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Rename experiment","The original question and both population definitions are preserved.",e.name,SavedViews.MAX_NAME,false,"Rename","Cancel",(positive,text)->{
+        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Rename experiment","The original question and both groups are kept.",e.name,SavedViews.MAX_NAME,false,"Rename","Cancel",(positive,text)->{
             if(!positive)return;if(m.catalog()!=cat || !m.query().equals(q)){tell("Saved experiments","History or disclosure choices changed. Reopen the lab.");return;}
             try{SavedExperiments.rename(experimentFile(m),e.id,text);experimentMenu(m,e.id);}catch(IOException error){tell("Saved experiments",error.getMessage());}
         }));

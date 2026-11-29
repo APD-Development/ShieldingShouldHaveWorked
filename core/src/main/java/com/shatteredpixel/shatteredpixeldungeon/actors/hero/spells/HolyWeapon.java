@@ -80,7 +80,7 @@ public class HolyWeapon extends ClericSpell {
         String amount=Float.isFinite(power)?"_"+Math.round((paladin?6:2)*power)+" extra base magic damage_":"extra magic damage";
         String text="Weapon and unarmed hits deal "+amount+" to surviving targets. ";
         text+=casting?"Lasts _"+turns+" turns_ and casts instantly. ":"Turns remaining: _"+turns+"_. ";
-        text+=paladin?"Keeps your weapon’s enchantment. Other spells extend shorter durations toward 100 turns, by 10 turns per Tome charge spent.":"Temporarily replaces your weapon’s beneficial enchantment.";
+        text+=paladin?"Keeps your weapon's enchantment. Other spells extend shorter durations toward 100 turns, by 10 turns per Tome charge spent.":"Temporarily replaces your weapon's beneficial enchantment.";
         if(hero!=null&&hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune.class)!=null)text+=" Magic immunity currently disables this bonus on weapons.";
         return text;
     }

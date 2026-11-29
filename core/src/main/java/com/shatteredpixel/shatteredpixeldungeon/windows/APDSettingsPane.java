@@ -298,7 +298,7 @@ public class APDSettingsPane extends Component {
                                 .current(i == SPDSettings.playbackSpeed()));
                     }
                     ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Game speed",
-                            "Visual playback only. Combat turns and turn costs remain unchanged.",
+                            "Only changes how fast things animate. Turns and combat work the same.",
                             choices, (index, checked) -> {
                                 if (!com.shatteredpixel.shatteredpixeldungeon.apd.PlaybackGroup.allowed(index)) return;
                                 SPDSettings.playbackSpeed(index);
@@ -307,7 +307,7 @@ public class APDSettingsPane extends Component {
                             }));
                 } else {
                     ShatteredPixelDungeon.scene().addToFront(new WndOptions("Game speed",
-                            "Playback only. Turn costs and combat stay unchanged.", "0.5x", "1x", "2x") {
+                            "Only changes animation speed. Turns and combat work the same.", "0.5x", "1x", "2x") {
                         @Override protected void onSelect(int index) {
                             if (!com.shatteredpixel.shatteredpixeldungeon.apd.PlaybackGroup.allowed(index)) return;
                             SPDSettings.playbackSpeed(index);
@@ -403,7 +403,7 @@ public class APDSettingsPane extends Component {
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
                 disclosures.add(WndUimsdList.Entry.note("Game screens opened, error classes, memory usage samples, performance milestones, when APD goes into the background, when it returns and wall-clock time away. These do not reveal which other app you used or prove why you left."));
                 disclosures.add(WndUimsdList.Entry.heading("Retention and sharing"));
-                disclosures.add(WndUimsdList.Entry.note("Collected locally in APD private storage, across play sessions and restarts, keeping the newest 8 MiB (older actions are dropped first). If recording fails, some actions will be missing. Extended bug reports include this history since the last successfully saved extended report; Standard remains the old report. Nothing is automatically sent or uploaded. Review the report before sharing. Turning this setting OFF stops collection and deletes the local action history. Existing game saves are not read for this journal."));
+                disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MiB (oldest actions are dropped first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. Your saves are never read for this."));
                 disclosures.add(WndUimsdList.Entry.action("Enable Extended logging (I understand)"));
                 disclosures.add(WndUimsdList.Entry.action("Keep logging OFF"));
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(
@@ -456,7 +456,7 @@ public class APDSettingsPane extends Component {
         };
         add(diagnosticReport);btnDiagnosticReport=diagnosticReport;
         row(ApdSettingsSection.ADVANCED,diagnosticReport,
-                "Choose Standard (existing support report) or Extended (adds APD action chronology, touches, and time away). Review before sharing; no automatic upload.");
+                "Standard is the normal bug report. Extended also adds your recent actions, taps and time away. Nothing is uploaded, so look it over before sharing.");
 
 		btnImport = new SettingButton( "Import APD rankings" ) {
 			@Override
@@ -543,8 +543,8 @@ public class APDSettingsPane extends Component {
         chkFoodInHealing.checked(SPDSettings.apdFoodInHealing());add(chkFoodInHealing);
         chkRatKingSearch=new SettingCheckBox("Rat King Quick Search"){@Override protected void onClick(){super.onClick();SPDSettings.ratKingQuickSearch(checked());}};
         chkRatKingSearch.checked(SPDSettings.ratKingQuickSearch());add(chkRatKingSearch);
-        row(ApdSettingsSection.GAMEPLAY,chkRatKingSearch,"Off by default. After Goo is defeated, Search can reveal only the Rat King's entrance on Floor 5. Pays the minimum ordinary walking-and-search time through normal turns. Other floors and ordinary Search remain unchanged when off. Temporary effects that prevent a reliable price must finish first.");
-        row(ApdSettingsSection.GAMEPLAY,btnWaitingInterruptions,"Independent stops for full health, starvation onset and critical HP. Defaults preserve existing waiting; critical HP is opt-in. You may explicitly disable all three.");
+        row(ApdSettingsSection.GAMEPLAY,chkRatKingSearch,"Off by default. After you beat Goo, Search on floor 5 finds the Rat King's entrance. It still costs the turns it would take to walk there and search. Wait for temporary effects to wear off first.");
+        row(ApdSettingsSection.GAMEPLAY,btnWaitingInterruptions,"Choose whether waiting stops at full health, when you start starving, or at low HP. Low HP is off by default. You can turn all three off.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoEatWaiting,"Off by default. While waiting, automatically eat available ordinary rations or safely cooked meat at the selected trigger. Pays normal eating time and consumes one food. If none is suitable, your interruption preferences apply.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoEatTrigger,"Saved independently of Auto-Eat and interruption choices. Special, raw and unknown food is never automatically consumed.");
         row(ApdSettingsSection.GAMEPLAY,chkSingleTapSearch,"On: tap to search nearby; hold to examine a tile, enemy or item. Off: tap to examine; hold to search. A search costs the normal turns; examining is free.");
@@ -553,34 +553,34 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,chkAutoPickupWhenFull,"Off by default. When off, walking over an item you have no room for doesn't stop you or try to pick it up. Gold, energy, dew and keys are always picked up.");
         row(ApdSettingsSection.GAMEPLAY,chkFullPackSwapPrompt,"On by default. When a pickup fails because your backpack is full, opens the backpack so you can swap something out. Off: you just get the can't carry message.");
         row(ApdSettingsSection.GAMEPLAY,chkContinueTrapDiscovery,"Off by default. On: revealing a hidden trap while moving keeps your destination and held movement. Normal pathfinding still avoids discovered hazards where it normally would. Stepping onto a trap, trap confirmation, enemies, damage, blocked routes and manual cancellation keep their normal behavior. Off: trap discovery can stop movement. Manual Search and other secret discoveries keep their normal interruptions.");
-        row(ApdSettingsSection.GAMEPLAY,btnPlaybackSpeed,"Immediate visual playback speed. Turn costs and combat rules stay unchanged.");
+        row(ApdSettingsSection.GAMEPLAY,btnPlaybackSpeed,"How fast things animate. Turns and combat work the same.");
         row(ApdSettingsSection.GAMEPLAY,btnHealingConfirmation,"Immediate. Choose which healing actions ask first, including low-health thresholds.");
         row(ApdSettingsSection.GAMEPLAY,chkAdult,"Immediate content preference. Off keeps humor clean; verified under-18 accounts cannot enable adult humor.");
         row(ApdSettingsSection.RULES,optExotic,"New runs only. Your current run keeps its recorded Healing-to-Shielding chance.");
         row(ApdSettingsSection.RULES,info,"");
-        row(ApdSettingsSection.RULES,btnCustomRules,"New runs only. Configure the 18 experimental Custom Dungeon Rules. Existing runs keep their saved rules.");
+        row(ApdSettingsSection.RULES,btnCustomRules,"Set the 18 Custom Dungeon Rules for new runs. Runs you've already started keep theirs.");
         row(ApdSettingsSection.RULES,btnCurrentCustomRules,"Read only. Inspect the rules saved with the current run.");
         row(ApdSettingsSection.HOTBAR,btnHotbarLayout,"Immediate. Choose Classic SPD, category presets or Custom. Switching layouts retains the other layouts and Classic item assignments.");
         row(ApdSettingsSection.HOTBAR,btnHotbarCustom,"Immediate. Assign categories or known item types to six custom positions. Classic assignments are retained.");
         row(ApdSettingsSection.HOTBAR,chkFoodInHealing,"Immediate. Also offer food from a Healing category slot; normal food costs still apply.");
         row(ApdSettingsSection.HOTBAR,btnWaterskinSlot,"New runs only. This starting preference never rearranges a resumed run or changes manual hotbar assignments.");
-        row(ApdSettingsSection.HOTBAR,btnClericQuickCasts,"Immediate control preference. Configure Cleric quick-cast buttons without changing spell costs.");
-        row(ApdSettingsSection.VISIBILITY,btnSearchedWallColor,"Immediate display preference, saved between sessions. Choose a high-contrast checkmark color. Corner/end pieces are left unmarked. Checkmarks record searches, not proof that a wall is clear. Search chances stay unchanged.");
-        row(ApdSettingsSection.VISIBILITY,chkTileVisibility,"Display preference. Make visible tiles easier to distinguish without revealing undiscovered terrain.");
+        row(ApdSettingsSection.HOTBAR,btnClericQuickCasts,"Set up Cleric quick-cast buttons. Spell costs stay the same.");
+        row(ApdSettingsSection.VISIBILITY,btnSearchedWallColor,"Pick a color for searched-wall check marks. Corners and wall ends don't get marks. A mark means you searched there, not that nothing's hidden.");
+        row(ApdSettingsSection.VISIBILITY,chkTileVisibility,"Makes tiles you can see easier to tell apart. Doesn't show anything you haven't found.");
         row(ApdSettingsSection.VISIBILITY,chkDotOverlay,"Immediate display preference. Show or hide the collapsible damage-over-time panel.");
         row(ApdSettingsSection.VISIBILITY,chkTrophyOutlines,"Immediate display preference, off by default. Show bronze, silver and gold outlines on enemies you've defeated enough times. The Bestiary always shows them.");
         row(ApdSettingsSection.VISIBILITY,chkStairNavigation,"Immediate shortcut to discovered stairs only. This does not reveal hidden stairs.");
         row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Immediate. Automatically change floors when a stair-navigation path reaches the staircase.");
         row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded statistics, queries and investigation tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");
-        row(ApdSettingsSection.HISTORY,chkRecord,"After restarting APD. Enable or disable recording; existing history is preserved.");
+        row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");
         row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of run history using the platform file chooser.");
-        row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP through the platform file chooser. Existing records remain protected.");
-        row(ApdSettingsSection.HISTORY,btnImport,"Import existing APD rankings. Unrecorded historical details stay unknown.");
+        row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");
+        row(ApdSettingsSection.HISTORY,btnImport,"Import your APD rankings. Details that were never recorded show as unknown.");
         row(ApdSettingsSection.ADVANCED,status,"Recording diagnostics: version, log identity and event counts. These are information, not gameplay settings.");
         row(ApdSettingsSection.ADVANCED,storage,"Storage used by recorded history and caches.");
-        row(ApdSettingsSection.ADVANCED,btnTest,"Run offline statistics, query and archive self-tests. This does not alter your saves.");
-        row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the existing Cleric lore and developer information controls.");
+        row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. Your saves aren't touched.");
+        row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the Cleric lore and developer info settings.");
         row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Generate made-up demo history separately from real records.");
         row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Remove demo history only; real run history is not deleted.");
         row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD displays real history or clearly marked demo data.");

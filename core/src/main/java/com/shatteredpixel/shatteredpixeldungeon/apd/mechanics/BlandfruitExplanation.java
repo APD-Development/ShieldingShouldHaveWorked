@@ -50,12 +50,12 @@ public final class BlandfruitExplanation {
         if(fruit.potionAttrib instanceof PotionOfParalyticGas)return "_Eating releases paralysing gas around you._ Throw it to release the gas at the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfFrost)return "_Eating releases freezing cold around you._ Throw it to freeze the area around the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfHealing){
-            if(Dungeon.hero!=null&&Dungeon.isChallenged(Challenges.NO_HEALING))return "_Pharmacophobia: poisons you instead of healing._ It still cures existing ailments first.";
+            if(Dungeon.hero!=null&&Dungeon.isChallenged(Challenges.NO_HEALING))return "_Pharmacophobia: poisons you instead of healing._ It still cures ailments first.";
             if(Dungeon.hero!=null&&com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled())return "Your current rules disable healing. Still cures ailments such as poison, bleeding and blindness.";
             return "Gradually restores health and cures ailments such as poison, bleeding and blindness. Your healing setting affects how much health you recover.";
         }
         if(fruit.potionAttrib instanceof PotionOfStrength)return "Permanently increases your Strength by _1_.";
-        if(fruit.potionAttrib instanceof PotionOfExperience)return "Grants XP equal to one full level’s requirement. At maximum level, this grants Bless instead.";
+        if(fruit.potionAttrib instanceof PotionOfExperience)return "Grants XP equal to one full level's requirement. At maximum level, this grants Bless instead.";
         if(fruit.potionAttrib instanceof PotionOfInvisibility)return "Makes you invisible for _"+n(Invisibility.DURATION)+" turns_. Attacking or using certain items ends invisibility early.";
         if(fruit.potionAttrib instanceof PotionOfHaste)return "Grants Haste for _"+n(Haste.DURATION)+" turns_, speeding up movement without speeding up attacks.";
         if(fruit.potionAttrib instanceof PotionOfMindVision)return "Reveals creatures across the floor for _"+n(MindVision.DURATION)+" turns_, even through walls. This does not let you attack through walls.";

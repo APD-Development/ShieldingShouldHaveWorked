@@ -213,7 +213,7 @@ public class WndCustomDungeonRules extends Window {
         }
         com.watabou.noosa.Game.scene().addToFront(new WndUimsdChoices(
                 saving?"Save settings":"Load settings",
-                saving?"Save the current slider draft to one slot. Existing saved settings in that slot will be replaced."
+                saving?"Save these sliders to a slot. Anything already in that slot is replaced."
                       :"Load a stored slider configuration into the next-run draft. Empty slots cannot be loaded.",options){
             @Override protected void onSelect(int index){
                 if(index<0||index>=SPDSettings.APD_CUSTOM_RULE_SLOT_COUNT)return;
@@ -245,7 +245,7 @@ public class WndCustomDungeonRules extends Window {
         for(int i=0;i<options.length;i++)
             options[i]="Slot "+(i+1)+": "+SPDSettings.apdCustomRuleSlotName(i+1);
         com.watabou.noosa.Game.scene().addToFront(new WndUimsdChoices(
-                "Rename preset","Choose a slot to rename. This does not change its saved slider values.",options){
+                "Rename preset","Choose a slot to rename. Its sliders stay the same.",options){
             @Override protected void onSelect(int index){
                 if(index<0||index>=SPDSettings.APD_CUSTOM_RULE_SLOT_COUNT)return;
                 final int slot=index+1;

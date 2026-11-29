@@ -37,16 +37,16 @@ public final class ArmorExplanation {
                 + "Armor's strength requirement decreases at upgrade levels +1, +3, +6, +10 and so on; negative levels count as zero for this reduction. A Potion of Mastery reduces the requirement by another 2. Temporary effective-level changes affect protection and augmentation, while the strength requirement uses the armor's own upgrade level.\n";
         if (!armor.levelKnown) return rules + "Upgrade-dependent armor numbers stay hidden until identified.";
         int level = armor.buffedLvl();
-        String result = rules + "For ordinary armor, start the maximum-protection calculation at tier × (2 + effective level), then add the augmentation adjustment. Faith Is My Armor instead starts at 1 + tier + effective level. Call that preliminary maximum M and the effective level L. Normally the maximum stays M, except when L > M: then it becomes floor((L − M + 1) / 2). The minimum is L when L < that final maximum, otherwise L minus that maximum. Faith Is My Armor instead keeps its own calculated maximum and sets the minimum to zero.\n" + "Current effective armor level: " + level + "; base protection: " + armor.DRMin() + "–" + armor.DRMax()
+        String result = rules + "For ordinary armor, start the maximum-protection calculation at tier × (2 + effective level), then add the augmentation adjustment. Faith Is My Armor instead starts at 1 + tier + effective level. Call that preliminary maximum M and the effective level L. Normally the maximum stays M, except when L > M: then it becomes floor((L − M + 1) / 2). The minimum is L when L < that final maximum, otherwise L minus that maximum. Faith Is My Armor instead keeps its own calculated maximum and sets the minimum to zero.\n" + "Current effective armor level: " + level + "; base protection: " + armor.DRMin() + "-" + armor.DRMax()
                 + " damage points; strength requirement: " + armor.STRReq() + " points.\n"
-                + "At one higher effective level with the same challenge and augmentation: " + armor.DRMin(level + 1) + "–" + armor.DRMax(level + 1) + " base protection points. This comparison alone does not change the armor's own upgrade level or strength requirement.\n"
+                + "At one higher effective level with the same challenge and augmentation: " + armor.DRMin(level + 1) + "-" + armor.DRMax(level + 1) + " base protection points. This comparison alone does not change the armor's own upgrade level or strength requirement.\n"
                 + "Current augmentation adds " + armor.augment.defenseFactor(level) + " to the maximum-protection calculation and "
                 + armor.augment.evasionFactor(level) + " evasion points after the strength penalty. It does not add those evasion points to a dodge percentage. Challenge rules and the low-level protection safeguards are already included in the displayed protection range.\n";
         Integer strength = knownStrength(hero);
         if (strength == null) return result + "Personal strength-dependent numbers are withheld because contributing bonuses are unknown or unavailable.";
         int missing = Math.max(0, armor.STRReq() - strength);
         return result + "Known strength: " + strength + "; missing strength: " + missing + "; protection-roll penalty: " + 2 * missing
-                + " points. Armor contribution after that penalty: " + Math.max(0, armor.DRMin() - 2 * missing) + "–" + Math.max(0, armor.DRMax() - 2 * missing)
+                + " points. Armor contribution after that penalty: " + Math.max(0, armor.DRMin() - 2 * missing) + "-" + Math.max(0, armor.DRMax() - 2 * missing)
                 + " points. Evasion-score factor before later effects: " + ObfuscationExplanation.number((float)Math.pow(1.5, -missing))
                 + "; walking-time factor before other movement effects: " + ObfuscationExplanation.number((float)Math.pow(1.2, missing)) + ".";
     }

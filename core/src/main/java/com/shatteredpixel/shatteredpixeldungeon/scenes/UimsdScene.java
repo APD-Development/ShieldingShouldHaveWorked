@@ -146,7 +146,7 @@ public class UimsdScene extends PixelScene {
         if(model!=null)model.releaseForGameplay();
         if(mainModel!=null && mainModel!=model)mainModel.releaseForGameplay();
         cachedHome=null;cachedCatalog=null;
-        com.watabou.utils.SupportDiagnostics.event("uimsd.retire_previous", "derived viewer catalogs released; player history unchanged");
+        com.watabou.utils.SupportDiagnostics.event("uimsd.retire_previous", "viewer caches cleared; your history wasn't touched");
         com.watabou.utils.SupportDiagnostics.memoryEvent("uimsd.previous_retired");
     }
 

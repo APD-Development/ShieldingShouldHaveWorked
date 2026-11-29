@@ -209,12 +209,12 @@ public class CommunityScene extends PixelScene {
                 entries.add(WndUimsdList.Entry.item("Community server address (Developer)", SPDSettings.communityServer().isEmpty() ? "Not set" : SPDSettings.communityServer()));
         } else {
             title = selected.title;
-            message = "Planned feature — offline preview";
+            message = "Planned feature, offline preview";
             entries.add(WndUimsdList.Entry.note(selected.explanation));
             if (selected == CommunityPreview.Page.SUBMISSIONS) {
                 entries.add(WndUimsdList.Entry.heading("Submission"));
                 entries.add(WndUimsdList.Entry.note("The author's idea and description will appear here. This preview contains no example pitches or player submissions."));
-                entries.add(WndUimsdList.Entry.heading("Comments and replies — planned"));
+                entries.add(WndUimsdList.Entry.heading("Comments and replies (planned)"));
                 entries.add(WndUimsdList.Entry.note(CommunityPreview.COMMENTS));
                 entries.add(WndUimsdList.Entry.heading("Comment threads"));
                 entries.add(WndUimsdList.Entry.note(CommunityPreview.COMMENT_PLACEHOLDER));

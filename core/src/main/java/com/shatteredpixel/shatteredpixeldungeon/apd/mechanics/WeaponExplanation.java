@@ -71,9 +71,9 @@ public final class WeaponExplanation {
         Integer strength=ArmorExplanation.knownStrength(hero);
         // Chris, Nov 20: always show the number once the item's level is known. If an unidentified ring could change
         // your strength, show the item's own maximum and say missing strength lowers it.
-        if(strength==null)return "Blocks _0–"+Math.max(0,weapon.defenseFactor(hero))+" damage_ while wielded normally (less if you lack the strength for it)."+upgrades;
+        if(strength==null)return "Blocks _0-"+Math.max(0,weapon.defenseFactor(hero))+" damage_ while wielded normally (less if you lack the strength for it)."+upgrades;
         int maximum=weapon.defenseFactor(hero),missing=Math.max(0,weapon.STRReq()-strength);
-        return "Blocks _0–"+Math.max(0,maximum-2*missing)+" damage_ while wielded normally."+upgrades;
+        return "Blocks _0-"+Math.max(0,maximum-2*missing)+" damage_ while wielded normally."+upgrades;
     }
     public static String blockDetails(Weapon weapon,Hero hero){
         if(!passiveBlockWeapon(weapon))return "";
@@ -82,7 +82,7 @@ public final class WeaponExplanation {
         int maximum=weapon.defenseFactor(hero);text+="Current positive passive block maximum: "+Math.max(0,maximum)+" points before missing-strength penalties. A non-positive formula result gives no positive passive contribution. ";Integer strength=ArmorExplanation.knownStrength(hero);
         if(strength==null)return text+"Personal penalties are withheld while contributing strength bonuses are unknown or unavailable.";
         int missing=Math.max(0,weapon.STRReq()-strength);
-        return text+"Known strength: "+strength+"; missing strength: "+missing+"; subtract "+(2*missing)+" points from each roll, with a zero lower bound. Current normal weapon contribution: 0–"+Math.max(0,maximum-2*missing)+" protection points.";
+        return text+"Known strength: "+strength+"; missing strength: "+missing+"; subtract "+(2*missing)+" points from each roll, with a zero lower bound. Current normal weapon contribution: 0-"+Math.max(0,maximum-2*missing)+" protection points.";
     }
 
     public static String summary(Weapon weapon, Hero hero) {
