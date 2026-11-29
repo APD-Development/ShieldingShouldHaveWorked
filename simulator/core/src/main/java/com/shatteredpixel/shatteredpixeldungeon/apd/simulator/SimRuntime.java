@@ -298,6 +298,7 @@ public final class SimRuntime {
 		}
 		lastFrameAt = nowMs;
 		try { keepStatusHud(); } catch (Throwable t){ botProblem("status line", t); }
+		bagClosedCheck();
 		//for the automatic phone test: say when a window opens or closes on the home screen
 		try {
 			com.watabou.noosa.Scene sc = Game.scene();
@@ -1005,31 +1006,30 @@ public final class SimRuntime {
 
 	boolean firstBugHit, floorStopHit;
 
-	//The Bag button: what the bot is wearing and carrying, as a list. The run is paused while it is open.
+	//The Bag button: the game's own inventory window on the bot's pack, to look at only. Every bag has its tab, as in
+	//the game. Tapping an item shows its description and nothing else: no action can be taken from here. The run is
+	//paused while it is open and carries on when it is closed.
 	public void showBag(){
 		Hero h = Dungeon.hero;
 		if (h == null || !(Game.scene() instanceof GameScene) || SimUi.topWindow() != null) return;
-		StringBuilder t = new StringBuilder();
-		t.append("Level ").append(h.lvl).append(", strength ").append(h.STR()).append(", health ").append(h.HP).append("/").append(h.HT)
-				.append(", gold ").append(Dungeon.gold).append(", floor ").append(Dungeon.depth).append("\n\nWEARING\n");
-		com.shatteredpixel.shatteredpixeldungeon.items.Item[] worn = {h.belongings.weapon(), h.belongings.armor(), h.belongings.artifact(), h.belongings.misc(), h.belongings.ring()};
-		String[] slot = {"Weapon", "Armor", "Artifact", "Misc", "Ring"};
-		for (int i = 0; i < worn.length; i++) t.append(slot[i]).append(": ").append(worn[i] == null ? "nothing" : worn[i].title()).append("\n");
-		t.append("\nCARRYING\n");
-		int n = 0;
-		for (com.shatteredpixel.shatteredpixeldungeon.items.Item i : h.belongings){
-			boolean isWorn = false;
-			for (com.shatteredpixel.shatteredpixeldungeon.items.Item x : worn) if (x == i) isWorn = true;
-			if (isWorn) continue;
-			n++;
-			t.append(i.title()).append(i.isIdentified() ? "" : " (not identified)").append("\n");
-		}
-		if (n == 0) t.append("nothing\n");
 		final boolean wasPaused = paused;
 		paused = true;
-		Game.scene().add(new WndSimText("What the bot has", t.toString(), null){
-			@Override public void hide(){ super.hide(); paused = wasPaused; }
-		});
+		WndBag.ItemSelector lookOnly = new WndBag.ItemSelector(){
+			@Override public String textPrompt(){ return "The bot's pack (look only)"; }
+			@Override public boolean itemSelectable(Item item){ return true; }
+			@Override public boolean hideAfterSelecting(){ return false; }
+			@Override public void onSelect(Item item){
+				if (item != null) Game.scene().addToFront(new com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem(item));
+			}
+		};
+		viewingBag = true;
+		Game.scene().addToFront(new WndBag(h.belongings.backpack, lookOnly));
+		bagWasPaused = wasPaused;
+	}
+	//(the inventory window makes a new window for every bag tab, so "closed" is: no window left at all)
+	private boolean viewingBag, bagWasPaused;
+	private void bagClosedCheck(){
+		if (viewingBag && SimUi.topWindow() == null){ viewingBag = false; paused = bagWasPaused; }
 	}
 
 	private boolean stepping;

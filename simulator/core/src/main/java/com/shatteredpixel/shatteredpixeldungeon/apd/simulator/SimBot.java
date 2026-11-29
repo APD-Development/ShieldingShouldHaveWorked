@@ -1977,6 +1977,8 @@ final class SimBot {
 	private String searchMode(){
 		//floor 1 never has a hidden door (the game gives it no chance of one and no secret rooms), as any player knows
 		if (Dungeon.depth <= 1 && !clueless()) return "never";
+		//nor does a boss floor
+		if (Dungeon.bossLevel() && !clueless()) return "never";
 		if (habits.is("wallSearch", "Never")) return "never";
 		if (habits.is("wallSearch", "Dead ends only")) return "deadends";
 		if (habits.is("wallSearch", "Every room")) return "everyroom";
@@ -1994,6 +1996,16 @@ final class SimBot {
 	//Could a hidden door be in this wall? Only if there is room for something behind it that the hero has never seen:
 	//the tile behind the wall and a 3 by 3 block of ground beyond it are all unseen, and none of it is the map's edge.
 	//A wall with a known room, corridor or more wall behind it cannot hide a door, in a room or in a hallway.
+	private boolean anyDoorPossible(int floorCell){
+		int w = level().width();
+		for (int d : PathFinder.NEIGHBOURS4){
+			int n = floorCell + d;
+			if (n < 0 || n >= level().length() || Math.abs(n % w - floorCell % w) > 1) continue;
+			if (doorPossible(floorCell, d)) return true;
+		}
+		return false;
+	}
+
 	private boolean doorPossible(int floorCell, int d){
 		int w = level().width(), len = level().length();
 		int wall = floorCell + d;
@@ -2316,6 +2328,14 @@ final class SimBot {
 		if (searchesThisFloor >= 25) return null;
 		//floor 1 has no hidden doors: searching there finds nothing (a Clueless bot does not know)
 		if (Dungeon.depth <= 1 && !clueless()) return null;
+		//...and neither does a boss floor
+		if (Dungeon.bossLevel() && !clueless()) return null;
+		//The owner's rule, for every search the bot makes: only beside a wall with unexplored space behind it that could
+		//hold a room or corridor (see doorPossible). This older search, used when the bot cannot find a way on, went to
+		//every dead end and alcove whether or not anything could be behind its walls. Only when every careful rule has
+		//already been given up (the way on must be hidden somewhere) does it search anywhere.
+		boolean anywhere = clueless() || desperation >= 3;
+		if (searchGoal >= 0 && !anywhere && !anyDoorPossible(searchGoal)) searchGoal = -1;
 		if (searchGoal >= 0 && nav.reachable(searchGoal) && !searchedSpots.contains(searchGoal)){
 			if (searchGoal == hero().pos) return searchHere();
 			String step = stepToward(nav, searchGoal, "to search");
@@ -2326,6 +2346,7 @@ final class SimBot {
 		int w = level().width();
 		for (int c = 0; c < level().length(); c++){
 			if (!nav.reachable(c) || searchedSpots.contains(c)) continue;
+			if (!anywhere && !anyDoorPossible(c)) continue;
 			int walls = 0;
 			for (int d : PathFinder.NEIGHBOURS4){
 				int n = c + d;
@@ -2338,7 +2359,8 @@ final class SimBot {
 		if (best < 0){
 			for (int c = 0; c < level().length(); c++){
 				if (!nav.reachable(c) || searchedSpots.contains(c)) continue;
-				if (nav.dist[c] < bestDist && nav.dist[c] % 4 == 0){ bestDist = nav.dist[c]; best = c; }
+				if (!anywhere && !anyDoorPossible(c)) continue;
+				if (nav.dist[c] < bestDist && (!anywhere || nav.dist[c] % 4 == 0)){ bestDist = nav.dist[c]; best = c; }
 			}
 		}
 		if (best < 0) return null;
@@ -2349,7 +2371,10 @@ final class SimBot {
 
 	private String searchHere(){
 		int c = hero().pos;
-		for (int d : PathFinder.NEIGHBOURS9) searchedSpots.add(c + d);
+		for (int d : PathFinder.NEIGHBOURS9){
+			searchedSpots.add(c + d);
+			if (c + d >= 0 && c + d < level().length() && level().solid[c + d]) checkedWalls.add(c + d);
+		}
 		searchGoal = -1;
 		searchesThisFloor++;
 		searchesOnPurpose++;
