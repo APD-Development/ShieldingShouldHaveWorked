@@ -59,7 +59,8 @@ public class SimHomeScene extends PixelScene {
 		String status = (hs == null ? "Your history: not available" : hs.status()) + "\n"
 				+ (sim.benchResult.isEmpty() ? "" : sim.benchResult + "\n")
 				+ "Runs played: " + Math.max(0, sim.run) + ". Bug reports: " + sim.reportCount() + "."
-				+ (sim.lastRunSummary.isEmpty() ? "" : "\nLast: " + sim.lastRunSummary);
+				+ (sim.lastRunSummary.isEmpty() ? "" : "\nLast: " + sim.lastRunSummary)
+				+ (sim.playing && !sim.pauseReason.isEmpty() ? "\nWAITING: " + sim.pauseReason + ". Runs start again by themselves when that clears." : "");
 		RenderedTextBlock st = renderTextBlock(status, 6);
 		st.maxWidth((int) width);
 		st.setPos(x, y);

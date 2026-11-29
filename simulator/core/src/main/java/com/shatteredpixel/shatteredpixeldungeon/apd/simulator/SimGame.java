@@ -91,6 +91,9 @@ public class SimGame extends ShatteredPixelDungeon {
 			//Headless: the screens between floors (fades, loading, the death screen) are timed by the clock, and nothing
 			//in them is game play. Running their clock fast is where most of a headless run's waiting goes.
 			boolean hurry = r != null && r.headless && r.playing && !r.paused && !r.driving;
+			//...and never on the home screen: the simulator can sit there with playing still on (waiting for the
+			//battery, or its stop target reached), and at 40 times speed the home screen took no taps at all
+			if (scene instanceof SimHomeScene) hurry = false;
 			//...except while a floor is actually being built: that screen has a watchdog on the same clock ("waited more
 			//than 10 seconds on levelgen"), which a fast clock would trip for no reason
 			if (hurry && scene instanceof com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene
