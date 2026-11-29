@@ -110,7 +110,7 @@ public class CustomHealingSliderTest {
                 assertEquals(expected,Ankh.blessedReviveHP(hero.HT));
                 String detail=com.shatteredpixel.shatteredpixeldungeon.apd.mechanics.UtilityItemExplanation.details(ankh,hero);
                 assertTrue(detail,detail.contains("blessed revival value is "+expected+" HP"));
-                assertTrue(detail,detail.contains("Healing percentage does not multiply it"));
+                assertTrue(detail,detail.contains("Healing rule doesn't change it"));
             }
         }
         assertTrue(ankh.isBlessed());assertEquals(0,hero.HP);
