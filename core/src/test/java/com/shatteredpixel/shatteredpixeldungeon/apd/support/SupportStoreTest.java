@@ -54,6 +54,14 @@ public class SupportStoreTest {
 		assertEquals(1, lines);
 	}
 
+	@Test public void joinTheDiscordOnlyWithTheSwitchOn(){
+		ApdFeatures.resetForTest();
+		assertFalse(SupportStore.discordShown());
+		ApdFeatures.parse("support\n");
+		assertTrue(SupportStore.discordShown());
+		assertEquals("https://discord.gg/YmcbvRXf9", SupportStore.DISCORD_INVITE);
+	}
+
 	@Test public void productsKeepTheGamesOrderAndDropUnknownOnes(){
 		List<SupportStore.Product> store = Arrays.asList(new SupportStore.Product("support_large", "Large", "$10.00"),
 				new SupportStore.Product("other_thing", "Other", "$1.00"), new SupportStore.Product("support_small", "Small", "$1.99"), null);
@@ -83,6 +91,7 @@ public class SupportStoreTest {
 			String text = new String(Files.readAllBytes(new File(f).toPath()), StandardCharsets.UTF_8);
 			//the license header is upstream text with a gnu.org link; check everything after it
 			text = text.substring(text.indexOf("package "));
+			text = text.replace(SupportStore.DISCORD_INVITE, "DISCORD_INVITE");
 			assertFalse(f, outside.matcher(text).find());
 		}
 		String pane = new String(Files.readAllBytes(new File("../../../src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/APDSettingsPane.java").toPath()), StandardCharsets.UTF_8);
