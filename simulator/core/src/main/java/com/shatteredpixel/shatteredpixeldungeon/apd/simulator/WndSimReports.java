@@ -24,12 +24,20 @@ final class WndSimReports extends Window {
 		add(pane);
 		Component c = pane.content();
 		float y = 0;
-		List<FileHandle> files = sim.store().files();
+		final List<FileHandle> files = sim.store().files();
 		if (files.isEmpty()){
 			RedButton none = new RedButton("No bugs found yet", 7);
 			none.enable(false);
 			none.setRect(0, 0, width, 18);
 			c.add(none);
+			y = 20;
+		}
+		if (!files.isEmpty()){
+			RedButton all = new RedButton("Share all " + files.size() + " reports as one file", 7){
+				@Override protected void onClick(){ sim.platform.share(ReportShare.zipAll(files), "APD simulator bug reports (" + files.size() + ")"); }
+			};
+			all.setRect(0, 0, width, 18);
+			c.add(all);
 			y = 20;
 		}
 		for (final FileHandle f : files){

@@ -29,4 +29,34 @@ final class ReportShare {
 			return null;
 		}
 	}
+
+	//Every report in one zip: one text file with all of them one after another (easy to paste or read in one go),
+	//plus each report as its own file.
+	static File zipAll(java.util.List<FileHandle> reports){
+		try {
+			FileHandle dir = FileUtils.getFileHandle("simshare/");
+			dir.mkdirs();
+			for (FileHandle old : dir.list()) old.delete();
+			File out = dir.child("apd-sim-all-reports.zip").file();
+			StringBuilder all = new StringBuilder(reports.size() + " APD SIMULATOR BUG REPORTS\n");
+			try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out))){
+				int n = 0;
+				for (FileHandle f : reports){
+					String text;
+					try { text = f.readString("UTF-8"); } catch (Exception unreadable){ continue; }
+					n++;
+					all.append("\n\n==================== REPORT ").append(n).append(" of ").append(reports.size()).append(" ====================\n\n").append(text);
+					zip.putNextEntry(new ZipEntry("apd-sim-report-" + f.nameWithoutExtension() + ".txt"));
+					zip.write(text.getBytes(StandardCharsets.UTF_8));
+					zip.closeEntry();
+				}
+				zip.putNextEntry(new ZipEntry("ALL-REPORTS.txt"));
+				zip.write(all.toString().getBytes(StandardCharsets.UTF_8));
+				zip.closeEntry();
+			}
+			return out;
+		} catch (Exception e){
+			return null;
+		}
+	}
 }
