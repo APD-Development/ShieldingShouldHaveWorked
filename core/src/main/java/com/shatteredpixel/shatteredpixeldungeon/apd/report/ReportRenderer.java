@@ -66,7 +66,7 @@ public final class ReportRenderer {
 	}
 
 	private static String footer( Report r ){
-		return "Made by ADHD Pixel Dungeon UIMSD" + (r.appVersion.isEmpty() ? "" : " " + r.appVersion) + " on " + when(r.generatedAt)
+		return "Made by " + com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.name() + " UIMSD" + (r.appVersion.isEmpty() ? "" : " " + r.appVersion) + " on " + when(r.generatedAt)
 				+ ". Figures are what this device recorded; they are not verified and not a ranking.";
 	}
 

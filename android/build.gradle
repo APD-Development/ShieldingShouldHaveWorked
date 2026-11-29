@@ -37,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        manifestPlaceholders = [appName:appName]
+        manifestPlaceholders = [appName:appAndroidName]
         applicationId appPackageName
 
         versionCode appVersionCode
