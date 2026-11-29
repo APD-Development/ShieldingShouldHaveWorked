@@ -1716,6 +1716,18 @@ final class SimBot {
 					&& (h.belongings.ring() == null || h.belongings.misc() == null || (i instanceof Artifact && h.belongings.artifact() == null))
 					&& !tried("equip" + i.getClass().getName(), 2)) return use(i, EquipableItem.AC_EQUIP);
 		}
+		//Play like Chris, in his words: "I only read it when I know for certain it can't be any other scroll... By the
+		//end of the floor I know for a fact the one with 3 scrolls is upgrade." Three or more of one unknown scroll,
+		//and no other unknown scroll in threes: that stack is upgrade, and he reads it as such, when he is wearing
+		//something he would upgrade. (A pair is only a suspicion: never read, see suspectedUpgrade.)
+		if (chris()){
+			Item sure = certainUpgradeStack();
+			if (sure != null && has(sure, Scroll.AC_READ) && !tried("sureupgrade@" + (int) Actor.now(), 1)){
+				boolean target = false;
+				for (Item c : h.belongings) if (chrisUpgradeWeight(c) > 0) target = true;
+				if (target) return use(sure, Scroll.AC_READ) + " (three or more of one unknown scroll: it can only be upgrade)";
+			}
+		}
 		//Play like Chris: "save dew to bless the ankh". The game offers Bless on an ankh once the waterskin is full.
 		if (chris()){
 			for (Item i : items()){
@@ -2541,6 +2553,17 @@ final class SimBot {
 			return name.equals("RingOfWealth") ? 19 : name.equals("RingOfForce") ? 12 : name.equals("RingOfMight") ? 4 : 1;
 		}
 		return 0;
+	}
+
+	//the unknown scroll he holds three or more of, when it is the only one in threes
+	private Item certainUpgradeStack(){
+		Item found = null;
+		for (Item i : items()){
+			if (!(i instanceof Scroll) || ((Scroll) i).isKnown() || i.quantity() < 3) continue;
+			if (found != null) return null;
+			found = i;
+		}
+		return found;
 	}
 
 	private Item suspectedUpgrade(){
