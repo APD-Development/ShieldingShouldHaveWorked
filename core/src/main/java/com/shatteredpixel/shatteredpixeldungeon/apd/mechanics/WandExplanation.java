@@ -41,7 +41,7 @@ public final class WandExplanation {
             + "Upgrading adds one permanent level, uses up one resin bonus if present, and may remove a curse.";
         if (levels[0] != levels[1]) result += "\nWild Magic gives two equally likely level bonuses. Its cap and any stronger Magic Charge are already included in this range.";
         if(Dungeon.hero!=null&&Dungeon.hero.subClass==com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.WARLOCK){
-            result+="\n\n_Warlock Soul Mark_\nOn a qualifying effect check against a character other than the hero, mark chance = clamp(1 − (0.92 raised to (effective wand level × effect charge count + 1) − 0.07), 0, 1). This is a per-character effect check, not a guarantee that a cast finds a valid target. The effect's charge count can differ from Wild Magic's fractional resource payment.";
+            result+="\n\n_Warlock Soul Mark_\nEach time it hits something other than you, mark chance = clamp(1 − (0.92^(wand level × charges used + 1) − 0.07), 0, 1). It rolls once per creature hit. The effect's charge count can differ from Wild Magic's fractional resource payment.";
             if(wand instanceof WandOfWarding)result+=" A ward checks using its own stored wand level when it attacks; current casting level is not treated as every existing ward's level.";
             else{int cost=wand.previewChargeCost();if(cost>=0){float low=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[0],cost))),high=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[1],cost)));result+=" With the current standard effect charge count "+cost+": "+ObfuscationExplanation.number(100*low)+(levels[0]==levels[1]?"":"-"+ObfuscationExplanation.number(100*high))+"% per qualifying check; offered duration "+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[0])+(levels[0]==levels[1]?"":"-"+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[1]))+" turns, before target resistances.";}}
         }
@@ -50,7 +50,7 @@ public final class WandExplanation {
             int min = direct.min(levels[0]), max = direct.max(levels[1]);
             result += "\n\n_Base direct-damage roll_\nCurrent roll bounds: " + min + "-" + max
                 + " damage points before direct-roll bonuses, the wand's situational effects and the target's defenses. "
-                + "This is not a guaranteed amount of health lost. The game's damage-roll rules determine which result is selected.";
+                + "The game's damage-roll rules determine which result is selected.";
             // These built-in wands have affine level bounds; do not infer formulas for custom subclasses.
             if (wand.getClass().getPackage().equals(DamageWand.class.getPackage())
                     && (wand instanceof WandOfBlastWave || wand instanceof WandOfFireblast
@@ -74,22 +74,22 @@ public final class WandExplanation {
                 + " damage points. This is the starting tick strength, not total damage from the entire cloud. Remaining in the gas and later Corrosion ticks have their own timing and increasing-strength rules; immunity and protection can change actual HP loss.";
         }
         if (wand instanceof WandOfCorruption) {
-            result += "\n\n_Corruption strength, not damage_\nCorrupting strength = 3 + effective wand level / 3. Current strength: "
+            result += "\n\n_Corruption strength, not damage_\nCorrupting strength = 3 + wand level / 3. Current strength: "
                 + ObfuscationExplanation.number(WandOfCorruption.corruptionPower(levels[0]))
                 + (levels[0]==levels[1]?"":" to "+ObfuscationExplanation.number(WandOfCorruption.corruptionPower(levels[1])))
                 + ". This is compared with the target's corruption resistance; it is not a damage amount or a universal success percentage. "
-                + "Resistance uses a monster-specific base, multiplied by 1 + 4 × (current HP / maximum HP)². Each major negative effect halves that resistance; a minor or other qualifying negative effect multiplies it by 0.75. These reductions multiply, rather than adding percentage points. "
-                + "Ordinary base resistance is 1 + the monster's experience value, with ascension adjustments. Mimics and statues instead use 1 + floor depth; piranhas and bees use 1 + floor depth / 2; wraiths use (1 + scaling depth / 4) / 5; swarms use their special experience fallback. "
-                + "When strength is strictly greater than the adjusted resistance, attempt corruption; immunity can substitute Doom. Otherwise strength / resistance is the chance to attempt a major rather than minor negative effect. Unavailable or immune effects can cause escalation, so this ratio alone is not the final corruption chance. Already corrupted or doomed targets follow their special restriction. The ratio is compared with a random fraction from 0 up to 1: a ratio at or below zero never passes, and a ratio of one or more always passes that check. "
-                + "A selected ordinary negative effect is offered 6 + 3 × effective wand level turns before its resistance adjustment."
+                + "Resistance uses a monster-specific base, multiplied by 1 + 4 × (current HP / maximum HP)². Each major negative effect halves that resistance; a minor or other qualifying negative effect multiplies it by 0.75. These multiply together. "
+                + "An enemy's resistance is 1 + its XP value, more when ascended. Mimics and statues instead use 1 + floor depth; piranhas and bees use 1 + floor depth / 2; wraiths use (1 + scaling depth / 4) / 5; swarms use their special experience fallback. "
+                + "When strength is strictly greater than the adjusted resistance, attempt corruption; immunity can substitute Doom. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Already corrupted or doomed targets follow their special restriction. The ratio is compared with a random fraction from 0 up to 1: a ratio at or below zero never passes, and a ratio of one or more always passes that check. "
+                + "The negative effect lasts 6 + 3 × wand level turns."
                 + "\nEffects in the half-resistance group: "+corruptionGroup(true,false)+". Effects in the quarter-reduction group: "+corruptionGroup(false,false)+"; other negative effects also use the quarter reduction."
-                + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". Existing or immune effects are removed from selection; among remaining effects, weight two is twice as likely as weight one. Some statuses weaken resistance but are not offered by this wand itself.";
+                + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". Existing or immune effects are removed from selection; among remaining effects, weight two is twice as likely as weight one. Some other effects also lower resistance.";
         }
         if (wand instanceof WandOfWarding) {
             result += "\n\n_Ward capacity_\nThis wand supports " + (2+wand.previewBaseLevel())
                 + " points of wards: 2 + its wand level, including resin and curse infusion. Each ward uses points equal to its tier; other charging Warding wands add their own capacity. "
                 + "You need a free point to create or upgrade a ward. At full capacity, zapping a tier 4-6 sentry heals it instead; tier 1-3 wards cannot be zapped. "
-                + "Temporary casting levels do not increase capacity, but can strengthen ward damage and healing.";
+                + "Temporary level boosts don't add wards but make them hit and heal harder.";
 
         }
         if (wand instanceof WandOfRegrowth && Dungeon.hero != null) {
@@ -97,7 +97,7 @@ public final class WandExplanation {
             result += "\n\n_Growth and exhaustion_\nThe next cast uses "+cost+(cost==1?" charge":" charges")+" and tries to grow tall grass on "
                 + Math.round((3.67f+levels[0]/3f)*cost) + (levels[0]==levels[1]?"":"-"+Math.round((3.67f+levels[1]/3f)*cost))
                 + " tiles: round((3.67 + casting level / 3) × charges). Terrain, plants and creatures can leave less room. Creatures on suitable tiles are rooted for up to "+(4*cost)+" turns (4 × charges), before resistance. "
-                + "With space available, separate rolls can grow a seedpod or dewcatcher (charges / 6 chance) and a random plant (charges / 3 chance). Exhaustion can prevent either. "
+                + "If there's room, it can grow a seedpod or dewcatcher (charges / 6 chance) and a random plant (charges / 3 chance). Exhaustion can prevent either. "
                 + "\n\n"+(wand.previewBaseLevel()>=10 ? "At wand level +10 or higher, exhaustion is effectively disabled. " : "The wand becomes exhausted after "+limit+" charges of growth; "+growth.usedGrowthCharges()+(growth.usedGrowthCharges()==1?" is":" are")+" recorded toward that limit. ")+""
                 + (wand.previewBaseLevel()>=10 ? "" : "Limit = round(20 + hero level × (2 + wand level) × (1 + whole-number quotient of wand level / (50 − 5 × wand level))). Resin and curse infusion count toward wand level; temporary casting bonuses do not. ")
                 + "Once exhausted, grass can be furrowed instead of tall and give no dew or seeds. Chance per grass tile: min(100%, (charges beyond the limit + 1) × 20%), currently "+ObfuscationExplanation.number(100*growth.previewFurrowedChance(Dungeon.hero.lvl))+"%.";
