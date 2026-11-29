@@ -45,7 +45,7 @@ public final class TalentExplanation {
             case VARIED_CHARGE:
                 return "_Varied Charge_\nAfter using one weapon ability, use an ability from a different weapon type to regain _"+ObfuscationExplanation.number(rank/6f)+" weapon-ability charges_, up to capacity. Two weapons of the same type don't count. Gaining charge clears the sequence; start another pair to gain more.\nCharge restored = talent rank ÷ 6.";
             case TWIN_UPGRADES:
-                return "_Twin Upgrades_\nAn equipped melee weapon can borrow your other equipped melee weapon's higher effective level if that weapon is at least _"+(3-rank)+" tiers higher_. The required tier gap is "+(3-rank)+". At rank 3, weapons of the same tier can share. This temporarily improves the weaker weapon without upgrading or identifying either item; it never lowers a weapon's level.";
+                return "_Twin Upgrades_\nAn equipped melee weapon can borrow your other equipped melee weapon's higher level if that weapon is at least _"+(3-rank)+" tiers higher_. The required tier gap is "+(3-rank)+". At rank 3, weapons of the same tier can share. This temporarily improves the weaker weapon without upgrading or identifying either item; it never lowers a weapon's level.";
             case COMBINED_LETHALITY:
                 return "_Execution after switching weapons_\nImmediately after a weapon ability, hit with a different melee weapon to execute an enemy left at or below _"+(rank==3?"40":("about "+ObfuscationExplanation.number(100*.4f*rank/3f)))+"% health_. Bosses and minibosses cannot be executed. Two weapons of the same type work. The next hit uses it up even if the enemy has too much health to execute.\nThreshold = 40% × talent rank ÷ 3. Normal hit, invulnerability and timing rules still apply.";
             case LIGHT_CLOAK:
@@ -97,7 +97,7 @@ public final class TalentExplanation {
             case MYSTICAL_CHARGE:
                 return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power, from rank / 2. Each equipped artifact charges at its own rate. Artifact-specific details show how each item uses recharge power.";
             case EXCESS_CHARGE:
-                return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank the level factor is "+ObfuscationExplanation.number(.67f*rank)+" shield points per effective level before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
+                return "_Shielding from a fully charged imbued wand_\nZapping your staff while it's fully charged gives round(wand level × 0.67 × rank) Barrier. At this rank the level factor is "+ObfuscationExplanation.number(.67f*rank)+" shield points per level before rounding. That's the staff's wand level, not your hero level. If you already have more Barrier, you keep that instead. Other level bonuses still apply; no hidden level is revealed here and the spell still consumes its usual time and charges.";
             case SOUL_SIPHON:
                 return "_Soul-mark benefits from another attacker's hit_\nAgainst a soul-marked enemy, physical damage from someone other than the hero scales the restoration input by 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal ceil(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
             case SOUL_EATER:
@@ -241,10 +241,10 @@ public final class TalentExplanation {
             case BLESS:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate allied accuracy and evasion_\nAllied characters, including the hero, multiply the normal accuracy and evasion rolls by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
-                        + ". These are factors in the opposed hit contest, not added percentage points to hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
+                        + ". These are factors, not added percentage points to hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
                 return "_Bless spell amounts_\nOn the hero, give " + (2+4*rank) + " turns of Bless and " + (5+5*rank)
                     + " Barrier points. On another creature, give " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)
-                    + " HP healing, and any extra becomes Barrier. If you already have more Barrier, you keep that instead. The temporary Bless status multiplies accuracy and evasion contest scores by 1.25; it does not add 25 percentage points to either chance.";
+                    + " HP healing, and any extra becomes Barrier. If you already have more Barrier, you keep that instead. The temporary Bless status multiplies accuracy and evasion scores by 1.25; it does not add 25 percentage points to either chance.";
             case STRONGMAN:
                 float strengthFraction = .03f + .05f * rank;
                 return "_Added strength points_\nAdds floor(base strength × " + ObfuscationExplanation.number(strengthFraction)
@@ -253,11 +253,11 @@ public final class TalentExplanation {
                     + "The result is rounded down to whole strength points and can stay unchanged until enough base strength is gained.";
             case DESPERATE_POWER:
                 return "_Last-charge wand level_\nWhen a charged wand is down to exactly one charge, this talent adds " + rank
-                    + (rank == 1 ? " effective wand level" : " effective wand levels") + " to its cast. It doesn't add damage or permanent upgrades. The wand's level-dependent effects determine the result. A stronger Magic Charge and Wild Magic's own cap/order can affect the resulting effective level; wand details show the current result without spending the charge.";
+                    + (rank == 1 ? " wand level" : " effective wand levels") + " to its cast. It doesn't add damage or permanent upgrades. The wand's level-dependent effects determine the result. A stronger Magic Charge and Wild Magic's own cap/order can affect the final level; wand details show the current result without spending the charge.";
             case WILD_POWER:
                 return "_Wild Magic's temporary level bonus_\nBefore the cap, the two equally likely bonus branches add " + ((4+rank)/2)
                     + " or " + ((5+rank)/2) + " effective wand levels. When both amounts are equal, there is no difference between the branches. "
-                    + "If the incoming effective level is below " + (3+rank) + ", add the selected bonus but stop at " + (3+rank)
+                    + "If the incoming level is below " + (3+rank) + ", add the selected bonus but stop at " + (3+rank)
                     + ". Wands already above that aren't lowered. A stronger Magic Charge is considered afterward. These are temporary casting levels, not permanent upgrades or added damage points.";
             case POINT_BLANK:
                 return "_Thrown-attack accuracy by range_\nAt adjacent range, multiply the bow or thrown weapon's accuracy contribution by "
@@ -285,7 +285,7 @@ public final class TalentExplanation {
             case LINGERING_MAGIC:
             case PATIENT_STRIKE:
             case SUCKER_PUNCH:
-                return "_Added attack damage_\nA attack adds a uniformly rolled " + rank
+                return "_Added attack damage_\nA attack adds a random " + rank
                     + "-2 damage points. At rank 2 it's always 2. "
                     + (talent == Talent.LINGERING_MAGIC ? "A wand or staff zap readies it for 5 turns; your next physical attack uses it up. "
                         : talent == Talent.PATIENT_STRIKE ? "Waiting readies it while you stay put. Moving ends it, and your next melee attack uses it up. "

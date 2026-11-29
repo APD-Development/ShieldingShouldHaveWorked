@@ -41,7 +41,7 @@ public class MechanicsExplanationTest {
   String focused=TalentExplanation.details(Talent.FOCUSED_MEAL,2);
   assertTrue(focused,focused.contains("_1 weapon-ability charge_"));
   assertTrue(TalentExplanation.details(Talent.FOCUSED_MEAL,1).contains("_0.667 weapon-ability charges_"));
-  assertTrue(TalentExplanation.details(Talent.DESPERATE_POWER,1).contains("adds 1 effective wand level to its cast"));
+  assertTrue(TalentExplanation.details(Talent.DESPERATE_POWER,1).contains("adds 1 wand level to its cast"));
   assertTrue(TalentExplanation.details(Talent.DESPERATE_POWER,2).contains("adds 2 effective wand levels to its cast"));
   hero.heroClass=HeroClass.CLERIC;
   String enlightening=TalentExplanation.details(Talent.ENLIGHTENING_MEAL,2);
@@ -733,7 +733,7 @@ public class MechanicsExplanationTest {
  @Test public void armorRequirementPreviewSeparatesDegradeFromOwnLevelAndMastery(){
   armor.level(6);armor.masteryPotionBonus=true;int requirement=armor.STRReq();Buff.affect(hero,Degrade.class);
   assertEquals(requirement,armor.STRReq());assertTrue(ArmorExplanation.details(armor,hero).contains("strength requirement: "+requirement+" points"));
-  assertTrue(ArmorExplanation.details(armor,hero).contains("effective armor level: "+armor.buffedLvl()));
+  assertTrue(ArmorExplanation.details(armor,hero).contains("armor level: "+armor.buffedLvl()));
  }
  @Test public void normalWeaponTimingMatchesActualDelayWithoutConsumingFreeAttack(){
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon[] weapons={new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Glaive(),new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar(),new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sai(),new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife()};

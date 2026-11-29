@@ -26,7 +26,7 @@ public final class BombExplanation {
     private BombExplanation(){}
     public static String details(Bomb bomb){
         int depth=Dungeon.scalingDepth(),low=4+depth,high=12+3*depth;
-        String text="_Bomb range, timing and damage units_\nThis bomb's blast range is "+bomb.previewExplosionRange()+" tiles, and walls block it. A normal lit fuse goes off after 2 turns; special fuses have their own stages. "+(bomb.fuse==null?"It has no fuse right now.":"It has a lit fuse. Looking at it doesn't make it burn faster.")+" The base bomb damage roll is middle-biased from 4 + scaling depth to 12 + 3 × scaling depth: currently "+low+"-"+high+" raw damage points. Armor and difficulty change it after that. It can hit you, your allies and loot on the floor. ";
+        String text="_Bomb range, timing and damage units_\nThis bomb's blast range is "+bomb.previewExplosionRange()+" tiles, and walls block it. A normal lit fuse goes off after 2 turns; special fuses have their own stages. "+(bomb.fuse==null?"It has no fuse right now.":"It has a lit fuse. Looking at it doesn't make it burn faster.")+" The base bomb damage roll is from 4 + scaling depth to 12 + 3 × scaling depth: currently "+low+"-"+high+" raw damage points. Armor and difficulty change it after that. It can hit you, your allies and loot on the floor. ";
         if(bomb.explodesDestructively())text+="This type explodes like a normal bomb, and armor reduces the damage. ";
         else text+="This type doesn't explode like a normal bomb; it does its special effect instead. ";
         if(bomb instanceof ArcaneBomb)text+="\n_Arcane blast_\nHits everything within 2 tiles with that roll, ignoring armor. Resistances, immunities and shields still work.";

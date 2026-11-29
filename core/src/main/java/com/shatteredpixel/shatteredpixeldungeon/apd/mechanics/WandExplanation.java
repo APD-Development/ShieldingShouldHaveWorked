@@ -69,7 +69,7 @@ public final class WandExplanation {
                 + " such rolls remaining. With that bonus, these roll bounds are " + (min+empower.dmgBoost)
                 + "-" + (max+empower.dmgBoost) + " damage points before later adjustments. Multiple rolls or targets can consume more than one use.";
         } else if (wand instanceof WandOfCorrosion) {
-            result += "\n\n_Corrosive gas_\nStarting unmodified gas damage uses 2 + effective wand level: "
+            result += "\n\n_Corrosive gas_\nStarting unmodified gas damage uses 2 + wand level: "
                 + (2+levels[0]) + (levels[0]==levels[1]?"":" to "+(2+levels[1]))
                 + " damage points. This is the starting tick strength, not total damage from the entire cloud. Corrosion gets stronger each turn you stay in the gas.";
         }
