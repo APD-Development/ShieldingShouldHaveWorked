@@ -220,6 +220,7 @@ public class SimHomeScene extends PixelScene {
 	//name, rules. The owner's 118 logged runs: 82 on "usual", 3 on "300% spawns", 23 on "hard", 6 on "hard, 300% spawns".
 	static final String[][] RULE_SETS = {
 		{"default", ""},
+		//(kept at the end of the list on purpose: -Dapd.sim.rules=N counts from the top, and 1 to 3 are in use)
 		{"Chris's usual (enemy spawns 200%)", rules(SPAWN, 200)},
 		{"enemy spawns 300%", rules(SPAWN, 300)},
 		{"Chris's hard (enemy HP 150%, accuracy 500%, spawns 200%, bosses 200%, food and gear 200%, 60 upgrade scrolls)",
@@ -230,6 +231,9 @@ public class SimHomeScene extends PixelScene {
 				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.FOOD, 200,
 				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.EQUIPMENT, 200,
 				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.UPGRADE_SCROLLS, 60)},
+		//the owner, Nov 29: "Don't play on special settings till it's done. You can have it play on 5x scrolls for
+		//right now to learn." Everything default except upgrade scrolls at the slider's top, 60 (default 15).
+		{"more upgrade scrolls (60 in the dungeon, default 15)", rules(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.UPGRADE_SCROLLS, 60)},
 	};
 	private static String rulesName(String text){
 		for (String[] set : RULE_SETS) if (set[1].equals(text)) return set[0];

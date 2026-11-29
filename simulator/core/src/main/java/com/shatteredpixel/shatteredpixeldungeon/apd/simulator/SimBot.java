@@ -510,7 +510,7 @@ final class SimBot {
 	}
 
 	private String searchGroundForTraps(){
-		if (clueless() || trapAlertSteps <= 0 || trapSearchesThisFloor >= 12) return null;
+		if (clueless() || x("notrapsearch") || trapAlertSteps <= 0 || trapSearchesThisFloor >= 12) return null;
 		Hero h = hero();
 		Hunger hg = h.buff(Hunger.class);
 		if (hg != null && hg.isStarving()) return null;   //each search costs food
