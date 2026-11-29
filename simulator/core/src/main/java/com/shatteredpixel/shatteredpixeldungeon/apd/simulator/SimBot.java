@@ -829,6 +829,13 @@ final class SimBot {
 				: "";
 		boolean skipExplore = !skipWhy.isEmpty();
 		if (!skipExplore){
+			//Tall grass, room by room (owner: "It went back to the grass after completing the entire floor"): with the
+			//room the hero is standing in clear of enemies, its tall grass is trampled before he moves on. The sweep
+			//at the end of the floor stays, for grass in rooms he only passed through with enemies about.
+			if (foes.isEmpty()){
+				String grassHere = trampleGrass(nav, true);
+				if (grassHere != null) return grassHere;
+			}
 			//Play like Chris: with the room clear, search it before moving on (only walls that could hide a door)
 			if (chris() && foes.isEmpty()){
 				searchNearOnly = true;
@@ -2268,20 +2275,30 @@ final class SimBot {
 		return step;
 	}
 
-	private String trampleGrass(SimNav nav){
+	private String trampleGrass(SimNav nav){ return trampleGrass(nav, false); }
+
+	//roomOnly: only the grass in the room the hero is standing in
+	private String trampleGrass(SimNav nav, boolean roomOnly){
 		if (!habits.is("grass", "Trample all of it")) return null;
+		com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room here = null;
+		if (roomOnly){
+			if (!(level() instanceof com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel)) return null;
+			here = ((com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel) level()).room(hero().pos);
+			if (here == null) return null;
+		}
 		int best = -1, bestDist = Integer.MAX_VALUE;
 		for (int c = 0; c < level().length(); c++){
 			if (level().map[c] != Terrain.HIGH_GRASS && level().map[c] != Terrain.FURROWED_GRASS) continue;
+			if (here != null && !here.inside(level().cellToPoint(c))) continue;
 			if (!nav.reachable(c) || c == hero().pos || attempts.getOrDefault("grass" + c, 0) >= 2) continue;
 			if (piranhaWater != null && nearDeepWater(c)) continue;
 			if (nav.dist[c] < bestDist){ bestDist = nav.dist[c]; best = c; }
 		}
 		if (best < 0) return null;
 		if (nav.dist[best] <= 1) tried("grass" + best, 2);
-		String step = stepToward(nav, best, "to trample tall grass");
+		String step = stepToward(nav, best, roomOnly ? "to trample this room's tall grass" : "to trample tall grass");
 		if (step == null) attempts.put("grass" + best, 2);
-		return step == null ? trampleGrass(nav) : step;
+		return step == null ? trampleGrass(nav, roomOnly) : step;
 	}
 
 	//---- Play like Chris: the crystal mimic and the sacrificial altar ---------------------------------------------
