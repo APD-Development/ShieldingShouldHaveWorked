@@ -115,6 +115,9 @@ public final class SimProfile {
 	String applyForRun(Random rng){
 		SPDSettings.apdDifficulty(difficulty);
 		SPDSettings.challenges(challenges);
+		//PC measuring: -Dapd.sim.rules=N picks the Nth set of the Dungeon rules setting
+		String forcedRules = System.getProperty("apd.sim.rules");
+		if (forcedRules != null) customRules = SimHomeScene.RULE_SETS[Integer.parseInt(forcedRules)][1];
 		CustomDungeonRules rules = CustomDungeonRules.defaults();
 		if (!customRules.isEmpty()){
 			try { rules = CustomDungeonRules.fromPreferenceText(customRules); } catch (RuntimeException ignored){}

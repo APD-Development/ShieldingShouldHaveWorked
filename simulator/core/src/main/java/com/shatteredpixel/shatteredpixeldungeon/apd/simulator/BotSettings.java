@@ -120,6 +120,8 @@ public final class BotSettings {
 	//everything it does not name goes back to Auto. "Chaos" has no list: every setting gets a random value.
 	public static final String[][] PRESETS = {
 		{"Everything Auto", "The bot as it was before settings existed.", ""},
+		{"My saved settings", "The values you stored with the row below. Tap to put them back.", "@load"},
+		{"Save these as My saved settings", "Stores every value on this page as it is now, on this device.", "@save"},
 		{"Most efficient", "Wastes nothing: explores, searches little, fights from corridors, buys the one best thing, no mistakes.",
 			"hungryExploring=Leave when starving;wallSearch=Dead ends only;turnBudget=600;eating=At Hungry;resting=To half;retreat=40;"
 			+ "positioning=Corridor;ranged=Dangerous enemies only;itemUse=Balanced;identifying=Normal;upgrades=All into one;"
@@ -178,6 +180,16 @@ public final class BotSettings {
 	public boolean applyPreset(String name, java.util.Random rng){
 		for (String[] ps : PRESETS){
 			if (!ps[0].equalsIgnoreCase(name)) continue;
+			//the owner's own preset: one slot, kept in the simulator's settings on this device
+			if (ps[2].equals("@save")){
+				com.watabou.utils.GameSettings.put("apdsim_mypreset", encode());
+				return true;
+			}
+			if (ps[2].equals("@load")){
+				BotSettings saved = decode(com.watabou.utils.GameSettings.getString("apdsim_mypreset", ""));
+				for (Def d : ALL) values.put(d.key, saved.get(d.key));
+				return true;
+			}
 			for (Def d : ALL) values.put(d.key, AUTO);
 			if (ps[2].equals("*")){
 				//Play like Chris is left alone (it is a profile of its own), and so are settings the bot does not act on yet
@@ -197,7 +209,7 @@ public final class BotSettings {
 	public String presetName(){
 		String mine = encode();
 		for (String[] ps : PRESETS){
-			if (ps[2].equals("*")) continue;
+			if (ps[2].equals("*") || ps[2].startsWith("@")) continue;
 			BotSettings b = new BotSettings();
 			b.applyPreset(ps[0], null);
 			if (b.encode().equals(mine)) return ps[0];

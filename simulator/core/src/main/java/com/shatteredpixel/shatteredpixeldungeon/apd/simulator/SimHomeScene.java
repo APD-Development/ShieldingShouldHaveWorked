@@ -89,6 +89,12 @@ public class SimHomeScene extends PixelScene {
 			p.intelligence = SimProfile.Intelligence.values()[(p.intelligence.ordinal() + 1) % SimProfile.Intelligence.values().length]; save(p); } });
 		buttons.add(new RedButton("Bot settings: " + p.habits.presetName() + (p.habits.encode().isEmpty() ? "" : " (" + p.habits.encode().split(";").length + " changed)"), 7){ @Override protected void onClick(){
 			com.watabou.noosa.Game.scene().add(new WndBotSettings(p){ @Override public void hide(){ super.hide(); refresh(); } }); } });
+		//the dungeon's own rules for bot runs: default, or the two sets the owner plays his real runs on (from his logs)
+		buttons.add(new RedButton("Dungeon rules: " + rulesName(p.customRules), 7){ @Override protected void onClick(){
+			int at = 0;
+			for (int i = 0; i < RULE_SETS.length; i++) if (RULE_SETS[i][1].equals(p.customRules)) at = i;
+			p.customRules = RULE_SETS[(at + 1) % RULE_SETS.length][1];
+			save(p); } });
 		buttons.add(new RedButton("Difficulty: " + p.difficulty, 7){ @Override protected void onClick(){
 			p.difficulty = p.difficulty >= Difficulty.MAX ? Difficulty.MIN : p.difficulty + 1; save(p); } });
 		buttons.add(new RedButton("Seeds: " + p.seedMode.title + (p.seedMode == SimProfile.SeedMode.RANDOM ? "" : " " + p.seedText), 7){ @Override protected void onClick(){ chooseSeed(p); } });
@@ -169,6 +175,34 @@ public class SimHomeScene extends PixelScene {
 			}
 		} catch (Throwable ignored){}
 		fadeIn();
+	}
+
+	private static String rules(Object... pairs){
+		com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules r = com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.defaults();
+		for (int i = 0; i + 1 < pairs.length; i += 2){
+			r = r.with((com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider) pairs[i], (Integer) pairs[i + 1]);
+		}
+		return r.preferenceText();
+	}
+	private static final com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider
+			SPAWN = com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.ENEMY_SPAWN;
+	//name, rules. The owner's 118 logged runs: 82 on "usual", 3 on "300% spawns", 23 on "hard", 6 on "hard, 300% spawns".
+	static final String[][] RULE_SETS = {
+		{"default", ""},
+		{"Chris's usual (enemy spawns 200%)", rules(SPAWN, 200)},
+		{"enemy spawns 300%", rules(SPAWN, 300)},
+		{"Chris's hard (enemy HP 150%, accuracy 500%, spawns 200%, bosses 200%, food and gear 200%, 60 upgrade scrolls)",
+			rules(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.ENEMY_HP, 150,
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.ENEMY_ACCURACY, 500, SPAWN, 200,
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.BOSS_HP, 200,
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.BOSS_DAMAGE, 200,
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.FOOD, 200,
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.EQUIPMENT, 200,
+				com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.UPGRADE_SCROLLS, 60)},
+	};
+	private static String rulesName(String text){
+		for (String[] set : RULE_SETS) if (set[1].equals(text)) return set[0];
+		return "custom";
 	}
 
 	private ScrollPane pane;
