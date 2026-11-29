@@ -49,17 +49,17 @@ public final class ObfuscationExplanation {
     }
     public static String details(Armor armor,Hero hero){
         if(!applies(armor))return "";
-        String rules="_How detection works_\nFor a standard sleeping enemy's eligible check: chance = 1 / (distance in tiles + your stealth points).\nFor standard wandering behavior: chance = 1 / (distance in tiles / 2 + your stealth points). The random check cannot exceed 100%. These are separate enemy checks, not one universal chance per player turn.\n\nAn enemy must meet its visibility/awareness rules before a normal check applies. Alerts, damage, invisibility, Silent Steps, flying, special enemies and special stealth-gameplay behavior can change or bypass these rules. No fixed detection percentage is implied.";
+        String rules="_How detection works_\nFor a normal sleeping enemy, the chance it notices you = 1 / (distance in tiles + your stealth).\nFor standard wandering behavior: chance = 1 / (distance in tiles / 2 + your stealth points). The random check cannot exceed 100%. Each enemy rolls separately.\n\nAn enemy must meet its visibility/awareness rules before a normal check applies. Alerts, damage, invisibility, Silent Steps, flying, special enemies and special stealth-gameplay behavior can change or bypass these rules. No fixed detection percentage is implied.";
         if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "The glyph is currently suppressed by magic immunity.\n\n"+rules;
         if(hero!=null&&!armor.hasGlyph(Obfuscation.class,hero))return "This glyph is currently overridden or suppressed by your active effects.\n\n"+rules;
         if(!armor.levelKnown)return "The armor's level-dependent numbers remain hidden until identified.\n\n"+rules;
         int level=Math.max(-1,armor.buffedLvl());float value=base(level),power=ArcanaInfoDisplay.knownArcanaPower(hero);
-        if(value==0)return "The glyph is inactive at the current effective armor level.\n\n"+rules;
+        if(value==0)return "This glyph does nothing at your armor's current level.\n\n"+rules;
         String result="_This armor's contribution_\nEffective armor level: "+level+". Before bonuses: 1 + armor level / 3 = "+number(value)+" stealth points. This is an added score, not a percentage or a chance to stay hidden.\n";
-        result+="One more effective armor level adds 1/3 stealth point before bonuses. At the next level the base score would be "+number(base(level+1))+" points.\n";
+        result+="Each armor level adds 1/3 stealth. At the next level the base score would be "+number(base(level+1))+" points.\n";
         if(Float.isFinite(power)){
             result+="Your identified Arcana ring effect multiplies this score by "+number(power)+": "+number(value)+" × "+number(power)+" = "+number(value*power)+" stealth points. At the next armor level: "+number(base(level+1)*power)+" points with the same ring bonuses.\n";
-            result+="Each additional effective Arcana ring bonus increases its multiplier by a factor of 1.175. Multiple Arcana ring bonuses combine before that exponent is calculated; curses and temporary ring bonuses can change the result.\n";
+            result+="Each Arcana level multiplies it by 1.175. Multiple Arcana ring bonuses combine before that exponent is calculated; curses and temporary ring bonuses can change the result.\n";
             if(aura(hero)>0)result+="Your current protective aura adds "+number(aura(hero))+" to the ring multiplier before it multiplies the armor score: "+number(value)+" × ("+number(power)+" + "+number(aura(hero))+") = "+number(value*(power+aura(hero)))+" points.\n";
         }else result+="The ring-enhanced score is withheld because a contributing bonus is unidentified or unavailable.\n";
         return result+"Displayed decimals are rounded; gameplay uses the original full-precision calculation.\n\n"+rules;

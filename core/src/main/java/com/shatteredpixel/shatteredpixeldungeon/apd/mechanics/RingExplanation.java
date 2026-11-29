@@ -29,13 +29,13 @@ public final class RingExplanation {
         if(!ring.isIdentified())return "Identify this ring before viewing its exact effect or upgrade-dependent calculations.";
         if(ring instanceof RingOfArcana)return ((RingOfArcana)ring).statsInfo();
         int b=ring.soloBuffedBonus(),plain=ring.soloBonus();String effect;
-        if(ring instanceof RingOfAccuracy)effect="Attack accuracy score × 1.3^bonus = × "+n(RingOfAccuracy.accuracyMultiplier(b))+". This scales the attack score, not a fixed hit probability. The enemy's evasion still matters.";
-        else if(ring instanceof RingOfEvasion)effect="Evasion score × 1.125^bonus = × "+n(RingOfEvasion.evasionMultiplier(b))+". This scales the defense score, not a fixed dodge probability. The enemy's accuracy still matters.";
+        if(ring instanceof RingOfAccuracy)effect="Attack accuracy score × 1.3^bonus = × "+n(RingOfAccuracy.accuracyMultiplier(b))+". This multiplies accuracy, it isn't a hit chance. The enemy's evasion still matters.";
+        else if(ring instanceof RingOfEvasion)effect="Evasion score × 1.125^bonus = × "+n(RingOfEvasion.evasionMultiplier(b))+". This multiplies evasion, it isn't a dodge chance. The enemy's accuracy still matters.";
         else if(ring instanceof RingOfElements)effect="Supported elemental damage or duration × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". A factor below one reduces the normal amount; this is not protection from every kind of damage or every debuff.";
-        else if(ring instanceof RingOfEnergy)effect="Wand/artifact/heroic-armor recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". For an otherwise unchanged recharge, time is divided by this factor. This does not add that many charges or lower a charge cost.";
+        else if(ring instanceof RingOfEnergy)effect="Wand/artifact/heroic-armor recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". For an otherwise unchanged recharge, time is divided by this factor. It speeds up recharging; it doesn't add charges.";
         else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this factor; damage per hit and movement speed are separate.";
         else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Ordinary movement time is divided by this factor; attacks are separate.";
-        else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum-HP factor = 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before the maximum-HP calculation's integer rounding. Strength uses the ring's ordinary bonus; temporary effective-ring bonuses can affect HP separately. This does not heal the same amount as its percentage.";
+        else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum-HP factor = 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before the maximum-HP calculation's integer rounding. Strength uses the ring's ordinary bonus; temporary effective-ring bonuses can affect HP separately.";
         else if(ring instanceof RingOfSharpshooting)effect="Adds "+b+" effective upgrade levels to thrown-weapon damage calculations. Durability factor = 1.2^ordinary bonus = × "+n(RingOfSharpshooting.durabilityMultiplier(plain))+". This changes durability consumption, not damage by the same percentage; each thrown weapon's own rules and rounding still apply.";
         else if(ring instanceof RingOfTenacity){
             effect=b>0?"Damage reduction grows as you lose HP. ":b<0?"Extra damage taken grows as you lose HP. ":"This ring currently has no effect on damage. ";
@@ -48,7 +48,7 @@ public final class RingExplanation {
             if(b!=0)effect+="The listed maximum is approached only near zero HP; it is not your "+(b>0?"reduction":"increase")+" on every hit. ";
             effect+="\n\nDamage multiplier = 0.85^(ring value × fraction of HP missing). Other defenses and rounding still apply.";
         }
-        else if(ring instanceof RingOfWealth)effect="Qualifying ordinary loot chance × 1.20^bonus = × "+n((float)Math.pow(1.20,b))+". This multiplies an eligible source's chance; it does not add that percentage to every drop. Special bonus-loot counters and their guarantees follow separate rules, and some sources ignore this ring.";
+        else if(ring instanceof RingOfWealth)effect="Qualifying ordinary loot chance × 1.20^bonus = × "+n((float)Math.pow(1.20,b))+". This multiplies an eligible source's chance; it does not add that percentage to every drop. Some loot sources ignore this ring.";
         else if(ring instanceof RingOfForce){
             Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
             if(strength==null)effect="Identify equipped rings to see your unarmed damage. ";

@@ -51,11 +51,11 @@ public final class PastyExplanation {
             case LUNAR_NEW_YEAR:
                 return text+" The main meal provides a regular ration's nourishment; the leftovers provide half as much. On Diet reduces both portions to one third. The leftover goes into your inventory, or drops if it cannot be collected. Eating it later consumes its own normal meal action.";
             case APRIL_FOOLS: case EASTER:
-                return text+" Adds 2 turns of artifact-specific bonus recharge to each non-cursed artifact currently benefiting from its recharge effect. This is not 2 completed charges for every artifact.";
+                return text+" Adds 2 turns of artifact-specific bonus recharge to each non-cursed artifact currently benefiting from its recharge effect.";
             case PRIDE:
-                return text+" Among adjacent eligible enemies, your focused target has priority. Charm prevents that enemy from attacking you while active; it does not make the enemy an ally. Immunity and resistance apply. Reapplication adds the resisted duration to a current Charm schedule and assigns you as its source. ";
+                return text+" If several enemies are next to you, the one you're targeting goes first. Charm prevents that enemy from attacking you while active; it does not make the enemy an ally. Immunity and resistance apply. Reapplication adds the resisted duration to a current Charm schedule and assigns you as its source. ";
             case SHATTEREDPD_BIRTHDAY: case PD_BIRTHDAY:
-                return text+" The XP bonus is one tenth of your current level's full requirement, rounded down, with a minimum of 2 XP. It does not depend on how close you are to levelling up.";
+                return text+" The XP bonus is one tenth of your current level's full requirement, rounded down, with a minimum of 2 XP. It doesn't matter how close you are to the next level.";
             case HALLOWEEN:
                 return text+" Normally heals 5% of your maximum HP, rounded down, with a minimum of 3 HP. Your healing setting changes the amount restored, and healing stops at full health.";
             case WINTER_HOLIDAYS:

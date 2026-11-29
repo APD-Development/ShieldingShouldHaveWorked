@@ -157,7 +157,7 @@ public class BlandfruitExplanationTest {
             assertTrue(BlandfruitExplanation.releasesEffectWhenThrown(meal));onThrow.invoke(meal,cell);
             if(terrain==com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.EMPTY){assertEquals(1,shattered);assertTrue(l.dropped instanceof Blandfruit.Chunks);assertEquals(1,l.dropped.quantity());assertEquals(Hunger.STARVING,((Food)l.dropped).energy,0);}
             else{assertEquals(0,shattered);assertSame(meal,l.dropped);}
-            Blandfruit ordinary=fruit((Potion)type.getSuperclass().getDeclaredConstructor().newInstance());assertTrue(BlandfruitExplanation.details(ordinary,hero).contains("1 portion of edible fruit chunks"));
+            Blandfruit ordinary=fruit((Potion)type.getSuperclass().getDeclaredConstructor().newInstance());assertTrue(BlandfruitExplanation.details(ordinary,hero).contains("1 portion of fruit chunks"));
         }
         l.map[cell]=com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.EMPTY;l.pit[cell]=false;
         for(Potion potion:new Potion[]{new PotionOfHealing(),new PotionOfStrength(),new PotionOfExperience(),new PotionOfInvisibility(),new PotionOfHaste(),new PotionOfMindVision()}){
