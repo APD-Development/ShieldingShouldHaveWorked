@@ -62,9 +62,10 @@ final class BenchReport {
 			run.build = rf.textOr("run.apdVersion", "");
 			run.start = rf.numOr("run.startMillis", 0);
 			run.seed = rf.numOr("run.seed", 0);
-			run.outcome = rf.textOr("result.outcome", "");
-			run.cause = rf.textOr("result.cause", "");
-			run.won = run.outcome.toLowerCase(Locale.ROOT).contains("won") || run.outcome.toLowerCase(Locale.ROOT).contains("win") || rf.numOr("run.ascended", 0) > 0;
+			long outcome = rf.numOr("result.outcome", -1);
+			run.outcome = outcome == LifecycleEvents.OUTCOME_WON ? "won" : outcome == LifecycleEvents.OUTCOME_DIED ? "died" : outcome == LifecycleEvents.OUTCOME_ABANDONED ? "abandoned" : "";
+			run.cause = plainCause(rf.textOr("result.cause", ""));
+			run.won = outcome == LifecycleEvents.OUTCOME_WON;
 			run.deepest = rf.numOr("result.deepest", rf.numOr("journey.deepestEntered", -1));
 			run.turns = rf.numOr("result.turns", -1);
 			run.level = rf.numOr("result.heroLevel", rf.numOr("final.heroLevel", -1));
@@ -188,6 +189,19 @@ final class BenchReport {
 				if (n > 0) r.seenPct = sum / n;
 			}
 		}
+	}
+
+	//"actors.mobs.DM100" as the log holds it, in words: "DM100", "great crab", "starvation"
+	static String plainCause(String cause){
+		if (cause == null || cause.isEmpty()) return "";
+		String name = cause.substring(cause.lastIndexOf('.') + 1).replace("$", " ");
+		if (name.equals("Hunger")) return "starvation";
+		if (name.equals("Burning")) return "fire";
+		if (name.equals("Ooze")) return "caustic ooze";
+		if (name.equals("Poison")) return "poison";
+		if (name.equals("Bleeding")) return "bleeding";
+		if (name.equals("Chasm")) return "a fall";
+		return name.replaceAll("([a-z])([A-Z])", "$1 $2").toLowerCase(Locale.ROOT).replace("dm ", "DM-").replaceAll("^dm(\\d)", "DM-$1");
 	}
 
 	private static String[] splitCsv(String line){
@@ -387,7 +401,7 @@ final class BenchReport {
 		t.append("\nHEALING AND RESTING\n");
 		t.append("Healing potions drunk per run: ").append(both(bots, real, r -> r.healPotions, 2)).append(".\n");
 		t.append("Health when drinking one: ").append(healAt(bots)).append(you ? " (you: " + healAt(real) + ")" : "").append(".\n");
-		t.append("Rests per floor: ").append(bothRatio(bots, real, r -> r.rests, r -> r.floors, 2)).append(".\n");
+		t.append("Turns spent waiting or resting per floor: ").append(bothRatio(bots, real, r -> r.rests, r -> r.floors, 1)).append(".\n");
 
 		t.append("\nUPGRADES AND TALENTS\n");
 		t.append("Upgrade scrolls read per run: ").append(both(bots, real, r -> r.upgrades, 2)).append(". Talent points spent per run: ").append(both(bots, real, r -> r.talents, 1)).append(".\n");
