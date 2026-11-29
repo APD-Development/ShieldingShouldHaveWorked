@@ -40,7 +40,7 @@ public final class ResearchDocument {
     public ResearchDocument(String title){this.title=title;}
     public static ResearchDocument dna(QueryResult source,RunDna.Profile profile){
         ResearchDocument d=new ResearchDocument("Run DNA");
-        d.notes.add("A measured fingerprint, not a player rating. Rates use the recorded denominators; unknown values are not zero. Compare runs to see differences in the same defined metrics.");
+        d.notes.add("A summary of how this run went, not a rating. Unknown values aren't counted as zero. Compare two runs to see where they differ.");
         for(RunDna.Metric m:profile.metrics)d.cards.add(new Card(m.label,m.shown,m.state,m.detail,new Evidence("Source run",source,Arrays.asList(profile.row))));
         return d;
     }
@@ -67,7 +67,7 @@ public final class ResearchDocument {
     }
     public static ResearchDocument study(QueryResult ar,QueryResult br,PopulationStudy.Comparison c){
         ResearchDocument d=new ResearchDocument("Statistical investigation lab");
-        d.notes.add("Population A: "+ar.def.title+", "+ar.rows.size()+" matching rows. Population B: "+br.def.title+", "+br.rows.size()+" matching rows. Grouping and display paging are not population filters. Original filters, rules and hidden-information choices are retained.");
+        d.notes.add("Population A: "+ar.def.title+", "+ar.rows.size()+" matching rows. Population B: "+br.def.title+", "+br.rows.size()+" matching rows. Grouping and pages don't change who's in a group. Each group keeps its own filters, rules and hidden information setting.");
         String label=PopulationStudy.WIN_RATE.equals(c.a.column) ? "Win rate (%)":ar.def.column(c.a.column).label;
         double divisor=1;
         if(!PopulationStudy.WIN_RATE.equals(c.a.column)){
@@ -118,9 +118,9 @@ public final class ResearchDocument {
         ResearchDocument d=new ResearchDocument("Automatic discoveries");
         d.notes.add(Verdict.discoveries(result));
         if(result==null)return d;
-        d.notes.add("Exploratory recorded win-rate contrasts, not causes or predictions. Requires at least 20 known outcomes per group, the same exact rules and APD version, and non-overlapping multiplicity-adjusted Wilson bands. Wins include ascensions; recorded deaths and abandonment remain distinct non-wins. Imported, unfinished, duplicate and uncertain-outcome records do not contribute.");
+        d.notes.add("Win-rate differences found in your runs. They don't show causes or predict anything. Each group needs at least 20 finished runs with the same rules and APD version, and the difference has to hold up after allowing for chance (adjusted Wilson bands). Ascensions count as wins; deaths and abandoned runs don't. Imported, unfinished, duplicate and unclear runs are left out.");
         d.notes.add(discoveryCounts(result.eligible,result.excluded,result.comparisons,result.omitted));
-        if(result.findings.isEmpty())d.notes.add("No supported contrasts found in this filtered history. This does not prove that groups are equal.");
+        if(result.findings.isEmpty())d.notes.add("No clear differences found in these runs. That doesn't mean the groups are the same.");
         for(Discoveries.Finding f:result.findings)d.cards.add(new Card(f.label,ResearchData.value(f.difference)+" pp",CellText.EXACT,
                 Verdict.discovery(f)+"\nA won "+f.a.wins+" / "+f.a.rows.size()+"; B won "+f.b.wins+" / "+f.b.rows.size()+". Version: "+f.version+"; rules: "+f.rules+". Adjusted Wilson bands: A "+ResearchData.value(100*f.aLow)+" to "+ResearchData.value(100*f.aHigh)+"%; B "+ResearchData.value(100*f.bLow)+" to "+ResearchData.value(100*f.bHigh)+"%. Sample selection, gear, route and player experience can explain associations. Inspect both groups before drawing conclusions.",
                 new Evidence("Group A contributors",result.source,f.a.rows),new Evidence("Group B contributors",result.source,f.b.rows)));

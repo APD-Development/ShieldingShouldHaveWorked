@@ -35,7 +35,7 @@ public class ComparableProgressTest {
         assertEquals(3_000, result.recentFirstMillis);
         assertEquals(4_000, result.recentLastMillis);
         assertEquals(7, result.conditions.size());
-        assertTrue(result.interpretation().contains("not proof of improvement"));
+        assertTrue(result.interpretation().contains("not why it happened"));
         assertFalse(result.comparison.intervalKnown);
     }
 
@@ -106,7 +106,7 @@ public class ComparableProgressTest {
         assertEquals("run-new", document.cards.get(0).evidence.get(0).rows.get(0).runId);
         assertEquals("run-old", document.cards.get(0).evidence.get(1).rows.get(0).runId);
         String csv = com.shatteredpixel.shatteredpixeldungeon.apd.report.ReportRenderer.csv(document.report(1, "test", false));
-        assertTrue(csv.contains("not proof of improvement or causation"));
+        assertTrue(csv.contains("not why it happened"));
         assertTrue(csv.contains("run-new"));
         assertTrue(csv.contains("run-old"));
         assertTrue(csv.contains("Exact query"));

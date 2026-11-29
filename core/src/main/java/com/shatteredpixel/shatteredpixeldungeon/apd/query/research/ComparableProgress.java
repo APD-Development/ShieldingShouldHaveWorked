@@ -60,10 +60,9 @@ public final class ComparableProgress {
 
         public String interpretation() {
             if (!available()) return problem;
-            return "Recent minus earlier for the same recorded APD version, class, difficulty, "
-                    + "balance, challenges, exact Custom Rules and rules identity. This is an "
-                    + "observational difference, not proof of improvement or causation. Unknown "
-                    + "conditions and metric values are not treated as defaults or zero.";
+            return "Your recent runs minus your earlier ones, with the same APD version, class, difficulty, "
+                    + "balance, challenges and Custom Rules. It shows a change, not why it happened. "
+                    + "Unknown settings and values aren't counted as defaults or zero.";
         }
     }
 
