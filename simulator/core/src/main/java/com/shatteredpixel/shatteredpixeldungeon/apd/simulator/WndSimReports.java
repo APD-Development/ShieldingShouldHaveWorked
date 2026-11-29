@@ -38,7 +38,23 @@ final class WndSimReports extends Window {
 			};
 			all.setRect(0, 0, width, 18);
 			c.add(all);
-			y = 20;
+			RedButton clear = new RedButton("Delete all " + files.size() + " reports", 7){
+				@Override protected void onClick(){
+					Game.scene().add(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("Delete all bug reports",
+							"This deletes all " + files.size() + " bug reports kept by the simulator. Runs, checkpoints and your real game are not touched. Share them first if you still need them.",
+							"Delete them", "Keep them"){
+						@Override protected void onSelect(int index){
+							if (index != 0) return;
+							sim.store().deleteAll();
+							//back to a fresh home screen, so its count and this list are both up to date
+							com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.switchNoFade(SimHomeScene.class);
+						}
+					});
+				}
+			};
+			clear.setRect(0, 20, width, 18);
+			c.add(clear);
+			y = 40;
 		}
 		for (final FileHandle f : files){
 			String[] head;
