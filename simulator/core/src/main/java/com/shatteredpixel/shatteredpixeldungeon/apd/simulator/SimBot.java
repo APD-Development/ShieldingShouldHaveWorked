@@ -711,6 +711,12 @@ final class SimBot {
 		}
 
 		if (foes.isEmpty()){
+			//in the air over a chasm on a potion of levitation: nothing comes before getting across and back (two
+			//crossings stopped on the far side to read a scroll and to eat while the potion ran down)
+			if (levDrunk && hero().buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation.class) != null && hostiles().isEmpty()){
+				String air = levitateForLoot(nav(false));
+				if (air != null) return air;
+			}
 			String manage = manageItems();
 			if (manage != null) return manage;
 		}
