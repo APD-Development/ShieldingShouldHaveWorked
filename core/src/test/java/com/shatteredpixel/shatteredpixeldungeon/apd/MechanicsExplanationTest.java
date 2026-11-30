@@ -711,7 +711,7 @@ public class MechanicsExplanationTest {
    Dungeon.challenges=challenge;armor.augment=augment;armor.level(level);hero.STR=strength;
    int missing=Math.max(0,armor.STRReq()-hero.STR());
    String detail=ArmorExplanation.details(armor,hero);
-   assertTrue(detail,detail.contains("protection-roll penalty: "+2*missing+" points"));
+   assertTrue(detail,detail.contains("Protection roll penalty: "+2*missing+" points"));
    for(int seed=0;seed<10;seed++){
     Random.pushGenerator(seed);int expected;try{Random.NormalIntRange(0,0);expected=Math.max(0,Random.NormalIntRange(armor.DRMin(),armor.DRMax())-2*missing);}finally{Random.popGenerator();}
     Random.pushGenerator(seed);try{assertEquals(expected,hero.drRoll());}finally{Random.popGenerator();}
