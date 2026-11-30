@@ -78,7 +78,7 @@ public final class SavedExperiments {
     private static List<Experiment> read(File file)throws IOException{
         List<Experiment> out=new ArrayList<>();if(!file.exists())return out;
         if(file.length()>MAX_BYTES)throw new IOException("The experiment file is too large. It wasn't touched.");
-        Properties p=new Properties();try(InputStream in=new FileInputStream(file)){p.load(in);}catch(IllegalArgumentException e){throw new IOException("Damaged experiment file; nothing was overwritten.",e);}
+        Properties p=new Properties();try(InputStream in=new FileInputStream(file)){p.load(in);}catch(IllegalArgumentException e){throw new IOException("The experiment file is damaged. Nothing was overwritten.",e);}
         if(!"1".equals(p.getProperty("version")))throw new IOException("This experiment file is from a version this game can't read. It wasn't touched.");
         try{
             int count=Integer.parseInt(p.getProperty("count"));if(count<0 || count>MAX_EXPERIMENTS || p.size()!=2+count*8)throw new IllegalArgumentException();

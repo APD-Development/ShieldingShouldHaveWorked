@@ -181,7 +181,7 @@ public final class DeathContext {
             case FINAL:
                 return "This death ended the run.";
             case NON_FINAL:
-                return "Recorded as non-final; no revival is established by this record.";
+                return "Recorded as not the final death, but this record doesn't show a revival.";
             default:
                 return "What happened after this death was not recorded.";
         }

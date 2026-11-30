@@ -143,8 +143,8 @@ public class DeathContextTest {
         assertEquals(DeathContext.Outcome.NON_FINAL, context.outcome);
         assertEquals(1, context.observedRecords());
         assertTrue(context.entries().get(0).death);
-        assertTrue(context.summary().contains("Recorded as non-final"));
-        assertTrue(context.summary().contains("no revival is established"));
+        assertTrue(context.summary().contains("Recorded as not the final death"));
+        assertTrue(context.summary().contains("this record doesn't show a revival"));
     }
 
     @Test

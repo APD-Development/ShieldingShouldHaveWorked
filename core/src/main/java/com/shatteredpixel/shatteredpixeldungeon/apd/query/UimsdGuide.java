@@ -154,7 +154,7 @@ public final class UimsdGuide {
 				"The rules of a run are its difficulty (1 to 5, 3 is the normal game), its challenges and its exotic-item setting. Runs played under different rules are kept apart, "
 						+ "so you never compare an easy run with a hard one by accident.\n\n"
 						+ "Tables show your own rules by default and the notes say how many runs used other rules. If you choose all rules, the table says MIXED RULES and the numbers are "
-						+ "not directly comparable; use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
+						+ "not directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
 						+ "Runs recorded before difficulty existed show a ? for it: they were played with the normal balance, but their difficulty was never recorded.", ""));
 		t.add(new Topic("reports", share, "Sharing: reports",
 				"A report is a readable summary you can send to someone or keep: your overall numbers, the table you are looking at, one run, a group (a character, an item kind, an enemy), "

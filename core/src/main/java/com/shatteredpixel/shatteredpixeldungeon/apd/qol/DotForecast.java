@@ -51,7 +51,7 @@ public final class DotForecast {
             next=bleed.apdNextRaw()+" raw (current strength)";
             rem="~"+bleed.totalIncomingDMG()+" before target defense";
             duration="random decay; no fixed end turn";
-            caveat="Bleeding loses a random amount of strength each tick; total and expiry are estimates.";
+            caveat="Bleeding weakens by a random amount each turn, so the total and when it ends are estimates.";
         } else {
             rem="not recorded precisely";
         }

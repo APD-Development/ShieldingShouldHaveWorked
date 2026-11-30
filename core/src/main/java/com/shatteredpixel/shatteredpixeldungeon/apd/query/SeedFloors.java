@@ -94,7 +94,7 @@ public final class SeedFloors {
 
 	static DatasetDef itemsDef(){
 		DatasetDef d = new DatasetDef(ITEMS, "Seed floors: items",
-				"What every floor of this run's seed holds. Floors the run played show its own recorded log; every other floor is canonical: rebuilt from the seed under fixed, standard rules, and marked ~.");
+				"What every floor of this run's seed holds. Floors the run played show its own recorded log. Every other floor is canonical: rebuilt from the seed under fixed, standard rules, and marked ~.");
 		d.countLabel = "Items";
 		d.add(ColumnDef.text("sf.run", "Run").group("Where it comes from"));
 		d.add(ColumnDef.num("sf.floor", "Floor").shown().group("Where"));
@@ -147,7 +147,7 @@ public final class SeedFloors {
 	static List<ViewDef> views(){
 		Scope all = Scope.DEFAULT.withRules(Scope.Rules.ALL, "");
 		List<ViewDef> v = new ArrayList<>();
-		v.add(new ViewDef(ITEMS, "Seed floors: items", "Every item on every floor of the seed. Floors the run played show its own log; the rest are canonical (rebuilt from the seed, marked ~).",
+		v.add(new ViewDef(ITEMS, "Seed floors: items", "Every item on every floor of the seed. Floors the run played show its own log. The rest are canonical (rebuilt from the seed, marked ~).",
 				Query.of(ITEMS).withScope(all).withSorts(Arrays.asList(new Sort("sf.floor", false)))).group("Seed floors (canonical, not recorded history)"));
 		v.add(new ViewDef(MOBS, "Seed floors: creatures", "Creatures on the canonical floors, rebuilt from the seed (marked ~).",
 				Query.of(MOBS).withScope(all).withSorts(Arrays.asList(new Sort("sm.floor", false)))).group("Seed floors (canonical, not recorded history)"));

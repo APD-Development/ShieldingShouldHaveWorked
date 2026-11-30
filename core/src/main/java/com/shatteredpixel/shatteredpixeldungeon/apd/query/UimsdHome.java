@@ -302,7 +302,7 @@ public final class UimsdHome {
 		if (r.stats.rulesetsInScope > r.groups.size()){
 			c.title = "Difficulty (mixed rules)";
 			c.lines.add(0, new Line(false, "Mixed rules", "not directly comparable",
-					"some of these runs used other challenges or exotic settings; open the Challenges table to compare like with like", CellText.EXACT));
+					"some of these runs used other challenges or exotic settings. Open the Challenges table to compare like with like", CellText.EXACT));
 		}
 		c.link("Difficulty table", "difficulty");
 		return c;

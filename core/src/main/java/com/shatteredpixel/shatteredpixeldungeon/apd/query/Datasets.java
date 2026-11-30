@@ -240,7 +240,7 @@ public final class Datasets {
 		d.add(ColumnDef.text("item.foundSource", "Found in").group("Journey")
 				.describe("Where you found it, as the item's own window says: a chest, a tomb, a shop, an enemy drop, a quest reward, or just picked up. "
 						+ "Gear and wands only, like in the game. Mixed means two finds were merged into one item. While a run is still going only "
-						+ "picked up and shop can be said; the rest is hidden information until the run ends."));
+						+ "picked up and shop finds show. The rest is hidden information until the run ends."));
 		d.add(ColumnDef.num("item.foundFloor", "Found on floor").group("Journey"));
 		d.add(ColumnDef.text("item.acquiredHow", "How you got it").group("Journey")
 				.describe("How it first came into your hands: picked up, bought, starting kit, crafted, transmuted or other."));

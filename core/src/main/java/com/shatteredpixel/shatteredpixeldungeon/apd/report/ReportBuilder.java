@@ -290,7 +290,7 @@ public final class ReportBuilder {
 				if (dc != null){
 					String d = CellFormatter.cell(rq, run, dc).text;
 					String b = bc != null && run.isKnown(bc.index()) ? ", balance version " + run.num(bc.index()) : "";
-					r.about.add("Difficulty: " + (run.isKnown(dc.index()) ? d + b : "not recorded (the run is older than difficulty); canonical floors are built for the standard difficulty 3"));
+					r.about.add("Difficulty: " + (run.isKnown(dc.index()) ? d + b : "not recorded (the run is older than difficulty settings). Canonical floors are built for the standard difficulty 3"));
 				}
 				break;
 			}
