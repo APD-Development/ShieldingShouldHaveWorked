@@ -115,6 +115,8 @@ public final class CommunityApi {
 	}
 	/** Moderators: combine one idea into another (its upvotes, comments and names move over). */
 	public Result adminMergeIdea(String fromId, String intoId){ return call("POST", "/v1/admin/submissions/" + id(fromId) + "/merge", obj("into", id(intoId))); }
+	/** Moderators: undo combining an idea into another (everything it had goes back to it). */
+	public Result adminUnmergeIdea(String fromId){ return call("POST", "/v1/admin/submissions/" + id(fromId) + "/unmerge", "{}"); }
 
 	public Result comment(String submissionId, String parentId, String body){
 		return call("POST", "/v1/submissions/" + id(submissionId) + "/comments",

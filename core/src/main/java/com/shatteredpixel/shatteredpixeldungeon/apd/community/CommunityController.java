@@ -547,7 +547,7 @@ public final class CommunityController {
 				final String into = v.getString("id", ""), title = v.getString("title", "");
 				if (into.equals(fromId)) continue;
 				s.item(title, "by " + (v.get("author") == null ? "?" : v.get("author").getString("displayName", "?")), () -> {
-					Screen c = new Screen("Combine into \"" + title + "\"?", "\"" + fromTitle + "\" stops showing. It can't be split apart again.");
+					Screen c = new Screen("Combine into \"" + title + "\"?", "\"" + fromTitle + "\" stops showing. You can split it back out from the kept idea later.");
 					c.back = () -> mergeIdea(fromId, fromTitle);
 					c.item("Combine", null, () -> call(() -> api.adminMergeIdea(fromId, into), x -> {
 						if (x.ok()){ uncache("submissions", "results"); done("Combined.", () -> detail(into)); } else problem(x, () -> detail(fromId));
@@ -559,6 +559,16 @@ public final class CommunityController {
 			s.item("Back", null, () -> detail(fromId));
 			ui.show(s);
 		});
+	}
+
+	private void unmergeIdea(String fromId, String fromTitle, String intoId){
+		Screen c = new Screen("Split out \"" + fromTitle + "\"?", "It shows again with its own upvotes, comments and names. This idea keeps only what was its own.");
+		c.back = () -> detail(intoId);
+		c.item("Split it out", null, () -> call(() -> api.adminUnmergeIdea(fromId), x -> {
+			if (x.ok()){ uncache("submissions", "results"); done("Split out.", () -> detail(fromId)); } else problem(x, () -> detail(intoId));
+		}));
+		c.item("Cancel", null, () -> detail(intoId));
+		ui.show(c);
 	}
 
 	private void detail(String id){
@@ -601,6 +611,11 @@ public final class CommunityController {
 				s.item("My pictures", "See or remove pictures on this idea", () -> myPictures(id));
 			}
 			if (me != null && me.getBoolean("admin", false)) s.item("Combine into another idea", "Moderator: for a copy of another idea", () -> mergeIdea(id, b.getString("title", "")));
+			JsonValue combined = b.get("combinedIdeas");
+			if (combined != null) for (JsonValue v = combined.child; v != null; v = v.next){
+				final String fromId = v.getString("id", ""), fromTitle = v.getString("title", "");
+				s.item("Split out \"" + fromTitle + "\"", "Moderator: undo combining it into this idea", () -> unmergeIdea(fromId, fromTitle, id));
+			}
 			if (!mine){
 				s.item("Report this idea", null, () -> report("submission", id, () -> detail(id)));
 				s.item("Block " + b.get("author").getString("displayName", "this player"), "Hide everything they post from you", () -> block(authorId, this::submissions));
@@ -1470,6 +1485,8 @@ public final class CommunityController {
 			case "not_similar": return "That idea isn't close enough to yours to combine.";
 			case "similar_idea": return "There's already an idea close to yours.";
 			case "bad_target": return "Pick a different idea to combine into.";
+			case "not_merged": return "That idea isn't combined into another one.";
+			case "kept_idea_combined": return "The idea it was combined into has since been combined into another. Split that one out first.";
 			case "wrong_login": return "That email and password don't match.";
 			case "email_taken": return "There's already an account with that email. Try signing in.";
 			case "weak_password": return "Passwords need at least 8 characters.";
