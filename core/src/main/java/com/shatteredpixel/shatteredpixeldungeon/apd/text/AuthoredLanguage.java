@@ -8,6 +8,8 @@ import java.util.regex.Matcher;
 
 /** Clean alternatives for authored templates only. Never pass player input or formatted output here. */
 public final class AuthoredLanguage {
+    /** Community (Chris, Nov 29): posting an idea you already read as your own. Adult humor gets this; others get the clean line below. */
+    public static final String COMMUNITY_NOT_ORIGINAL = "Nice try, jackass. You already read that idea. Come up with an original one.";
     private static final Map<String,String> CLEAN;
     static {
         Map<String,String> alternatives=new LinkedHashMap<>();
@@ -75,6 +77,7 @@ public final class AuthoredLanguage {
         alternatives.put("- Cleric attempt counter and the achievement \"FUCK CLERIC, THAT'S WHY\" (10 attempts)", "- Cleric attempt counter and the achievement \"CLERIC, THAT'S WHY\" (10 attempts)");
         alternatives.put("帶多點暗金礦回來，順便設法把蠟該死的渾帳地動師給斬了。", "帶多點暗金礦回來，順便設法把那個地動師給斬了。");
         alternatives.put("_A száműzött gnoll nem készül támadásra._ Nem tűnik olyan agresszívnek, mint a többi gnoll itt, és valószínűleg nem gondolja úgy, hogy megéri veled harcolni. Hagyhatnád csak úgy a fenébe, de van egy hátizsákja, ami tele lehet hasznos tárgyakkal…", "_A száműzött gnoll nem készül támadásra._ Nem tűnik olyan agresszívnek, mint a többi gnoll itt, és valószínűleg nem gondolja úgy, hogy megéri veled harcolni. Egyszerűen békén hagyhatnád, de van egy hátizsákja, ami tele lehet hasznos tárgyakkal…");
+        alternatives.put(COMMUNITY_NOT_ORIGINAL, "Nice try. You already read that idea. Come up with an original one.");
         CLEAN=Collections.unmodifiableMap(alternatives);
     }
     // Whole words only: do not alter equipment names such as the Chalice prick action or dictionary.

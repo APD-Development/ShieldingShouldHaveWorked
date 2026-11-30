@@ -1465,8 +1465,8 @@ public final class CommunityController {
 		if (r.status == 0) return "Can't reach the Community server. Check your connection and try again.";
 		String e = r.error == null ? "" : r.error;
 		switch (e){
-			case "not_original": return adultHumor() ? "Nice try, jackass. You already read that idea. Come up with an original one."
-					: "Nice try. You already read that idea. Come up with an original one.";
+			case "not_original": return com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.select(
+					com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.COMMUNITY_NOT_ORIGINAL, adultHumor());
 			case "not_similar": return "That idea isn't close enough to yours to combine.";
 			case "similar_idea": return "There's already an idea close to yours.";
 			case "bad_target": return "Pick a different idea to combine into.";

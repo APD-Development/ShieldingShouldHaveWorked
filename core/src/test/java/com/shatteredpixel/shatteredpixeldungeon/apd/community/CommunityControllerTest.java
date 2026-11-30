@@ -184,7 +184,8 @@ public class CommunityControllerTest {
 			String clean = CommunityController.message(new CommunityApi.Result(409, null, "not_original"));
 			assertEquals("Nice try. You already read that idea. Come up with an original one.", clean);
 			CommunityController.adultHumor = () -> true;
-			assertEquals("Nice try, jackass. You already read that idea. Come up with an original one.",
+			assertTrue(com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.COMMUNITY_NOT_ORIGINAL.startsWith("Nice try, jackass."));
+			assertEquals(com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.COMMUNITY_NOT_ORIGINAL,
 					CommunityController.message(new CommunityApi.Result(409, null, "not_original")));
 			CommunityController.adultHumor = () -> { throw new IllegalStateException("settings not ready"); };
 			assertEquals(clean, CommunityController.message(new CommunityApi.Result(409, null, "not_original")));
