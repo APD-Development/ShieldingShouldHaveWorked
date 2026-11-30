@@ -71,7 +71,7 @@ public class RogueTalentDescriptionTest {
             String foresight = TalentExplanation.details(Talent.ROGUES_FORESIGHT, rank);
             assertTrue(foresight, foresight.contains("_" + (rank == 1 ? 75 : 100) + "% chance_"));
             assertTrue(foresight, foresight.contains("at least two on a secrets-feeling floor"));
-            assertTrue(foresight, foresight.contains("Revisiting does not reroll"));
+            assertTrue(foresight, foresight.contains("Coming back doesn't reroll"));
             assertTrue(foresight, foresight.contains("hint doesn't mean"));
             assertTrue("Ration detail should remain readable", ration.length() < 650);
             assertTrue("Foresight detail should remain readable", foresight.length() < 500);
