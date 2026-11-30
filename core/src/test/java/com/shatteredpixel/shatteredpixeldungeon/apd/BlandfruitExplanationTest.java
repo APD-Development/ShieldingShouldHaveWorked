@@ -119,8 +119,8 @@ public class BlandfruitExplanationTest {
         }
     }
     @Test public void rawUnexpectedAndNoHeroContextsDoNotInventAnEffectOrCurrentValue(){
-        assertTrue(BlandfruitExplanation.details(new Blandfruit(),hero).contains("cannot be eaten"));
-        Blandfruit exotic=fruit(new com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfShielding());assertTrue(BlandfruitExplanation.details(exotic,hero).contains("unavailable"));assertFalse(BlandfruitExplanation.details(exotic,hero).contains("shield points"));
+        assertTrue(BlandfruitExplanation.details(new Blandfruit(),hero).contains("can't eat uncooked fruit"));
+        Blandfruit exotic=fruit(new com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfShielding());assertTrue(BlandfruitExplanation.details(exotic,hero).contains("There are no details for this imbued fruit"));assertFalse(BlandfruitExplanation.details(exotic,hero).contains("shield points"));
         Blandfruit healing=fruit(new PotionOfHealing());Dungeon.hero=null;try{String text=FoodExplanation.details(healing);assertFalse(text.contains("At current maximum HP"));assertFalse(text.contains("Current eating action:"));}finally{Dungeon.hero=hero;}
     }
     private static int shattered;
