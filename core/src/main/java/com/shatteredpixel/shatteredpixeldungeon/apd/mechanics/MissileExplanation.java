@@ -49,10 +49,10 @@ public final class MissileExplanation {
         String effect;
         switch(weapon.getClass().getSimpleName()){
             case "AdrenalineDart":effect="On an allied target, gives Adrenaline for "+n(Adrenaline.DURATION)+" turns and returns zero normal hit damage; on an enemy, gives Cripple for "+n(Cripple.DURATION/2)+" units. With Charged Shot it doesn't hit you.";break;
-            case "BlindingDart":effect="Gives Blindness for "+n(Blindness.DURATION)+" turns; Charged Shot applies this status only across opposing alignments.";break;
-            case "ChillingDart":effect="Gives Chill for 6 turns on dry terrain, or "+n(Chill.DURATION)+" in water. Charged Shot applies it only across opposing alignments.";break;
-            case "ParalyticDart":effect="Paralyzes for 5 turns. Charged Shot applies it only across opposing alignments.";break;
-            case "PoisonDart":effect="Gives Poison for 3 + floor(scaling floor / 2) turns, currently "+(3+Dungeon.scalingDepth()/2)+" units. The longer the Poison, the more each tick hurts. Charged Shot applies it only across opposing alignments.";break;
+            case "BlindingDart":effect="Gives Blindness for "+n(Blindness.DURATION)+" turns. Charged Shot only does this to characters on the opposing side.";break;
+            case "ChillingDart":effect="Gives Chill for 6 turns on dry terrain, or "+n(Chill.DURATION)+" in water. Charged Shot only does this to characters on the opposing side.";break;
+            case "ParalyticDart":effect="Paralyzes for 5 turns. Charged Shot only does this to characters on the opposing side.";break;
+            case "PoisonDart":effect="Gives Poison for 3 + floor(scaling floor / 2) turns, currently "+(3+Dungeon.scalingDepth()/2)+" units. The longer the Poison, the more each turn of it hurts. Charged Shot only does this to characters on the opposing side.";break;
             case "RotDart":effect="Causes Corrosion for 10 turns with strength equal to the scaling floor; bosses and minibosses get 5 turns at floor(scaling floor / 3). Current normal/boss strengths: "+Dungeon.scalingDepth()+" / "+(Dungeon.scalingDepth()/3)+". Each use wears the tip by 20, so it lasts 5 uses, whatever your dart talents. Charged Shot excludes allied targets from this corrosion.";break;
             case "ShockingDart":effect="Gives a separate electricity damage roll from 5 + floor(scaling floor / 4) to 10 + floor(scaling floor / 4), currently "+(5+Dungeon.scalingDepth()/4)+"-"+(10+Dungeon.scalingDepth()/4)+" base damage points. Attribution, damage modifiers and defenses still apply. With Charged Shot it only hits enemies.";break;
             case "HealingDart":effect="Cures like a Potion of Healing and heals floor(0.5 × target max HP + 30) over time. Hitting an ally does no damage and no on-hit effects. Charged Shot excludes the thrower and opposing-alignment targets from this healing. ";break;

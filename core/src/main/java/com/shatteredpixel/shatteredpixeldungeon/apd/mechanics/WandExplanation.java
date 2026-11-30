@@ -71,7 +71,7 @@ public final class WandExplanation {
         } else if (wand instanceof WandOfCorrosion) {
             result += "\n\n_Corrosive gas_\nStarting unmodified gas damage uses 2 + wand level: "
                 + (2+levels[0]) + (levels[0]==levels[1]?"":" to "+(2+levels[1]))
-                + " damage points. This is the starting tick strength, not total damage from the entire cloud. Corrosion gets stronger each turn you stay in the gas.";
+                + " damage points. That's how hard the gas hits on its first turn, not the whole cloud's total damage. Corrosion gets stronger each turn you stay in the gas.";
         }
         if (wand instanceof WandOfCorruption) {
             result += "\n\n_Corruption strength, not damage_\nCorrupting strength = 3 + wand level / 3. Current strength: "

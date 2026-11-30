@@ -64,8 +64,8 @@ public final class ArtifactEconomyExplanation {
         if(item instanceof AlchemistsToolkit)return "energy points per whole hero-level of experience";
         if(item instanceof HornOfPlenty||item instanceof MasterThievesArmband)return "charge units per whole hero-level of experience";
         if(item instanceof SandalsOfNature)return "resource-meter points per grass tile trampled";
-        if(item instanceof TalismanOfForesight||item instanceof DriedRose)return "resource-meter points per normal recharge tick";
-        return "charge units per normal recharge tick";
+        if(item instanceof TalismanOfForesight||item instanceof DriedRose)return "resource-meter points per turn of normal recharging";
+        return "charge units per turn of normal recharging";
     }
     public static String summary(Artifact item,Hero hero){
         if(!item.isIdentified())return "";
@@ -99,10 +99,10 @@ public final class ArtifactEconomyExplanation {
         if(item instanceof CloakOfShadows||item instanceof HolyTome||item instanceof TalismanOfForesight
                 ||item instanceof AlchemistsToolkit||item instanceof SkeletonKey||item instanceof LloydsBeacon)
             return com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(item,"desc_cursed");
-        if(item instanceof DriedRose)return "While this cursed Rose's passive effect is equipped, each normal tick has a 1% chance to try spawning a wraith on a valid adjacent tile. No valid tile means no spawn. Normal uncursed recharge is disabled.";
+        if(item instanceof DriedRose)return "While this cursed Rose's passive effect is equipped, each normal turn has a 1% chance to try spawning a wraith on a valid adjacent tile. No valid tile means no spawn. Normal uncursed recharge is disabled.";
         if(item instanceof EtherealChains)return "While the cursed Chains are equipped, each turn has a 1% chance to Cripple you for 10 turns. Normal uncursed charging is disabled.";
-        if(item instanceof TimekeepersHourglass)return "While this cursed Hourglass's passive effect is equipped, each normal tick has a 10% chance to make the hero spend an extra unit of base action time. Slow/Speed can modify that time; normal uncursed recharge is disabled.";
-        if(item instanceof MasterThievesArmband)return "While this cursed Armband's passive effect is equipped and you have gold, each normal tick has a 20% chance to remove one gold coin. It cannot steal gold below zero. Normal theft and charging are unavailable.";
+        if(item instanceof TimekeepersHourglass)return "While this cursed Hourglass's passive effect is equipped, each normal turn has a 10% chance to make the hero spend an extra unit of base action time. Slow/Speed can modify that time; normal uncursed recharge is disabled.";
+        if(item instanceof MasterThievesArmband)return "While this cursed Armband's passive effect is equipped and you have gold, each normal turn has a 20% chance to remove one gold coin. It cannot steal gold below zero. Normal theft and charging are unavailable.";
         if(item instanceof HornOfPlenty)return "While cursed, food fills you 0.67x as much, after On Diet. This reduces nourishment, not eating time. Normal Horn charging is disabled.";
         if(item instanceof SandalsOfNature)return "While the cursed footwear's Naturalism is active, its normal seed/runestone and dew rolls from trampled grass are suppressed. Berry and talent drops still happen. Normal footwear charging is disabled.";
         if(item instanceof ChaliceOfBlood)return "A cursed Chalice multiplies the healing delay by 1.5, so natural healing takes 50% longer. Other hunger, regeneration and healing rules still apply. Normal pricking and direct artifact-recharge healing are unavailable.";
