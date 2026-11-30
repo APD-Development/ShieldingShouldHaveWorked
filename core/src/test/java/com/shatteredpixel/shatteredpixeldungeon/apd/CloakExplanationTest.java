@@ -78,7 +78,7 @@ public class CloakExplanationTest {
         try{
             assertEquals(0,cloak.remainingStealthUpdates());assertEquals(3,cloak.currentCharges());
             String before=saved(cloak),heroBefore=saved(hero);Random.pushGenerator(812);int expected=Random.Int();Random.popGenerator();Random.pushGenerator(812);
-            try{for(int i=0;i<10;i++){assertTrue(ArtifactExplanation.details(cloak).contains("next stealth update needs"));assertFalse(ArtifactExplanation.summary(cloak).isEmpty());}assertEquals(expected,Random.Int());}finally{Random.popGenerator();}
+            try{for(int i=0;i<10;i++){assertTrue(ArtifactExplanation.details(cloak).contains("next stealth check needs"));assertFalse(ArtifactExplanation.summary(cloak).isEmpty());}assertEquals(expected,Random.Int());}finally{Random.popGenerator();}
             assertEquals(before,saved(cloak));assertEquals(heroBefore,saved(hero));
             stealth.act();assertEquals(2,cloak.currentCharges());assertEquals(4,cloak.remainingStealthUpdates());assertEquals(10,progress(cloak));
             for(int i=0;i<3;i++)stealth.act();assertEquals(2,cloak.currentCharges());assertEquals(1,cloak.remainingStealthUpdates());
