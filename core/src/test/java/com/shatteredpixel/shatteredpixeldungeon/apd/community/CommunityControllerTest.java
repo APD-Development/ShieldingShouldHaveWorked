@@ -177,36 +177,6 @@ public class CommunityControllerTest {
 		assertEquals("Ice arena", last().title);
 	}
 
-	@Test public void moderatorSplitsACombinedIdeaBackOut(){
-		store.age = "pass"; store.token = "tok";
-		signedInWorld(true);
-		reply("GET /v1/season", 200, "{\"season\":{\"id\":\"s1\",\"title\":\"Season 1\",\"phase\":\"submissions\"}}");
-		reply("GET /v1/admin/reports", 200, "{\"reports\":[]}");
-		reply("GET /v1/submissions", 200, "{\"submissions\":[{\"id\":\"d1\",\"title\":\"Shop restock\",\"author\":{\"id\":\"aa02\",\"displayName\":\"Ana\"}}]}");
-		reply("GET /v1/submissions/d1", 200, "{\"id\":\"d1\",\"title\":\"Shop restock\",\"body\":\"Shops restock\",\"type\":\"other\",\"author\":{\"id\":\"aa02\",\"displayName\":\"Ana\"},"
-				+ "\"alsoSuggestedBy\":[{\"id\":\"aa03\",\"displayName\":\"Bo\"}],\"comments\":[],\"combinedIdeas\":[{\"id\":\"e2\",\"title\":\"Refill shops\"}]}");
-		reply("GET /v1/submissions/e2", 200, "{\"id\":\"e2\",\"title\":\"Refill shops\",\"body\":\"New stock\",\"type\":\"other\",\"author\":{\"id\":\"aa03\",\"displayName\":\"Bo\"},\"comments\":[]}");
-		controller().start();
-		tap("Submissions");
-		tap("Shop restock");
-		tap("Split out \"Refill shops\"");
-		assertEquals("Split out \"Refill shops\"?", last().title);
-		reply("POST /v1/admin/submissions/e2/unmerge", 200, "{\"restored\":\"e2\",\"from\":\"d1\"}");
-		tap("Split it out");
-		assertTrue(requests.stream().anyMatch(r -> r.startsWith("POST /v1/admin/submissions/e2/unmerge")));
-		tap("OK");
-		assertEquals("Refill shops", last().title);
-
-		// the kept idea was itself combined since: the moderator is told what to do
-		controller().start();
-		tap("Submissions");
-		tap("Shop restock");
-		tap("Split out");
-		reply("POST /v1/admin/submissions/e2/unmerge", 409, "{\"error\":\"kept_idea_combined\"}");
-		tap("Split it out");
-		assertTrue(has(last(), "Split that one out first"));
-	}
-
 	@Test public void readingAnIdeaThenPostingItGetsCalledOut(){
 		java.util.function.BooleanSupplier was = CommunityController.adultHumor;
 		try {

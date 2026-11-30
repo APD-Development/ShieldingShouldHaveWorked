@@ -561,7 +561,6 @@ async function alsoSuggestedBy(env, submissionId) {
 }
 
 // A moderator combines one idea into another: its upvotes, comments and names move to the other, and it stops showing.
-// What moved is recorded so the combine can be undone.
 route('POST', '/v1/admin/submissions/([0-9a-f]+)/merge', async (env, req, [id]) => {
   const admin = await needAdmin(env, req);
   const b = await body(req);
@@ -571,14 +570,6 @@ route('POST', '/v1/admin/submissions/([0-9a-f]+)/merge', async (env, req, [id]) 
   const to = await env.DB.prepare("SELECT * FROM submissions WHERE id = ? AND status = 'visible'").bind(into).first();
   if (!from || !to) fail(404, 'not_found');
   const t = now(env);
-  const ids = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
-  const fromVotes = await ids('SELECT account_id, created_at FROM upvotes WHERE submission_id = ? ORDER BY rowid', from.id);
-  const toVoters = new Set((await ids('SELECT account_id FROM upvotes WHERE submission_id = ?', to.id)).map((r) => r.account_id));
-  const addedVotes = fromVotes.map((v) => v.account_id).filter((a) => a !== to.author_id && !toVoters.has(a));
-  const commentIds = (await ids('SELECT id FROM comments WHERE submission_id = ?', from.id)).map((r) => r.id);
-  const toNames = new Set((await ids('SELECT account_id FROM submission_credits WHERE submission_id = ?', to.id)).map((r) => r.account_id));
-  const names = [from.author_id, ...(await ids('SELECT account_id FROM submission_credits WHERE submission_id = ? ORDER BY created_at, rowid', from.id)).map((r) => r.account_id)];
-  const addedCredits = [...new Set(names)].filter((a) => a !== to.author_id && !toNames.has(a));
   await env.DB.batch([
     env.DB.prepare('INSERT OR IGNORE INTO upvotes (account_id, submission_id, created_at) SELECT account_id, ?, created_at FROM upvotes WHERE submission_id = ? AND account_id != ?')
       .bind(to.id, from.id, to.author_id),
@@ -589,34 +580,9 @@ route('POST', '/v1/admin/submissions/([0-9a-f]+)/merge', async (env, req, [id]) 
     env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) SELECT ?, account_id, how, created_at FROM submission_credits WHERE submission_id = ? AND account_id != ?")
       .bind(to.id, from.id, to.author_id),
     env.DB.prepare("UPDATE submissions SET status = 'merged', merged_into = ? WHERE id = ?").bind(to.id, from.id),
-    env.DB.prepare('INSERT INTO submission_merges (id, from_id, into_id, admin_id, from_votes, added_votes, comment_ids, added_credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(newId(), from.id, to.id, admin.id, JSON.stringify(fromVotes.map((v) => [v.account_id, v.created_at])),
-        JSON.stringify(addedVotes), JSON.stringify(commentIds), JSON.stringify(addedCredits), t),
   ]);
   await audit(env, admin, 'merge_submission', `${from.id}>${to.id}`);
   return json(200, { merged: from.id, into: to.id });
-});
-
-// Undoing a combine: the combined idea shows again with its own upvotes, comments and names, and the kept idea loses
-// only what the combine added. If the kept idea was itself combined into another since, that combine is undone first.
-route('POST', '/v1/admin/submissions/([0-9a-f]+)/unmerge', async (env, req, [id]) => {
-  const admin = await needAdmin(env, req);
-  const m = await env.DB.prepare('SELECT * FROM submission_merges WHERE from_id = ? AND undone_at IS NULL ORDER BY created_at DESC LIMIT 1').bind(id).first();
-  const from = m && await env.DB.prepare("SELECT * FROM submissions WHERE id = ? AND status = 'merged' AND merged_into = ?").bind(m.from_id, m.into_id).first();
-  if (!m || !from) fail(404, 'not_merged');
-  const to = await env.DB.prepare('SELECT status FROM submissions WHERE id = ?').bind(m.into_id).first();
-  if (!to || to.status !== 'visible') fail(409, 'kept_idea_combined');
-  const t = now(env);
-  const steps = [];
-  for (const a of JSON.parse(m.added_votes)) steps.push(env.DB.prepare('DELETE FROM upvotes WHERE submission_id = ? AND account_id = ?').bind(m.into_id, a));
-  for (const [a, at] of JSON.parse(m.from_votes)) steps.push(env.DB.prepare('INSERT OR IGNORE INTO upvotes (account_id, submission_id, created_at) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?)').bind(a, m.from_id, at, a));
-  for (const c of JSON.parse(m.comment_ids)) steps.push(env.DB.prepare('UPDATE comments SET submission_id = ? WHERE id = ? AND submission_id = ?').bind(m.from_id, c, m.into_id));
-  for (const a of JSON.parse(m.added_credits)) steps.push(env.DB.prepare('DELETE FROM submission_credits WHERE submission_id = ? AND account_id = ?').bind(m.into_id, a));
-  steps.push(env.DB.prepare("UPDATE submissions SET status = 'visible', merged_into = NULL WHERE id = ?").bind(m.from_id));
-  steps.push(env.DB.prepare('UPDATE submission_merges SET undone_at = ? WHERE id = ?').bind(t, m.id));
-  await env.DB.batch(steps);
-  await audit(env, admin, 'unmerge_submission', `${m.from_id}<${m.into_id}`);
-  return json(200, { restored: m.from_id, from: m.into_id });
 });
 
 route('GET', '/v1/submissions/([0-9a-f]+)', async (env, req, [id]) => {
@@ -640,18 +606,8 @@ route('GET', '/v1/submissions/([0-9a-f]+)', async (env, req, [id]) => {
       body: gone ? null : c.body, author: gone ? null : { id: c.author_id, displayName: c.display_name } };
   });
   return json(200, { id: s.id, title: s.title, body: s.body, type: s.post_type, createdAt: s.created_at,
-    author: { id: s.author_id, displayName: s.display_name }, alsoSuggestedBy: await alsoSuggestedBy(env, s.id), comments,
-    ...(viewer && viewer.role === 'admin' ? { combinedIdeas: await combinedInto(env, s.id) } : {}) });
+    author: { id: s.author_id, displayName: s.display_name }, alsoSuggestedBy: await alsoSuggestedBy(env, s.id), comments });
 });
-
-// moderators: ideas combined into this one that can still be split back out, newest first
-async function combinedInto(env, submissionId) {
-  const { results } = await env.DB.prepare(
-    `SELECT s.id, s.title, m.created_at FROM submission_merges m JOIN submissions s ON s.id = m.from_id
-      WHERE m.into_id = ? AND m.undone_at IS NULL AND s.status = 'merged' AND s.merged_into = m.into_id
-      ORDER BY m.created_at DESC, m.rowid DESC`).bind(submissionId).all();
-  return results.map((r) => ({ id: r.id, title: r.title, combinedAt: r.created_at }));
-}
 
 route('POST', '/v1/submissions/([0-9a-f]+)/comments', async (env, req, [id]) => {
   const a = await needMember(env, req);
