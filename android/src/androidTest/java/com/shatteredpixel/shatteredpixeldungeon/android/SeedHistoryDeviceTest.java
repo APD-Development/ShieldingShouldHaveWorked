@@ -132,7 +132,7 @@ public class SeedHistoryDeviceTest {
             assertTrue(visible, visible.contains("Deepest recorded floor: 12"));
             assertTrue(visible, visible.contains("may include imported archives"));
             assertTrue(visible, visible.contains("does not establish who originally created the seed"));
-            assertFalse(visible, visible.contains("Some history could not be read completely"));
+            assertFalse(visible, visible.contains("Some history couldn't be fully read"));
         });
     }
 
@@ -175,11 +175,11 @@ public class SeedHistoryDeviceTest {
             assertTrue(visible, visible.contains("Finished attempts: 0"));
             assertTrue(visible, visible.contains("Unfinished attempts: 1"));
             assertTrue(visible, visible.contains("Deepest recorded floor: 9"));
-            assertTrue(visible, visible.contains("Unfinished depths are observed main-dungeon floors, not final results."));
+            assertTrue(visible, visible.contains("For unfinished runs, this is the deepest main-dungeon floor reached so far, not a final result."));
             assertTrue(visible, visible.contains("may include imported archives"));
             assertTrue(visible, visible.contains("does not establish who originally created the seed"));
             assertFalse(visible, visible.contains("Unknown imported seed."));
-            assertFalse(visible, visible.contains("Some history could not be read completely"));
+            assertFalse(visible, visible.contains("Some history couldn't be fully read"));
             assertEquals(seed, DungeonSeed.convertFromText(SPDSettings.customSeed()));
             // This notice is an ordinary non-scrolling WndTitledMessage. Every text block
             // must fit in the actual viewport; collecting its text alone is not visual proof.
@@ -309,8 +309,8 @@ public class SeedHistoryDeviceTest {
                 WndTitledMessage unknown = notice("Unknown imported seed.");
                 render(() -> {
                     String visible = text(unknown).replace("_", "");
-                    assertTrue(visible, visible.contains("No matching recorded attempt with a known seed"));
-                    assertTrue(visible, visible.contains("The original creator is unknown."));
+                    assertTrue(visible, visible.contains("None of your recorded runs on this device used this seed"));
+                    assertTrue(visible, visible.contains("Who made it is unknown."));
                     assertFalse(visible, visible.contains("Recorded previous attempts: 2"));
                     assertEquals(unknownSeed, DungeonSeed.convertFromText(SPDSettings.customSeed()));
                 });

@@ -1482,7 +1482,7 @@ public class QolItemFeedbackDeviceTest {
                 showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine.Seed(),warden?"levitates instead":"Keep away from pits","qol-stormvine-warden-"+warden+".png",true);
                 showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.Mageroyal.Seed(),warden?"protection from harmful clouds":"Does not restore health","qol-mageroyal-warden-"+warden+".png",true);
             }
-            showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed(),"cannot be eaten raw","qol-blandfruit-bush-raw-warning.png",true);
+            showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed(),"You can't eat it raw","qol-blandfruit-bush-raw-warning.png",true);
         }finally{TopScoresDeviceTest.render(()->Dungeon.hero.subClass=previous);}
     }
     private static void seedRuleDescriptionsAndDartPickerRender()throws Exception{

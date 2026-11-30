@@ -303,7 +303,7 @@ public class MechanicsExplanationTest {
   }
  }
  @Test public void blandfruitBushSeedWarnsThatRawFruitCannotBeEatenAndActualAttemptIsFree(){
-  com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed seed=new com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed();assertTrue(seed.info(),seed.info().contains("cannot be eaten raw"));
+  com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed seed=new com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed();assertTrue(seed.info(),seed.info().contains("You can't eat it raw"));
   com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit fruit=new com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit();assertTrue(fruit.collect());Hunger hunger=Buff.affect(hero,Hunger.class);com.watabou.utils.Bundle food=new com.watabou.utils.Bundle();hunger.storeInBundle(food);food.put("level",300f);hunger.restoreFromBundle(food);float time=hero.cooldown();fruit.execute(hero,com.shatteredpixel.shatteredpixeldungeon.items.food.Food.AC_EAT);assertEquals(300,hunger.hungerPoints(),0);assertEquals(time,hero.cooldown(),0);assertTrue(hero.belongings.contains(fruit));assertEquals(1,fruit.quantity());assertNull(fruit.defaultAction());
  }
  @Test public void timeBubbleDetailsPreserveFractionalActionBudgetAcrossSaveLoad(){
