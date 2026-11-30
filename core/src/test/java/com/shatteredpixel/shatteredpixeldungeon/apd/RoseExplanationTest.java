@@ -116,6 +116,6 @@ public class RoseExplanationTest {
         }
     }
     @Test public void unknownRoseAndNoHeroWithholdUnavailableValues(){
-        for(int level:new int[]{0,3,10}){DriedRose rose=rose();for(int i=0;i<level;i++)rose.upgrade();rose.levelKnown=false;assertEquals("",RoseExplanation.summary(rose));assertEquals("",RoseExplanation.details(rose,hero));assertEquals(-1,RoseExplanation.maximumHealth(rose));assertEquals(-1,RoseExplanation.unarmedMaximum(rose));rose.levelKnown=true;assertTrue(RoseExplanation.details(rose,null).contains("withheld without a loaded hero"));}
+        for(int level:new int[]{0,3,10}){DriedRose rose=rose();for(int i=0;i<level;i++)rose.upgrade();rose.levelKnown=false;assertEquals("",RoseExplanation.summary(rose));assertEquals("",RoseExplanation.details(rose,hero));assertEquals(-1,RoseExplanation.maximumHealth(rose));assertEquals(-1,RoseExplanation.unarmedMaximum(rose));rose.levelKnown=true;assertTrue(RoseExplanation.details(rose,null).contains("during a run"));}
     }
 }

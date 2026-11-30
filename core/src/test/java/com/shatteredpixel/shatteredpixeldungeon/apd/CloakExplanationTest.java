@@ -108,7 +108,7 @@ public class CloakExplanationTest {
         assertEquals(original.remainingStealthUpdates(),copy.remainingStealthUpdates());assertEquals(original.currentCharges(),copy.currentCharges());assertEquals(progress(original),progress(copy));String saved=saved(copy);assertTrue(CloakExplanation.details(copy,hero).contains("about _3 turns_"));assertEquals(saved,saved(copy));buff.detach();
     }
     @Test public void unknownCloakAndNoHeroWithholdUnavailablePersonalNumbers(){
-        for(int level:new int[]{0,3,10}){CloakOfShadows cloak=cloak();for(int i=0;i<level;i++)cloak.upgrade();cloak.levelKnown=false;assertEquals("",CloakExplanation.summary(cloak));assertEquals("",CloakExplanation.details(cloak,hero));assertEquals(-1,CloakExplanation.experiencePerPayment(cloak,hero));cloak.levelKnown=true;assertTrue(CloakExplanation.details(cloak,null).contains("withheld without a loaded hero"));assertEquals(-1,CloakExplanation.experiencePerPayment(cloak,null));}
+        for(int level:new int[]{0,3,10}){CloakOfShadows cloak=cloak();for(int i=0;i<level;i++)cloak.upgrade();cloak.levelKnown=false;assertEquals("",CloakExplanation.summary(cloak));assertEquals("",CloakExplanation.details(cloak,hero));assertEquals(-1,CloakExplanation.experiencePerPayment(cloak,hero));cloak.levelKnown=true;assertTrue(CloakExplanation.details(cloak,null).contains("during a run"));assertEquals(-1,CloakExplanation.experiencePerPayment(cloak,null));}
     }
     @Test public void realPassiveGainPausesWhileCloakedButExternalPowerStillAddsItsOwnProgress()throws Exception{
         CloakOfShadows cloak=cloak();hero.belongings.artifact=cloak;

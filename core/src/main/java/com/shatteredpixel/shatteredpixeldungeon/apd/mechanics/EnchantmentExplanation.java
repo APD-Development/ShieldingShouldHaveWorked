@@ -143,7 +143,7 @@ public final class EnchantmentExplanation {
         if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This enchantment is currently suppressed or overridden; no active benefit is claimed.";
         if(!weapon.levelKnown)return "Identify the weapon's upgrades to view its level-dependent enchantment calculations. Hidden upgrades aren't counted here.";
         String name=weapon.enchantment.getClass().getSimpleName();int level=Math.max(0,weapon.buffedLvl());float power=knownPower(hero);
-        if(!Float.isFinite(power))return "Combined enchantment values are withheld while contributing bonuses are unidentified or unavailable.";
+        if(!Float.isFinite(power))return "Combined enchantment values aren't shown until every bonus that affects them is identified.";
         float base=chance(name,level,hero),multiplied=base*power,strength=Math.max(1,multiplied);String effect;
         switch(name){
             case "Blazing":effect="Can set an enemy on fire for 8 turns. Against an already-burning target, it also deals a depth-based fire damage roll scaled by "+n(.67f*strength)+" before rounding and target defenses.";break;

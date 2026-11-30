@@ -109,7 +109,7 @@ public final class WeaponExplanation {
             return result + "Spirit Bow shots also have Sniper shot timing and Nature's Power bonuses, which aren't shown here.";
         if (!weapon.levelKnown) return result + "Personal upgrade-dependent timing stays hidden until this weapon's upgrades are identified.";
         Float delay = normalAttackDelay(weapon, hero);
-        if (delay == null) return result + "Personal attack timing is withheld while contributing ring bonuses are unknown or unavailable.";
+        if (delay == null) return result + "Your personal attack timing isn't shown until every ring bonus that affects it is identified.";
         int missing = Math.max(0, weapon.STRReq() - ArmorExplanation.knownStrength(hero));
         return result + "This weapon's base attack time: " + turns(weapon.DLY)
                 + "; after augmentation: " + turns(weapon.augment.delayFactor(weapon.DLY))

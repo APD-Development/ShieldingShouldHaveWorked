@@ -35,7 +35,7 @@ public final class RoseExplanation {
         return "_Summoning_\nComplete the Ghost's quest, wear an uncursed Rose and fill its _"+rose.maximumCharges()+"% charge_. You also need no Magic Immunity and an open neighboring tile. Summoning takes _1 turn_, empties the meter and ends your invisibility. Only one ghost can be summoned at a time."
             +"\n\n_Base statistics_\nMaximum HP = 40 + 10 × Rose level = _"+maximumHealth(rose)+" HP_. Strength = 13 + floor(Rose level / 2) = _"+rose.ghostStrength()+"_. Unarmed damage: _1-"+unarmedMaximum(rose)+"_ (maximum = Strength − 8), with middle rolls more common. A weapon replaces that roll and can add 0 to (ghost Strength − weapon requirement) damage from excess Strength."
             +"\nAccuracy = hero level + 9. Evasion = hero level + 4."
-            +(hero==null?" Personal scores are withheld without a loaded hero.":" Current base scores: _"+(hero.lvl+9)+" accuracy_ and _"+(hero.lvl+4)+" evasion_.")
+            +(hero==null?" Your personal scores only show during a run.":" Current base scores: _"+(hero.lvl+9)+" accuracy_ and _"+(hero.lvl+4)+" evasion_.")
             +" Equipment and statuses change these scores. They are not hit or dodge percentages."
             +"\n\n_Equipment_\nGive him known-uncursed melee weapons or armor that his Strength supports. Unknown upgrades must also pass the +0 Strength check. Unique items and armor with an attached seal cannot be given. This gives the ghost your real gear."
             +"\n\n_Petals and upkeep_\n"+(level>=rose.maximumUpgradeSteps()?"Maximum Rose upgrade reached. ":"Each upgrade adds 10 maximum HP at the ghost's next stat refresh. It also heals up to 8 HP, limited by his maximum at that moment. ")
