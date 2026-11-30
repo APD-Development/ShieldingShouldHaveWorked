@@ -1718,7 +1718,7 @@ public class MechanicsExplanationTest {
  }
  @Test public void slowChillAndSpeedDetailsMatchActualActionTimeAndPriority(){
   Chill chill=Buff.affect(hero,Chill.class,3);float factor=chill.speedFactor(),start=hero.cooldown();String detail=MechanicsDetails.buff(chill,chill.desc());hero.spend(1);assertEquals(1/factor,hero.cooldown()-start,.00001f);assertTrue(detail.contains("Current action speed: "+ObfuscationExplanation.number(100*factor)+"% of normal"));
-  Slow slow=Buff.affect(hero,Slow.class,5);start=hero.cooldown();hero.spend(1);assertEquals(2,hero.cooldown()-start,.00001f);assertTrue(MechanicsDetails.buff(slow,slow.desc()).contains("Slow takes priority"));
+  Slow slow=Buff.affect(hero,Slow.class,5);start=hero.cooldown();hero.spend(1);assertEquals(2,hero.cooldown()-start,.00001f);assertTrue(MechanicsDetails.buff(slow,slow.desc()).contains("Slow overrides Chill"));
   Speed speed=Buff.affect(hero,Speed.class,5);assertEquals("Speed",speed.name());assertTrue(speed.desc(),speed.desc().contains("Actions take half their usual time"));assertTrue(speed.desc(),speed.desc().contains("Turns remaining: "+ObfuscationExplanation.number(speed.visualcooldown())));start=hero.cooldown();hero.spend(1);assertEquals(1,hero.cooldown()-start,.00001f);assertTrue(MechanicsDetails.buff(speed,"speed").contains("cancel Slow"));
  }
  public static class QuietMovementSprite extends com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite {@Override public void operate(int cell){}@Override public void updateArmor(){}@Override public com.watabou.noosa.particles.Emitter emitter(){return new com.watabou.noosa.particles.Emitter();} @Override public void add(com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.State state){} @Override public void remove(com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite.State state){} @Override public void sprint(float speed){} @Override public void showStatus(int color,String text,Object...args){} @Override public void showStatusWithIcon(int color,String text,int icon,Object...args){}}
@@ -2111,7 +2111,7 @@ public class MechanicsExplanationTest {
  @Test public void accuracyExplanationsNeverConsumeLiquidAgilityUsesOrRandomness(){
   hero.talents.get(1).put(Talent.LIQUID_AGILITY,1);Talent.LiquidAgilACCTracker ready=Buff.affect(hero,Talent.LiquidAgilACCTracker.class,5);ready.uses=2;
   Random.pushGenerator(482);int expected=Random.Int();Random.popGenerator();Random.pushGenerator(482);
-  try{for(int i=0;i<100;i++){String text=MechanicsDetails.buff(ready,"");assertTrue(text.contains("2 attack uses remain"));assertTrue(text.contains("multiplies its accuracy score by 3"));}assertEquals(expected,Random.Int());}finally{Random.popGenerator();}
+  try{for(int i=0;i<100;i++){String text=MechanicsDetails.buff(ready,"");assertTrue(text.contains("2 attacks left"));assertTrue(text.contains("multiplies its accuracy score by 3"));}assertEquals(expected,Random.Int());}finally{Random.popGenerator();}
   assertEquals(2,ready.uses);hero.talents.get(1).put(Talent.LIQUID_AGILITY,2);assertTrue(MechanicsDetails.buff(ready,"").contains("uses guaranteed-hit accuracy"));assertEquals(2,ready.uses);
  }
  @Test public void preciseAssaultExplainsRankMultipliersAndGuaranteedEvasionPriority(){
@@ -2756,7 +2756,7 @@ public class MechanicsExplanationTest {
    com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany.PowerBuff power=Buff.affect(target,com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany.PowerBuff.class,0);
    Buff link=lifeLink?Buff.affect(target,com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.LifeLinkSpell.LifeLinkSpellBuff.class,5):Buff.affect(target,com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BeamingRay.BeamingRayBoost.class,5);
    float timer=power.cooldown();com.watabou.utils.Bundle before=new com.watabou.utils.Bundle();power.storeInBundle(before);String text=MechanicsDetails.buff(power,power.desc());
-   assertTrue(text.contains("keeps this effect active"));assertFalse(text.contains("_Duration remaining_"));assertTrue(power.desc().contains("normal timer"));
+   assertTrue(text.contains("keeps this going past its normal duration"));assertFalse(text.contains("_Duration remaining_"));assertTrue(power.desc().contains("normal timer"));
    com.watabou.utils.Bundle after=new com.watabou.utils.Bundle();power.storeInBundle(after);assertEquals(before.toString(),after.toString());assertEquals(timer,power.cooldown(),0);
    assertTrue(power.desc().contains((lifeLink?"30":"25")+"% less incoming damage"));target.damage(20,new Object());assertEquals(lifeLink?86:85,target.HP);
    power.act();assertSame(power,target.buff(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany.PowerBuff.class));assertEquals(timer+1,power.cooldown(),0);
