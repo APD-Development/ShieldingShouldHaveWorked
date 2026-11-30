@@ -19,3 +19,7 @@ MAIL_FROM = ""         # e.g. community@charltonbornstudios.com (a domain onboar
 # (npx wrangler email sending enable charltonbornstudios.com). Until then sign-up answers "email_not_set_up".
 # [[send_email]]
 # name = "EMAIL"
+
+# Community ideas are matched by meaning with Workers AI (Chris, Nov 30). Without this binding only word matching runs.
+[ai]
+binding = "AI"
