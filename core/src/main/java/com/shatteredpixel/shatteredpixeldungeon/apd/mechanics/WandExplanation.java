@@ -32,7 +32,7 @@ public final class WandExplanation {
         return text.toString();
     }
     public static String details(Wand wand) {
-        if (!wand.isIdentified()) return "Identify the wand before its upgrade-dependent calculations are shown.";
+        if (!wand.isIdentified()) return "Identify the wand to see the numbers that depend on its level.";
         int[] levels = wand.previewEffectiveLevels();
         String result = "_Next cast_\nWand level for this cast: "
             + levels[0] + (levels[0] == levels[1] ? "" : "-" + levels[1])
@@ -41,16 +41,16 @@ public final class WandExplanation {
             + "Upgrading adds one permanent level, uses up one resin bonus if present, and may remove a curse.";
         if (levels[0] != levels[1]) result += "\nWild Magic gives two equally likely level bonuses. Its cap and any stronger Magic Charge are already included in this range.";
         if(Dungeon.hero!=null&&Dungeon.hero.subClass==com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.WARLOCK){
-            result+="\n\n_Warlock Soul Mark_\nEach time it hits something other than you, mark chance = clamp(1 − (0.92^(wand level × charges used + 1) − 0.07), 0, 1). It rolls once per creature hit. The charges counted for this effect can be different from the part charges Wild Magic actually spends.";
+            result+="\n\n_Warlock Soul Mark_\nEach time it hits something other than you, mark chance = clamp(1 − (0.92^(wand level × charges used + 1) − 0.07), 0, 1). It rolls once per creature hit. Wild Magic can spend a different number of charges than this counts.";
             if(wand instanceof WandOfWarding)result+=" Each ward uses the wand level it was made with.";
-            else{int cost=wand.previewChargeCost();if(cost>=0){float low=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[0],cost))),high=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[1],cost)));result+=" With the current standard effect charge count "+cost+": "+ObfuscationExplanation.number(100*low)+(levels[0]==levels[1]?"":"-"+ObfuscationExplanation.number(100*high))+"% per check. Duration "+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[0])+(levels[0]==levels[1]?"":"-"+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[1]))+" turns, before target resistances.";}}
+            else{int cost=wand.previewChargeCost();if(cost>=0){float low=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[0],cost))),high=(float)Math.max(0,Math.min(1,1-Wand.soulMarkThreshold(levels[1],cost)));result+=" With the usual number of charges "+cost+": "+ObfuscationExplanation.number(100*low)+(levels[0]==levels[1]?"":"-"+ObfuscationExplanation.number(100*high))+"% per check. Duration "+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[0])+(levels[0]==levels[1]?"":"-"+(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SoulMark.DURATION+levels[1]))+" turns, before target resistances.";}}
         }
         if (wand instanceof DamageWand) {
             DamageWand direct = (DamageWand)wand;
             int min = direct.min(levels[0]), max = direct.max(levels[1]);
             result += "\n\n_Base direct-damage roll_\nCurrent roll bounds: " + min + "-" + max
-                + " damage points before direct-roll bonuses, the wand's situational effects and the target's defenses. "
-                + "The game's damage-roll rules determine which result is selected.";
+                + " damage, before bonuses, the wand's other effects and the target's defenses. "
+                + "The usual damage roll picks a number in that range.";
             // These built-in wands have affine level bounds; do not infer formulas for custom subclasses.
             if (wand.getClass().getPackage().equals(DamageWand.class.getPackage())
                     && (wand instanceof WandOfBlastWave || wand instanceof WandOfFireblast
@@ -58,7 +58,7 @@ public final class WandExplanation {
                     || wand instanceof WandOfPrismaticLight || wand instanceof WandOfDisintegration
                     || wand instanceof WandOfTransfusion || wand instanceof WandOfLivingEarth
                     || wand instanceof WandOfFrost)) {
-                result += "\nFor the current charge configuration, minimum = " + direct.min(0) + " + "
+                result += "\nWith this many charges, minimum = " + direct.min(0) + " + "
                     + (direct.min(1)-direct.min(0)) + " × effective level. Maximum = " + direct.max(0)
                     + " + " + (direct.max(1)-direct.max(0)) + " × effective level. "
                     + "Fireblast with more charges, beams that pierce, water and the target type can all change it.";
@@ -67,9 +67,9 @@ public final class WandExplanation {
             if (empower != null) result += "\nCurrent Wand Empower adds " + empower.dmgBoost
                 + " damage points to a direct-damage roll, with " + empower.left
                 + " such rolls remaining. With that bonus, these roll bounds are " + (min+empower.dmgBoost)
-                + "-" + (max+empower.dmgBoost) + " damage points before later adjustments. Multiple rolls or targets can consume more than one use.";
+                + "-" + (max+empower.dmgBoost) + " damage, before other effects. Multiple rolls or targets can consume more than one use.";
         } else if (wand instanceof WandOfCorrosion) {
-            result += "\n\n_Corrosive gas_\nStarting unmodified gas damage uses 2 + wand level: "
+            result += "\n\n_Corrosive gas_\nStarting gas damage is 2 + wand level: "
                 + (2+levels[0]) + (levels[0]==levels[1]?"":" to "+(2+levels[1]))
                 + " damage points. That's how hard the gas hits on its first turn, not the whole cloud's total damage. Corrosion gets stronger each turn you stay in the gas.";
         }
@@ -82,13 +82,13 @@ public final class WandExplanation {
                 + "An enemy's resistance is 1 + its XP value, more when ascended. Mimics and statues instead use 1 + floor depth. Piranhas and bees use 1 + floor depth / 2. Wraiths use (1 + scaling depth / 4) / 5. Swarms use their special experience fallback. "
                 + "If strength is higher than the adjusted resistance, it tries to corrupt. Targets immune to corruption get Doom instead. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Targets already corrupted or doomed have their own limits. The ratio is checked against a random number from 0 to 1, so a ratio of 0 or less never passes and 1 or more always does. "
                 + "The negative effect lasts 6 + 3 × wand level turns."
-                + "\nEffects in the half-resistance group: "+corruptionGroup(true,false)+". Effects in the quarter-reduction group: "+corruptionGroup(false,false)+"; other negative effects also use the quarter reduction."
+                + "\nEffects in the half-resistance group: "+corruptionGroup(true,false)+". Effects in the quarter-reduction group: "+corruptionGroup(false,false)+". Other negative effects also use the quarter reduction."
                 + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". Effects the target already has or is immune to are skipped. Of the rest, weight 2 is twice as likely as weight 1. Some other effects also lower resistance.";
         }
         if (wand instanceof WandOfWarding) {
             result += "\n\n_Ward capacity_\nThis wand supports " + (2+wand.previewBaseLevel())
                 + " points of wards: 2 + its wand level, including resin and curse infusion. Each ward uses points equal to its tier. Other charging Warding wands add their own capacity. "
-                + "You need a free point to create or upgrade a ward. At full capacity, zapping a tier 4-6 sentry heals it instead. Tier 1-3 wards cannot be zapped. "
+                + "You need a free point to create or upgrade a ward. At full capacity, zapping a tier 4-6 sentry heals it instead. Tier 1-3 wards can't be zapped. "
                 + "Temporary level boosts don't add wards but make them hit and heal harder.";
 
         }
@@ -99,7 +99,7 @@ public final class WandExplanation {
                 + " tiles: round((3.67 + casting level / 3) × charges). Terrain, plants and creatures can leave less room. Creatures on suitable tiles are rooted for up to "+(4*cost)+" turns (4 × charges), before resistance. "
                 + "If there's room, it can grow a seedpod or dewcatcher (charges / 6 chance) and a random plant (charges / 3 chance). Exhaustion can prevent either. "
                 + "\n\n"+(wand.previewBaseLevel()>=10 ? "At wand level +10 or higher, exhaustion is effectively disabled. " : "The wand becomes exhausted after "+limit+" charges of growth; "+growth.usedGrowthCharges()+(growth.usedGrowthCharges()==1?" is":" are")+" recorded toward that limit. ")+""
-                + (wand.previewBaseLevel()>=10 ? "" : "Limit = round(20 + hero level × (2 + wand level) × (1 + whole-number quotient of wand level / (50 − 5 × wand level))). Resin and curse infusion count toward wand level. Temporary casting bonuses do not. ")
+                + (wand.previewBaseLevel()>=10 ? "" : "Limit = round(20 + hero level × (2 + wand level) × (1 + whole-number quotient of wand level / (50 − 5 × wand level))). Resin and curse infusion count toward wand level. Temporary bonuses don't. ")
                 + "Once exhausted, grass can be furrowed instead of tall and give no dew or seeds. Chance per grass tile: min(100%, (charges beyond the limit + 1) × 20%), currently "+ObfuscationExplanation.number(100*growth.previewFurrowedChance(Dungeon.hero.lvl))+"%.";
 
         }

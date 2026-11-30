@@ -455,7 +455,7 @@ public class MechanicsExplanationTest {
    com.shatteredpixel.shatteredpixeldungeon.levels.painters.SewerPainter painter=new com.shatteredpixel.shatteredpixeldungeon.levels.painters.SewerPainter();painter.setTraps(20,new Class<?>[]{com.shatteredpixel.shatteredpixeldungeon.levels.traps.ToxicTrap.class},new float[]{1});Random.pushGenerator(904+level);try{paint.invoke(painter,Dungeon.level,new java.util.ArrayList<>());}finally{Random.popGenerator();}
    int visible=0;for(com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap trap:Dungeon.level.traps.valueList())if(trap.visible)visible++;
    assertEquals(themed?100:20,Dungeon.level.traps.valueList().size());assertEquals((themed?80:0)+2*(level+1),visible);
-   String text=TrinketExplanation.details(mechanism);assertTrue(text,text.contains("spread over the floor"));assertTrue(text,text.contains("hidden-door searching are unchanged"));
+   String text=TrinketExplanation.details(mechanism);assertTrue(text,text.contains("spread over the floor"));assertTrue(text,text.contains("doesn't change current floors or searching for hidden doors"));
   }
  }
  @Test public void censerAndSpyglassDetailsRetainActualIntervalsAndWholePlusFractionCounts(){
@@ -515,7 +515,7 @@ public class MechanicsExplanationTest {
  @Test public void ratSkullDetailsPreserveHalfBonusForActualArmoredStatueGeneration(){
   com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull skull=new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull();skull.levelKnown=skull.cursedKnown=true;hero.belongings.backpack.items.add(skull);com.watabou.utils.Bundle generation=new com.watabou.utils.Bundle();com.shatteredpixel.shatteredpixeldungeon.items.Generator.storeInBundle(generation);
   try{for(int level=0;level<=3;level++){
-   skull.level(level);float factor=com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull.exoticChanceMultiplier(level),halfBonusFactor=1+(factor-1)/2f;String text=TrinketExplanation.details(skull);assertTrue(text,text.contains("only the increase above the normal chance is halved"));assertTrue(text.contains("at this level they are this many times as likely: "+ObfuscationExplanation.number(halfBonusFactor)));
+   skull.level(level);float factor=com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull.exoticChanceMultiplier(level),halfBonusFactor=1+(factor-1)/2f;String text=TrinketExplanation.details(skull);assertTrue(text,text.contains("only the increase above the normal chance is halved"));assertTrue(text.contains("At this level they're this many times as likely: "+ObfuscationExplanation.number(halfBonusFactor)));
    for(int seed=0;seed<100;seed++){
     Random.pushGenerator(seed);boolean expected=Random.Float()<.1f*halfBonusFactor;Random.popGenerator();Random.pushGenerator(seed);try{assertEquals(expected,com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue.random(false) instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ArmoredStatue);}finally{Random.popGenerator();}
    }

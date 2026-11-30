@@ -33,11 +33,11 @@ public final class TalismanExplanation {
     public static String details(TalismanOfForesight item) {
         if(!item.isIdentified())return "";
         int level=item.level();
-        return "_Scrying_\nWear the Talisman and have at least _5% charge_; Magic Immunity prevents casting. Choosing your own tile cancels. A cast takes _1 turn_ and ends invisibility. It maps a cone and uncovers its secrets. Creatures and item piles stay revealed for _"+(5+2*level)+" turns_ (5 + 2 × upgrade level). Allies and normal neutral creatures are excluded, but Mimics can be revealed."
+        return "_Scrying_\nWear the Talisman and have at least _5% charge_. Magic Immunity blocks casting. Choosing your own tile cancels. A cast takes _1 turn_ and ends invisibility. It maps a cone and uncovers its secrets. Creatures and item piles stay revealed for _"+(5+2*level)+" turns_ (5 + 2 × upgrade level). It skips allies and normal neutral creatures, but it can reveal Mimics."
             +"\n\n_Range and charge_\nLong-cast range = min(5 + 2 × upgrade level, (whole charge − 3) / 1.08). Current limit: "
             +(item.currentCharges()<5?"unavailable below 5% charge.":"_"+ObfuscationExplanation.number(range(item))+" tiles_.")
-            +" Adjacent targets extend to two tiles. Short casts have their own minimum-distance rule. At distance d, the cone is round(200 × 0.92^d) degrees wide, so farther casts are narrower. Nominal charge cost = 3 + 1.08 × d percentage points. Charge is spent in whole points, and the leftover part carries over to the next cast."
-            +"\n\n_Upgrading_\nYou earn 1 point per new tile mapped, 10 per hidden trap, 100 per secret door, 10 per creature you can't see and 10 per item pile you haven't seen. "+(level>=item.maximumUpgradeSteps()?"Maximum upgrade +10 reached.":"The next upgrade needs _"+(100+50*level)+" progress points_ (100 + 50 × upgrade level). One cast can award one upgrade, keeping leftover progress.")+" Points and charge are separate."
+            +" Adjacent targets extend to two tiles. Very short casts have their own minimum range. At distance d, the cone is round(200 × 0.92^d) degrees wide, so farther casts are narrower. Charge cost = 3 + 1.08 × d percent. Charge is spent in whole points, and the leftover part carries over to the next cast."
+            +"\n\n_Upgrading_\nYou earn 1 point per new tile mapped, 10 per hidden trap, 100 per secret door, 10 per creature you can't see and 10 per item pile you haven't seen. "+(level>=item.maximumUpgradeSteps()?"Maximum upgrade +10 reached.":"The next upgrade needs _"+(100+50*level)+" progress points_ (100 + 50 × upgrade level). One cast gives at most one upgrade. Leftover points carry over.")+" Points and charge are separate."
             +"\n\n_Passive warning_\nWarns about searchable hidden traps in your field of view within three tiles horizontally and vertically. It doesn't find hidden doors.";
 
     }
