@@ -70,6 +70,6 @@ public class FoodRefillMatchesEatingTest {
 	@Test public void onDietReductionIsIncluded() throws Exception {
 		Dungeon.challenges = Challenges.NO_FOOD;
 		for (Food food : plainFoods()) check(food);
-		assertTrue(FoodExplanation.summary(new Food()).contains("On Diet's reduction is included."));
+		assertTrue(FoodExplanation.summary(new Food()).contains("That includes On Diet's cut."));
 	}
 }
