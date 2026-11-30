@@ -65,44 +65,44 @@ public final class WeaponAbilityExplanation {
         }
         boolean visible=known(weapon,hero);Integer level=visible?weapon.buffedLvl():null;
         if(base!=0){
-            formula="Bonus input: "+base+" + "+(rounded?"round(":"")+n(scale)+" × weapon level"+(rounded?")":"")+"; apply the weapon's damage augmentation to that bonus separately.";
+            formula="Bonus: "+base+" + "+(rounded?"round(":"")+n(scale)+" × weapon level"+(rounded?")":"")+". The weapon's damage augmentation then applies to that bonus.";
             if(level!=null){int input=base+(rounded?Math.round(scale*level):(int)(scale*level));formula+=" Current level: "+level+"; resulting added amount: "+weapon.augment.damageFactor(input)+" damage points.";}
-            else formula+=" This item's upgrade-based result isn't shown until every level and ring effect that affects it is known.";
+            else formula+=" The exact number shows once every level and ring effect on it is known.";
         }
         switch(type){
             case "WornShortsword":case "Shortsword":case "Sword":case "Longsword":case "Greatsword":
-                effect="Cleave adds its bonus to a normal attack and always hits. A kill takes no time. It uses up a ready Cleave, or readies one for 4 turns. That benefit makes the next Cleave charge-free. A surviving target costs normal attack time and clears that benefit. Special dodges and defenses still apply.";break;
+                effect="Cleave adds its bonus to a normal attack and always hits. A kill takes no time. It uses up a ready Cleave, or readies one for 4 turns. A ready Cleave costs no charge. If the target survives, it takes normal attack time and clears the ready Cleave. Special dodges and defenses still apply.";break;
             case "Cudgel":case "HandAxe":case "Mace":case "BattleAxe":case "WarHammer":
-                effect="Heavy Blow adds its bonus only when the monster is surprised by the hero. Against an unsurprised monster the added bonus is zero. If the target survives, it's Dazed. The attack always hits and takes normal attack time.";break;
+                effect="Heavy Blow only adds its bonus against a surprised enemy. If the target survives, it's Dazed. The attack always hits and takes normal attack time.";break;
             case "Spear":case "Glaive":
-                effect="Spike requires a nonadjacent visible target in legal attack reach. It adds its bonus and always hits. If the target survives, it's pushed back 1 tile. Collision and immovability can limit movement. Normal attack time and defenses remain.";break;
+                effect="Spike needs a visible target in reach that isn't next to you. It adds its bonus and always hits. If the target survives, it's pushed back 1 tile. Collision and immovability can limit movement. Attack time and defenses work as normal.";break;
             case "Rapier":case "Katana":case "Tanto":case "Wakizashi":case "Tachi":case "Nodachi":
                 effect="Lunge needs you not to be rooted, a target at least two tiles away and an open tile to land on within its reach. It moves toward the target before its attack, adding its damage bonus with normal defenses and attack time. If you move but don't attack, it still costs one charge and a step's time. It doesn't count as a finished weapon ability and doesn't give a free hit through an obstacle.";break;
             case "Gloves":case "Sai":case "Gauntlet":
-                effect="Combo Strike multiplies its added bonus by the recorded recent-hit count. It adds damage; it doesn't multiply it. The attempt consumes the recorded hit benefit and uses normal attack time. Always hitting doesn't get past special dodges, immunity or shields.";break;
+                effect="Combo Strike multiplies its bonus by your recent hit count. It adds damage. It doesn't multiply it. It uses up those recent hits and takes normal attack time. Always hitting doesn't get past special dodges, immunity or shields.";break;
             case "Greataxe":
-                effect="Retribution is available only strictly below 50% HP; exactly half health does not qualify. It adds its bonus and always hits. A kill takes no time. Otherwise it takes normal attack time. Charges, target eligibility and defenses keep their normal rules.";break;
+                effect="Retribution only works below 50% HP. Exactly half doesn't count. It adds its bonus and always hits. A kill takes no time. Otherwise it takes normal attack time. Charges, targets and defenses work as normal.";break;
             case "Flail":
-                effect="Each Spin adds one spin, up to three, takes 1 turn and lasts at least 3 turns. The first spin costs a charge. Further spins while the tracker exists cost zero charges. A next attack consumes the spin benefit and adds spins × the bonus below, even if a special dodge defeats the attempt.";break;
+                effect="Each Spin adds one spin, up to three, takes 1 turn and lasts at least 3 turns. The first spin costs a charge. More spins while you're still spinning are free. Your next attack uses up the spins and adds spins × the bonus below, even if a special dodge defeats the attempt.";break;
             case "Dagger":case "Dirk":case "AssassinsBlade":
                 int range=type.equals("Dagger")?5:type.equals("Dirk")?4:3;
-                effect="Sneak moves to a visible unoccupied cell reachable by the passable-or-avoidable path within "+range+" tiles. Rooting prevents it. Moving takes no time and gives at least 1 + weapon level turns of Invisibility (the counter shows one more). Longer Invisibility you already have is kept. "+(level==null?"Its upgrade-dependent duration remains hidden.":"Current duration: "+(1+level)+" turns.");break;
+                effect="Sneak moves you to a visible empty tile you can walk to within "+range+" tiles. Rooting prevents it. Moving takes no time and gives at least 1 + weapon level turns of Invisibility (the counter shows one more). Longer Invisibility you already have is kept. "+(level==null?"The exact duration shows once the weapon is identified.":"Current duration: "+(1+level)+" turns.");break;
             case "Sickle":case "WarScythe":
                 float start=type.equals("Sickle")?15:30,increment=type.equals("Sickle")?2.5f:4.5f;
-                effect="Harvest deals no direct damage. Instead it causes bleeding: round("+n(start)+" + "+n(increment)+" × effective level), then changed by the weapon's damage augmentation. Bleeding weakens as it ticks. The attack uses normal attack time. "+(level==null?"Upgrade-dependent results remain hidden.":"Current amount before defenses: "+weapon.augment.damageFactor(Math.round(start+increment*level))+" points.");break;
+                effect="Harvest deals no direct damage. Instead it causes bleeding: round("+n(start)+" + "+n(increment)+" × effective level), then changed by the weapon's damage augmentation. Bleeding gets weaker each turn. The attack uses normal attack time. "+(level==null?"The exact amount shows once the weapon is identified.":"Current amount before defenses: "+weapon.augment.damageFactor(Math.round(start+increment*level))+" points.");break;
             case "RoundShield":case "Greatshield":case "Buckler":case "Targe":case "KiteShield":
                 int durationBase=type.equals("Buckler")?7:type.equals("Targe")?6:type.equals("RoundShield")?5:type.equals("KiteShield")?4:3;
-                effect="Guard gives at least "+durationBase+" + effective level time units and spends one turn to set up. While it's up, you always dodge. After it has blocked, an invisibility-breaking action can end the Guard early. Its normal expiry and direct-effect rules still apply. "+(level==null?"Its upgrade-dependent duration remains hidden.":"Current duration: "+(durationBase+level)+" turns.");break;
+                effect="Guard gives at least "+durationBase+" + effective level turns and takes one turn to set up. While it's up, you always dodge. After it has blocked, an invisibility-breaking action can end the Guard early. Its normal expiry and direct-effect rules still apply. "+(level==null?"The exact duration shows once the weapon is identified.":"Current duration: "+(durationBase+level)+" turns.");break;
             case "Quarterstaff":case "Scimitar":
-                effect="The stance takes no time and lasts at least 3 + weapon level turns. "+(type.equals("Quarterstaff")?"Defensive Stance multiplies your evasion by 3.":"Sword Dance adds 0.6 to attack speed and multiplies accuracy by 1.5.")+(level==null?" Its upgrade-dependent duration remains hidden.":" Current duration: "+(3+level)+" game-time units.");break;
+                effect="The stance takes no time and lasts at least 3 + weapon level turns. "+(type.equals("Quarterstaff")?"Defensive Stance multiplies your evasion by 3.":"Sword Dance adds 0.6 to attack speed and multiplies accuracy by 1.5.")+(level==null?" The exact duration shows once the weapon is identified.":" Current duration: "+(3+level)+" turns.");break;
             case "RunicBlade":
-                effect="Runic Slash boosts enchantment power by 3 + 0.5 × weapon level for that hit. "+(level==null?"The upgrade-dependent boost remains hidden.":"Current boost: "+n(((RunicBlade)weapon).runicSlashEnchantBoost())+".")+" Each enchantment uses that boost through its own probability, strength and cap rules. The attack uses normal attack time and normal defenses.";break;
-            case "Whip":effect="Lash hits every enemy you can see in reach, for the time of one attack. Charmed enemies are skipped. Each target is hit normally and always gets hit. Walls still block it.";break;
+                effect="Runic Slash boosts enchantment power by 3 + 0.5 × weapon level for that hit. "+(level==null?"The exact boost shows once the weapon is identified.":"Current boost: "+n(((RunicBlade)weapon).runicSlashEnchantBoost())+".")+" Each enchantment uses that boost with its own chance, strength and cap rules. The attack uses normal attack time and normal defenses.";break;
+            case "Whip":effect="Lash hits every enemy you can see in reach, for the time of one attack. Charmed enemies are skipped. Each target always gets hit. Walls still block it.";break;
             case "Pickaxe":
                 effect="Pierce always hits and takes normal attack time. The added damage below only works on inorganic targets, Swarms, Bees, Crabs, Spinners and Scorpios. Other targets get no added damage from it. If the target survives, it gets 3 turns of Vulnerable. Vulnerable makes later attacks deal more damage while it lasts. The normal target defenses, special dodges and ability charge rules still apply. It's a flat bonus against those targets only; it doesn't double all damage.";break;
             case "Crossbow":effect="Charged Shot readies your next shot instantly. You can't ready it twice. It doesn't fire anything yet, and the shot still takes normal time.";break;
             default:return "";
         }
-        return "_Duelist weapon ability_\n"+effect+"\n"+formula+" Ability access, charge capacity, target-specific costs and other talents remain governed by the class and weapon rules. Viewing this panel never readies an ability or spends a charge.";
+        return "_Duelist weapon ability_\n"+effect+"\n"+formula+" Ability access, charge capacity, target-specific costs and other talents follow the class and weapon rules. Looking at this panel doesn't ready an ability or spend a charge.";
     }
 }
