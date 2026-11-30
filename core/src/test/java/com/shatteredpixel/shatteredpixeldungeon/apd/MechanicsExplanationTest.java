@@ -1657,7 +1657,7 @@ public class MechanicsExplanationTest {
    for(com.shatteredpixel.shatteredpixeldungeon.actors.Char target:qualified)assertEquals(target.getClass().getSimpleName(),expected,pick.pierceDamageBoost(target));
    assertEquals(0,pick.pierceDamageBoost(ordinary));assertEquals(0,pick.pierceDamageBoost(null));
   }
-  String detail=WeaponAbilityExplanation.details(pick,hero);assertTrue(detail.contains("only to inorganic targets"));assertTrue(detail.contains("3 turns of Vulnerable"));assertTrue(detail.contains("doesn't double all damage"));
+  String detail=WeaponAbilityExplanation.details(pick,hero);assertTrue(detail.contains("only works on inorganic targets"));assertTrue(detail.contains("3 turns of Vulnerable"));assertTrue(detail.contains("doesn't double all damage"));
  }
  @Test public void pickaxeAbilityInspectionKeepsHiddenLevelsAndStatePrivate(){
   com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe pick=new com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe();pick.levelKnown=false;pick.cursedKnown=true;pick.level(0);String low=WeaponAbilityExplanation.details(pick,hero);pick.level(7);assertEquals(low,WeaponAbilityExplanation.details(pick,hero));
@@ -2395,7 +2395,7 @@ public class MechanicsExplanationTest {
  }
  @Test public void corruptionDetailsUseSharedLivePowerAndDoNotClaimOneSuccessChance(){
   com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption wand=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption();wand.levelKnown=wand.cursedKnown=wand.curChargeKnown=true;
-  for(int level=0;level<=9;level++){wand.level(level);String text=com.shatteredpixel.shatteredpixeldungeon.apd.mechanics.WandExplanation.details(wand);assertTrue(text.contains("Current strength: "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption.corruptionPower(level))));assertTrue(text.contains("this isn't the full corruption chance"));assertTrue(text.contains("strictly greater"));}
+  for(int level=0;level<=9;level++){wand.level(level);String text=com.shatteredpixel.shatteredpixeldungeon.apd.mechanics.WandExplanation.details(wand);assertTrue(text.contains("Current strength: "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption.corruptionPower(level))));assertTrue(text.contains("this isn't the full corruption chance"));assertTrue(text.contains("If strength is higher than the adjusted resistance, it tries to corrupt"));}
  }
  @Test public void wardSupportUsesOrdinaryKnownLevelRatherThanTemporaryCastingLevel(){
   com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding wand=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding();wand.levelKnown=wand.cursedKnown=wand.curChargeKnown=true;wand.level(3);wand.charge(hero);Buff.affect(hero,ScrollEmpower.class).reset(3);assertEquals(5,wand.previewEffectiveLevels()[0]);String text=com.shatteredpixel.shatteredpixeldungeon.apd.mechanics.WandExplanation.details(wand);assertTrue(text.contains("supports 5 points of wards"));assertTrue(text.contains("Temporary level boosts don't add wards"));
