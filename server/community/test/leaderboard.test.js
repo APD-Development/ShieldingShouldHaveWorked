@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, crc32 } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle, periodOf } from '../src/app.js';
@@ -24,6 +24,23 @@ const SLIDER_VALUES = { ENEMY_HP: 100, ENEMY_DAMAGE: 125, ENEMY_DEFENSE: 100, EN
 const claim = (over = {}) => ({ runId: 'lbfixture0001', seed: '5118448767497', heroClass: 'DUELIST', score: 1234, depth: 3, outcome: 'died',
   appVersion: '4.0.9-apd', ruleset: { challenges: 3, difficulty: 3, balance: 1, exotic: 0, rulesetId: 'r1-test', sliders: { ...SLIDER_VALUES } },
   log: gzipSync(FIXTURE).toString('base64'), ...over });
+
+
+// the fixture as a different run: same bytes with another run id (same length), every checksum redone
+function otherRun(id = 'lbfixture0002') {
+  const b = Buffer.from(FIXTURE.toString('latin1').split('lbfixture0001').join(id), 'latin1');
+  const bodyLen = b.readUInt16BE(5);
+  b.writeUInt32BE(crc32(b.subarray(4, 7 + bodyLen)), 7 + bodyLen);
+  let pos = 7 + bodyLen + 4;
+  while (pos < b.length) {
+    let len = 0, shift = 0, p = pos + 2, byte;
+    do { byte = b[p++]; len |= (byte & 0x7f) << shift; shift += 7; } while (byte & 0x80);
+    const end = p + len;
+    b.writeUInt32BE(crc32(b.subarray(pos + 1, end)), end);
+    pos = end + 4;
+  }
+  return b;
+}
 
 function setup(on = true) {
   const mail = [];
@@ -186,7 +203,8 @@ test('each account shows once, with its best run; deleting the account deletes i
   const b = await join('b@x.com', 'Bo');
   await call('POST', '/v1/runs', claim(), a);
   tick(1000); // same score: the earlier run is ahead
-  await call('POST', '/v1/runs', claim(), b);
+  const bo = await call('POST', '/v1/runs', claim({ runId: 'lbfixture0002', log: gzipSync(otherRun()).toString('base64') }), b);
+  assert.equal(bo.body.status, 'ranked', JSON.stringify(bo.body));
   const board = await call('GET', '/v1/leaderboard');
   assert.deepEqual(board.body.runs.map((r) => [r.rank, r.displayName]), [[1, 'Ana'], [2, 'Bo']]);
   assert.equal((await call('DELETE', '/v1/account', null, a)).status, 200);
@@ -315,4 +333,20 @@ test('the weekly seed must be one players can type in', async () => {
     assert.equal((await call('POST', '/v1/admin/weekly-seed', { seed, ruleset: rules }, chris)).body.error, 'bad_seed', seed);
   assert.equal((await call('POST', '/v1/admin/weekly-seed', { seed: '5429503678975', ruleset: rules }, chris)).status, 200);
   assert.equal((await call('POST', '/v1/admin/weekly-seed', { seed: '0', ruleset: rules }, chris)).status, 200);
+});
+
+test('the same run sent from a second account is held for review; the first keeps its place', async () => {
+  const { call, join } = setup();
+  const ana = await join('a@x.com', 'Ana');
+  const bo = await join('b@x.com', 'Bo');
+  const first = await call('POST', '/v1/runs', claim(), ana);
+  assert.equal(first.body.status, 'ranked');
+  const copy = await call('POST', '/v1/runs', claim(), bo);
+  assert.equal(copy.status, 201);
+  assert.equal(copy.body.status, 'under_review');
+  assert.ok(copy.body.reasons.includes('another account already submitted this run'));
+  const board = await call('GET', '/v1/leaderboard');
+  assert.deepEqual(board.body.runs.map((r) => r.displayName), ['Ana']);
+  // the same player sending it again is still just a duplicate, not a copy
+  assert.equal((await call('POST', '/v1/runs', claim(), ana)).body.duplicate, true);
 });
