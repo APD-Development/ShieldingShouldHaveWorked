@@ -7,7 +7,9 @@ public enum ApdSettingsSection {
     HOTBAR("Hotbar & Controls", "Hotbar layouts, starting Waterskin position and Cleric quick-casts."),
     VISIBILITY("Visibility & Navigation", "Tile visibility, damage-over-time details and stair shortcuts."),
     HISTORY("Statistics & History", "UIMSD, recording, imports and history backups."),
-    ADVANCED("Advanced", "Recording diagnostics, storage, self-tests and available developer tools.");
+    ADVANCED("Advanced", "Recording diagnostics, storage, self-tests and available developer tools."),
+    //only listed when ApdFeatures.support() is on
+    SUPPORT("Support", "Support the developer, and join the Discord.");
     public final String title,description;
     ApdSettingsSection(String title,String description){this.title=title;this.description=description;}
 }

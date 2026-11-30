@@ -48,6 +48,7 @@ public class CommunityScene extends PixelScene {
     }
 
     @Override public void create() {
+        com.shatteredpixel.shatteredpixeldungeon.apd.community.WeeklySeedSetup.prefs = com.shatteredpixel.shatteredpixeldungeon.SPDSettings.WEEKLY_SEED_PREFS;
         super.create();
         com.shatteredpixel.shatteredpixeldungeon.apd.age.CommunityAgeGate.deliver = r -> Game.runOnRenderThread(r::run);
         add(new TitleBackground(Camera.main.width, Camera.main.height));
@@ -142,6 +143,12 @@ public class CommunityScene extends PixelScene {
         }
 
         @Override public void leave() { ShatteredPixelDungeon.switchNoFade(TitleScene.class); }
+
+        // "Play this week's seed": the next-run settings are already set; the player picks a class in hero select.
+        @Override public void pickHero() {
+            if (shown != null) { shown.hide(); shown = null; }
+            ShatteredPixelDungeon.switchNoFade(HeroSelectScene.class);
+        }
 
         // Run reviews: start the claimed run with the reviewer's own class slot for the locked hero class. The seed and
         // setup come from the claim (Dungeon.initSeed/init); the player's own settings are left untouched.

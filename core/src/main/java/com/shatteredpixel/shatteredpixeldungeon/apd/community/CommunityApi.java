@@ -105,6 +105,24 @@ public final class CommunityApi {
 	public Result submission(String id){ return call("GET", "/v1/submissions/" + id(id), null); }
 	public Result submit(String title, String body){ return call("POST", "/v1/submissions", obj("title", title, "body", body)); }
 	public Result submit(String title, String body, String type){ return call("POST", "/v1/submissions", obj("title", title, "body", body, "type", type)); }
+	/** Sends the idea again after the server found a close one: combine it into that idea (combineWith = its id) ... */
+	public Result submitCombined(String title, String body, String type, String combineWith){
+		return call("POST", "/v1/submissions", "{\"title\":" + quote(title) + ",\"body\":" + quote(body) + ",\"type\":" + quote(type) + ",\"combineWith\":" + quote(id(combineWith)) + "}");
+	}
+	/** ... or post it after being told it was suggested in a past season. */
+	public Result submitSeenOld(String title, String body, String type){
+		return call("POST", "/v1/submissions", "{\"title\":" + quote(title) + ",\"body\":" + quote(body) + ",\"type\":" + quote(type) + ",\"seenOld\":true}");
+	}
+	/** Moderators: ideas a player called different that are the same as another idea, waiting for a decision. */
+	public Result adminIdeaReviews(){ return call("GET", "/v1/admin/idea-reviews", null); }
+	/** Moderators: clear a waiting idea. action "post" (as its own idea) or "combine" (the player goes on the matching ticket). */
+	public Result adminClearIdeaReview(String id, String action){ return call("POST", "/v1/admin/idea-reviews/" + id(id), obj("action", action)); }
+	/** ... or post it as its own idea. */
+	public Result submitDifferent(String title, String body, String type){
+		return call("POST", "/v1/submissions", "{\"title\":" + quote(title) + ",\"body\":" + quote(body) + ",\"type\":" + quote(type) + ",\"different\":true}");
+	}
+	/** Moderators: combine one idea into another (its upvotes, comments and names move over). */
+	public Result adminMergeIdea(String fromId, String intoId){ return call("POST", "/v1/admin/submissions/" + id(fromId) + "/merge", obj("into", id(intoId))); }
 
 	public Result comment(String submissionId, String parentId, String body){
 		return call("POST", "/v1/submissions/" + id(submissionId) + "/comments",
@@ -156,6 +174,40 @@ public final class CommunityApi {
 		java.util.List<String> kv = new java.util.ArrayList<>();
 		for (java.util.Map.Entry<String, String> e : new java.util.TreeMap<>(m).entrySet()){ kv.add(e.getKey()); kv.add(e.getValue()); }
 		return obj(kv.toArray(new String[0]));
+	}
+
+	// ---- run leaderboards (Chris, Nov 29; off unless ApdFeatures.leaderboards()) ----
+
+	/** Submits one finished run: its log, seed, rules, score, class, depth, outcome and app version (LeaderboardRun.json). */
+	public Result runSubmit(LeaderboardRun run){ return call("POST", "/v1/runs", run.json()); }
+	/** period: "week", "month", "year" or "all". */
+	public Result leaderboard(String period){
+		if (!"week".equals(period) && !"month".equals(period) && !"year".equals(period) && !"all".equals(period)) throw new IllegalArgumentException("period");
+		return call("GET", "/v1/leaderboard?limit=50&period=" + period, null);
+	}
+	/** This week's same-seed, same-rules board. */
+	public Result weeklySeedBoard(){ return call("GET", "/v1/leaderboard?limit=50&board=weekly-seed", null); }
+	public Result myRuns(){ return call("GET", "/v1/runs/mine", null); }
+	/** The board for the period that the time at (ms) falls in: for looking back at a closed board. */
+	public Result leaderboardAt(String period, long at){
+		if (!"week".equals(period) && !"month".equals(period) && !"year".equals(period)) throw new IllegalArgumentException("period");
+		return call("GET", "/v1/leaderboard?limit=50&period=" + period + "&at=" + at, null);
+	}
+	/** Every prize winner, newest first. */
+	public Result winners(){ return call("GET", "/v1/winners", null); }
+	/** This account's own wins, with the claim code for any not yet claimed. */
+	public Result myWins(){ return call("GET", "/v1/winners/mine", null); }
+	/** board: "week", "month", "year", "weekly-seed" or "bounty" (periodStart is ignored for a bounty). */
+	public Result adminNameWinner(String runId, String board, long periodStart, String prize){
+		return call("POST", "/v1/admin/winners", "{\"runId\":" + quote(id(runId)) + ",\"board\":" + quote(board)
+				+ ("bounty".equals(board) ? "" : ",\"periodStart\":" + periodStart) + ",\"prize\":" + quote(prize) + "}");
+	}
+	public Result adminCheckClaim(String winnerId, String code){ return call("POST", "/v1/admin/winners/" + id(winnerId) + "/claim", obj("code", code)); }
+	public Result adminRemoveWinner(String winnerId){ return call("POST", "/v1/admin/winners/" + id(winnerId) + "/remove", "{}"); }
+	/** Runs with a status ("ranked", "under_review", "removed"): ranked newest first, held runs oldest first. */
+	public Result adminRuns(String status){
+		if (!"ranked".equals(status) && !"under_review".equals(status) && !"removed".equals(status)) throw new IllegalArgumentException("status");
+		return call("GET", "/v1/admin/runs?status=" + status, null);
 	}
 
 	public Result reviewsOpen(){ return call("GET", "/v1/reviews/open", null); }
