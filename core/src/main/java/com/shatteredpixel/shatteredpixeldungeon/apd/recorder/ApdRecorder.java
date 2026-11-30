@@ -237,6 +237,16 @@ public final class ApdRecorder {
 		return lastEndedRunId;
 	}
 
+	//the log file of a recorded run, or null when recording isn't set up (Submit to leaderboard reads it)
+	public static synchronized java.io.File logFileOf( String runId ){
+		if (store == null || runId == null) return null;
+		try {
+			return store.logFile(runId);
+		} catch (RuntimeException e){
+			return null;
+		}
+	}
+
 	//the run the game-over screen is about: the one that just ended, or the one still being recorded when the screen opens before its end
 	//is filed (the hero died first, the death is recorded right after). Null when APD is not following the run.
 	public static synchronized String gameOverRunId(){

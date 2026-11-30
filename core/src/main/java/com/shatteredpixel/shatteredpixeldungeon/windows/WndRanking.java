@@ -344,6 +344,35 @@ public class WndRanking extends WndTabbed {
 				add(btnSeed);
 			}
 
+			// Leaderboards (Chris, Nov 29): the run that just ended can be submitted. Only shown with the leaderboards switch on, the
+			// "Submit runs to leaderboards" setting on and a Community server set; nothing is sent unless the player taps it and
+			// confirms on the next screen.
+			final String endedRun = com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdRecorder.lastEndedRunId();
+			boolean canSubmit = com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()
+					&& SPDSettings.apdLeaderboardSubmit() && !SPDSettings.communityServer().isEmpty()
+					&& Dungeon.hero != null && endedRun != null && !Dungeon.dailyReplay;
+			if (canSubmit){
+				RedButton btnSubmit = new RedButton("Submit to leaderboard"){ // Community text is English-only, like CommunityController
+					@Override
+					protected void onClick() {
+						super.onClick();
+						com.shatteredpixel.shatteredpixeldungeon.apd.community.LeaderboardRun.Result r =
+								com.shatteredpixel.shatteredpixeldungeon.apd.community.LeaderboardRun.fromLog(
+										com.shatteredpixel.shatteredpixeldungeon.apd.recorder.ApdRecorder.logFileOf(endedRun));
+						if (r.run == null){
+							ShatteredPixelDungeon.scene().addToFront(new WndMessage(r.refusal));
+							return;
+						}
+						com.shatteredpixel.shatteredpixeldungeon.apd.community.CommunityController.pendingLeaderboard = r.run;
+						com.shatteredpixel.shatteredpixeldungeon.scenes.CommunityScene.open();
+					}
+				};
+				// the bottom row when it's the only button there, otherwise its own row just above the other buttons
+				if (!canReview && !canCopy) btnSubmit.setRect(0, buttontop, 115, 16);
+				else btnSubmit.setRect(0, buttontop - 18, 115, 16);
+				add(btnSubmit);
+			}
+
 		}
 		
 		private float statSlot( Group parent, String label, String value, float pos ) {

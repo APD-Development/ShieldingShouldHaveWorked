@@ -505,6 +505,17 @@ public class SPDSettings extends GameSettings {
 		put( KEY_APD_DEMO_UNLOCK_USED, value );
 	}
 
+	//"Submit runs to leaderboards": off unless the player turns it on (only shown when ApdFeatures.leaderboards())
+	public static final String KEY_APD_LEADERBOARD_SUBMIT = "apd_leaderboard_submit";
+
+	public static void apdLeaderboardSubmit( boolean value ){
+		put( KEY_APD_LEADERBOARD_SUBMIT, value );
+	}
+
+	public static boolean apdLeaderboardSubmit(){
+		return getBoolean( KEY_APD_LEADERBOARD_SUBMIT, false );
+	}
+
 	public static final String KEY_APD_SENDING = "apd_sending";
 	public static final String KEY_APD_SERVER = "apd_server";
 
@@ -574,6 +585,23 @@ public class SPDSettings extends GameSettings {
         if (rules == null) throw new IllegalArgumentException("Missing next-run custom rules");
         put("apd_custom_rules_v1", rules.preferenceText());
     }
+
+    // "Play this week's seed" (leaderboards): the next-run settings it sets, and what the player had before.
+    public static final com.shatteredpixel.shatteredpixeldungeon.apd.community.WeeklySeedSetup.Prefs WEEKLY_SEED_PREFS =
+            new com.shatteredpixel.shatteredpixeldungeon.apd.community.WeeklySeedSetup.Prefs(){
+        public String seed(){ return customSeed(); }
+        public void seed(String v){ customSeed(v); }
+        public int challenges(){ return SPDSettings.challenges(); }
+        public void challenges(int v){ SPDSettings.challenges(v); }
+        public int difficulty(){ return apdDifficulty(); }
+        public void difficulty(int v){ apdDifficulty(v); }
+        public int exotic(){ return apdExoticSetting(); }
+        public void exotic(int v){ apdExoticChance(v); }
+        public String sliders(){ return getString("apd_custom_rules_v1", ""); }
+        public void sliders(String v){ put("apd_custom_rules_v1", v); }
+        public String saved(){ return getString("apd_weekly_seed_before", ""); }
+        public void saved(String v){ put("apd_weekly_seed_before", v); }
+    };
 
     // Six player-owned configuration slots, pre-labelled by class. No game save slots are used.
     public static final int APD_CUSTOM_RULE_SLOT_COUNT = 6;

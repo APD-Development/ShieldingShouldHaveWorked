@@ -13,6 +13,7 @@ import { clean } from './filter.js';
 import { googleVerifier } from './google.js';
 import { cloudflareMailer } from './mailer.js';
 import { seeds, bracket } from './tournament.js';
+import { fromLog, check, rulesetOf, adjustedScore, SLIDERS } from './leaderboard.js';
 
 const SESSION_MS = 30 * 24 * 3600 * 1000;
 const CODE_MS = 15 * 60 * 1000;
@@ -24,6 +25,7 @@ const RATE = {
   championComments: { table: 'champion_comments', col: 'author_id', max: 10, ms: 10 * 60 * 1000 },
   reviewRequests: { table: 'review_requests', col: 'account_id', max: 3, ms: 24 * 3600 * 1000 },
   reports: { table: 'reports', col: 'reporter_id', max: 30, ms: 24 * 3600 * 1000 },
+  leaderboardRuns: { table: 'leaderboard_runs', col: 'account_id', max: 20, ms: 24 * 3600 * 1000 },
 };
 
 async function rateLimit(env, account, kind) {
@@ -1405,6 +1407,323 @@ route('DELETE', '/v1/mods/([0-9a-f]+)', async (env, req, [id]) => {
 // ---- reports and blocks ----
 
 const KINDS = { submission: 'submissions', comment: 'comments', account: 'accounts', championComment: 'champion_comments', review: 'reviews', mod: 'mods' };
+
+
+// ---- run leaderboards ----
+// Chris, Nov 29: a player can submit a finished run to the leaderboards. Off until env.LEADERBOARDS is "on": every route
+// below answers 404 as if it did not exist. A run is ranked only after its log is checked against the seed, rules, class,
+// score, depth and outcome it was submitted with; a run that doesn't add up is kept "under review" and is not ranked.
+const leaderboardsOn = (env) => String(env.LEADERBOARDS || '').toLowerCase() === 'on';
+const needLeaderboards = (env) => { if (!leaderboardsOn(env)) fail(404, 'not_found'); };
+
+// the run's log, gzip, base64: at most this much compressed (D1 keeps a row under 2 MB) and this much uncompressed
+const RUN_LOG_GZ_MAX = 1800 * 1024;
+const RUN_LOG_MAX = 16 * 1024 * 1024;
+
+function bytesFromBase64(v) {
+  if (typeof v !== 'string' || !v || v.length > Math.ceil(RUN_LOG_GZ_MAX / 3) * 4 + 4) fail(413, 'log_too_large');
+  let bin;
+  try { bin = atob(v); } catch { fail(400, 'bad_log'); }
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  if (out.length > RUN_LOG_GZ_MAX) fail(413, 'log_too_large');
+  return out;
+}
+
+async function gunzipCapped(gz) {
+  let reader;
+  try { reader = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(); } catch { fail(400, 'bad_log'); }
+  const parts = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > RUN_LOG_MAX) fail(413, 'log_too_large');
+      parts.push(value);
+    }
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    fail(400, 'bad_log');
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+
+async function sha256Bytes(b) {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+function publicRun(r, extra = {}) {
+  const ruleset = JSON.parse(r.ruleset_json);
+  return { id: r.id, heroClass: r.hero_class, depth: r.depth, outcome: r.outcome, score: r.score,
+    adjustedScore: adjustedScore(r.score, ruleset.sliders || {}), ruleset, appVersion: r.app_version, submittedAt: r.created_at, ...extra };
+}
+
+// Board periods, all in UTC: a week starts Monday 00:00, a month on the 1st, a year on January 1.
+export function periodOf(name, t) {
+  const d = new Date(t);
+  if (name === 'week') {
+    const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - ((d.getUTCDay() + 6) % 7) * DAY;
+    return { name, startsAt: start, endsAt: start + 7 * DAY };
+  }
+  if (name === 'month') return { name, startsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), endsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) };
+  if (name === 'year') return { name, startsAt: Date.UTC(d.getUTCFullYear(), 0, 1), endsAt: Date.UTC(d.getUTCFullYear() + 1, 0, 1) };
+  return null;
+}
+
+// the rules a same-seed board checks: everything a player sets before the run
+const sameRules = (a, b) => a && b && a.challenges === b.challenges && a.difficulty === b.difficulty && a.exotic === b.exotic
+  && JSON.stringify(a.sliders || {}) === JSON.stringify(b.sliders || {});
+
+// a board: each account's best ranked run by adjusted score, highest first (ties: the earlier run). from/to limit it to runs
+// submitted in a period; seed/rules to runs on that seed under exactly those rules.
+async function rankedRuns(env, { from = 0, to = Number.MAX_SAFE_INTEGER, seed = null, rules = null } = {}) {
+  const { results } = await env.DB.prepare(
+    `SELECT r.*, a.display_name FROM leaderboard_runs r JOIN accounts a ON a.id = r.account_id
+      WHERE r.status = 'ranked' AND a.banned = 0 AND r.created_at >= ? AND r.created_at < ?`).bind(from, to).all();
+  const best = new Map();
+  for (const r of results) {
+    const ruleset = JSON.parse(r.ruleset_json);
+    if (seed !== null && (r.seed !== seed || !sameRules(ruleset, rules))) continue;
+    const adj = adjustedScore(r.score, ruleset.sliders || {});
+    const old = best.get(r.account_id);
+    if (!old || adj > old.adj || (adj === old.adj && r.created_at < old.r.created_at)) best.set(r.account_id, { r, adj });
+  }
+  return [...best.values()].sort((x, y) => y.adj - x.adj || x.r.created_at - y.r.created_at || (x.r.id < y.r.id ? -1 : 1));
+}
+
+async function weeklySeed(env, t) {
+  const w = periodOf('week', t);
+  const row = await env.DB.prepare('SELECT * FROM weekly_seeds WHERE week_start = ?').bind(w.startsAt).first();
+  return row && { weekStart: row.week_start, endsAt: w.endsAt, seed: row.seed, ruleset: JSON.parse(row.ruleset_json) };
+}
+
+route('POST', '/v1/runs', async (env, req) => {
+  needLeaderboards(env);
+  const a = await needMember(env, req);
+  const b = await body(req);
+  const gz = bytesFromBase64(b.log);
+  const raw = await gunzipCapped(gz);
+  let facts;
+  try { facts = fromLog(raw); } catch (e) { fail(422, e && (e.code === 'log_not_complete' || e.code === 'log_has_device') ? e.code : 'bad_log'); }
+  const start = facts.starts[0];
+  if (!start) fail(422, 'bad_log');
+  const claim = { runId: b.runId, seed: b.seed, heroClass: b.heroClass, score: b.score, depth: b.depth, outcome: b.outcome,
+    appVersion: b.appVersion, ruleset: b.ruleset };
+  const old = await env.DB.prepare('SELECT * FROM leaderboard_runs WHERE account_id = ? AND run_id = ?').bind(a.id, start.runId).first();
+  if (old) return json(200, publicRun(old, { status: old.status, reasons: JSON.parse(old.reasons_json), duplicate: true }));
+  await rateLimit(env, a, 'leaderboardRuns');
+  const reasons = check(claim, facts);
+  const logSha = await sha256Bytes(raw);
+  // one run, one player: a run another account already submitted (same run id or the exact same log) is held for review.
+  // The first submission keeps its place.
+  const taken = await env.DB.prepare('SELECT id FROM leaderboard_runs WHERE account_id != ? AND (run_id = ? OR log_sha256 = ?) LIMIT 1')
+    .bind(a.id, start.runId, logSha).first();
+  if (taken) reasons.push('another account already submitted this run');
+  const end = facts.ends[facts.ends.length - 1];
+  const status = reasons.length ? 'under_review' : 'ranked';
+  const id = newId();
+  // what is stored comes from the log, not from the claim
+  await env.DB.prepare(`INSERT INTO leaderboard_runs (id, account_id, run_id, log_gz, log_sha256, seed, hero_class, depth, outcome, score,
+      ruleset_json, app_version, status, reasons_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(id, a.id, start.runId, gz, logSha, String(start.seed), start.heroClass, end ? end.depth : 0,
+      end && end.outcome === 1 ? 'won' : 'died', end && typeof end.score === 'number' ? end.score : 0, JSON.stringify(rulesetOf(start)),
+      (facts.sessions.length ? facts.sessions[facts.sessions.length - 1] : start).apdVersionName, status, JSON.stringify(reasons), now(env)).run();
+  const row = await env.DB.prepare('SELECT * FROM leaderboard_runs WHERE id = ?').bind(id).first();
+  let rank = null;
+  if (status === 'ranked') {
+    const w = periodOf('week', now(env));
+    const list = await rankedRuns(env, { from: w.startsAt, to: w.endsAt });
+    const at = list.findIndex((x) => x.r.account_id === a.id);
+    if (at >= 0 && list[at].r.id === id) rank = at + 1;
+  }
+  return json(201, publicRun(row, { status, reasons, rank }));
+});
+
+// GET /v1/leaderboard?period=week|month|year|all (default week), or ?board=weekly-seed for this week's same-seed board.
+// &at=<ms> shows the period that time falls in instead of the current one.
+route('GET', '/v1/leaderboard', async (env, req) => {
+  needLeaderboards(env);
+  const url = new URL(req.url);
+  const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit')) || 50));
+  // ?at= a time inside an earlier period, to look back at a board that has closed (naming its winners)
+  const at = Number(url.searchParams.get('at'));
+  const t = Number.isInteger(at) && at > 0 && at <= now(env) ? at : now(env);
+  let list, period, weekly = null;
+  if (url.searchParams.get('board') === 'weekly-seed') {
+    weekly = await weeklySeed(env, t);
+    period = periodOf('week', t);
+    list = weekly ? await rankedRuns(env, { from: period.startsAt, to: period.endsAt, seed: weekly.seed, rules: weekly.ruleset }) : [];
+  } else {
+    const name = url.searchParams.get('period') || 'week';
+    period = name === 'all' ? { name: 'all', startsAt: 0, endsAt: null } : periodOf(name, t);
+    if (!period) fail(400, 'bad_period');
+    list = await rankedRuns(env, name === 'all' ? {} : { from: period.startsAt, to: period.endsAt });
+  }
+  return json(200, { period, weeklySeed: weekly, total: list.length,
+    runs: list.slice(0, limit).map((x, i) => publicRun(x.r, { rank: i + 1, displayName: x.r.display_name })) });
+});
+
+// this week's seed and rules for the same-seed board, or null when none is set
+route('GET', '/v1/weekly-seed', async (env) => {
+  needLeaderboards(env);
+  return json(200, { weeklySeed: await weeklySeed(env, now(env)) });
+});
+
+route('POST', '/v1/admin/weekly-seed', async (env, req) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  // a seed players can type in: 0 up to (not including) 26^9, the game's seed codes
+  if (typeof b.seed !== 'string' || !/^\d{1,13}$/.test(b.seed) || Number(b.seed) >= 5429503678976) fail(400, 'bad_seed');
+  const r = b.ruleset || {};
+  const int = (v) => Number.isInteger(v) && v >= 0;
+  if (!int(r.challenges) || !int(r.difficulty) || !int(r.exotic) || !r.sliders || typeof r.sliders !== 'object') fail(400, 'bad_ruleset');
+  for (const n of SLIDERS) if (!int(r.sliders[n])) fail(400, 'bad_ruleset');
+  const w = periodOf('week', Number.isInteger(b.weekStart) ? b.weekStart : now(env));
+  const ruleset = { challenges: r.challenges, difficulty: r.difficulty, exotic: r.exotic, sliders: Object.fromEntries(SLIDERS.map((n) => [n, r.sliders[n]])) };
+  await env.DB.prepare('INSERT INTO weekly_seeds (week_start, seed, ruleset_json, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(week_start) DO UPDATE SET seed = excluded.seed, ruleset_json = excluded.ruleset_json')
+    .bind(w.startsAt, b.seed, JSON.stringify(ruleset), now(env)).run();
+  await audit(env, admin, 'weekly_seed', String(w.startsAt));
+  return json(200, { weekStart: w.startsAt, seed: b.seed, ruleset });
+});
+
+route('GET', '/v1/runs/mine', async (env, req) => {
+  needLeaderboards(env);
+  const a = await need(env, req);
+  const { results } = await env.DB.prepare("SELECT * FROM leaderboard_runs WHERE account_id = ? AND status != 'removed' ORDER BY created_at DESC")
+    .bind(a.id).all();
+  return json(200, { runs: results.map((r) => publicRun(r, { status: r.status, reasons: JSON.parse(r.reasons_json) })) });
+});
+
+route('GET', '/v1/admin/runs', async (env, req) => {
+  needLeaderboards(env);
+  await needAdmin(env, req);
+  const status = new URL(req.url).searchParams.get('status') || 'under_review';
+  const { results } = await env.DB.prepare(
+    `SELECT r.*, a.display_name FROM leaderboard_runs r JOIN accounts a ON a.id = r.account_id WHERE r.status = ?
+      ORDER BY r.created_at ${status === 'under_review' ? 'ASC' : 'DESC'} LIMIT 100`)
+    .bind(status).all();
+  return json(200, { runs: results.map((r) => publicRun(r, { status: r.status, reasons: JSON.parse(r.reasons_json), displayName: r.display_name, accountId: r.account_id })) });
+});
+
+// the stored log of a run, for checking a run under review by hand
+route('GET', '/v1/admin/runs/([0-9a-f]+)/log', async (env, req, [id]) => {
+  needLeaderboards(env);
+  await needAdmin(env, req);
+  const r = await env.DB.prepare('SELECT log_gz, log_sha256 FROM leaderboard_runs WHERE id = ?').bind(id).first();
+  if (!r) fail(404, 'not_found');
+  const b = new Uint8Array(r.log_gz);
+  let bin = '';
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return json(200, { log: btoa(bin), sha256: r.log_sha256 });
+});
+
+route('POST', '/v1/admin/runs/([0-9a-f]+)/status', async (env, req, [id]) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  if (!['ranked', 'under_review', 'removed'].includes(b.status)) fail(400, 'bad_status');
+  const r = await env.DB.prepare('UPDATE leaderboard_runs SET status = ? WHERE id = ?').bind(b.status, id).run();
+  if (!r.meta.changes) fail(404, 'not_found');
+  await audit(env, admin, `run_${b.status}`, id);
+  return json(200, { id, status: b.status });
+});
+
+// ---- prize winners ----
+// The admin picks a ranked run as a board's winner. The win gets a one-time claim code that only the winning account can see;
+// the winner proves the run is theirs by signing in to that account or by posting the code where the prize rules say. The
+// admin checks the code here. Payouts happen outside the game: the game only shows winners.
+const WIN_BOARDS = ['week', 'month', 'year', 'weekly-seed', 'bounty'];
+
+function claimCode() {
+  const h = randomHex(5).toUpperCase();
+  return `APD-${h.slice(0, 5)}-${h.slice(5)}`;
+}
+
+function publicWin(w, run, extra = {}) {
+  return { id: w.id, board: w.board, periodStart: w.period_start, prize: w.prize, claimed: w.status === 'claimed',
+    announcedAt: w.created_at, displayName: run.display_name, run: publicRun(run), ...extra };
+}
+
+async function winsWithRuns(env, where, ...args) {
+  const { results } = await env.DB.prepare(
+    `SELECT w.*, r.id AS r_id, r.hero_class, r.depth, r.outcome, r.score, r.ruleset_json, r.app_version, r.created_at AS r_created_at,
+            a.display_name FROM leaderboard_winners w JOIN leaderboard_runs r ON r.id = w.run_id JOIN accounts a ON a.id = w.account_id
+      WHERE ${where} ORDER BY w.created_at DESC LIMIT 100`).bind(...args).all();
+  return results.map((x) => ({ w: x, run: { id: x.r_id, hero_class: x.hero_class, depth: x.depth, outcome: x.outcome, score: x.score,
+    ruleset_json: x.ruleset_json, app_version: x.app_version, created_at: x.r_created_at, display_name: x.display_name } }));
+}
+
+route('GET', '/v1/winners', async (env) => {
+  needLeaderboards(env);
+  const list = await winsWithRuns(env, "w.status != 'removed' AND a.banned = 0");
+  return json(200, { winners: list.map(({ w, run }) => publicWin(w, run)) });
+});
+
+// the signed-in account's own wins, with the claim code for any not claimed yet
+route('GET', '/v1/winners/mine', async (env, req) => {
+  needLeaderboards(env);
+  const a = await need(env, req);
+  const list = await winsWithRuns(env, "w.status != 'removed' AND w.account_id = ?", a.id);
+  return json(200, { winners: list.map(({ w, run }) => publicWin(w, run, w.status === 'announced' ? { claimCode: w.claim_code } : {})) });
+});
+
+route('POST', '/v1/admin/winners', async (env, req) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  if (!WIN_BOARDS.includes(b.board)) fail(400, 'bad_board');
+  if (typeof b.prize !== 'string' || !b.prize.trim() || b.prize.length > 60) fail(400, 'bad_prize');
+  let periodStart = null;
+  if (b.board !== 'bounty') {
+    if (!Number.isInteger(b.periodStart)) fail(400, 'bad_period');
+    const p = periodOf(b.board === 'weekly-seed' ? 'week' : b.board, b.periodStart);
+    periodStart = p.startsAt;
+  }
+  const run = await env.DB.prepare('SELECT * FROM leaderboard_runs WHERE id = ?').bind(String(b.runId || '')).first();
+  if (!run) fail(404, 'not_found');
+  if (run.status !== 'ranked') fail(409, 'run_not_ranked');
+  const dupe = await env.DB.prepare("SELECT id FROM leaderboard_winners WHERE board = ? AND period_start IS ? AND run_id = ? AND status != 'removed'")
+    .bind(b.board, periodStart, run.id).first();
+  if (dupe) fail(409, 'already_a_winner');
+  const id = newId();
+  await env.DB.prepare(`INSERT INTO leaderboard_winners (id, run_id, account_id, board, period_start, prize, claim_code, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'announced', ?)`).bind(id, run.id, run.account_id, b.board, periodStart, b.prize.trim(), claimCode(), now(env)).run();
+  await audit(env, admin, 'winner_announced', id);
+  return json(201, { id, board: b.board, periodStart, prize: b.prize.trim(), status: 'announced' });
+});
+
+// checks a code the winner posted. A matching code marks the win claimed; it can't be used again.
+route('POST', '/v1/admin/winners/([0-9a-f]+)/claim', async (env, req, [id]) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  const w = await env.DB.prepare('SELECT * FROM leaderboard_winners WHERE id = ?').bind(id).first();
+  if (!w || w.status === 'removed') fail(404, 'not_found');
+  if (w.status === 'claimed') fail(409, 'prize_already_claimed');
+  const given = typeof b.code === 'string' ? b.code.trim().toUpperCase() : '';
+  if (!constantTimeEqual(given, w.claim_code)) {
+    await audit(env, admin, 'winner_code_wrong', id);
+    return json(200, { id, match: false, status: w.status });
+  }
+  await env.DB.prepare("UPDATE leaderboard_winners SET status = 'claimed', claimed_at = ? WHERE id = ?").bind(now(env), id).run();
+  await audit(env, admin, 'winner_claimed', id);
+  return json(200, { id, match: true, status: 'claimed' });
+});
+
+route('POST', '/v1/admin/winners/([0-9a-f]+)/remove', async (env, req, [id]) => {
+  needLeaderboards(env);
+  const admin = await needAdmin(env, req);
+  const r = await env.DB.prepare("UPDATE leaderboard_winners SET status = 'removed' WHERE id = ?").bind(id).run();
+  if (!r.meta.changes) fail(404, 'not_found');
+  await audit(env, admin, 'winner_removed', id);
+  return json(200, { id, status: 'removed' });
+});
 
 route('POST', '/v1/reports', async (env, req) => {
   const a = await needMember(env, req);

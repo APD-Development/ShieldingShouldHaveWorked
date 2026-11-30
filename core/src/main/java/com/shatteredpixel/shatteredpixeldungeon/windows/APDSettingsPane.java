@@ -66,6 +66,8 @@ public class APDSettingsPane extends Component {
     private CheckBox chkTrophyOutlines;
     private CheckBox chkUimsdTour;
 	private CheckBox chkAdult;
+	private CheckBox chkLeaderboardSubmit;
+	private RedButton btnSupport, btnDiscord;
     private CheckBox chkTileVisibility;
     private RedButton btnSearchedWallColor;
     private CheckBox chkStairNavigation;
@@ -216,6 +218,31 @@ public class APDSettingsPane extends Component {
 		};
 		chkAdult.checked( SPDSettings.apdAdultHumor() );
 		add( chkAdult );
+
+		if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()){
+			chkLeaderboardSubmit = new SettingCheckBox( "Submit runs to leaderboards" ) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.apdLeaderboardSubmit( checked() );
+				}
+			};
+			chkLeaderboardSubmit.checked( SPDSettings.apdLeaderboardSubmit() );
+			add( chkLeaderboardSubmit );
+		}
+
+		if (com.shatteredpixel.shatteredpixeldungeon.apd.support.SupportStore.shown()){
+			btnSupport = new SettingButton( "Support the developer" ) {
+				@Override protected void onClick(){ super.onClick(); WndSupport.open(); }
+			};
+			add( btnSupport );
+		}
+		if (com.shatteredpixel.shatteredpixeldungeon.apd.support.SupportStore.discordShown()){
+			btnDiscord = new SettingButton( "Join the Discord" ) {
+				@Override protected void onClick(){ super.onClick(); WndSupport.discord(); }
+			};
+			add( btnDiscord );
+		}
 
         btnSearchedWallColor=new SettingButton(searchedWallColorText()){
             @Override protected void onClick(){
@@ -573,6 +600,9 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Takes the stairs automatically when stair navigation gets you there.");
         row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded statistics, queries and investigation tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");
+        row(ApdSettingsSection.HISTORY,chkLeaderboardSubmit,"Off by default. On: after a run, you can choose Submit to leaderboard. Nothing is sent unless you tap it, and it needs a Community account.");
+        row(ApdSettingsSection.SUPPORT,btnSupport,"A one-time purchase through your store. It unlocks nothing and changes nothing in the game, the leaderboards or prizes.");
+        row(ApdSettingsSection.SUPPORT,btnDiscord,"Opens the game's Discord server.");
         row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");
         row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of run history using the platform file chooser.");
         row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");
@@ -587,6 +617,7 @@ public class APDSettingsPane extends Component {
         sectionInfo=PixelScene.renderTextBlock("",6);sectionInfo.hardlight(0xBBBBBB);add(sectionInfo);
         btnSections=new SettingButton("< All APD settings"){@Override protected void onClick(){showSection(null);}};add(btnSections);
         for(ApdSettingsSection choice:ApdSettingsSection.values()){
+            if(choice==ApdSettingsSection.SUPPORT&&btnSupport==null&&btnDiscord==null)continue;
             SettingButton button=new SettingButton(choice.title){@Override protected void onClick(){showSection(choice);}};
             categories.add(button);add(button);
         }
