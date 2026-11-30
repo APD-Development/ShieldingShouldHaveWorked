@@ -36,7 +36,7 @@ public final class WndUimsdSearch {
         if(choices.isEmpty()){
             ShatteredPixelDungeon.scene().addToFront(new WndMessage(
                     "No matching UIMSD tables for '"+term+"'. Try a mechanic, enemy, item, or statistic. "
-                    +"This search covers table descriptions and public fields, not all recorded row values."));
+                    +"It searches table descriptions and public fields, not every recorded value."));
             return;
         }
         ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(

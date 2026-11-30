@@ -62,7 +62,7 @@ public final class WndUimsdReport {
 					//made-up data must never pass for real history once the report is shared
 					r.synthetic = model != null && model.catalog() != null && model.catalog().synthetic;
 				} catch (Throwable e){
-					tell("The report could not be made: " + e);
+					tell("The report couldn't be made: " + e);
 					return;
 				}
 				ReportExport.Done done = new ReportExport.Done(){
@@ -83,7 +83,7 @@ public final class WndUimsdReport {
 		final QueryResult q = m.result();
 		if (q == null) return;
 		final String title = m.view() == null ? q.def.title : m.view().title;
-		show(m, "The table you are looking at, with its filters, sorting, columns and the choice of which runs count.", new Source(){
+		show(m, "The table you're looking at, with its filters, sorting, columns and the choice of which runs count.", new Source(){
 			@Override
 			public Report build(){
 				return ReportBuilder.view(q, title, m.currentRulesetLabel(), System.currentTimeMillis(), Game.version);
@@ -173,7 +173,7 @@ public final class WndUimsdReport {
 			});
 		}
 		if (others.isEmpty()){
-			tell("There is no other finished run to compare with.");
+			tell("There's no other finished run to compare with.");
 			return;
 		}
 		chooseComparison(others, r -> ReportBuilder.describeRun(cat, r, false), other -> {

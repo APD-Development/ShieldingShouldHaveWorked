@@ -80,7 +80,7 @@ public final class WndUimsdAsk {
 		if (q == null || cat.dataset(q.dataset) == null){
 			List<Dataset> sets = Questions.askable(cat);
 			if (sets.isEmpty()){
-				ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "There is nothing recorded to ask about yet. Play a run and ask again.", false));
+				ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "Nothing's been recorded to ask about yet. Play a run and ask again.", false));
 				return;
 			}
 			q = Question.about(sets.get(0).def.id);
@@ -118,7 +118,7 @@ public final class WndUimsdAsk {
 		entries.add(Entry.item("Which runs: " + (q.scope.rules == Scope.Rules.ALL ? "every run" : "your current rules"),
 				"runs played under other rules, unfinished runs and older recordings can be included")); ids.add(RUNS);
 		entries.add(Entry.item("Hidden details: " + (q.showInternal ? "included for finished runs" : "left out"),
-				"what you could not have known during a run is shown only once the run is over")); ids.add(HIDDEN);
+				"what you couldn't have known during a run shows only once the run is over")); ids.add(HIDDEN);
 		entries.add(Entry.heading("Then"));
 		entries.add(Entry.item("Show the answer", "")); ids.add(ASK);
 		final Question cur = q;
@@ -150,7 +150,7 @@ public final class WndUimsdAsk {
     // Narrow offline search of registered subjects and PUBLIC field names.
     // Results go through the existing query builder; this is not an AI or raw-history search.
     private static void searchTopics(final Catalog cat, final String ruleset, final Host host, final Question q) {
-        show(new WndUimsdTextInput("Search UIMSD", "Ask it the way you'd ask a friend: 'what kills me the most', 'best score as a mage', 'average score by class'. This never searches raw values.",
+        show(new WndUimsdTextInput("Search UIMSD", "Ask it the way you'd ask a friend: 'what kills me the most', 'best score as a mage', 'average score by class'. It never searches raw values.",
                 "", 100, false, "Search", "Cancel", (positive, words) -> {
                     if (positive) topicResults(cat, ruleset, host, q, words);
                 }));
@@ -172,7 +172,7 @@ public final class WndUimsdAsk {
             entries.add(Entry.item("Open this question", detail));
         }
         if (hits.isEmpty() && interpreted == null)
-            entries.add(Entry.note("No supported question or public topic matches. Try a name, or 'average score of runs by class'."));
+            entries.add(Entry.note("Nothing matches. Try a name, or 'average score of runs by class'."));
         for (UimsdTopicSearch.Hit hit : hits) entries.add(Entry.item(hit.label, hit.detail));
         entries.add(Entry.item("Search again", "look for another topic"));
         showKept(WndUimsdList.menu("Search UIMSD", "Search public topics or ask a question in everyday words. What was understood is shown before anything opens.",
@@ -322,7 +322,7 @@ public final class WndUimsdAsk {
 		entries.add(Entry.heading("Add"));
 		entries.add(Entry.item("Add a condition", "for example: class is Cleric, difficulty is at least 4, floor is 5"));
 		final int count = q.filters.size();
-		showKept(WndUimsdList.menu("Only where", "Conditions narrow the question. All of them have to be true.", entries, new WndUimsdList.Picker(){
+		showKept(WndUimsdList.menu("Only where", "Conditions narrow the question. All of them must be true.", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
 				if (i < count){
@@ -412,13 +412,13 @@ public final class WndUimsdAsk {
 				if (result == SavedViews.Result.SAVED || result == SavedViews.Result.REPLACED)
 					views.store(SavedViews.fileIn(host.root()));
 			} catch (java.io.IOException failure){
-				show(new WndUimsdText("UIMSD", "The question could not be saved: " + failure.getMessage(), false));
+				show(new WndUimsdText("UIMSD", "The question couldn't be saved: " + failure.getMessage(), false));
 				return;
 			}
 			String message = result == SavedViews.Result.SAVED ? "Question saved."
 					: result == SavedViews.Result.REPLACED ? "Question saved, replacing the view with that name."
 					: result == SavedViews.Result.TOO_MANY ? "You have " + SavedViews.MAX_VIEWS + " saved views. Delete one first."
-					: "That is not a usable name.";
+					: "That name won't work.";
 			show(new WndUimsdText("UIMSD", message, false));
 		}));
 	}

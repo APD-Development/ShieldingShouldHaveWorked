@@ -67,7 +67,7 @@ public class WndUimsdChart extends Window {
         if(series==null || series.points.isEmpty()){
             y=text(content,"No matching groups. Close this chart to adjust the table filters or grouping.",7,UimsdStyle.MUTED,4,y,width-8).bottom()+4;
         }else{
-            y=text(content,"Same filters and group order as the table. Tap a group for details. Bars start at zero. ? has no bar. Marks keep their table meaning.",6,UimsdStyle.MUTED,4,y,width-8).bottom()+5;
+            y=text(content,"Same filters and group order as the table. Tap a group for details. Bars start at zero. ? has no bar. Marks mean the same as in the table.",6,UimsdStyle.MUTED,4,y,width-8).bottom()+5;
             for(UimsdChart.Point point:series.points){
                 float top=y;
                 y=text(content,point.label,7,UimsdTable.color(point.labelState),4,y,width-8).bottom()+2;
@@ -89,7 +89,7 @@ public class WndUimsdChart extends Window {
                 y=text(content,point.detail,6,UimsdStyle.FAINT,4,y,width-8).bottom()+7;
                 spans.add(new float[]{top,y-top});
             }
-            if(series.omitted>0) y=text(content,"Showing the first "+series.points.size()+" of "+series.sourceGroups+" groups in table order. "+series.omitted+" more are in the table; no combined Other group is created.",6,UimsdStyle.WARN,4,y,width-8).bottom()+4;
+            if(series.omitted>0) y=text(content,"Showing the first "+series.points.size()+" of "+series.sourceGroups+" groups in table order. "+series.omitted+" more are in the table. They aren't lumped into an Other group.",6,UimsdStyle.WARN,4,y,width-8).bottom()+4;
         }
         content.setSize(width,y);
         pane=new ScrollPane(content){
@@ -120,7 +120,7 @@ public class WndUimsdChart extends Window {
         final List<UimsdChart.Measure> choices=model.chartMeasures();
         for(UimsdChart.Measure measure:choices) entries.add(WndUimsdList.Entry.item(measure.label).current(series!=null && measure.id.equals(series.measure.id)));
         hide();
-        ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Chart measure","Uses only the aggregates available in this table.",entries,
+        ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Chart measure","Only the totals and averages this table has.",entries,
                 (i,checked)->ShatteredPixelDungeon.scene().addToFront(new WndUimsdChart(model,choices.get(i).id)))
                 .restoreWith(()->{
                     WndUimsdChart restored=new WndUimsdChart(model,series==null ? UimsdChart.COUNT : series.measure.id);

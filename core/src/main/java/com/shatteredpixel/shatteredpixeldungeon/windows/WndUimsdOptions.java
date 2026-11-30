@@ -104,7 +104,7 @@ public final class WndUimsdOptions {
 		entries.add(Entry.item("Arrange the columns...", "Choose the order of the columns you show. Which columns show is in Columns."));
 		actions.add(new Runnable(){ public void run(){ WndUimsdColumns.arrange(m); } });
 		entries.add(Entry.item("Smallest group shown: " + (q.minSample <= 1 ? "any size" : q.minSample + " or more"),
-				"Small groups give shaky averages, so you can hide them. They are counted, not dropped."));
+				"Small groups give shaky averages, so you can hide them. They're still counted, not dropped."));
 		actions.add(new Runnable(){ public void run(){ pickMinSample(m); } });
 
 		entries.add(Entry.heading("Understanding this table"));
@@ -132,7 +132,7 @@ public final class WndUimsdOptions {
 			entries.add(Entry.heading("Demo data"));
 			entries.add(Entry.item(DemoData.viewingDemo() ? "Showing: demo data (made up)" : "Showing: your own history", "Tap to switch. Demo data is made up and never mixed with your own history, ranked or sent anywhere."));
 			actions.add(new Runnable(){ public void run(){ DemoData.viewDemo(!DemoData.viewingDemo()); UimsdScene.reopen(); } });
-			entries.add(Entry.item("Delete all demo data...", "Removes only the made-up runs. Your own history and saves are not touched, and UIMSD stays unlocked."));
+			entries.add(Entry.item("Delete all demo data...", "Removes only the made-up runs. Your own history and saves aren't touched, and UIMSD stays unlocked."));
 			actions.add(new Runnable(){ public void run(){ deleteDemoData(realRoot); } });
 		}
 
@@ -166,7 +166,7 @@ public final class WndUimsdOptions {
 
 	private static void saveView( final UimsdModel m ){
 		if (m.root() == null){
-			say("There is no history folder to keep views in yet.");
+			say("There's no history folder to keep views in yet.");
 			return;
 		}
 		ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Save this view", "A name for this table (up to " + SavedViews.MAX_NAME + " characters). An existing view with the same name is replaced.",
@@ -177,11 +177,11 @@ public final class WndUimsdOptions {
 				try {
 					if (r == SavedViews.Result.SAVED || r == SavedViews.Result.REPLACED) v.store(SavedViews.fileIn(m.root()));
 				} catch (java.io.IOException e){
-					say("The view could not be saved: " + e.getMessage());
+					say("The view couldn't be saved: " + e.getMessage());
 					return;
 				}
 				say(r == SavedViews.Result.SAVED ? "Saved." : r == SavedViews.Result.REPLACED ? "Saved, replacing the view with that name."
-						: r == SavedViews.Result.TOO_MANY ? "You have " + SavedViews.MAX_VIEWS + " saved views. Delete one first." : "That is not a usable name.");
+						: r == SavedViews.Result.TOO_MANY ? "You have " + SavedViews.MAX_VIEWS + " saved views. Delete one first." : "That name won't work.");
 			}));
 	}
 
@@ -194,7 +194,7 @@ public final class WndUimsdOptions {
 		}
 		final List<SavedViews.View> list = v.list();
 		final List<Entry> entries = new ArrayList<>();
-		for (SavedViews.View x : list) entries.add(Entry.item(x.name, x.query() == null ? "This build cannot read this view." : "Tap to open, then choose to open or delete it."));
+		for (SavedViews.View x : list) entries.add(Entry.item(x.name, x.query() == null ? "This version can't read this view." : "Tap to open, then choose to open or delete it."));
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Saved views", v.skippedOnLoad > 0 ? SavedViews.LOAD_WARNING : "", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
@@ -204,14 +204,14 @@ public final class WndUimsdOptions {
 	}
 
 	private static void deleteDemoData( final java.io.File realRoot ){
-		ShatteredPixelDungeon.scene().addToFront(new WndUimsdChoices("Delete all demo data?", "This removes the made-up demo runs. Your own history and your saves are not touched, and UIMSD stays unlocked.", "Delete the demo data", "Keep it"){
+		ShatteredPixelDungeon.scene().addToFront(new WndUimsdChoices("Delete all demo data?", "This removes the made-up demo runs. Your own history and your saves aren't touched, and UIMSD stays unlocked.", "Delete the demo data", "Keep it"){
 			@Override
 			protected void onSelect( int index ){
 				if (index != 0) return;
 				boolean gone = UimsdUnlock.deleteDemoData(realRoot);
 				DemoData.viewDemo(false);
 				if (gone) UimsdScene.reopen();
-				else say("The demo data could not be removed.");
+				else say("The demo data couldn't be removed.");
 			}
 		}.restoreWith(() -> deleteDemoData(realRoot)));
 	}
@@ -244,7 +244,7 @@ public final class WndUimsdOptions {
 		if (view.question() != null)
 			entries.add(Entry.item("Open question", "Restores the exact question-builder choices and asks it of your history now."));
 		entries.add(Entry.item(view.question() == null ? "Open" : "Open as table", "Shows this view now."));
-		entries.add(Entry.item("Delete", "Removes this saved view. Your history is not touched."));
+		entries.add(Entry.item("Delete", "Removes this saved view. Your history isn't touched."));
 		showViewActions(view.name, entries, m, view);
 	}
 
@@ -255,7 +255,7 @@ public final class WndUimsdOptions {
 				final Question question = view.question();
 				if (question != null && i == 0){
 					if (m.catalog() == null || m.catalog().dataset(question.dataset) == null){
-						say("This question cannot be opened: what it asks about is not available in this version.");
+						say("This question can't be opened: what it asks about isn't in this version.");
 						return;
 					}
 					WndUimsdAsk.builder(m.catalog(), m.currentRuleset(), new WndUimsdAsk.Host(){
@@ -267,7 +267,7 @@ public final class WndUimsdOptions {
 				if ((question == null && i == 0) || (question != null && i == 1)){
 					Query q = view.query();
 					if (q == null || m.catalog() == null || m.catalog().view(q.dataset) == null){
-						say("This view cannot be opened: the table it uses is not available in this version.");
+						say("This view can't be opened: the table it uses isn't in this version.");
 						return;
 					}
 					m.showQuery(q);
@@ -278,7 +278,7 @@ public final class WndUimsdOptions {
 				try {
 					v.store(SavedViews.fileIn(m.root()));
 				} catch (java.io.IOException e){
-					say("The view could not be deleted: " + e.getMessage());
+					say("The view couldn't be deleted: " + e.getMessage());
 				}
 			}
 		}).restoreWith(() -> viewActions(m, view)));
@@ -290,9 +290,9 @@ public final class WndUimsdOptions {
 		final List<String> ids = new ArrayList<>();
 		final List<Entry> entries = new ArrayList<>();
 		ids.add("*current");
-		entries.add(Entry.item("Your current rules", "The rules a new run would be played with now, or the run you are in.").current(now.rules == Scope.Rules.CURRENT));
+		entries.add(Entry.item("Your current rules", "The rules a new run would be played with now, or the run you're in.").current(now.rules == Scope.Rules.CURRENT));
 		ids.add("*all");
-		entries.add(Entry.item("All rules, mixed together", "Every run, whatever it was played with. The numbers then mix different rules and are not directly comparable.")
+		entries.add(Entry.item("All rules, mixed together", "Every run, whatever it was played with. The numbers then mix different rules and aren't directly comparable.")
 				.current(now.rules == Scope.Rules.ALL));
 		if (cat != null && !cat.rulesets.isEmpty()){
 			entries.add(Entry.heading("Or one set of rules"));
@@ -302,7 +302,7 @@ public final class WndUimsdOptions {
 			}
 		}
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Rules",
-				"Rules are the difficulty, challenges and exotic-item setting a run was played with. Runs with different rules are kept apart so they are never compared by accident.",
+				"Rules are the difficulty, challenges and exotic-item setting a run was played with. Runs with different rules are kept apart so they're never compared by accident.",
 				entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
@@ -396,9 +396,9 @@ public final class WndUimsdOptions {
 		ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("What the marks mean",
 				"# How sure a value is\n"
 						+ "[exact] 12   exact: recorded exactly.\n"
-						+ "[lower] >=12   at least 12: the real number may be higher, because the log has gaps or an older recording could not count everything.\n"
+						+ "[lower] >=12   at least 12: the real number may be higher, because the log has gaps or an older recording couldn't count everything.\n"
 						+ "[inferred] ~6   worked out, not recorded exactly: for example healing taken from changes in your health between turns, or a floor rebuilt from the seed.\n"
-						+ "[unknown] ?   unknown: it was never recorded. This is not the same as zero.\n"
+						+ "[unknown] ?   unknown: it was never recorded. This isn't the same as zero.\n"
 						+ "[hidden] hidden   not available: the run is not finished yet, or hidden information is off.\n"
 						+ "[legacy] Blue   comes from an imported ranking record.\n"
 						+ "# Totals and averages\n"

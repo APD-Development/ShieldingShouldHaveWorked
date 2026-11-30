@@ -53,7 +53,7 @@ public final class WndUimsdStatus {
 			}
 		}
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Notes",
-				"What this table is showing, and what it is leaving out.", entries, new WndUimsdList.Picker(){
+				"What this table shows, and what it leaves out.", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
 				if (i < actions.size()) m.applyAction(actions.get(i));

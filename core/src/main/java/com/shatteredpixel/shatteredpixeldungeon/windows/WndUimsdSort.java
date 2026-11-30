@@ -70,7 +70,7 @@ public final class WndUimsdSort {
 		List<WndUimsdList.Entry> entries = new ArrayList<>();
 		int n = 0;
 		if (sorts.isEmpty()){
-			entries.add(WndUimsdList.Entry.note("The table is not sorted: rows come in their natural order."));
+			entries.add(WndUimsdList.Entry.note("The table isn't sorted. Rows are in their original order."));
 		} else {
 			entries.add(WndUimsdList.Entry.heading("Sorted by"));
 			for (int i = 0; i < sorts.size(); i++){
