@@ -71,7 +71,7 @@ public final class UimsdTutorial {
 		s.add(new Step("filter2", "More than one filter", "Add a second filter. Filters stack: a line has to pass all of them. "
 				+ "Tap a filter's button above the table to change or remove it.", Expect.FILTER, "filter"));
 		s.add(new Step("sort", "Sorting", "Tap a column heading to sort by it. Tap again to reverse it. Lines where the value is unknown (?) always come last.", Expect.SORT, "table.header"));
-		s.add(new Step("columns", "Columns", "Tap Columns and switch a column on or off. There are far more columns than fit on the screen; they are grouped by topic.", Expect.COLUMNS, "columns"));
+		s.add(new Step("columns", "Columns", "Tap Columns and switch a column on or off. There are far more columns than fit on the screen, so they're grouped by topic.", Expect.COLUMNS, "columns"));
 		s.add(new Step("marks", "The marks", "12 was recorded exactly. >=12 means at least 12. ~6 was worked out, not recorded exactly. ? means unknown: never recorded, and not zero. "
 				+ "Hidden means it belongs to a run you are still playing.", Expect.NEXT, "table.firstRow"));
 		s.add(new Step("sample", "Small samples", "A number based on fewer than 5 values is shown dimmed: a 100% win rate from 2 runs means little.", Expect.NEXT, "table.header"));

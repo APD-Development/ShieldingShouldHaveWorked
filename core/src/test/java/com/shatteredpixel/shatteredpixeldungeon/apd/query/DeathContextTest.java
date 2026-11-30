@@ -107,7 +107,7 @@ public class DeathContextTest {
         assertEquals(0, context.deathTurn);
         assertTrue(context.entries().isEmpty());
         assertTrue(context.summary().contains("does not contain a death turn"));
-        assertTrue(context.summary().contains("no timeline was reconstructed"));
+        assertTrue(context.summary().contains("No timeline was pieced together"));
     }
 
     @Test

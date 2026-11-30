@@ -547,7 +547,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,btnWaitingInterruptions,"Choose whether waiting stops at full health, when you start starving, or at low HP. Low HP is off by default. You can turn all three off.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoEatWaiting,"Off by default. While waiting, eats a ration or cooked meat when the trigger you picked happens. It takes normal eating time and uses one food. With nothing suitable to eat, waiting stops the way you've set it to.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoEatTrigger,"Saved independently of Auto-Eat and interruption choices. Special, raw and unknown food is never automatically consumed.");
-        row(ApdSettingsSection.GAMEPLAY,chkSingleTapSearch,"On: tap to search nearby; hold to examine a tile, enemy or item. Off: tap to examine; hold to search. A search costs the normal turns; examining is free.");
+        row(ApdSettingsSection.GAMEPLAY,chkSingleTapSearch,"On: tap to search nearby, hold to examine a tile, enemy or item. Off: tap to examine, hold to search. Searching takes the normal turns. Examining is free.");
         row(ApdSettingsSection.VISIBILITY,chkAdaptiveSearchChoice,"On: Search comes first in open rooms, and Wall Search comes first when a nearby wall hasn't been checked. Off: Search always comes first. You can still pick either one, and nothing searches on its own.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoPickupWalkover,"Tap to switch. Walking over a normal pile picks the whole pile up, one item per pickup turn, then keeps walking to where you tapped. Only with no enemies (default): not while an enemy is in view. Even with enemies nearby: always. Chests, shop items and hidden items are never picked up this way.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoPickupWhenFull,"Off by default. When off, walking over an item you have no room for doesn't stop you or try to pick it up. Gold, energy, dew and keys are always picked up.");
@@ -582,7 +582,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. Your saves aren't touched.");
         row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the Cleric lore and developer info settings.");
         row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Generate made-up demo history separately from real records.");
-        row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Remove demo history only; real run history is not deleted.");
+        row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Removes demo history only. Real run history isn't deleted.");
         row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD displays real history or clearly marked demo data.");
         sectionInfo=PixelScene.renderTextBlock("",6);sectionInfo.hardlight(0xBBBBBB);add(sectionInfo);
         btnSections=new SettingButton("< All APD settings"){@Override protected void onClick(){showSection(null);}};add(btnSections);

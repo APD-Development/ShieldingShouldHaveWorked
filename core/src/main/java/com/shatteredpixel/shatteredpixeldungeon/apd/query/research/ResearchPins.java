@@ -36,7 +36,7 @@ public final class ResearchPins {
     public ResearchPins(Query a,Query b){this.a=a;this.b=b;}
     public ResearchPins with(boolean first,Query q,String currentRules){
         Query pinned=ResearchData.rows(q);
-        if(pinned.scope.rules==Scope.Rules.CURRENT && (currentRules==null || currentRules.isEmpty()))throw new IllegalArgumentException("The current rules aren't known; pick the rules first.");
+        if(pinned.scope.rules==Scope.Rules.CURRENT && (currentRules==null || currentRules.isEmpty()))throw new IllegalArgumentException("The current rules aren't known. Pick the rules first.");
         if(pinned.scope.rules==Scope.Rules.CURRENT)pinned=pinned.withScope(pinned.scope.withRules(Scope.Rules.SPECIFIC,currentRules));
         pinned=QueryCodec.decode(QueryCodec.encode(pinned));
         if(pinned==null)throw new IllegalArgumentException("This group can't be saved safely.");

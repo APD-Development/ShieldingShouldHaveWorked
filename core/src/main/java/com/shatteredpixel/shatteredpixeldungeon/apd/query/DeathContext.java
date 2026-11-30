@@ -156,7 +156,7 @@ public final class DeathContext {
     public String summary() {
         if (!available) {
             return "Death context unavailable: this record does not contain a death turn.\n"
-                    + "Older runs may have missing details; no timeline was reconstructed.";
+                    + "Older runs may be missing details. No timeline was pieced together.";
         }
 
         StringBuilder out = new StringBuilder("Death at turn ").append(deathTurn)

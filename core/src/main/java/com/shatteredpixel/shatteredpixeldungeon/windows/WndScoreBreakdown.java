@@ -106,7 +106,7 @@ public class WndScoreBreakdown extends Window {
             if (reuse.known && reuse.priorAttempts > 0) {
                 pos=addInfo(content,reuse.individualDepthsKnown
                         ? "Replay scoring: verified individual earlier depths."
-                        : "Replay scoring: conservative fallback; individual earlier depths unavailable.",pos);
+                        : "Replay scoring: earlier depths weren't recorded one by one, so the safe lower score is used.",pos);
             }
         } else if (recordedGameData != null && recordedGameData.contains("custom_seed")
                 && !recordedGameData.getString("custom_seed").isEmpty()) {

@@ -39,7 +39,7 @@ public final class ExperimentReport {
             for(Row row:sample.contributors){if(!ResearchData.exact(r,row,key)){unknown++;continue;}String value=ResearchData.label(r,row,key);values.merge(value,1,Integer::sum);}
             lines.add(col.label+": "+summary(values)+"; unknown/uncertain="+unknown);
         }
-        lines.add("These are recorded conditions of exact metric contributors, not proof that all relevant conditions match. Equipment, route, player choices and unrecorded facts can differ. Compare both sides; unknowns are not assumed equal.");
+        lines.add("These are the recorded conditions of the runs behind the exact numbers. They don't prove everything else matched. Equipment, route, player choices and unrecorded facts can differ. Compare both sides. Unknowns aren't assumed to be equal.");
         d.cards.add(new ResearchDocument.Card(title,sample.n+(sample.n==1?" exact metric contributor":" exact metric contributors"),sample.n==0?CellText.UNKNOWN:CellText.EXACT,String.join("\n",lines),new ResearchDocument.Evidence("Condition source records",r,sample.contributors)));
     }
     private static String summary(Map<String,Integer> values){

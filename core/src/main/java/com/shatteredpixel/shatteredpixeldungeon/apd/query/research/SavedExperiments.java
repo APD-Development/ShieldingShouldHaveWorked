@@ -24,7 +24,7 @@ public final class SavedExperiments {
         }
         public Evaluation evaluate(Catalog catalog,String currentRules,boolean allowInternal){
             if((a.showInternal || b.showInternal) && !allowInternal)
-                return new Evaluation(null,null,null,"This experiment uses hidden information. Turn that on in table Options first; runs still going stay hidden.");
+                return new Evaluation(null,null,null,"This experiment uses hidden information. Turn that on in table Options first. Runs still going stay hidden.");
             QueryResult ar=ResearchData.select(catalog,a,currentRules),br=ResearchData.select(catalog,b,currentRules);
             if(ar==null || br==null)return new Evaluation(ar,br,null,"A saved dataset, condition or rule is unavailable in this build. No condition was ignored and no answer was invented.");
             PopulationStudy.Comparison c=PopulationStudy.compare(PopulationStudy.sample(ar,measure),PopulationStudy.sample(br,measure));
@@ -64,11 +64,11 @@ public final class SavedExperiments {
         String value=SavedViews.cleanName(n);if(value==null)throw new IOException("Use a name of 1-60 characters on one line.");return value;
     }
     private static void unique(List<Experiment> all,String name,String except)throws IOException{
-        for(Experiment e:all)if(!e.id.equals(except)&&e.name.equalsIgnoreCase(name))throw new IOException("An experiment already has that name. Choose another name; nothing was overwritten.");
+        for(Experiment e:all)if(!e.id.equals(except)&&e.name.equalsIgnoreCase(name))throw new IOException("An experiment already has that name. Choose another name. Nothing was overwritten.");
     }
     private static Query query(String value)throws IOException{
         try{Query q=QueryCodec.decode(value);if(q==null || !QueryCodec.encode(q).equals(value) || q.group!=null || q.scope.rules==Scope.Rules.CURRENT)throw new IllegalArgumentException();return q;}
-        catch(RuntimeException e){throw new IOException("An experiment query cannot be read safely; the original file is untouched.",e);}
+        catch(RuntimeException e){throw new IOException("An experiment query can't be read safely. The original file wasn't touched.",e);}
     }
     private static String hash(String text){
         try{StringBuilder s=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)))s.append(String.format(Locale.ROOT,"%02x",b&255));return s.toString();}
@@ -77,9 +77,9 @@ public final class SavedExperiments {
     private static String payload(Experiment e){return String.join("\u0000",e.id,e.name,e.question,QueryCodec.encode(e.a),QueryCodec.encode(e.b),e.measure,Long.toString(e.createdAtMillis));}
     private static List<Experiment> read(File file)throws IOException{
         List<Experiment> out=new ArrayList<>();if(!file.exists())return out;
-        if(file.length()>MAX_BYTES)throw new IOException("Experiment file is too large; it is left untouched.");
+        if(file.length()>MAX_BYTES)throw new IOException("The experiment file is too large. It wasn't touched.");
         Properties p=new Properties();try(InputStream in=new FileInputStream(file)){p.load(in);}catch(IllegalArgumentException e){throw new IOException("Damaged experiment file; nothing was overwritten.",e);}
-        if(!"1".equals(p.getProperty("version")))throw new IOException("Unsupported experiment file version; it is left untouched.");
+        if(!"1".equals(p.getProperty("version")))throw new IOException("This experiment file is from a version this game can't read. It wasn't touched.");
         try{
             int count=Integer.parseInt(p.getProperty("count"));if(count<0 || count>MAX_EXPERIMENTS || p.size()!=2+count*8)throw new IllegalArgumentException();
             Set<String> ids=new HashSet<>();
@@ -90,13 +90,13 @@ public final class SavedExperiments {
                 Experiment e=new Experiment(id,n,question,a,b,measure,Long.parseLong(p.getProperty(k+"created")));unique(out,n,null);
                 if(!hash(payload(e)).equals(p.getProperty(k+"sha256")))throw new IllegalArgumentException();out.add(e);
             }
-        }catch(RuntimeException e){throw new IOException("Damaged experiment definitions; the original file is untouched.",e);}
+        }catch(RuntimeException e){throw new IOException("The experiment file is damaged. The original file wasn't touched.",e);}
         out.sort(Comparator.comparing(e->e.name.toLowerCase(Locale.ROOT)));return out;
     }
     private static void write(File file,List<Experiment> all)throws IOException{
         Properties p=new Properties();p.setProperty("version","1");p.setProperty("count",Integer.toString(all.size()));
         for(int i=0;i<all.size();i++){Experiment e=all.get(i);String k=i+".";p.setProperty(k+"id",e.id);p.setProperty(k+"name",e.name);p.setProperty(k+"question",e.question);p.setProperty(k+"a",QueryCodec.encode(e.a));p.setProperty(k+"b",QueryCodec.encode(e.b));p.setProperty(k+"measure",e.measure);p.setProperty(k+"created",Long.toString(e.createdAtMillis));p.setProperty(k+"sha256",hash(payload(e)));}
-        ByteArrayOutputStream bytes=new ByteArrayOutputStream();p.store(bytes,"UIMSD named experiment definitions; results recalculated on opening");
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();p.store(bytes,"UIMSD saved experiments. Results are worked out again when opened");
         if(bytes.size()>MAX_BYTES)throw new IOException("Experiment definitions are too large to save safely.");
         File parent=file.getAbsoluteFile().getParentFile();if(!parent.isDirectory()&&!parent.mkdirs()&&!parent.isDirectory())throw new IOException("Cannot create the experiment folder.");
         File temp=File.createTempFile("experiments-",".tmp",parent);

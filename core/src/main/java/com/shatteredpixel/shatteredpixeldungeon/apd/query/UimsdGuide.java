@@ -96,7 +96,7 @@ public final class UimsdGuide {
         t.add(new Topic("charts", read, "Charts",
                 "In a grouped table, open Options > Charts. Choose the count or one of the table's totals or averages. "
                         + "Bars share a zero baseline, including negative values. Unknown values have no bar. The same filters, rules, group order and uncertainty marks apply.\n\n"
-                        + "Tap a group for its details and links to the matching entries. At most 24 groups are shown; extra groups remain in the table. "
+                        + "Tap a group for its details and links to the matching entries. At most 24 groups are shown. The rest are still in the table. "
                         + "For an ungrouped table, choose Options > Group by first.", ""));
 		t.add(new Topic("drill", read, "Opening a line: going deeper",
 				"Tapping a line opens a window with everything known about it, value by value, with the colour and mark of how sure each one is.\n\n"
@@ -107,7 +107,7 @@ public final class UimsdGuide {
 						+ "The Home button jumps straight to the Home page.", "back"));
 		t.add(new Topic("columns", read, "Columns",
 				"Tap Columns to choose which columns the table shows. Tables offer many more columns than fit on the screen, grouped by topic. "
-						+ "The first column stays in place while the rest scroll sideways; a small mark at the edge shows that more columns wait that way. "
+						+ "The first column stays put while the rest scroll sideways. A small mark at the edge means there are more columns that way. "
 						+ "Your choice only changes what you see, never the data.", "columns"));
 		t.add(new Topic("sort", read, "Sorting",
 				"Tap a column heading to sort by it. Tap again to reverse, and again to go back to the original order. "
@@ -118,7 +118,7 @@ public final class UimsdGuide {
                         + "and UIMSD finds matching tables and public statistic fields. Tap a result to open that table with normal filters and sorting.\n\n"
                         + "Search works offline, including Unicode text and a few common terms across languages. It does not use an AI service, "
                         + "so it does not understand arbitrary questions in every language yet. For custom calculations, use Ask a question.\n\n"
-                        + "Search never shows hidden values or unidentified items; incomplete recordings still show unknown data as unknown.", ""));
+                        + "Search never shows hidden values or unidentified items. Gaps in a recording still show as unknown.", ""));
 		t.add(new Topic("filters", find, "Filters",
 				"A filter keeps only the lines that match a rule, for example \"Class is Mage\" or \"Deepest is at least 5\".\n\n"
 						+ "Tap Filter and follow three steps: choose what to filter on, choose how to compare (is, is not, is at least, is between, is one of...), "
