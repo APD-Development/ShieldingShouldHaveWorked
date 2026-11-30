@@ -37,7 +37,7 @@ public final class SupportStore {
 	public static final List<String> PRODUCTS = Collections.unmodifiableList(java.util.Arrays.asList("support_small", "support_medium", "support_large"));
 
 	//the Discord invite. Empty = no "Join the Discord" button.
-	public static final String DISCORD_INVITE = "";
+	public static final String DISCORD_INVITE = "https://discord.gg/YmcbvRXf9";
 
 	public static final String NOTE = "Supporting the game is a one-time purchase through your store. It unlocks nothing and changes nothing: "
 			+ "not the game, not the leaderboards, not who can win a prize. It helps me keep making the game.";

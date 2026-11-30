@@ -31,12 +31,12 @@ public class SupportStoreTest {
 		public void buy( String id, java.util.function.Consumer<SupportStore.Outcome> done ){ done.accept(SupportStore.Outcome.CANCELLED); }
 	};
 
-	@Test public void offUnlessTheFeatureFileSaysSupportAndTheStoreIsThere(){
+	@Test public void shownInTheNormalBuildWhenTheStoreIsThere(){
+		//Chris, Nov 30: donations go live with the Dec 1 launch
 		ApdFeatures.resetForTest();
 		SupportStore.platform = FAKE;
-		assertFalse(SupportStore.shown());
-		ApdFeatures.parse("leaderboards\n");
-		assertFalse("its own switch, not the leaderboards one", SupportStore.shown());
+		assertTrue(ApdFeatures.SUPPORT_IN_THIS_RELEASE);
+		assertTrue(SupportStore.shown());
 		ApdFeatures.parse("support\n");
 		assertTrue(SupportStore.shown());
 		SupportStore.platform = null;
@@ -52,6 +52,14 @@ public class SupportStoreTest {
 			assertTrue(line, line.contains("apdFeaturesFile.text"));
 		}
 		assertEquals(1, lines);
+	}
+
+	@Test public void joinTheDiscordInTheNormalBuild(){
+		ApdFeatures.resetForTest();
+		assertTrue(SupportStore.discordShown());
+		ApdFeatures.parse("support\n");
+		assertTrue(SupportStore.discordShown());
+		assertEquals("https://discord.gg/YmcbvRXf9", SupportStore.DISCORD_INVITE);
 	}
 
 	@Test public void productsKeepTheGamesOrderAndDropUnknownOnes(){
@@ -83,6 +91,7 @@ public class SupportStoreTest {
 			String text = new String(Files.readAllBytes(new File(f).toPath()), StandardCharsets.UTF_8);
 			//the license header is upstream text with a gnu.org link; check everything after it
 			text = text.substring(text.indexOf("package "));
+			text = text.replace(SupportStore.DISCORD_INVITE, "DISCORD_INVITE");
 			assertFalse(f, outside.matcher(text).find());
 		}
 		String pane = new String(Files.readAllBytes(new File("../../../src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/APDSettingsPane.java").toPath()), StandardCharsets.UTF_8);

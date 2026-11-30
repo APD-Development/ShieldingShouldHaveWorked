@@ -104,10 +104,10 @@ public class LeaderboardControllerTest {
 		return LeaderboardRun.fromLog(f).run;
 	}
 
-	@Test public void theLeaderboardsAreOnlyThereWithTheSwitchOn(){
+	@Test public void theLeaderboardsAreThereInTheNormalBuild(){
 		ApdFeatures.resetForTest();
 		controller().start();
-		assertFalse(has(last(), "Leaderboards"));
+		assertTrue("Chris, Nov 30: on for the launch", has(last(), "Leaderboards"));
 		ApdFeatures.parse("leaderboards\n");
 		controller().start();
 		assertTrue(has(last(), "Leaderboards"));

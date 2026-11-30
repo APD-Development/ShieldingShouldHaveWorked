@@ -1520,13 +1520,19 @@ route('POST', '/v1/runs', async (env, req) => {
   if (old) return json(200, publicRun(old, { status: old.status, reasons: JSON.parse(old.reasons_json), duplicate: true }));
   await rateLimit(env, a, 'leaderboardRuns');
   const reasons = check(claim, facts);
+  const logSha = await sha256Bytes(raw);
+  // one run, one player: a run another account already submitted (same run id or the exact same log) is held for review.
+  // The first submission keeps its place.
+  const taken = await env.DB.prepare('SELECT id FROM leaderboard_runs WHERE account_id != ? AND (run_id = ? OR log_sha256 = ?) LIMIT 1')
+    .bind(a.id, start.runId, logSha).first();
+  if (taken) reasons.push('another account already submitted this run');
   const end = facts.ends[facts.ends.length - 1];
   const status = reasons.length ? 'under_review' : 'ranked';
   const id = newId();
   // what is stored comes from the log, not from the claim
   await env.DB.prepare(`INSERT INTO leaderboard_runs (id, account_id, run_id, log_gz, log_sha256, seed, hero_class, depth, outcome, score,
       ruleset_json, app_version, status, reasons_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, a.id, start.runId, gz, await sha256Bytes(raw), String(start.seed), start.heroClass, end ? end.depth : 0,
+    .bind(id, a.id, start.runId, gz, logSha, String(start.seed), start.heroClass, end ? end.depth : 0,
       end && end.outcome === 1 ? 'won' : 'died', end && typeof end.score === 'number' ? end.score : 0, JSON.stringify(rulesetOf(start)),
       (facts.sessions.length ? facts.sessions[facts.sessions.length - 1] : start).apdVersionName, status, JSON.stringify(reasons), now(env)).run();
   const row = await env.DB.prepare('SELECT * FROM leaderboard_runs WHERE id = ?').bind(id).first();

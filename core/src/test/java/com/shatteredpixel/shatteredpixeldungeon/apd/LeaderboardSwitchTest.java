@@ -22,11 +22,13 @@ public class LeaderboardSwitchTest {
 	}
 
 	@Test
-	public void offUnlessAFeatureFileNamesIt(){
+	public void onInEveryBuildForTheLaunch(){
+		//Chris, Nov 30: leaderboards go live with the Dec 1 launch, with or without a feature file
 		ApdFeatures.resetForTest();
-		assertFalse(ApdFeatures.leaderboards());
+		assertTrue(ApdFeatures.LEADERBOARDS_IN_THIS_RELEASE);
+		assertTrue(ApdFeatures.leaderboards());
 		ApdFeatures.parse("testBuild\ngrudge\n");
-		assertFalse(ApdFeatures.leaderboards());
+		assertTrue(ApdFeatures.leaderboards());
 		ApdFeatures.parse("leaderboards\n");
 		assertTrue(ApdFeatures.leaderboards());
 	}
