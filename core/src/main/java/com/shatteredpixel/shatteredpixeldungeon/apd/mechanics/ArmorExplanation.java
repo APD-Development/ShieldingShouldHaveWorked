@@ -34,11 +34,11 @@ public final class ArmorExplanation {
     public static String details(Armor armor, Hero hero) {
         String rules = "_Armor, strength and augmentation_\nProtection is rolled between this armor's minimum and maximum, usually near the middle. Subtract 2 × max(0, requirement − strength), with a minimum of 0. Other armor-piercing, magical or special attacks can use different rules.\n"
                 + "For each missing strength point, your evasion is divided by 1.5 and your movement speed by 1.2, so each step takes 1.2^missing times as long. Momentum can add evasion after that, then the armor's augment adds its evasion points. Stone replaces normal dodging. These aren't dodge chances.\n"
-                + "Armor's strength requirement decreases at upgrade levels +1, +3, +6, +10 and so on; negative levels count as zero for this reduction. A Potion of Mastery reduces the requirement by another 2. Temporary level boosts change protection, but the Strength requirement uses the armor's real level.\n";
+                + "Armor's strength requirement decreases at upgrade levels +1, +3, +6, +10 and so on. Negative levels count as zero for this reduction. A Potion of Mastery reduces the requirement by another 2. Temporary level boosts change protection, but the Strength requirement uses the armor's real level.\n";
         if (!armor.levelKnown) return rules + "Upgrade-dependent armor numbers stay hidden until identified.";
         int level = armor.buffedLvl();
         String result = rules + "For normal armor, max protection starts at tier × (2 + level), plus augmentation. With Faith Is My Armor it starts at 1 + tier + level. Call that M and the level L. Normally the maximum stays M, except when L > M: then it becomes floor((L − M + 1) / 2). The minimum is L when L < that final maximum, otherwise L minus that maximum. Faith Is My Armor instead keeps its own calculated maximum and sets the minimum to zero.\n" + "Current armor level: " + level + "; base protection: " + armor.DRMin() + "-" + armor.DRMax()
-                + " damage points; strength requirement: " + armor.STRReq() + " points.\n"
+                + " damage points. Strength requirement: " + armor.STRReq() + " points.\n"
                 + "At one higher level with the same challenge and augmentation: " + armor.DRMin(level + 1) + "-" + armor.DRMax(level + 1) + " base protection points.\n"
                 + "Current augmentation adds " + armor.augment.defenseFactor(level) + " to the maximum-protection calculation and "
                 + armor.augment.evasionFactor(level) + " evasion points after the strength penalty. Evasion isn't a dodge chance. Challenge rules and the low-level protection safeguards are already included in the displayed protection range.\n";

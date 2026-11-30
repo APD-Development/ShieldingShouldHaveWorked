@@ -59,9 +59,9 @@ public final class ObfuscationExplanation {
         result+="Each armor level adds 1/3 stealth. At the next level the base score would be "+number(base(level+1))+" points.\n";
         if(Float.isFinite(power)){
             result+="Your identified Arcana ring effect multiplies this score by "+number(power)+": "+number(value)+" × "+number(power)+" = "+number(value*power)+" stealth points. At the next armor level: "+number(base(level+1)*power)+" points with the same ring bonuses.\n";
-            result+="Each Arcana level multiplies it by 1.175. Multiple Arcana ring bonuses combine before that exponent is calculated; curses and temporary ring bonuses can change the result.\n";
+            result+="Each Arcana level multiplies it by 1.175. Multiple Arcana ring bonuses combine before that exponent is calculated. Curses and temporary ring bonuses can change the result.\n";
             if(aura(hero)>0)result+="Your current protective aura adds "+number(aura(hero))+" to the ring bonus before it multiplies the armor score: "+number(value)+" × ("+number(power)+" + "+number(aura(hero))+") = "+number(value*(power+aura(hero)))+" points.\n";
         }else result+="The score with ring bonuses isn't shown because a bonus that adds to it is unidentified or not available.\n";
-        return result+"Displayed decimals are rounded; gameplay uses the original full-precision calculation.\n\n"+rules;
+        return result+"Displayed decimals are rounded. Gameplay uses the original full-precision calculation.\n\n"+rules;
     }
 }

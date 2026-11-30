@@ -38,7 +38,7 @@ public final class CurseExplanation {
         String name=weapon.enchantment.getClass().getSimpleName(),effect;float base;
         switch(name){
             case "Annoying":base=1/20f;effect="Alerts floor monsters toward the attacker and dispels invisibility.";break;
-            case "Dazzling":base=1/10f;effect="Characters that can see the struck target can be blinded. The attacker gets "+n(Blindness.DURATION)+" blindness turns; other witnesses get half that duration before resistance. It can hit allies.";break;
+            case "Dazzling":base=1/10f;effect="Characters that can see the struck target can be blinded. The attacker gets "+n(Blindness.DURATION)+" blindness turns. Other witnesses get half that duration before resistance. It can hit allies.";break;
             case "Displacing":base=1/12f;effect="Can randomly teleport the struck target if it is movable and a legal teleport destination exists. A hunting monster that teleports away stops chasing you.";break;
             case "Friendly":base=1/10f;effect="Can charm attacker and target toward each other: attacker duration "+n(Charm.DURATION)+" turns, target duration half that, before resistance. It deals no damage to someone who already has the attacker charmed.";break;
             case "Polarized":base=.5f;effect="When the curse triggers, the hit deals 1.5x damage, rounded. Otherwise it deals no damage. More power changes how often it triggers, not the 1.5x damage.";if(detailed)effect+=" Before rounding, armor and later effects, the average is 1.5 × the trigger chance (at most 100%) = "+n(1.5f*Math.max(0,Math.min(1,base*power)))+".";break;
@@ -49,7 +49,7 @@ public final class CurseExplanation {
             }
             case "Wayward":base=.25f;effect="Can apply a "+n(Wayward.WaywardBuff.DURATION)+"-turn accuracy penalty. With a Wayward weapon, its accuracy is divided by 5. The next trigger removes Wayward instead of rolling again.";if(hero!=null&&hero.buff(Wayward.WaywardBuff.class)!=null)return "Wayward is active: this weapon has one fifth of its normal accuracy. The next trigger removes it instead of rolling again. "+(detailed?effect:"");break;
             case "Wondrous":base=1/8f;effect="Chooses a valid cursed-wand effect. The result can help or harm, and Wondrous Resin can restrict the selection. There is no one fixed damage amount, duration or target outcome for every possible effect.";break;
-            case "Explosive":return "It uses a hidden meter, not a set chance per hit. Each trigger lowers the meter by a random amount. The heat warnings give a rough idea, not an exact count. Explosions can harm the wielder and others nearby."+(detailed?"\n\nMeter loss = round(a random whole number from 0 to 10 × known effect power), currently power "+n(power)+". You get warnings before it blows up. A blast replenishes the meter by 100; missile explosions can also spend extra missile durability. The warnings don't say exactly how many hits you have left.":"");
+            case "Explosive":return "It uses a hidden meter, not a set chance per hit. Each trigger lowers the meter by a random amount. The heat warnings give a rough idea, not an exact count. Explosions can harm the wielder and others nearby."+(detailed?"\n\nMeter loss = round(a random whole number from 0 to 10 × known effect power), currently power "+n(power)+". You get warnings before it blows up. A blast replenishes the meter by 100. Missile explosions can also spend extra missile durability. The warnings don't say exactly how many hits you have left.":"");
             default:return "";
         }
         return chance(base,power,detailed)+effect+(detailed?"\n\nWeapon upgrades don't change these chances.":"");
@@ -69,11 +69,11 @@ public final class CurseExplanation {
                 effect="Can spend nourishment to heal a living hero who is missing HP and not already starving. At current HP, the base heal is "+preliminary+" HP and the hunger cost is "+n(foodCost)+" hunger points under current hunger rules. Healing rules can change how much you actually get.";
                 if(detailed)effect+=" Amount = min(floor(starvation threshold / 100), missing HP). Cost uses that amount × 10 hunger points, scaled by the hunger rule. The healing rule is applied to floor(starvation threshold / 100) on its own, capped by missing HP.";break;
             }
-            case "Multiplicity":base=1/20f;effect="If an adjacent legal spawn tile exists, it can create a hero mirror image or a monster. For a hero wearer, the mirror-versus-monster choice is 50/50; unsuitable attackers use floor monster generation instead of duplicating a boss, NPC or other excluded creature. Space and large-creature restrictions can prevent creation.";break;
+            case "Multiplicity":base=1/20f;effect="If an adjacent legal spawn tile exists, it can create a hero mirror image or a monster. For a hero wearer, the mirror-versus-monster choice is 50/50. Unsuitable attackers use floor monster generation instead of duplicating a boss, NPC or other excluded creature. Space and large-creature restrictions can prevent creation.";break;
             case "Overgrowth":base=1/20f;effect="Creates and activates a random plant effect on the wearer. The Warden's normally beneficial plant interpretation is temporarily bypassed for this curse. The random plant's own damage, duration and other rules apply.";break;
             case "Stench":base=1/8f;effect="Creates toxic gas around the wearer. The gas spreads and thins out.";if(detailed)effect+=" The new gas seed supplies 250 gas-volume units, which are distributed and decay using the gas field's rules.";break;
             default:return "";
         }
-        return chance(base,power,detailed)+effect+(detailed?"\n\nArmor upgrades don't change these chances. Known Arcana and the current protective aura modify power; immunity, target and terrain conditions still apply.":"");
+        return chance(base,power,detailed)+effect+(detailed?"\n\nArmor upgrades don't change these chances. Known Arcana and the current protective aura modify power. Immunity, target and terrain conditions still apply.":"");
     }
 }

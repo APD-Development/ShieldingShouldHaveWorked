@@ -31,7 +31,7 @@ public final class CloakExplanation {
     }
     public static String summary(CloakOfShadows cloak){
         if(!cloak.isIdentified())return "";
-        return "Activation takes _1 turn_; staying cloaked uses _1 charge every 4 turns_, starting on the first turn. Attacking or using magic can end invisibility early. Natural recharge pauses while cloaked; recharge effects can still add charge.";
+        return "Activation takes _1 turn_. Staying cloaked uses _1 charge every 4 turns_, starting on the first turn. Attacking or using magic can end invisibility early. Natural recharge pauses while cloaked. Recharge effects can still add charge.";
     }
     public static String details(CloakOfShadows cloak,Hero hero){
         if(!cloak.isIdentified())return "";
@@ -39,10 +39,10 @@ public final class CloakExplanation {
         String text="_Stealth and charges_\n"+summary(cloak)
             +" You need an uncursed Cloak, a charge and no Magic Immunity. Wear it unless Light Cloak permits carried use. Cancelling takes no extra time or charge."
             +(remaining<0?"\nStealth is currently off.":remaining==0?"\nThe next stealth update needs 1 charge.":"\nNext charge payment in about _"+remaining+(remaining==1?" turn":" turns")+"_.")
-            +"\n\nThe first stealth update spends a charge; each successful payment resets the countdown to four turns. If a payment cannot be made, invisibility ends and interrupts you. An attack or spell that breaks invisibility also spends a charge if a payment was already due and a charge remains. Other invisibility sources can remain active."
+            +"\n\nThe first stealth update spends a charge. Each successful payment resets the countdown to four turns. If a payment cannot be made, invisibility ends and interrupts you. An attack or spell that breaks invisibility also spends a charge if a payment was already due and a charge remains. Other invisibility sources can remain active."
             +"\n\n_Upgrading_\nEach successful charge payment earns Cloak progress, not hero experience. Target hero level = 1 + 2 × Cloak level + max(0, Cloak level − 6). Let D = hero level − target. Progress = round(10 × 1.1^D) for D ≥ 0, or round(10 × 0.75^(−D)) for D < 0."
             +(hero==null?" Personal progress is withheld without a loaded hero.":" Your current payment earns _"+experiencePerPayment(cloak,hero)+" Cloak progress points_.")
-            +(level>=cloak.maximumUpgradeSteps()?" Maximum upgrade reached; further use cannot upgrade it.":" Next upgrade: _"+((level+1)*50)+" progress points_ ((Cloak level + 1) × 50). A payment can award one upgrade and keeps leftover progress.")
+            +(level>=cloak.maximumUpgradeSteps()?" Maximum upgrade reached. Further use cannot upgrade it.":" Next upgrade: _"+((level+1)*50)+" progress points_ ((Cloak level + 1) × 50). A payment can award one upgrade and keeps leftover progress.")
             +" Each upgrade adds one charge of capacity, up to 10, without filling it. Current capacity: _"+cloak.maximumCharges()+" charges_.";
         return text;
     }

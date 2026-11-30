@@ -31,7 +31,7 @@ public final class CraftingEffectExplanation {
         if(!(item instanceof Runestone||item instanceof Spell))return "";
         String effect;
         switch(item.getClass().getSimpleName()){
-            case "StoneOfAggression":effect="A target that isn't a boss or miniboss gets Aggression for 20 turns. Monsters prefer to target this character; that is not direct damage, universal control of every creature or permission to attack through blocked terrain.";break;
+            case "StoneOfAggression":effect="A target that isn't a boss or miniboss gets Aggression for 20 turns. Monsters prefer to target this character. That is not direct damage, universal control of every creature or permission to attack through blocked terrain.";break;
             case "StoneOfFear":effect="Gives the affected character Terror for "+ObfuscationExplanation.number(Terror.DURATION)+" turns, fleeing from you.";break;
             case "StoneOfDeepSleep":effect="A monster where it lands falls into Magical Sleep. It sleeps until something wakes it.";break;
             case "StoneOfClairvoyance":effect="Maps a radius of about 20 tiles around where it lands and finds secrets there. The distance is tiles, not a search probability or a duration. Floor boundaries and the mapping rules still apply.";break;
@@ -43,7 +43,7 @@ public final class CraftingEffectExplanation {
             case "StoneOfEnchantment":effect="Gives a weapon or armor a random enchantment or glyph. Selection rarity, trigger chance and effect strength are different quantities. Current-property exclusions and curse/eligibility rules remain. ";break;
             case "StoneOfBlast":effect="Uses the conjured-bomb detonation. The base bomb roll is 4 + scaling depth to 12 + 3 × scaling depth, currently "+(4+Dungeon.scalingDepth())+"-"+(12+3*Dungeon.scalingDepth())+" raw damage points, before its source, armor and later defense rules. It can hit you, your allies and loot on the floor.";break;
             case "StoneOfShock":effect="Hits everything within 2 steps of where it lands. Each one is Paralyzed for 1 turn. Call the number hit H. If it hits anything, your wands gain 1 + H charges. Wands can't go past full. ";break;
-            case "CurseInfusion":effect="Curses the item you pick. Weapons, armor and wands gain 1 + (base level / 6, rounded down) levels while the curse infusion lasts. It adds levels, not flat damage, and isn't a permanent upgrade; removing the relevant curse uses the item's normal cleanup rules. Rings curse the way rings normally do.";break;
+            case "CurseInfusion":effect="Curses the item you pick. Weapons, armor and wands gain 1 + (base level / 6, rounded down) levels while the curse infusion lasts. It adds levels, not flat damage, and isn't a permanent upgrade. Removing the relevant curse uses the item's normal cleanup rules. Rings curse the way rings normally do.";break;
             case "MagicalInfusion":effect="Pick an item to upgrade. The item keeps its enchantment or glyph and its own stats. Confirmation, cancellation, energy and item-consumption rules remain in that flow. ";break;
             case "WildEnergy":effect="Does a cursed wand effect, then gives 1 wand charge and 4 artifact recharge. It also gives 8 turns of wand Recharging and 8 more turns of Artifact Recharging, which can recharge the Horn. Items can't go past full. The cursed effect is random and can hurt you. ";break;
             case "TelekineticGrab":effect="Picks up loose items and stuck thrown weapons, if you have room. It doesn't open chests. Picking everything up takes at most 1 turn. ";break;
@@ -51,11 +51,11 @@ public final class CraftingEffectExplanation {
             case "ReclaimTrap":effect="With no trap stored, it can disarm and store a trap you can see. That takes its cast time but doesn't use up a charge. With a trap stored, the next use sets that trap off where you aim. Stored trap type, activation, immunity and source rules remain trap-specific.";break;
             case "BeaconOfReturning":effect="Marks where you're standing as the return point. Takes 1 turn. Coming back still needs a free spot.";break;
             case "Recycle":effect="Turns the consumable you pick into a different one of the same kind. Exotics stay exotic. You don't know what you'll get. ";break;
-            case "Alchemize":effect="Lets you sell an item for gold or turn it into energy. The item's own value, energy value, quantities and special thrown-stack warnings determine the available result; gold and alchemy energy are different resources. ";break;
+            case "Alchemize":effect="Lets you sell an item for gold or turn it into energy. The item's own value, energy value, quantities and special thrown-stack warnings determine the available result. Gold and alchemy energy are different resources. ";break;
             case "SummonElemental":effect="Uses the elemental-selection and nearby-spawn rules. It needs an open tile next to you. ";break;
             case "UnstableSpell":effect="Picks a random scroll effect. Some effects are more likely than others. Each selected effect keeps its own target, damage and resource rules. ";break;
             default:return "";
         }
-        return "_Runestone or alchemy effect_\n"+effect+" Normal use and recipe costs remain unchanged; the quantities and energy in the recipe are crafting resources, not the effect's duration or damage.";
+        return "_Runestone or alchemy effect_\n"+effect+" Normal use and recipe costs remain unchanged. The quantities and energy in the recipe are crafting resources, not the effect's duration or damage.";
     }
 }

@@ -69,11 +69,11 @@ public final class BlandfruitExplanation {
         String effect=PotionExplanation.effect(fruit.potionAttrib,hero);
         String text="_Cooked fruit: "+fruit.name()+"_\n"+effect;
         if(fruit.potionAttrib instanceof PotionOfHealing&&Dungeon.isChallenged(Challenges.NO_HEALING))
-            text+="\n_Current challenge: Pharmacophobia._ Instead of healing, it gives Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time; immunity and resistance still apply.";
+            text+="\n_Current challenge: Pharmacophobia._ Instead of healing, it gives Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time. Immunity and resistance still apply.";
         if(harmfulMeal(fruit))text+="\n_Eating is hazardous:_ it releases the described shattering effect at your own location when eaten. Eating doesn't stop it.";
         else text+="\nEating grants the benefit as part of the meal; it takes only the displayed eating time.";
         if(releasesEffectWhenThrown(fruit)){
-            text+="\nThrown on the ground, it shatters where it lands and leaves _1 portion of fruit chunks_ you can eat. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. Throwing it doesn't feed you; eat the chunks after. Thrown into a well or pit, it just drops in.";
+            text+="\nThrown on the ground, it shatters where it lands and leaves _1 portion of fruit chunks_ you can eat. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. Throwing it doesn't feed you. Eat the chunks after. Thrown into a well or pit, it just drops in.";
         }else text+="\nThrowing normally drops the _whole fruit_ without applying its eating effect or creating chunks. Thrown into a well or pit, it just drops in.";
         return text;
     }

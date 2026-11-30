@@ -732,7 +732,7 @@ public class MechanicsExplanationTest {
  }
  @Test public void armorRequirementPreviewSeparatesDegradeFromOwnLevelAndMastery(){
   armor.level(6);armor.masteryPotionBonus=true;int requirement=armor.STRReq();Buff.affect(hero,Degrade.class);
-  assertEquals(requirement,armor.STRReq());assertTrue(ArmorExplanation.details(armor,hero).contains("strength requirement: "+requirement+" points"));
+  assertEquals(requirement,armor.STRReq());assertTrue(ArmorExplanation.details(armor,hero).contains("Strength requirement: "+requirement+" points"));
   assertTrue(ArmorExplanation.details(armor,hero).contains("armor level: "+armor.buffedLvl()));
  }
  @Test public void normalWeaponTimingMatchesActualDelayWithoutConsumingFreeAttack(){
@@ -994,7 +994,7 @@ public class MechanicsExplanationTest {
   }
  }
  @Test public void monkPrimaryDetailsCoverAllFiveAbilitiesAndPreserveStateAndRng(){
-  MonkEnergy energy=Buff.affect(hero,MonkEnergy.class);energy.energy=9;hero.talents.get(0).put(Talent.MONASTIC_VIGOR,2);hero.HP=11;com.watabou.utils.Bundle before=new com.watabou.utils.Bundle();energy.storeInBundle(before);Random.pushGenerator(13);int expected=Random.Int();Random.popGenerator();Random.pushGenerator(13);try{String text=MonkAbilityExplanation.details(energy,hero);for(String name:new String[]{"_Flurry:","_Focus:","_Dash:","_Dragon Kick:","_Meditate:"})assertTrue(text.contains(name));assertTrue(text.contains("current range: 8 tiles"));assertTrue(text.contains("currently 2 HP before"));assertEquals(expected,Random.Int());}finally{Random.popGenerator();}com.watabou.utils.Bundle after=new com.watabou.utils.Bundle();energy.storeInBundle(after);assertEquals(before.toString(),after.toString());assertEquals(11,hero.HP);assertNull(hero.buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class));
+  MonkEnergy energy=Buff.affect(hero,MonkEnergy.class);energy.energy=9;hero.talents.get(0).put(Talent.MONASTIC_VIGOR,2);hero.HP=11;com.watabou.utils.Bundle before=new com.watabou.utils.Bundle();energy.storeInBundle(before);Random.pushGenerator(13);int expected=Random.Int();Random.popGenerator();Random.pushGenerator(13);try{String text=MonkAbilityExplanation.details(energy,hero);for(String name:new String[]{"_Flurry:","_Focus:","_Dash:","_Dragon Kick:","_Meditate:"})assertTrue(text.contains(name));assertTrue(text.contains("Current range: 8 tiles"));assertTrue(text.contains("currently 2 HP before"));assertEquals(expected,Random.Int());}finally{Random.popGenerator();}com.watabou.utils.Bundle after=new com.watabou.utils.Bundle();energy.storeInBundle(after);assertEquals(before.toString(),after.toString());assertEquals(11,hero.HP);assertNull(hero.buff(MonkEnergy.MonkAbility.Focus.FocusBuff.class));
  }
  public static class DescriptionMonkHero extends Hero {int nextCalls;@Override public void next(){nextCalls++;}@Override public void interrupt(){}}
  @Test public void meditationDetailsMatchActualEmpoweredOnlyHealingResistanceTimeAndDelayedRecharge()throws Exception{
@@ -1394,8 +1394,8 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.items.Waterskin skin=new com.shatteredpixel.shatteredpixeldungeon.items.Waterskin();skin.fill();hero.HP=13;hero.HT=53;hero.apdCustomHealingFraction=.75f;hero.talents.get(2).put(Talent.SHIELDING_DEW,2);Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).setShield(7);
   String heroBefore=savedDescriptionHero();com.watabou.utils.Bundle before=new com.watabou.utils.Bundle(),after=new com.watabou.utils.Bundle();skin.storeInBundle(before);
   Random.pushGenerator(416);int next=Random.Int();Random.popGenerator();Random.pushGenerator(416);
-  try{String text=UtilityItemExplanation.details(skin,hero);assertTrue(text,text.contains("contains 20 of 20 drops"));assertTrue(text,text.contains("One drop's base value: 3 HP"));assertTrue(text,text.contains("five drops together: 13 HP"));assertTrue(text,text.contains("Shielding Dew cap: 21 Barrier points; current Barrier: 7 points"));assertEquals(next,Random.Int());}finally{Random.popGenerator();}
-  skin.storeInBundle(after);assertEquals(before.toString(),after.toString());assertEquals(heroBefore,savedDescriptionHero());assertEquals(.75f,hero.apdCustomHealingFraction,0f);hero.HT=100;assertTrue(UtilityItemExplanation.details(skin,hero).contains("five drops together: 25 HP"));assertTrue(UtilityItemExplanation.details(skin,null).contains("require a loaded character"));skin.empty();assertTrue(UtilityItemExplanation.details(skin,hero).contains("contains 0 of 20 drops"));Buff.detach(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class);Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).setShield(1);{String one=UtilityItemExplanation.details(skin,hero);assertTrue(one,one.contains("current Barrier: 1 point."));assertFalse(one,one.contains("1 points"));}
+  try{String text=UtilityItemExplanation.details(skin,hero);assertTrue(text,text.contains("contains 20 of 20 drops"));assertTrue(text,text.contains("One drop's base value: 3 HP"));assertTrue(text,text.contains("five drops together: 13 HP"));assertTrue(text,text.contains("Shielding Dew cap: 21 Barrier points. Current Barrier: 7 points"));assertEquals(next,Random.Int());}finally{Random.popGenerator();}
+  skin.storeInBundle(after);assertEquals(before.toString(),after.toString());assertEquals(heroBefore,savedDescriptionHero());assertEquals(.75f,hero.apdCustomHealingFraction,0f);hero.HT=100;assertTrue(UtilityItemExplanation.details(skin,hero).contains("five drops together: 25 HP"));assertTrue(UtilityItemExplanation.details(skin,null).contains("require a loaded character"));skin.empty();assertTrue(UtilityItemExplanation.details(skin,hero).contains("contains 0 of 20 drops"));Buff.detach(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class);Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier.class).setShield(1);{String one=UtilityItemExplanation.details(skin,hero);assertTrue(one,one.contains("Current Barrier: 1 point."));assertFalse(one,one.contains("1 points"));}
  }
  public static class CursedHealingDisplaySprite extends QuietMovementSprite {
   String healing;
@@ -1502,7 +1502,7 @@ public class MechanicsExplanationTest {
    com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass item=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass();item.levelKnown=item.cursedKnown=true;
    java.lang.reflect.Field charge=com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact.class.getDeclaredField("charge");charge.setAccessible(true);charge.setInt(item,6);
    com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass.timeFreeze freeze=item.new timeFreeze();freeze.target=hero;
-   com.watabou.utils.Bundle before=new com.watabou.utils.Bundle(),after=new com.watabou.utils.Bundle();item.storeInBundle(before);String text=MechanicsDetails.itemCalculations(item);item.storeInBundle(after);assertEquals(before.toString(),after.toString());assertTrue(text,text.contains("partial time carries over"));assertTrue(text,text.contains("Traps and plants"));assertFalse(text.contains("rounding tolerance"));
+   com.watabou.utils.Bundle before=new com.watabou.utils.Bundle(),after=new com.watabou.utils.Bundle();item.storeInBundle(before);String text=MechanicsDetails.itemCalculations(item);item.storeInBundle(after);assertEquals(before.toString(),after.toString());assertTrue(text,text.contains("Partial time carries over"));assertTrue(text,text.contains("Traps and plants"));assertFalse(text.contains("rounding tolerance"));
    for(float time:sequences[i])freeze.processTime(time);assertEquals("sequence="+i,expectedCharges[i],item.currentCharges());
    com.watabou.utils.Bundle saved=new com.watabou.utils.Bundle();freeze.storeInBundle(saved);com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass.timeFreeze restored=item.new timeFreeze();restored.restoreFromBundle(saved);restored.target=hero;assertEquals(freeze.desc(),restored.desc());assertEquals(freeze.iconTextDisplay(),restored.iconTextDisplay());
    int afterFirst=item.currentCharges();freeze.processTime(.25f);int originalCost=afterFirst-item.currentCharges();charge.setInt(item,afterFirst);restored.processTime(.25f);assertEquals(originalCost,afterFirst-item.currentCharges());
@@ -2260,7 +2260,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat enemy=new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat();enemy.HP=enemy.HT=20;
   for(int rank=1;rank<=3;rank++){hero.talents.get(2).put(Talent.DEADLY_FOLLOWUP,rank);Talent.DeadlyFollowupTracker mark=Buff.affect(hero,Talent.DeadlyFollowupTracker.class,5);mark.object=enemy.id();
    for(int damage:new int[]{1,7,11,30})assertEquals(Math.round(damage*(1+.1f*rank)),Talent.onAttackProc(hero,enemy,damage));
-   String text=MechanicsDetails.talent(Talent.DEADLY_FOLLOWUP,rank,"");assertTrue(text.contains("by "+ObfuscationExplanation.number(1+.1f*rank)));assertTrue(text.contains("one melee hit does not consume"));assertSame(mark,hero.buff(Talent.DeadlyFollowupTracker.class));
+   String text=MechanicsDetails.talent(Talent.DEADLY_FOLLOWUP,rank,"");assertTrue(text.contains("by "+ObfuscationExplanation.number(1+.1f*rank)));assertTrue(text.contains("One melee hit does not consume"));assertSame(mark,hero.buff(Talent.DeadlyFollowupTracker.class));
   }
  }
 
@@ -2317,7 +2317,7 @@ public class MechanicsExplanationTest {
  }
 
  @Test public void strongmanUsesBaseStrengthAndDoesNotMultiplyRingContribution(){
-  for(int rank=1;rank<=3;rank++){hero.talents.get(2).put(Talent.STRONGMAN,rank);for(int strength=10;strength<=20;strength++){hero.STR=strength;int added=(int)Math.floor(strength*(.03f+.05f*rank));assertEquals(strength+5+added,hero.previewStrength(5));String text=MechanicsDetails.talent(Talent.STRONGMAN,rank,"");assertTrue(text.contains("this rank adds "+added+(added==1?" strength point.":" strength points.")));assertTrue(text.contains("excluding Ring of Might"));}}
+  for(int rank=1;rank<=3;rank++){hero.talents.get(2).put(Talent.STRONGMAN,rank);for(int strength=10;strength<=20;strength++){hero.STR=strength;int added=(int)Math.floor(strength*(.03f+.05f*rank));assertEquals(strength+5+added,hero.previewStrength(5));String text=MechanicsDetails.talent(Talent.STRONGMAN,rank,"");assertTrue(text.contains("This rank adds "+added+(added==1?" strength point.":" strength points.")));assertTrue(text.contains("excluding Ring of Might"));}}
  }
  public static class RangeAccuracyDart extends com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart {public float rangeFactor(Hero owner,com.shatteredpixel.shatteredpixeldungeon.actors.Char enemy){return adjacentAccFactor(owner,enemy);}}
  @Test public void pointBlankDetailsMatchActualAdjacentAndDistantFactors(){
@@ -2985,7 +2985,7 @@ public class MechanicsExplanationTest {
    Dungeon.level.blobs=new java.util.HashMap<>();PlainStatusTarget target=new PlainStatusTarget();target.pos=hero.pos;ToxicImbue toxic=Buff.affect(target,ToxicImbue.class);toxic.set(duration);
    for(int i=0;i<3;i++)Dungeon.level.solid[target.pos+com.watabou.utils.PathFinder.NEIGHBOURS8[i]]=true;
    try{
-    int releases=(int)Math.ceil(duration);String first=BuffExplanation.details(toxic);assertTrue(first.contains((9*ToxicImbue.GAS_PER_CELL)+" gas-volume units"));assertTrue(first.contains("movement is not required"));assertTrue(first.contains("Gas releases left: "+releases));assertEquals(duration,toxic.emissionUpdatesLeft(),0);
+    int releases=(int)Math.ceil(duration);String first=BuffExplanation.details(toxic);assertTrue(first.contains((9*ToxicImbue.GAS_PER_CELL)+" gas-volume units"));assertTrue(first.contains("Movement is not required"));assertTrue(first.contains("Gas releases left: "+releases));assertEquals(duration,toxic.emissionUpdatesLeft(),0);
     for(int i=0;i<releases;i++){toxic.act();com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob gas=Dungeon.level.blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas.class);assertEquals(54*(i+1),gas.volume);assertEquals(24*(i+1),gas.cur[target.pos]);assertTrue(BuffExplanation.details(toxic).contains("Gas releases left: "+(releases-i-1)));}
     assertTrue(target.isImmune(Poison.class));int volume=Dungeon.level.blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas.class).volume;
     for(int i=0;i<4;i++)toxic.act();assertEquals(volume,Dungeon.level.blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas.class).volume);assertNotNull(target.buff(ToxicImbue.class));toxic.act();assertNull(target.buff(ToxicImbue.class));assertFalse(target.isImmune(Poison.class));

@@ -38,7 +38,7 @@ public final class PastyExplanation {
             case HALLOWEEN:
                 return "Heals _"+(hero==null?"5% of your maximum HP, with a minimum of 3 HP":Math.max(3,hero.HT/20)+" HP")+"_ before your healing modifiers.";
             case WINTER_HOLIDAYS:
-                return "Restores _half a charge_ to each wand. Full wands gain nothing; partial charges combine into usable charges.";
+                return "Restores _half a charge_ to each wand. Full wands gain nothing. Partial charges combine into usable charges.";
             case NEW_YEARS:
                 return "Grants _"+(hero==null?"10% of your maximum HP in shielding, with a minimum of 5":Math.max(5,hero.HT/10)+" shielding")+"_. Keeps a stronger Barrier instead of adding to it.";
             default: return "";
@@ -49,7 +49,7 @@ public final class PastyExplanation {
         String text="_Current seasonal food effect_\n"+summary(hero);
         switch(Holiday.getCurrentHoliday()) {
             case LUNAR_NEW_YEAR:
-                return text+" The main meal provides a regular ration's nourishment; the leftovers provide half as much. On Diet reduces both portions to one third. The leftover goes into your inventory, or drops if it cannot be collected. Eating it later consumes its own normal meal action.";
+                return text+" The main meal provides a regular ration's nourishment. The leftovers provide half as much. On Diet reduces both portions to one third. The leftover goes into your inventory, or drops if it cannot be collected. Eating it later consumes its own normal meal action.";
             case APRIL_FOOLS: case EASTER:
                 return text+" Adds 2 turns of artifact-specific bonus recharge to each non-cursed artifact currently benefiting from its recharge effect.";
             case PRIDE:
@@ -63,7 +63,7 @@ public final class PastyExplanation {
             case NEW_YEARS:
                 int offer=hero==null?0:Math.max(5,hero.HT/10);
                 Barrier barrier=hero==null?null:hero.buff(Barrier.class);
-                return text+" Normally grants shielding equal to 10% of your maximum HP, rounded down, with a minimum of 5. A stronger Barrier replaces a weaker one; the amounts do not add together."+(hero==null?"":" Your resulting Barrier reserve would be "+Math.max(offer,barrier==null?0:barrier.shielding())+" shield points.")+" A new shield at least as strong as your current Barrier resets its fading timer. A stronger Barrier keeps its current timer. The shield gradually fades and absorbs damage before you lose HP.";
+                return text+" Normally grants shielding equal to 10% of your maximum HP, rounded down, with a minimum of 5. A stronger Barrier replaces a weaker one. The amounts do not add together."+(hero==null?"":" Your resulting Barrier reserve would be "+Math.max(offer,barrier==null?0:barrier.shielding())+" shield points.")+" A new shield at least as strong as your current Barrier resets its fading timer. A stronger Barrier keeps its current timer. The shield gradually fades and absorbs damage before you lose HP.";
             default: return text;
         }
     }

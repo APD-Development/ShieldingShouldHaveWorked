@@ -34,8 +34,8 @@ public final class RingExplanation {
         else if(ring instanceof RingOfElements)effect="Supported elemental damage or duration × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". Below 1 means less than normal. It doesn't protect from every kind of damage or every debuff.";
         else if(ring instanceof RingOfEnergy)effect="Wand/artifact/heroic-armor recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". Recharge time is divided by this. It speeds up recharging; it doesn't add charges.";
         else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this. Damage and movement aren't affected.";
-        else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Movement time is divided by this; attacks aren't affected.";
-        else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum HP is multiplied by 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before the maximum-HP calculation's integer rounding. Strength uses the ring's normal bonus; temporary ring boosts can change HP too.";
+        else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Movement time is divided by this. Attacks aren't affected.";
+        else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum HP is multiplied by 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before the maximum-HP calculation's integer rounding. Strength uses the ring's normal bonus. Temporary ring boosts can change HP too.";
         else if(ring instanceof RingOfSharpshooting)effect="Adds "+b+" upgrade levels to thrown-weapon damage. Durability is multiplied by 1.2^normal bonus = × "+n(RingOfSharpshooting.durabilityMultiplier(plain))+". It changes how fast thrown weapons wear out, not damage.";
         else if(ring instanceof RingOfTenacity){
             effect=b>0?"Damage reduction grows as you lose HP. ":b<0?"Extra damage taken grows as you lose HP. ":"This ring currently has no effect on damage. ";
@@ -54,13 +54,13 @@ public final class RingExplanation {
             if(strength==null)effect="Identify equipped rings to see your unarmed damage. ";
             else effect="At _"+strength+" Strength_, this ring alone gives _"+RingOfForce.unarmedMinimum(strength,b)+"-"+RingOfForce.unarmedMaximum(strength,b)+" damage points_ unarmed. ";
             effect+=(b<0?"With a melee weapon, it reduces damage by _"+(-b)+"_. ":"With a melee weapon, it adds _"+b+" damage_. ")+"These amounts are before other damage bonuses and defenses.\n\n";
-            effect+="For the formulas below, Strength gives T = max(1, (Strength − 8) / 2). Above T = 5, keep only half the excess. Use D = T for a positive ring value, or D = 1 otherwise. Unarmed minimum = max(0, round(D + ring value)); maximum = max(0, round((D + 1) × (5 + ring value))).\n\n";
+            effect+="For the formulas below, Strength gives T = max(1, (Strength − 8) / 2). Above T = 5, keep only half the excess. Use D = T for a positive ring value, or D = 1 otherwise. Unarmed minimum = max(0, round(D + ring value)). Maximum = max(0, round((D + 1) × (5 + ring value))).\n\n";
             effect+="Duelist's Brawler's Stance adds round(3 + T + ring value × (4 + 2T) / 8) damage";
             if(strength!=null){float tier=RingOfForce.unarmedTier(strength);effect+=", _"+Math.round(3+tier+b*(4+2*tier)/8f)+" extra damage_ at your known Strength";}
             effect+=". The weapon's augmentation and enchantment can still apply. Normal weapon-ability recharging is halved for at least 50 turns after activating the stance, even if you turn it off early.";
         }
         else return "";
         String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity is turning off ring effects. These are what your identified gear would give, not what is working right now.\n\n":"";
-        return state+"_What this ring gives_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1; each upgrade adds 1. Curses and temporary effects can change that value. Displayed results are rounded.";
+        return state+"_What this ring gives_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1. Each upgrade adds 1. Curses and temporary effects can change that value. Displayed results are rounded.";
     }
 }

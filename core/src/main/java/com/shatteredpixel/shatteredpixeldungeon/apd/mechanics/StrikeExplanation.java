@@ -33,7 +33,7 @@ public final class StrikeExplanation {
         if(hero==null)return "";
         int reach=hero.pointsInTalent(Talent.ELEMENTAL_REACH);
         float power=1+.3f*hero.pointsInTalent(Talent.STRIKING_FORCE);
-        String header="Strike a target within weapon reach with a guaranteed hit, then release a magic cone up to _"+(4+reach)+" tiles_ across _"+(65+10*reach)+" degrees_. Aiming closer shortens the cone; walls block it.";
+        String header="Strike a target within weapon reach with a guaranteed hit, then release a magic cone up to _"+(4+reach)+" tiles_ across _"+(65+10*reach)+" degrees_. Aiming closer shortens the cone. Walls block it.";
         KindOfWeapon held=hero.belongings.weapon();
         Weapon.Enchantment enchantment=held instanceof MeleeWeapon?((MeleeWeapon)held).enchantment:null;
         if(enchantment!=null&&enchantment.curse()&&!held.cursedKnown)enchantment=null;
@@ -75,18 +75,18 @@ public final class StrikeExplanation {
         if(hero==null)return "";
         int reach=hero.pointsInTalent(Talent.ELEMENTAL_REACH),directed=hero.pointsInTalent(Talent.DIRECTED_POWER);
         float power=1+.3f*hero.pointsInTalent(Talent.STRIKING_FORCE);
-        String result="\n\n_Elemental Strike_\nCone: _"+(4+reach)+" tiles_, _"+(65+10*reach)+" degrees_. Aiming closer shortens it; walls block it. The main target in weapon reach gets a guaranteed hit, though some special dodges still work. Costs your normal attack time.\n\n_Talent effects_\nStriking Force strengthens the cone by _"+n(30f*hero.pointsInTalent(Talent.STRIKING_FORCE))+"%_ (×"+n(power)+"). Directed Power adds _"+n(30f*directed)+"% enchantment power per enemy_ in the cone to enchantment effects.";
+        String result="\n\n_Elemental Strike_\nCone: _"+(4+reach)+" tiles_, _"+(65+10*reach)+" degrees_. Aiming closer shortens it. Walls block it. The main target in weapon reach gets a guaranteed hit, though some special dodges still work. Costs your normal attack time.\n\n_Talent effects_\nStriking Force strengthens the cone by _"+n(30f*hero.pointsInTalent(Talent.STRIKING_FORCE))+"%_ (×"+n(power)+"). Directed Power adds _"+n(30f*directed)+"% enchantment power per enemy_ in the cone to enchantment effects.";
         KindOfWeapon held=hero.belongings.weapon();
         if(held instanceof MeleeWeapon&&!held.cursedKnown)return result+"\nIdentify the weapon's unknown properties before its specific cone effect is shown.";
         Weapon.Enchantment enchantment=held instanceof MeleeWeapon?((MeleeWeapon)held).enchantment:null;
         String name=enchantment==null?"None":enchantment.getClass().getSimpleName();String effect;
         switch(name){
-            case "None":effect="Deals _"+Math.round(6*power)+"-"+Math.round(12*power)+" base damage_ to each enemy in the cone. Each target rolls separately. Formula: round(random 6-12 × "+n(power)+"); damage modifiers and defenses still apply.";break;
+            case "None":effect="Deals _"+Math.round(6*power)+"-"+Math.round(12*power)+" base damage_ to each enemy in the cone. Each target rolls separately. Formula: round(random 6-12 × "+n(power)+"). Damage modifiers and defenses still apply.";break;
             case "Blazing":effect="Spreads fire through the cone. It can spread further and burn creatures and flammable terrain.";break;
             case "Chilling":effect="Spreads freezing air that chills and can freeze creatures. It can also affect items on the ground.";break;
             case "Shocking":effect="Spreads electricity through the cone. It can spread through water, damage creatures and paralyze vulnerable targets.";break;
             case "Kinetic":effect="Deals _"+n(40*power)+"% of the previously stored Kinetic damage_ to other targets, rounded per target. Uses the amount stored before the strike. With no primary target, the conserved-damage effect is removed afterward.";break;
-            case "Venomous":effect="Adds _"+n(10*power)+" turns of Poison_ to other targets. Fresh Poison starts after _3 turns_. Poison weakens over time; extra duration is not immediate damage.";break;
+            case "Venomous":effect="Adds _"+n(10*power)+" turns of Poison_ to other targets. Fresh Poison starts after _3 turns_. Poison weakens over time. Extra duration is not immediate damage.";break;
             case "Blocking":effect="Before striking, grants _"+n(6*power)+" shield points per enemy_ in the cone, rounding the total. Formula: round(6 × enemy count × "+n(power)+"). A stronger Barrier is kept.";break;
             case "Blooming":effect="Grows up to _"+Math.round(8*power)+" tall-grass tiles_ on suitable ground and roots enemies for _"+Math.round(6*power)+" turns_. Other suitable cells become short grass. Repeated use without experience eventually produces furrowed grass.\n\n_Grass limit_\nAfter 40 counted casts, new tall grass becomes furrowed. A cast with no visible enemies and no enemies in the cone counts as 4 casts. One full hero level of experience removes 20 counted casts. Plants and immovable occupants prevent tall-grass placement.";break;
             case "Eldritch":effect="Frightens targets away from you for _"+n(10*power)+" turns_, less if resisted. Includes the primary target.";break;
@@ -97,7 +97,7 @@ public final class StrikeExplanation {
             case "Vorpal":effect="For fresh bleeding on other targets, the first damage tick is _"+Math.round(5*power)+"-"+Math.round(10*power)+" base damage_, before protection. Each later tick weakens randomly. A stronger bleed is kept. Formula: first tick = round(random between 5 × "+n(power)+" and 10 × "+n(power)+").";break;
             case "Corrupting":effect="Attempts to corrupt living monsters other than the primary target. Chance rises from _"+chance(.05f*power)+"_ at full health toward _"+chance(.25f*power)+"_ at very low health. Already-corrupted and immune monsters are excluded.\nFormula: (5% + 20% × missing-health fraction) × "+n(power)+", capped at 100%.";break;
             case "Crystal":effect="Deals _"+Math.round(10*power)+"-"+Math.round(20*power)+" base magic damage_ to each other target and restores up to _"+n(4*power)+"% of full weapon durability_ per target. Damage is rounded after multiplying a 10-20 roll by "+n(power)+"; repairs cannot exceed full durability.";break;
-            case "Grim":effect="Attempts to kill other targets. Chance rises from _"+chance(.06f*power)+"_ at full health toward _"+chance(.30f*power)+"_ at very low health. On success, deals damage equal to current HP before other damage rules; protection or immunity can prevent a kill.\nFormula: (6% + 24% × missing-health fraction) × "+n(power)+", capped at 100%.";break;
+            case "Grim":effect="Attempts to kill other targets. Chance rises from _"+chance(.06f*power)+"_ at full health toward _"+chance(.30f*power)+"_ at very low health. On success, deals damage equal to current HP before other damage rules. Protection or immunity can prevent a kill.\nFormula: (6% + 24% × missing-health fraction) × "+n(power)+", capped at 100%.";break;
             case "Vampiric":effect="Restores _"+n(2.5f*power)+" base HP per enemy_ in the cone, rounding the total. Healing rules and missing health limit the amount restored. Formula: round(2.5 × enemy count × "+n(power)+").";break;
             case "Annoying":effect="Each target has a _"+chance(.2f*power)+" chance_ to become amok for _6 turns_.";break;
             case "Displacing":effect="Each target has a _"+chance(.5f*power)+" chance_ to teleport elsewhere on this floor. Requires a legal destination. Successfully teleported hunting monsters return to wandering.";break;

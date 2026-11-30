@@ -44,7 +44,7 @@ public final class BlastExplanation {
         else if(type==WandOfDisintegration.class)effect="Passes through walls.";
         else if(type==WandOfFireblast.class)effect="Sets creatures and grass on fire, opens doors and melts ice.";
         else if(type==WandOfCorrosion.class)effect="Inflicts _4 turns_ of corrosion, starting at _"+Math.round(6*power)+" damage_.";
-        else if(type==WandOfBlastWave.class)effect="Pushes creatures outward; obstacles can stop the push.";
+        else if(type==WandOfBlastWave.class)effect="Pushes creatures outward. Obstacles can stop the push.";
         else if(type==WandOfLivingEarth.class)effect="Heals a current Earth Guardian when creatures are hit.";
         else if(type==WandOfFrost.class)effect="Puts out fires and freezes survivors for _"+n(power*Frost.DURATION)+" turns_.";
         else if(type==WandOfPrismaticLight.class)effect="Maps nearby terrain and reveals secrets, blinds creatures for _"+n(power*Blindness.DURATION/2)+" turns_, and grants _"+n(power*(Dungeon.isChallenged(Challenges.DARKNESS)?10:50))+" turns_ of Light.";
@@ -59,11 +59,11 @@ public final class BlastExplanation {
     public static String details(Hero hero){
         if(hero==null)return "";
         MagesStaff staff=hero.belongings.getItem(MagesStaff.class);
-        if(staff==null||staff.wandClass()==null)return "\n\n_Elemental Blast_\nAn imbued Mage's Staff is required. The staff's wand type chooses the blast effects; its hidden upgrade level is not inspected here.";
+        if(staff==null||staff.wandClass()==null)return "\n\n_Elemental Blast_\nAn imbued Mage's Staff is required. The staff's wand type chooses the blast effects. Its hidden upgrade level is not inspected here.";
         Class<? extends Wand> type=staff.wandClass();
         float power=1+.25f*hero.pointsInTalent(Talent.ELEMENTAL_POWER),factor=ElementalBlast.blastDamageFactor(type);
         int radius=4+hero.pointsInTalent(Talent.BLAST_RADIUS),barrier=hero.pointsInTalent(Talent.REACTIVE_BARRIER);
-        String result="\n\n_Elemental Blast area and power_\nThe imbued "+Messages.get(type,"name")+" selects this blast. It covers a full circle with radius 4 + Blast Radius rank = "+radius+" tiles, limited by its obstacle rules. Disintegration and Warding blasts go through walls; the others don't. Casting costs one turn. Effect power = 1 + 0.25 × Elemental Power rank = "+n(power)+". It comes from the talent, not a wand upgrade.";
+        String result="\n\n_Elemental Blast area and power_\nThe imbued "+Messages.get(type,"name")+" selects this blast. It covers a full circle with radius 4 + Blast Radius rank = "+radius+" tiles, limited by its obstacle rules. Disintegration and Warding blasts go through walls. The others don't. Casting costs one turn. Effect power = 1 + 0.25 × Elemental Power rank = "+n(power)+". It comes from the talent, not a wand upgrade.";
         if(Float.isFinite(factor))result+="\nInitial direct damage = round(a 15-25 damage roll × effect power × this wand's multiplier "+n(factor)+"). Right now that is "+Math.round(15*power*factor)+"-"+Math.round(25*power*factor)+" damage, before the usual attack and target rules. It can still hurt even when it deals no direct damage.";
         if(type==WandOfMagicMissile.class)result+="\nOffers the hero "+n(power*Recharging.DURATION/2)+" turns of Recharging, not that many whole wand charges.";
         else if(type==WandOfLightning.class)result+="\nWater tiles become electrified. A surviving enemy gets "+n(power*Paralysis.DURATION/2)+" turns of Paralysis. Electricity follows its normal area and damage rules.";
@@ -73,7 +73,7 @@ public final class BlastExplanation {
         else if(type==WandOfLivingEarth.class)result+="\nIf it hits anything, your Earth Guardian heals round(effect power × count × 5) HP, up to its max. It doesn't make new guardians.";
         else if(type==WandOfFrost.class)result+="\nClears fire in affected cells, removes Burning from the hero, and gives surviving enemies "+n(power*Frost.DURATION)+" turns of Frost before their normal resistance and freezing rules.";
         else if(type==WandOfPrismaticLight.class)result+="\nMaps discoverable cells and reveals secrets around affected cells. Surviving enemies get "+n(power*Blindness.DURATION/2)+" units of Blindness. The hero gets "+n(power*(Dungeon.isChallenged(Challenges.DARKNESS)?10:50))+" units of Light under the current challenge rules.";
-        else if(type==WandOfWarding.class)result+="\nTier 2 wards get back round(effect power) zaps; tier 3 wards get back round(a 1-2 roll × effect power). Tier-one wards receive no repair. Tier-four, five and six sentries recover round(9, 12 or 16 × effect power) HP respectively, capped at maximum HP. It doesn't make new wards.";
+        else if(type==WandOfWarding.class)result+="\nTier 2 wards get back round(effect power) zaps. Tier 3 wards get back round(a 1-2 roll × effect power). Tier-one wards receive no repair. Tier-four, five and six sentries recover round(9, 12 or 16 × effect power) HP respectively, capped at maximum HP. It doesn't make new wards.";
         else if(type==WandOfTransfusion.class)result+="\nAllied or charmed characters get round(10 × effect power) = "+Math.round(10*power)+" HP of healing, and any extra becomes Barrier. Other living targets get "+n(power*Charm.DURATION/2)+" units of Charm toward the hero. Other undead take a 15-25 roll scaled by effect power instead.";
         else if(type==WandOfCorruption.class)result+="\nSurviving enemies get "+n(power*5)+" units of Amok. It isn't permanent.";
         else if(type==WandOfRegrowth.class)result+="\nEach plant-free terrain tile has a "+n(Math.min(100,33*power))+"% tall-grass check, from 0.33 × effect power. Non-allied targets get "+n(power*Roots.DURATION)+" units of Roots. Terrain, plants and target rules still apply.";
