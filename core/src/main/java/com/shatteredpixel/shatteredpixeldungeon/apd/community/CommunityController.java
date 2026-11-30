@@ -326,10 +326,10 @@ public final class CommunityController {
 			if (season == null && next == null) s.note("No season is running right now.");
 			else if (season != null) s.heading(season.getString("title", "Season")).note(phaseText(season.getString("phase", "")));
 			if (next != null && (season == null || "finished".equals(phase()))) s.heading(next.getString("title", "Next season")).note(startsText(next.getLong("startsAt", 0)));
-			s.item("Submissions", "Ideas and their discussions", this::submissions);
+			s.item("Submissions", "Post ideas and talk about them", this::submissions);
 			s.item("Voting and results", "Upvotes, the top 16 and the tournament", this::results);
-			s.item("Selected content", "Every champion and how its development is going", this::champions);
-			s.item("Run reviews", "Your runs' review progress, and runs waiting for reviewers", this::reviews);
+			s.item("Selected content", "Winning ideas and how far along they are", this::champions);
+			s.item("Run reviews", "Get your runs reviewed, or review someone else's", this::reviews);
 			if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()) s.item("Leaderboards", "This week, month and year, and this week's seed", this::leaderboards);
 			if (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModHeroSelection.ENABLED) s.item("Hero mods workshop", "Browse, download and share mod heroes", this::workshop);
 			s.item("Account", "Sign out or delete your account", this::account);
@@ -352,7 +352,7 @@ public final class CommunityController {
 	static String phaseText(String phase){
 		switch (phase){
 			case "submissions": return "Month 1: submissions are open. Post your ideas and discuss everyone's.";
-			case "voting": return "Month 2: voting. Upvote the ideas you want; the top 16 go to the tournament. You can't upvote your own.";
+			case "voting": return "Month 2: voting. Upvote the ideas you want. The top 16 go to the tournament. You can't upvote your own.";
 			case "tournament": return "Month 3: the bracket. The top 16 go one-on-one, 16 to 8 to 4 to 2 to 1, one round a week.";
 			case "finished": return "This season is over. See the results for the winner.";
 			default: return "The season hasn't started yet.";
@@ -424,7 +424,7 @@ public final class CommunityController {
 		}
 		if (shown + held == 0) return null;
 		String line = (shown + held) + ((shown + held) == 1 ? " picture" : " pictures");
-		if (held > 0) line += " (" + held + " waiting for a moderator; only you can see " + (held == 1 ? "it" : "them") + ")";
+		if (held > 0) line += " (" + held + " waiting for a moderator, only you can see " + (held == 1 ? "it" : "them") + ")";
 		return line;
 	}
 
@@ -595,7 +595,7 @@ public final class CommunityController {
 	// Moderators (Chris, Nov 30): ideas a player called different that are the same as another idea.
 	private void ideaReviews(){
 		call(api::adminIdeaReviews, r -> {
-			Screen s = new Screen("Ideas to check", "Players said these are different from an idea they match. Post one as its own idea, or put the player on the matching idea.");
+			Screen s = new Screen("Ideas to check", "Players say these aren't the same as the idea they matched. Post one as its own idea, or add the player to that idea.");
 			s.back = this::moderation;
 			if (!r.ok()){ s.warning(message(r)); s.item("Back", null, this::moderation); ui.show(s); return; }
 			JsonValue list = r.body.get("reviews"), rolled = r.body.get("rolled");
@@ -607,7 +607,7 @@ public final class CommunityController {
 			}
 			if (rolled != null && rolled.size > 0){
 				s.heading("Rolled over");
-				s.note("Not cleared by the end of the submission month and not on the ballot. Each shows when the next season's submissions open.");
+				s.note("Not cleared before submissions closed, and not on the ballot. Each one shows up when next season's submissions open.");
 				for (JsonValue v = rolled.child; v != null; v = v.next) s.note("\"" + v.getString("title", "") + "\" by " + v.get("author").getString("displayName", "?"));
 			}
 			s.item("Back", null, this::moderation);
@@ -957,7 +957,7 @@ public final class CommunityController {
 	public static volatile LeaderboardRun pendingLeaderboard = null;
 
 	/** The sentence shown before a run is sent. */
-	static final String SUBMIT_NOTE = "Runs you submit are used for leaderboards and to analyze how the game is played so we can improve it. "
+	static final String SUBMIT_NOTE = "Runs you submit go on the leaderboards. I also use them to see how the game is played so I can improve it. "
 			+ "Your name, email and device aren't part of the run. The leaderboard shows your Community name next to it.";
 
 	private void confirmLeaderboard(LeaderboardRun run){
@@ -1001,9 +1001,9 @@ public final class CommunityController {
 		s.item("This week", null, () -> board("week", "This week"));
 		s.item("This month", null, () -> board("month", "This month"));
 		s.item("This year", null, () -> board("year", "This year"));
-		s.item("This week's seed", "Everyone plays the same seed under the same rules", this::weeklySeedBoard);
+		s.item("This week's seed", "Same seed, same rules for everyone", this::weeklySeedBoard);
 		s.item("My submitted runs", "Ranked, or under review", this::myRuns);
-		s.item("Winners", "Who won each board", this::winners);
+		s.item("Winners", null, this::winners);
 		s.item("My prizes", "Your wins and how to claim them", this::myPrizes);
 		s.item("Back", null, this::hub);
 		ui.show(s);
@@ -1346,7 +1346,7 @@ public final class CommunityController {
 				: "You died on floor " + claim.reachedDepth() + ", before the floor where this player died. Your review still counts.");
 		s.back = this::reviewVerdictLater;
 		if (warning != null) s.warning(warning);
-		s.note("Could this run have been saved? Then say what the player should have done. There are no retries.");
+		s.note("Could this run have been saved? Say what they should have done. There are no retries.");
 		s.item("Salvageable", null, () -> reviewTone(claim, true));
 		s.item("Not salvageable", null, () -> reviewTone(claim, false));
 		s.item("Later", null, this::reviewVerdictLater);
@@ -1467,7 +1467,7 @@ public final class CommunityController {
 
 	private void champions(){
 		cached("champions", api::champions, r -> {
-			Screen s = new Screen("Selected content", "Each season's champion, newest first, and where its development is.");
+			Screen s = new Screen("Selected content", "Each season's winning idea, newest first, and how far along it is.");
 			s.back = this::hub;
 			if (!r.ok()) s.warning(message(r));
 			else {
@@ -1588,7 +1588,7 @@ public final class CommunityController {
 			}
 			if (subscribedOnly) s.item("All mods", null, () -> workshopList(false));
 			else s.item("My subscriptions", null, () -> workshopList(true));
-			if (modsDir != null) s.item("Upload one of my installed mods", "Signed in, 16+; hero.json up to 16 KB, sprite.png up to 64 KB", this::modUploadPick);
+			if (modsDir != null) s.item("Upload one of my installed mods", "Signed in and 16+. hero.json up to 16 KB, sprite.png up to 64 KB", this::modUploadPick);
 			s.item("Back", null, this::hub);
 			ui.show(s);
 		});
@@ -1659,7 +1659,7 @@ public final class CommunityController {
 
 	private void modUploadPick(){
 		com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary lib = com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary.scan(modsDir);
-		Screen s = new Screen("Upload a mod", "Pick one of your installed mods. Uploading a mod id you uploaded before replaces it (new version).");
+		Screen s = new Screen("Upload a mod", "Pick one of your installed mods. Uploading the same mod id again replaces your old version.");
 		s.back = this::workshop;
 		if (lib.heroes.isEmpty()) s.note("No valid mods are installed. Put your mod in the mods folder (see the modding guide) first.");
 		for (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary.Installed i : lib.heroes)
@@ -1697,7 +1697,7 @@ public final class CommunityController {
 			Screen s = new Screen("Moderation", "Open reports, most reported first.");
 			s.back = this::hub;
 			s.item("Start a new season", "Opens on the 1st of next month", this::startSeason);
-			s.item("Ideas to check", "Players said these are different from an idea they match", this::ideaReviews);
+			s.item("Ideas to check", "Players say these aren't the same as the idea they matched", this::ideaReviews);
 			s.item("Find a player", "Ban or unban anyone by name or email", this::findPlayer);
 			if (IMAGES_ON) s.item("Pictures waiting", "Approve or remove held pictures", this::heldPictures);
 			if (com.shatteredpixel.shatteredpixeldungeon.apd.ApdFeatures.leaderboards()) s.item("Leaderboard winners", "Name winners, check claim codes", this::winnersAdmin);
@@ -1738,7 +1738,7 @@ public final class CommunityController {
 		Screen s = new Screen("Moderate " + kind, preview);
 		s.back = this::moderation;
 		if (!kind.equals("account")){
-			s.item("Hide", "Hidden from everyone; can be restored", () -> call(() -> api.adminSetStatus("hide", kind, id), r -> after(r)));
+			s.item("Hide", "Hidden from everyone. You can bring it back.", () -> call(() -> api.adminSetStatus("hide", kind, id), r -> after(r)));
 			s.item("Remove", "Removed for good", () -> call(() -> api.adminSetStatus("remove", kind, id), r -> after(r)));
 			s.item("Restore", "Make it visible again", () -> call(() -> api.adminSetStatus("restore", kind, id), r -> after(r)));
 		}
@@ -1950,8 +1950,8 @@ public final class CommunityController {
 			case "voting_closed": return "Voting isn't open right now.";
 			case "own_submission": return "You can't vote for your own idea.";
 			case "too_many_submissions": return "You've posted a lot of ideas today. Try again tomorrow.";
-			case "too_many_comments": return "Slow down a little: too many comments in a short time.";
-			case "too_many_championComments": return "Slow down a little: too many comments in a short time.";
+			case "too_many_comments": return "Too many comments too fast. Wait a minute and try again.";
+			case "too_many_championComments": return "Too many comments too fast. Wait a minute and try again.";
 			case "too_many_reports": return "You've sent a lot of reports today.";
 			case "not_found": return "That isn't there any more.";
 			case "no_season": return "No season is running right now.";
