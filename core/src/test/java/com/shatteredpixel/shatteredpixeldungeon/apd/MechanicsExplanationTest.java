@@ -191,7 +191,7 @@ public class MechanicsExplanationTest {
   DescriptionTransmutation scroll=new DescriptionTransmutation();scroll.anonymize();assertFalse(scroll.eligible(new MailArmor()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfMight()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows()));
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword original=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword();original.level(4);original.levelKnown=original.cursedKnown=false;original.augment=com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment.SPEED;original.enchant(new com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Elastic());assertTrue(scroll.eligible(original));
   com.watabou.utils.Bundle generator=new com.watabou.utils.Bundle();com.shatteredpixel.shatteredpixeldungeon.items.Generator.storeInBundle(generator);Random.pushGenerator(33018);
-  try{com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon changed=(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon)com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation.changeItem(original);assertNotEquals(original.getClass(),changed.getClass());assertEquals(original.tier,changed.tier);assertEquals(4,changed.trueLevel());assertSame(original.enchantment,changed.enchantment);assertEquals(original.augment,changed.augment);assertFalse(changed.levelKnown);assertFalse(changed.cursedKnown);assertTrue(scroll.info(),scroll.info().contains("Armor, plain darts, brews, elixirs and unique artifacts cannot be changed"));assertFalse(scroll.info().contains("glyphs"));}finally{Random.popGenerator();com.shatteredpixel.shatteredpixeldungeon.items.Generator.restoreFromBundle(generator);}
+  try{com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon changed=(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon)com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation.changeItem(original);assertNotEquals(original.getClass(),changed.getClass());assertEquals(original.tier,changed.tier);assertEquals(4,changed.trueLevel());assertSame(original.enchantment,changed.enchantment);assertEquals(original.augment,changed.augment);assertFalse(changed.levelKnown);assertFalse(changed.cursedKnown);assertTrue(scroll.info(),scroll.info().contains("Armor, plain darts, brews, elixirs and unique artifacts can't be changed"));assertFalse(scroll.info().contains("glyphs"));}finally{Random.popGenerator();com.shatteredpixel.shatteredpixeldungeon.items.Generator.restoreFromBundle(generator);}
  }
  @Test public void aquaBrewDescriptionMatchesActualFloodTrapRemovalAndFireClear(){
   descriptionSightArena();int center=hero.pos+3,trapCell=center+1,wall=center-1;
@@ -205,7 +205,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.items.Amulet amulet=new com.shatteredpixel.shatteredpixeldungeon.items.Amulet();
   assertTrue(amulet.actions(hero).contains("END"));assertTrue(amulet.desc(),amulet.desc().contains("claim victory now"));
   Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge.class);
-  assertTrue(amulet.actions(hero).isEmpty());assertTrue(amulet.desc(),amulet.desc().contains("cannot activate or discard"));assertFalse(amulet.desc().contains("claim victory now"));
+  assertTrue(amulet.actions(hero).isEmpty());assertTrue(amulet.desc(),amulet.desc().contains("can't activate or discard"));assertFalse(amulet.desc().contains("claim victory now"));
   String before=savedDescriptionHero();amulet.info();assertEquals(before,savedDescriptionHero());
  }
  @Test public void sharpshootingDurabilityTextDoesNotClaimExtraUsesOnNeverWearingItems(){
@@ -246,11 +246,11 @@ public class MechanicsExplanationTest {
  @Test public void dartTippingDescriptionsAllowRealMultipleUseCoatingsAndPlainDartsDoNotWearOut(){
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart dart=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart();
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.PoisonDart tip=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.PoisonDart();
-  assertEquals(0,dart.previewDurabilityPerUse(),0);assertTrue(dart.info(),dart.info().contains("do not wear out"));
+  assertEquals(0,dart.previewDurabilityPerUse(),0);assertTrue(dart.info(),dart.info().contains("don't wear out"));
   hero.talents.get(2).put(Talent.DURABLE_TIPS,2);float wear=tip.previewDurabilityPerUse();assertTrue(wear>0&&wear<100);
   String prompt=com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(dart,"tip_desc",tip.name());assertTrue(prompt.contains("up to two darts"));assertTrue(prompt.contains("last longer"));assertFalse(prompt.contains("single-use"));
   for(java.util.Map<Talent,Integer> tier:hero.talents)tier.remove(Talent.DURABLE_TIPS);RingOfSharpshooting ring=new RingOfSharpshooting();ring.level(30);ring.anonymize();ring.levelKnown=ring.cursedKnown=true;hero.belongings.ring=ring;ring.activate(hero);
-  assertEquals(0,tip.previewDurabilityPerUse(),0);assertTrue(tip.info(),tip.info().contains("With your current bonuses, these tips do not wear out"));
+  assertEquals(0,tip.previewDurabilityPerUse(),0);assertTrue(tip.info(),tip.info().contains("With your current bonuses, these tips don't wear out"));
  }
  @Test public void allDartInspectorsUseTheEquippedBowAndWithholdItsUnknownLevel()throws Exception{
   java.lang.reflect.Field field=com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart.class.getDeclaredField("bow");field.setAccessible(true);Object original=field.get(null);com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow pending=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow(),equipped=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow();pending.level(8);equipped.level(3);equipped.levelKnown=equipped.cursedKnown=true;hero.belongings.weapon=equipped;
@@ -355,7 +355,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDetectMagic stone=new com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDetectMagic();stone.anonymize();
   java.lang.reflect.Field user=com.shatteredpixel.shatteredpixeldungeon.items.Item.class.getDeclaredField("curUser");user.setAccessible(true);Object previous=user.get(null);user.set(null,hero);
   java.lang.reflect.Method apply=stone.getClass().getDeclaredMethod("onItemSelected",com.shatteredpixel.shatteredpixeldungeon.items.Item.class);apply.setAccessible(true);
-  try{assertFalse(sword.name().toLowerCase(java.util.Locale.ROOT).contains("displacing"));apply.invoke(stone,sword);assertTrue(sword.cursedKnown);assertFalse(sword.levelKnown);assertEquals(3,sword.trueLevel());assertTrue(sword.name().toLowerCase(java.util.Locale.ROOT).contains("displacing"));assertTrue(stone.desc().contains("Does not identify its upgrade level"));}finally{user.set(null,previous);}
+  try{assertFalse(sword.name().toLowerCase(java.util.Locale.ROOT).contains("displacing"));apply.invoke(stone,sword);assertTrue(sword.cursedKnown);assertFalse(sword.levelKnown);assertEquals(3,sword.trueLevel());assertTrue(sword.name().toLowerCase(java.util.Locale.ROOT).contains("displacing"));assertTrue(stone.desc().contains("Doesn't identify its upgrade level"));}finally{user.set(null,previous);}
  }
  @Test public void noisemakerRequiresOccupancyOfItsOwnTileRatherThanAnAdjacentCreature()throws Exception{
   class ObservedNoisemaker extends com.shatteredpixel.shatteredpixeldungeon.items.bombs.Noisemaker {int explodedAt=-1;@Override public void explode(int cell){explodedAt=cell;}}
@@ -1366,7 +1366,7 @@ public class MechanicsExplanationTest {
   saved.put("cooldown",37);shield.restoreFromBundle(saved);shield.incShield(2);String active=shield.desc();assertTrue(active,active.contains("Shield remaining: 2"));assertTrue(active,active.contains("Recharge time left: 37 turns"));assertFalse(active,active.contains("max of 50"));
  }
  @Test public void sealShieldActivationExplanationMatchesOddHpThresholdAndHungerExclusion() throws Exception {
-  hero.sprite=quietSprite();hero.damageInterrupt=false;hero.heroClass=HeroClass.ROGUE;hero.talents.get(0).put(Talent.IRON_WILL,2);hero.HT=21;armor.affixSeal(new com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal());String ordinary=armor.info();assertTrue(ordinary,ordinary.contains("When ready, the attached seal grants _"+armor.checkSeal().maxShield(armor.tier,armor.level())+" shielding_"));assertTrue(ordinary,ordinary.contains("half health or lower"));assertTrue(ordinary,ordinary.contains("Starvation does not trigger it"));
+  hero.sprite=quietSprite();hero.damageInterrupt=false;hero.heroClass=HeroClass.ROGUE;hero.talents.get(0).put(Talent.IRON_WILL,2);hero.HT=21;armor.affixSeal(new com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal());String ordinary=armor.info();assertTrue(ordinary,ordinary.contains("When ready, the attached seal grants _"+armor.checkSeal().maxShield(armor.tier,armor.level())+" shielding_"));assertTrue(ordinary,ordinary.contains("half health or lower"));assertTrue(ordinary,ordinary.contains("Starvation doesn't trigger it"));
   for(int startingHp:new int[]{10,11,12})for(boolean hunger:new boolean[]{false,true}){
    Buff.detach(hero,com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield.class);hero.HP=startingHp;com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield shield=Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield.class);
    String text=BuffExplanation.details(shield);assertTrue(text,text.contains("round down(max HP / 2)"));assertTrue(text,text.contains("isn't hunger"));assertEquals(0,shield.remainingCooldown());
@@ -1690,7 +1690,7 @@ public class MechanicsExplanationTest {
   hero.sprite=quietSprite();com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall();potion.apply(hero);com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall.FeatherBuff feather=hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall.FeatherBuff.class);float before=feather.cooldown();int hp=hero.HP;com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm.heroLand();assertEquals(hp,hero.HP);assertNull(hero.buff(Cripple.class));assertNull(hero.buff(Bleeding.class));assertEquals(before-10,feather.cooldown(),0);assertTrue(potion.info(),potion.info().contains("10 extra turns"));assertTrue(potion.info().contains("50 turns"));
  }
  @Test public void arcaneArmorElixirDoesNotPromiseToKeepHigherStrengthWithShorterLifetime(){
-  hero.lvl=10;com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfArcaneArmor potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfArcaneArmor();ArcaneArmor first=Buff.affect(hero,ArcaneArmor.class);first.set(20,1);potion.apply(hero);assertEquals(10,first.level());assertEquals(80,first.decayInterval());assertTrue(potion.info(),potion.info().contains("does not stack"));assertFalse(potion.info().contains("stronger existing protection is kept"));first.detach();ArcaneArmor longLived=Buff.affect(hero,ArcaneArmor.class);longLived.set(9,200);potion.apply(hero);assertEquals(9,longLived.level());assertEquals(200,longLived.decayInterval());
+  hero.lvl=10;com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfArcaneArmor potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfArcaneArmor();ArcaneArmor first=Buff.affect(hero,ArcaneArmor.class);first.set(20,1);potion.apply(hero);assertEquals(10,first.level());assertEquals(80,first.decayInterval());assertTrue(potion.info(),potion.info().contains("doesn't stack"));assertFalse(potion.info().contains("stronger existing protection is kept"));first.detach();ArcaneArmor longLived=Buff.affect(hero,ArcaneArmor.class);longLived.set(9,200);potion.apply(hero);assertEquals(9,longLived.level());assertEquals(200,longLived.decayInterval());
  }
  @Test public void hornExperienceChargeNumbersMatchActualRecharge(){
   com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty horn=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty();horn.levelKnown=horn.cursedKnown=true;hero.belongings.artifact=horn;horn.activate(hero);
@@ -1998,8 +1998,8 @@ public class MechanicsExplanationTest {
    for(String jargon:new String[]{"passive effect is equipped","base action time","no universal cursed-artifact"})assertFalse(name+" "+text,text.contains(jargon));
    if(name.equals("LloydsBeacon")){assertTrue(text.contains("teleport actions still work"));assertTrue(item.actions(hero).contains("ZAP"));assertTrue(item.actions(hero).contains("SET"));}
    if(name.equals("CapeOfThorns"))assertTrue(text.contains("deflection effects still work"));
-   if(name.equals("CloakOfShadows")){assertTrue(text.contains("Cannot activate"));assertFalse(item.actions(hero).contains("STEALTH"));}
-   if(name.equals("HolyTome")){assertTrue(text.contains("Cannot cast spells"));assertFalse(item.actions(hero).contains("CAST"));}
+   if(name.equals("CloakOfShadows")){assertTrue(text.contains("Can't activate"));assertFalse(item.actions(hero).contains("STEALTH"));}
+   if(name.equals("HolyTome")){assertTrue(text.contains("Can't cast spells"));assertFalse(item.actions(hero).contains("CAST"));}
   }
   }finally{com.watabou.noosa.Game.instance=previousGame;}
  }
@@ -2032,7 +2032,7 @@ public class MechanicsExplanationTest {
   int preview=rage.previewShieldBoost();assertTrue(MechanicsDetails.buff(rage,rage.desc()).contains("Rage and damage"));for(int i=0;i<100;i++)rage.desc();com.watabou.utils.Bundle after=new com.watabou.utils.Bundle();rage.storeInBundle(after);assertEquals(before.toString(),after.toString());assertEquals(preview,rage.currentShieldBoost());assertEquals(2*(2-1.3334f),levels.getFloat(rage),.00001f);assertEquals((int)(100*(2-1.3334f)),turns.getInt(rage));
  }
  @Test public void repeatedHealingPotionTextMatchesActualLargerPoolWithoutAddingTotals()throws Exception{
-  hero.sprite=quietSprite();hero.HP=1;hero.HT=200;com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing();potion.anonymize();assertTrue(potion.desc().contains("Repeated doses do not add"));
+  hero.sprite=quietSprite();hero.HP=1;hero.HT=200;com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing();potion.anonymize();assertTrue(potion.desc().contains("Repeated doses don't add"));
   com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing.heal(hero);Healing heal=hero.buff(Healing.class);int full=(int)(.8f*hero.HT+14);assertEquals(full,heal.remainingHealingPool());int next=heal.nextRequestedHealing();assertTrue(heal.desc(),heal.desc().contains("Next heal: up to "+next+" HP"));com.watabou.utils.Bundle before=new com.watabou.utils.Bundle();heal.storeInBundle(before);heal.desc();com.watabou.utils.Bundle after=new com.watabou.utils.Bundle();heal.storeInBundle(after);assertEquals(before.toString(),after.toString());
   heal.act();int remaining=heal.remainingHealingPool();assertEquals(full-next,remaining);com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing.heal(hero);assertEquals(full,heal.remainingHealingPool());assertNotEquals(full+remaining,heal.remainingHealingPool());
   heal.setHeal(10,.5f,1);assertEquals(full,heal.remainingHealingPool());assertEquals(Math.round(full*.5f)+1,heal.nextRequestedHealing());assertTrue(heal.desc().contains("larger remaining amount"));
@@ -2424,7 +2424,7 @@ public class MechanicsExplanationTest {
  @Test public void wardStaffDescriptionDistinguishesAttackRepairFromSentryHealing()throws Exception{
   hero.subClass=HeroSubClass.BATTLEMAGE;com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding wand=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding();
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff staff=describedStaff(wand,3);
-  assertTrue(staff.info(),staff.info().contains("restore spent attacks"));assertTrue(staff.info().contains("Basic wards cannot be repaired"));
+  assertTrue(staff.info(),staff.info().contains("restore spent attacks"));assertTrue(staff.info().contains("Basic wards can't be repaired"));
   for(int tier=1;tier<=6;tier++){
    com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding.Ward ward=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding.Ward();ward.tier=tier;ward.totalZaps=4;ward.HP=5;ward.HT=100;
    Random.pushGenerator(789);try{ward.wandHeal(3,1);}finally{Random.popGenerator();}
@@ -3384,7 +3384,7 @@ public class MechanicsExplanationTest {
   try{
    Frost frozen=Buff.affect(target,Frost.class);int hp=target.HP;
    com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost wand=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFrost();wand.identify();
-   assertTrue(wand.statsDesc().contains("cannot harm frozen targets"));
+   assertTrue(wand.statsDesc().contains("can't harm frozen targets"));
    wand.onZap(new com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica(hero.pos,target.pos,com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica.PROJECTILE));
    assertEquals(hp,target.HP);assertSame(frozen,target.buff(Frost.class));
   }finally{for(Buff buff:target.buffs())buff.detach();com.shatteredpixel.shatteredpixeldungeon.actors.Actor.remove(target);}
