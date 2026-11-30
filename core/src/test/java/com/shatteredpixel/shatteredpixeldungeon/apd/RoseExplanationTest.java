@@ -83,7 +83,7 @@ public class RoseExplanationTest {
     }
     @Test public void actualUpgradeHealingUsesExistingCapBeforeNextStatisticsRefresh()throws Exception{
         Method refresh=DriedRose.GhostHero.class.getDeclaredMethod("updateRose");refresh.setAccessible(true);
-        for(int hp:new int[]{20,40}){DriedRose rose=rose();DriedRose.GhostHero ghost=new DriedRose.GhostHero(rose);associate(rose,ghost);ghost.HP=hp;rose.upgrade();assertEquals(1,rose.level());assertEquals(40,ghost.HT);assertEquals(Math.min(40,hp+8),ghost.HP);assertEquals(50,RoseExplanation.maximumHealth(rose));refresh.invoke(ghost);assertEquals(50,ghost.HT);assertEquals(Math.min(40,hp+8),ghost.HP);assertTrue(RoseExplanation.details(rose,hero).contains("maximum at that moment"));}
+        for(int hp:new int[]{20,40}){DriedRose rose=rose();DriedRose.GhostHero ghost=new DriedRose.GhostHero(rose);associate(rose,ghost);ghost.HP=hp;rose.upgrade();assertEquals(1,rose.level());assertEquals(40,ghost.HT);assertEquals(Math.min(40,hp+8),ghost.HP);assertEquals(50,RoseExplanation.maximumHealth(rose));refresh.invoke(ghost);assertEquals(50,ghost.HT);assertEquals(Math.min(40,hp+8),ghost.HP);assertTrue(RoseExplanation.details(rose,hero).contains("up to his max at that point"));}
     }
     @Test public void hiddenTransferredEquipmentAndInspectionCannotLeakLevelsOrMutateState()throws Exception{
         String baseline=null;
