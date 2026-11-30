@@ -1046,56 +1046,175 @@ test('idea images: off without bindings; filter pass shows, block refuses, borde
   assert.equal(store.size, 0);
 });
 
-test('combining ideas: close asks, near-exact combines, an idea you already opened is refused, credits show on the ticket', async () => {
-  const { call, member } = setup();
-  const ana = await member('ana@x.com', 'Ana');
-  const bo = await member('bo@x.com', 'Bo');
-  const cy = await member('cy@x.com', 'Cy');
-  const dee = await member('dee@x.com', 'Dee');
-  const first = { title: 'Frost dragon boss', body: 'A frost dragon boss on floor twenty that freezes water tiles and breathes ice across the room.' };
-  const orig = (await call('POST', '/v1/submissions', first, ana.token)).body.id;
+// A stand-in for Workers AI. Embeddings are all close together, so every idea reaches the short list, and the "model"
+// answers from the pairs a test gives it (by title, either order); anything else is different.
+function fakeAI({ same = [], related = [] } = {}) {
+  const key = (x, y) => [x, y].sort().join(' | ');
+  const verdict = new Map([...same.map((p) => [key(...p), 'same']), ...related.map((p) => [key(...p), 'related'])]);
+  const ai = { embeds: 0, judges: 0, down: false, async run(model, input) {
+    if (ai.down) throw new Error('AI unavailable');
+    if (model.includes('bge')) {
+      ai.embeds += input.text.length;
+      return { data: input.text.map((t) => [1, (t.length % 7) / 100, (t.charCodeAt(0) % 5) / 100]) };
+    }
+    ai.judges++;
+    const ask = JSON.parse(input.messages[1].content);
+    return { response: JSON.stringify({ verdicts: ask.others.map((o) => verdict.get(key(ask.new.title, o.title)) || 'different') }) };
+  } };
+  return ai;
+}
 
-  // a near-exact copy by someone who never opened it: the server combines it, Bo is listed, no second idea appears
-  const copy = await call('POST', '/v1/submissions', { title: 'Frost Dragon Boss!', body: 'something else entirely' }, bo.token);
+test('ideas are matched by meaning: same asks, near-exact combines with the text kept, opened is refused, related posts', async () => {
+  const { env, call, member } = setup();
+  env.AI = fakeAI({
+    same: [['More gold', 'More coin drops from mobs'], ['More gold', 'Gold rain'], ['More gold', 'Richer monsters'], ['More gold', 'Loot boost']],
+    related: [['More gold', 'Cheaper shops']],
+  });
+  const [ana, bo, cy, dee, eve] = await Promise.all(['ana', 'bo', 'cy', 'dee', 'eve'].map((n) => member(`${n}@x.com`, n[0].toUpperCase() + n.slice(1))));
+  const orig = (await call('POST', '/v1/submissions', { title: 'More gold', body: 'Enemies should drop more gold.' }, ana.token)).body.id;
+
+  // the same idea in other words: asked, with the match; no shared words needed
+  const mine = { title: 'More coin drops from mobs', body: 'Monsters drop extra coins when killed.' };
+  const ask = await call('POST', '/v1/submissions', mine, bo.token);
+  assert.deepEqual([ask.status, ask.body.error, ask.body.level, ask.body.match.id, ask.body.match.author.displayName], [409, 'similar_idea', 'same', orig, 'Ana']);
+  const joined = await call('POST', '/v1/submissions', { ...mine, combineWith: orig }, bo.token);
+  assert.deepEqual([joined.status, joined.body.combined, joined.body.auto], [200, orig, false]);
+
+  // a near-exact copy is combined by the server
+  const copy = await call('POST', '/v1/submissions', { title: 'More Gold!', body: 'I think more gold from enemies.' }, cy.token);
   assert.deepEqual([copy.status, copy.body.combined, copy.body.auto], [200, orig, true]);
-  assert.equal((await call('GET', '/v1/submissions')).body.submissions.length, 1);
 
-  // close but not the same: asked, with the match; nothing posted until they choose
-  const mine = { title: 'Ice dragon fight', body: 'A dragon boss that breathes ice and freezes the water tiles on floor twenty, with a lair.' };
-  const ask = await call('POST', '/v1/submissions', mine, cy.token);
-  assert.equal(ask.status, 409);
-  assert.equal(ask.body.error, 'similar_idea');
-  assert.equal(ask.body.match.id, orig);
-  assert.equal(ask.body.match.author.displayName, 'Ana');
-  assert.equal((await call('GET', '/v1/submissions')).body.submissions.length, 1);
-  const combined = await call('POST', '/v1/submissions', { ...mine, combineWith: orig }, cy.token);
-  assert.deepEqual([combined.status, combined.body.combined, combined.body.auto], [200, orig, false]);
+  // related, and the player says it's different: it posts
+  const shops = { title: 'Cheaper shops', body: 'Shop prices are too high, lower them.' };
+  const rel = await call('POST', '/v1/submissions', shops, dee.token);
+  assert.deepEqual([rel.status, rel.body.level], [409, 'related']);
+  assert.equal((await call('POST', '/v1/submissions', { ...shops, different: true }, dee.token)).status, 201);
 
-  // "mine is different" posts it as its own idea
-  const dMine = { title: 'Ice dragon arena', body: 'A dragon boss that breathes ice and freezes the water tiles on floor twenty, plus a hoard.' };
-  assert.equal((await call('POST', '/v1/submissions', dMine, dee.token)).status, 409);
-  const own = await call('POST', '/v1/submissions', { ...dMine, different: true }, dee.token);
-  assert.equal(own.status, 201);
-
-  // the ticket: Ana first, Bo and Cy listed; Ana opening her own idea isn't a view
+  // the ticket: Ana in the header, the others listed with the text they sent
   const ticket = (await call('GET', `/v1/submissions/${orig}`, null, ana.token)).body;
   assert.equal(ticket.author.displayName, 'Ana');
-  assert.deepEqual(ticket.alsoSuggestedBy.map((x) => x.displayName), ['Bo', 'Cy']);
+  assert.deepEqual(ticket.alsoSuggestedBy.map((x) => [x.displayName, x.title, x.body]),
+    [['Bo', mine.title, mine.body], ['Cy', 'More Gold!', 'I think more gold from enemies.']]);
 
-  // read it, then post it as your own: refused, even with "different" or a combine
-  const eve = await member('eve@x.com', 'Eve');
+  // read it, then post it as your own in other words: refused, with "different" or a combine too
   await call('GET', `/v1/submissions/${orig}`, null, eve.token);
   for (const extra of [{}, { different: true }, { combineWith: orig }]) {
-    const r = await call('POST', '/v1/submissions', { title: 'Dragon of frost', body: 'A frost dragon boss on floor twenty that breathes ice and freezes water tiles.', ...extra }, eve.token);
+    const r = await call('POST', '/v1/submissions', { title: 'Gold rain', body: 'Every kill showers you with coins.', ...extra }, eve.token);
     assert.deepEqual([r.status, r.body.error], [409, 'not_original']);
   }
-  assert.ok(!(await call('GET', `/v1/submissions/${orig}`)).body.alsoSuggestedBy.some((x) => x.displayName === 'Eve'));
-  // an unrelated idea from the same player is fine
-  assert.equal((await call('POST', '/v1/submissions', { title: 'Faster stairs', body: 'Holding the stairs button should skip the walking animation entirely please.' }, eve.token)).status, 201);
-
-  // combining is only into a close idea: not a way to get your name on any ticket
-  const far = await call('POST', '/v1/submissions', { title: 'Cat companion', body: 'A small cat follows the hero and finds hidden doors sometimes.', combineWith: orig }, (await member('fay@x.com', 'Fay')).token);
+  // combining is only into a matching idea
+  const far = await call('POST', '/v1/submissions', { title: 'Cat companion', body: 'A small cat finds hidden doors.', combineWith: orig }, eve.token);
   assert.equal(far.body.error, 'not_similar');
+  assert.equal((await call('POST', '/v1/submissions', { title: 'Cat companion', body: 'A small cat finds hidden doors.' }, eve.token)).status, 201);
+
+  // embeddings are stored, not worked out again for every new idea
+  const before = env.AI.embeds;
+  await call('POST', '/v1/submissions', { title: 'Boss rush', body: 'Only bosses, back to back.' }, cy.token);
+  assert.equal(env.AI.embeds - before, 1, 'only the new idea is embedded');
+
+  // without the AI, word matching still catches near-copies and asks about close ones
+  env.AI.down = true;
+  const fallback = await call('POST', '/v1/submissions', { title: 'Lower shop prices', body: 'Shop prices are too high, cut them.' }, ana.token);
+  assert.deepEqual([fallback.status, fallback.body.error], [409, 'similar_idea']);
+});
+
+test('"it\'s different" on the same idea goes to the review queue; Chris posts it or adds the player to the ticket', async () => {
+  const { env, call, member, tick } = setup();
+  env.AI = fakeAI({ same: [['More gold', 'Richer monsters'], ['More gold', 'Loot boost']] });
+  const chris = await member('chris@example.com', 'Chris');
+  const [ana, bo, cy] = await Promise.all(['ana', 'bo', 'cy'].map((n) => member(`${n}@x.com`, n[0].toUpperCase() + n.slice(1))));
+  const orig = (await call('POST', '/v1/submissions', { title: 'More gold', body: 'Enemies should drop more gold.' }, ana.token)).body.id;
+  tick(1000);
+  const q1 = await call('POST', '/v1/submissions', { title: 'Richer monsters', body: 'Monsters carry fat coin purses.', different: true }, bo.token);
+  assert.deepEqual([q1.status, q1.body.queued, q1.body.match.id], [202, true, orig]);
+  const q2 = (await call('POST', '/v1/submissions', { title: 'Loot boost', body: 'Kills pay out more coins.', different: true }, cy.token)).body;
+  // waiting ideas don't show anywhere yet
+  assert.deepEqual((await call('GET', '/v1/submissions')).body.submissions.map((s) => s.id), [orig]);
+  assert.equal((await call('GET', `/v1/submissions/${q1.body.id}`)).status, 404);
+
+  assert.equal((await call('GET', '/v1/admin/idea-reviews', null, ana.token)).status, 403);
+  const queue = (await call('GET', '/v1/admin/idea-reviews', null, chris.token)).body;
+  assert.deepEqual(queue.reviews.map((r) => [r.title, r.author.displayName, r.match.title, r.match.showing]),
+    [['Richer monsters', 'Bo', 'More gold', true], ['Loot boost', 'Cy', 'More gold', true]]);
+
+  // posted as its own idea, keeping when it was sent
+  assert.equal((await call('POST', `/v1/admin/idea-reviews/${q1.body.id}`, { action: 'post' }, chris.token)).status, 200);
+  const list = (await call('GET', '/v1/submissions')).body.submissions;
+  assert.deepEqual(list.map((s) => s.id).sort(), [orig, q1.body.id].sort());
+  // added to the ticket instead, with their text
+  assert.equal((await call('POST', `/v1/admin/idea-reviews/${q2.id}`, { action: 'combine' }, chris.token)).status, 200);
+  const ticket = (await call('GET', `/v1/submissions/${orig}`)).body;
+  assert.deepEqual(ticket.alsoSuggestedBy.map((x) => [x.displayName, x.title]), [['Cy', 'Loot boost']]);
+  assert.equal((await call('POST', `/v1/admin/idea-reviews/${q2.id}`, { action: 'post' }, chris.token)).status, 404, 'cleared once');
+  assert.deepEqual((await call('GET', '/v1/admin/idea-reviews', null, chris.token)).body.reviews, []);
+});
+
+test('month end: uncleared reviews matching a ballot idea are credited there; the rest roll to the next season, hidden until it opens', async () => {
+  const { env, call, member, tick } = setup();
+  env.AI = fakeAI({ same: [['More gold', 'Richer monsters'], ['Pet cat', 'Cat buddy'], ['Cat buddy', 'Kitty friend']] });
+  const chris = await member('chris@example.com', 'Chris');
+  const [ana, bo, cy, dee] = await Promise.all(['ana', 'bo', 'cy', 'dee'].map((n) => member(`${n}@x.com`, n[0].toUpperCase() + n.slice(1))));
+  const gold = (await call('POST', '/v1/submissions', { title: 'More gold', body: 'Enemies should drop more gold.' }, ana.token)).body.id;
+  const cat = (await call('POST', '/v1/submissions', { title: 'Pet cat', body: 'A cat that follows you.' }, dee.token)).body.id;
+  tick(1000);
+  const sentAt = env.now();
+  const rich = (await call('POST', '/v1/submissions', { title: 'Richer monsters', body: 'Monsters carry coin purses.', different: true }, bo.token)).body.id;
+  const buddy = (await call('POST', '/v1/submissions', { title: 'Cat buddy', body: 'A cat pal that finds secret doors.', different: true }, cy.token)).body.id;
+  // the cat idea is taken down before the month ends, so "Cat buddy" no longer matches anything on the ballot
+  env.DB.raw.prepare("UPDATE submissions SET status = 'hidden' WHERE id = ?").run(cat);
+
+  tick(1e12); // the submission month is over: voting
+  const season = (await call('GET', '/v1/season')).body.season;
+  assert.equal(season.phase, 'voting');
+  const ticket = (await call('GET', `/v1/submissions/${gold}`)).body;
+  assert.deepEqual(ticket.alsoSuggestedBy.map((x) => [x.displayName, x.title]), [['Bo', 'Richer monsters']]);
+  chris.token = (await call('POST', '/v1/auth/login', { email: 'chris@example.com', password: 'hunter2hunter2' })).body.token; // months later: signed in again
+  const queue = (await call('GET', '/v1/admin/idea-reviews', null, chris.token)).body;
+  assert.deepEqual([queue.reviews, queue.rolled.map((r) => r.id)], [[], [buddy]]);
+  assert.ok(!(await call('GET', '/v1/submissions')).body.submissions.some((s) => s.id === buddy || s.id === rich));
+  assert.equal(env.DB.raw.prepare('SELECT status FROM submissions WHERE id = ?').get(rich).status, 'combined');
+
+  // the next season: hidden until its submissions open, then shown with its original time
+  const t0 = env.now();
+  env.DB.raw.prepare('INSERT INTO seasons VALUES (?, ?, ?, ?, ?, ?, ?)').run('s1', 'Season 2', t0 + 3e12, t0 + 4e12, t0 + 5e12, t0 + 6e12, t0);
+  tick(2e12 + 1); // season 1 finished, season 2 not open yet
+  assert.equal(env.DB.raw.prepare('SELECT status FROM submissions WHERE id = ?').get(buddy).status, 'rolled');
+  tick(1e12);
+  const open = (await call('GET', '/v1/submissions')).body.submissions;
+  assert.deepEqual(open.map((s) => [s.id, s.createdAt]), [[buddy, sentAt]]);
+  // still the earliest: the same idea posted in the new month is asked to join it
+  ana.token = (await call('POST', '/v1/auth/login', { email: 'ana@x.com', password: 'hunter2hunter2' })).body.token;
+  const again = await call('POST', '/v1/submissions', { title: 'Kitty friend', body: 'A kitten companion.' }, ana.token);
+  assert.deepEqual([again.status, again.body.match.id], [409, buddy]);
+});
+
+test('a match from a past season: the player is told when it was suggested and how it placed, and can post anyway', async () => {
+  const { env, call, member } = setup();
+  env.AI = fakeAI({ same: [['Pet cat', 'Cat companion'], ['Fast travel', 'Floor warp'], ['Boss rush', 'Bosses only']] });
+  const [ana, bo, cy] = await Promise.all(['ana', 'bo', 'cy'].map((n) => member(`${n}@x.com`, n[0].toUpperCase() + n.slice(1))));
+  const t = env.now();
+  env.DB.raw.prepare('INSERT INTO seasons VALUES (?, ?, ?, ?, ?, ?, ?)').run('p1', 'Season 1', t - 4000, t - 3000, t - 2000, t - 1000, t - 5000);
+  const ins = env.DB.raw.prepare("INSERT INTO submissions (id, author_id, title, body, post_type, season_id, created_at, status) VALUES (?, ?, ?, ?, 'other', 'p1', ?, 'visible')");
+  ins.run('aa1', ana.id, 'Pet cat', 'A cat that follows you.', t - 3900);
+  ins.run('bb2', bo.id, 'Fast travel', 'Teleport between floors.', t - 3800);
+  ins.run('cc3', ana.id, 'Boss rush', 'Only bosses.', t - 3700);
+  env.DB.raw.prepare('INSERT INTO upvotes (account_id, submission_id, created_at) VALUES (?, ?, 1), (?, ?, 1), (?, ?, 1)').run(bo.id, 'aa1', cy.id, 'aa1', cy.id, 'cc3');
+
+  const r = await call('POST', '/v1/submissions', { title: 'Cat companion', body: 'A small cat that sniffs out hidden rooms.' }, cy.token);
+  assert.deepEqual([r.status, r.body.error], [409, 'old_idea']);
+  assert.deepEqual([r.body.earlier.title, r.body.earlier.season.title, r.body.earlier.suggestedAt, r.body.earlier.author.displayName], ['Pet cat', 'Season 1', t - 3900, 'Ana']);
+  assert.deepEqual(r.body.earlier.placed, { rank: 1, of: 3, upvotes: 2, seed: 1, result: 'champion' });
+  const warp = await call('POST', '/v1/submissions', { title: 'Floor warp', body: 'Jump back to earlier depths.' }, ana.token);
+  assert.deepEqual(warp.body.earlier.placed, { rank: 3, of: 3, upvotes: 0, seed: 3, result: 'bracket', lostIn: 'semifinal' });
+  const posted = await call('POST', '/v1/submissions', { title: 'Cat companion', body: 'A small cat that sniffs out hidden rooms.', seenOld: true }, cy.token);
+  assert.equal(posted.status, 201);
+  // a match this season comes first; the old one rides along as a note
+  const both = await call('POST', '/v1/submissions', { title: 'Pet cat', body: 'A kitten.' }, bo.token);
+  assert.deepEqual([both.body.error, both.body.match.id, both.body.earlier.id], ['similar_idea', posted.body.id, 'aa1']);
+  // reading an old idea and posting it as your own is refused too
+  await call('GET', '/v1/submissions/cc3', null, bo.token).catch(() => {});
+  env.DB.raw.prepare('INSERT OR IGNORE INTO submission_views (account_id, submission_id, first_at) VALUES (?, ?, 1)').run(bo.id, 'cc3');
+  assert.equal((await call('POST', '/v1/submissions', { title: 'Bosses only', body: 'A mode with only bosses.' }, bo.token)).body.error, 'not_original');
 });
 
 test('moderator combine: upvotes, comments and names move to the kept idea and the copy stops showing', async () => {

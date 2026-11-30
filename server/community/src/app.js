@@ -7,7 +7,7 @@
 // env.ADMIN_EMAILS  comma-separated emails that get the admin role (Chris)
 // env.now     optional clock () => ms, for tests
 
-import { closeness, closest, SAME_IDEA, CLOSE_IDEA } from './similar.js';
+import { compare } from './similar.js';
 import { newId, newCode, sha256, hashPassword, verifyPassword, randomHex, constantTimeEqual } from './crypto.js';
 import { clean } from './filter.js';
 import { googleVerifier } from './google.js';
@@ -508,11 +508,16 @@ route('GET', '/v1/submissions', async (env, req) => {
   })) });
 });
 
-// Posting an idea (combining, Chris Nov 29). The new idea is compared with this season's ideas by other players:
-//  - close to one the player already opened: refused (not_original). Read it, then post it as your own: no.
-//  - a near-exact copy: the server combines it, and the player is listed on the first poster's ticket.
-//  - close: the player is asked (409 similar_idea with the match). They send it again with combineWith (listed on that
-//    ticket) or different: true (posted as its own idea).
+// Posting an idea (Chris, Nov 29 and Nov 30). The new idea is matched by meaning (similar.js) against every idea by other
+// players, this season's and every past season's:
+//  - the same as one the player already opened, in any season: refused (not_original). Read it, then post it as your own: no.
+//  - a near-exact copy of one this season: the server combines it; the player and their text are listed on that ticket.
+//  - the same or related to one this season: the player is asked (409 similar_idea with the match). They send it again
+//    with combineWith (listed on that ticket) or different: true. "Different" on the same idea goes to Chris's review
+//    queue (202 queued) instead of posting; on a related one it posts.
+//  - the same as an idea from a past season: the player is told when it was suggested and how it placed (409 old_idea),
+//    and can post it anyway with seenOld: true.
+// When the check can't prove copying, the earliest submission is the ticket: a new idea never takes over an older one.
 route('POST', '/v1/submissions', async (env, req) => {
   const a = await needMember(env, req);
   const b = await body(req);
@@ -520,44 +525,162 @@ route('POST', '/v1/submissions', async (env, req) => {
   if (phaseOf(season, now(env)) !== 'submissions') fail(409, 'submissions_closed');
   const type = postType(b.type);
   const title = filtered(b.title, LIMITS.title, 'title'), text = filtered(b.body, LIMITS.body, 'body');
-  const { results: others } = await env.DB.prepare(
-    `SELECT s.id, s.title, s.body, s.author_id, a.display_name, (v.account_id IS NOT NULL) AS opened
-       FROM submissions s JOIN accounts a ON a.id = s.author_id
+  const { results: pool } = await env.DB.prepare(
+    `SELECT s.id, s.title, s.body, s.author_id, s.season_id, s.created_at, s.embedding, a.display_name,
+            (v.account_id IS NOT NULL) AS opened
+       FROM submissions s JOIN accounts a ON a.id = s.author_id JOIN seasons se ON se.id = s.season_id
        LEFT JOIN submission_views v ON v.submission_id = s.id AND v.account_id = ?
-      WHERE s.season_id = ? AND s.status = 'visible' AND a.banned = 0 AND s.author_id != ?`).bind(a.id, season.id, a.id).all();
+      WHERE s.status = 'visible' AND a.banned = 0 AND s.author_id != ? AND se.starts_at <= ?`).bind(a.id, a.id, season.starts_at).all();
   const mine = { title, body: text };
-  if (others.some((o) => o.opened && closeness(mine, o) >= CLOSE_IDEA)) fail(409, 'not_original');
-  const best = closest(mine, others);
+  const hits = await compare(env, mine, pool, saveEmbedding(env));
+  const strong = (h) => h.level === 'copy' || h.level === 'same';
+  if (hits.some((h) => h.idea.opened && strong(h))) fail(409, 'not_original');
+  const now_ = hits.filter((h) => h.idea.season_id === season.id);
+  const old = hits.find((h) => h.idea.season_id !== season.id && strong(h));
+  const earlier = old ? await pastIdea(env, old.idea) : null;
   const credit = async (target, how) => {
     await rateLimit(env, a, 'submissions');
-    await env.DB.prepare('INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) VALUES (?, ?, ?, ?)')
-      .bind(target.id, a.id, how, now(env)).run();
+    await env.DB.prepare('INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at, title, body) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(target.id, a.id, how, now(env), title, text).run();
     return json(200, { combined: target.id, title: target.title, auto: how === 'server' });
   };
   if (b.combineWith !== undefined) {
-    const target = others.find((o) => o.id === b.combineWith);
-    // only into an idea that really is close to this one: combining is not a way to get your name on any ticket
-    if (!target || closeness(mine, target) < CLOSE_IDEA) fail(400, 'not_similar');
-    return credit(target, 'player');
+    const target = now_.find((h) => h.idea.id === b.combineWith);
+    // only into an idea that really matches this one: combining is not a way to get your name on any ticket
+    if (!target) fail(400, 'not_similar');
+    return credit(target.idea, 'player');
   }
-  if (best && best.closeness >= SAME_IDEA) return credit(best.idea, 'server');
-  if (best && best.closeness >= CLOSE_IDEA && b.different !== true) {
+  const best = now_[0];
+  if (best && best.level === 'copy') return credit(best.idea, 'server');
+  if (best && b.different !== true) {
     const m = best.idea;
-    return json(409, { error: 'similar_idea', match: { id: m.id, title: m.title, body: m.body, author: { id: m.author_id, displayName: m.display_name } } });
+    return json(409, { error: 'similar_idea', level: best.level, earlier,
+      match: { id: m.id, title: m.title, body: m.body, author: { id: m.author_id, displayName: m.display_name } } });
   }
+  if (!best && earlier && b.seenOld !== true) return json(409, { error: 'old_idea', earlier });
   await rateLimit(env, a, 'submissions');
   const id = newId();
-  await env.DB.prepare('INSERT INTO submissions (id, author_id, title, body, post_type, season_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, a.id, title, text, type, season.id, now(env)).run();
+  const review = best && best.level === 'same'; // "it's different", but it's the same idea: Chris looks first
+  await env.DB.prepare(`INSERT INTO submissions (id, author_id, title, body, post_type, season_id, created_at, embedding, status, review_match)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(id, a.id, title, text, type, season.id, now(env), mine.vector ? JSON.stringify(mine.vector) : null,
+      review ? 'review' : 'visible', review ? best.idea.id : null).run();
+  if (review) return json(202, { queued: true, id, match: { id: best.idea.id, title: best.idea.title } });
   return json(201, { id });
 });
 
-// everyone listed on a ticket besides the first poster, oldest first
+const saveEmbedding = (env) => async (idea, vector) => {
+  await env.DB.prepare('UPDATE submissions SET embedding = ? WHERE id = ?').bind(JSON.stringify(vector), idea.id).run();
+};
+
+// An idea from a past season, for "this was suggested before": when, in which season, and how it placed.
+async function pastIdea(env, idea) {
+  const season = await env.DB.prepare('SELECT * FROM seasons WHERE id = ?').bind(idea.season_id).first();
+  return { id: idea.id, title: idea.title, author: { id: idea.author_id, displayName: idea.display_name },
+    suggestedAt: idea.created_at, season: season && { id: season.id, title: season.title }, placed: season ? await placement(env, season, idea.id) : null };
+}
+
+// How an idea did in its season: won it, how far it got in the bracket (lostIn: round16, quarterfinal, semifinal, final),
+// or where it ranked in the upvote vote when it didn't make the bracket. Worked out from the votes like the results page.
+async function placement(env, season, id) {
+  const st = await seasonState(env, season);
+  const ranked = [...st.entries].sort((x, y) => y.score - x.score || x.created_at - y.created_at || (x.id < y.id ? -1 : 1));
+  const rank = ranked.findIndex((e) => e.id === id);
+  if (rank < 0) return null;
+  const out = { rank: rank + 1, of: ranked.length, upvotes: ranked[rank].score };
+  const seed = (st.seeds || []).findIndex((e) => e.id === id);
+  if (seed < 0 || !st.rounds || !st.rounds.length) return { ...out, result: 'voting' };
+  out.seed = seed + 1;
+  if (st.champion === id) return { ...out, result: 'champion' };
+  const names = ['round16', 'quarterfinal', 'semifinal', 'final'];
+  for (let w = 0; w < st.rounds.length; w++) {
+    const m = st.rounds[w].matchups.find((x) => x.a === id || x.b === id);
+    if (m && m.winner && m.winner !== id) return { ...out, result: 'bracket', lostIn: names[w] };
+  }
+  return { ...out, result: 'bracket' };
+}
+
+// everyone listed on a ticket besides the first poster, oldest first, each with the idea text they sent
 async function alsoSuggestedBy(env, submissionId) {
   const { results } = await env.DB.prepare(
-    `SELECT a.id, a.display_name FROM submission_credits c JOIN accounts a ON a.id = c.account_id
+    `SELECT a.id, a.display_name, c.title, c.body FROM submission_credits c JOIN accounts a ON a.id = c.account_id
       WHERE c.submission_id = ? AND a.banned = 0 ORDER BY c.created_at, c.rowid`).bind(submissionId).all();
-  return results.map((r) => ({ id: r.id, displayName: r.display_name }));
+  return results.map((r) => ({ id: r.id, displayName: r.display_name, title: r.title ?? null, body: r.body ?? null }));
+}
+
+// ---- Chris's review queue (Nov 30) ----
+// Ideas a player called different that are the same as another idea wait here. Chris posts one as its own idea or adds
+// the player (and their text) to the matching ticket. Whatever is still waiting when the submission month ends is settled
+// by settleIdeas.
+
+route('GET', '/v1/admin/idea-reviews', async (env, req) => {
+  await needAdmin(env, req);
+  const { results } = await env.DB.prepare(
+    `SELECT s.id, s.title, s.body, s.status, s.created_at, s.author_id, a.display_name,
+            m.id AS m_id, m.title AS m_title, m.body AS m_body, m.status AS m_status, m.author_id AS m_author, ma.display_name AS m_name
+       FROM submissions s JOIN accounts a ON a.id = s.author_id
+       LEFT JOIN submissions m ON m.id = s.review_match LEFT JOIN accounts ma ON ma.id = m.author_id
+      WHERE s.status IN ('review', 'rolled') ORDER BY s.created_at`).all();
+  const item = (r) => ({ id: r.id, title: r.title, body: r.body, createdAt: r.created_at, author: { id: r.author_id, displayName: r.display_name },
+    match: r.m_id ? { id: r.m_id, title: r.m_title, body: r.m_body, showing: r.m_status === 'visible', author: { id: r.m_author, displayName: r.m_name } } : null });
+  return json(200, { reviews: results.filter((r) => r.status === 'review').map(item), rolled: results.filter((r) => r.status === 'rolled').map(item) });
+});
+
+route('POST', '/v1/admin/idea-reviews/([0-9a-f]+)', async (env, req, [id]) => {
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  const s = await env.DB.prepare("SELECT * FROM submissions WHERE id = ? AND status = 'review'").bind(id).first();
+  if (!s) fail(404, 'not_found');
+  if (b.action === 'post') {
+    await env.DB.prepare("UPDATE submissions SET status = 'visible' WHERE id = ? AND status = 'review'").bind(id).run();
+  } else if (b.action === 'combine') {
+    const m = await env.DB.prepare("SELECT id FROM submissions WHERE id = ? AND status = 'visible'").bind(s.review_match || '').first();
+    if (!m) fail(409, 'match_gone');
+    await creditInto(env, s, m.id, 'review');
+  } else fail(400, 'bad_action');
+  await audit(env, admin, `idea_review_${b.action}`, id);
+  return json(200, { ok: true });
+});
+
+// the waiting idea's player and text go on the ticket (keeping when they sent it), and the waiting idea is done
+async function creditInto(env, s, into, how) {
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at, title, body) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(into, s.author_id, how, s.created_at, s.title, s.body),
+    env.DB.prepare("UPDATE submissions SET status = 'combined', merged_into = ? WHERE id = ?").bind(into, s.id),
+  ]);
+}
+
+// Month end (Chris, Nov 30). An idea still in the review queue when its season's submission month is over is checked
+// against that season's ballot: if it is the same as a ballot idea, the player is added to that ticket instead; if not, it
+// rolls over: hidden, keeping its original submission time, and shown when the next season's submissions open.
+// Runs on Community requests (handle), so it happens before anyone can see or post in the new month.
+async function settleIdeas(env) {
+  const t = now(env);
+  const { results: due } = await env.DB.prepare(
+    `SELECT s.* FROM submissions s JOIN seasons se ON se.id = s.season_id WHERE s.status = 'review' AND se.voting_at <= ?`).bind(t).all();
+  for (const s of due) {
+    // claimed first, so two requests at once can't both settle it
+    const claim = await env.DB.prepare("UPDATE submissions SET status = 'settling' WHERE id = ? AND status = 'review'").bind(s.id).run();
+    if (!claim.meta || claim.meta.changes !== 1) continue;
+    try {
+      const { results: ballot } = await env.DB.prepare(
+        `SELECT s.id, s.title, s.body, s.embedding FROM submissions s JOIN accounts a ON a.id = s.author_id
+          WHERE s.season_id = ? AND s.status = 'visible' AND a.banned = 0 AND s.author_id != ?`).bind(s.season_id, s.author_id).all();
+      const mine = { title: s.title, body: s.body, vector: s.embedding ? JSON.parse(s.embedding) : undefined };
+      const hit = (await compare(env, mine, ballot, saveEmbedding(env))).find((h) => h.level === 'copy' || h.level === 'same');
+      if (hit) await creditInto(env, s, hit.idea.id, 'rolled');
+      else await env.DB.prepare("UPDATE submissions SET status = 'rolled' WHERE id = ?").bind(s.id).run();
+    } catch (e) {
+      await env.DB.prepare("UPDATE submissions SET status = 'review' WHERE id = ? AND status = 'settling'").bind(s.id).run();
+      throw e;
+    }
+  }
+  const season = await currentSeason(env);
+  if (season && phaseOf(season, t) === 'submissions') {
+    await env.DB.prepare("UPDATE submissions SET status = 'visible', season_id = ?, review_match = NULL WHERE status = 'rolled' AND season_id != ?")
+      .bind(season.id, season.id).run();
+  }
 }
 
 // A moderator combines one idea into another: its upvotes, comments and names move to the other, and it stops showing.
@@ -575,9 +698,9 @@ route('POST', '/v1/admin/submissions/([0-9a-f]+)/merge', async (env, req, [id]) 
       .bind(to.id, from.id, to.author_id),
     env.DB.prepare('DELETE FROM upvotes WHERE submission_id = ?').bind(from.id),
     env.DB.prepare('UPDATE comments SET submission_id = ? WHERE submission_id = ?').bind(to.id, from.id),
-    env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) SELECT ?, ?, 'moderator', ? WHERE ? != ?")
-      .bind(to.id, from.author_id, t, from.author_id, to.author_id),
-    env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) SELECT ?, account_id, how, created_at FROM submission_credits WHERE submission_id = ? AND account_id != ?")
+    env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at, title, body) SELECT ?, ?, 'moderator', ?, ?, ? WHERE ? != ?")
+      .bind(to.id, from.author_id, t, from.title, from.body, from.author_id, to.author_id),
+    env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at, title, body) SELECT ?, account_id, how, created_at, title, body FROM submission_credits WHERE submission_id = ? AND account_id != ?")
       .bind(to.id, from.id, to.author_id),
     env.DB.prepare("UPDATE submissions SET status = 'merged', merged_into = ? WHERE id = ?").bind(to.id, from.id),
   ]);
@@ -1408,6 +1531,10 @@ function tooOld(request, env, url) {
 export async function handle(request, env) {
   const url = new URL(request.url);
   if (tooOld(request, env, url)) return json(426, { error: 'update_required' });
+  // ideas left in the review queue at month end are settled before anyone sees the new month (settleIdeas)
+  if (/^\/v1\/(submissions|season|admin\/idea-reviews)/.test(url.pathname)) {
+    try { await settleIdeas(env); } catch (e) { console.error(e); return json(500, { error: 'server_error' }); }
+  }
   for (const r of routes) {
     if (r.method !== request.method) continue;
     const m = url.pathname.match(r.re);

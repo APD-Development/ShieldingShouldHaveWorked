@@ -514,28 +514,124 @@ public final class CommunityController {
 		});
 	}
 
-	// What happened to a posted idea: posted, combined into a close one, or the server found a close one and asks.
+	// What happened to a posted idea: posted, combined into a matching one, waiting for a moderator, or the server found a
+	// matching one (this season's or a past season's) and asks.
 	private void posted(CommunityApi.Result r, String title, String body, String type){
 		if (r.ok()){
 			uncache("submissions");
+			if (r.body != null && r.body.getBoolean("queued", false)){
+				JsonValue m = r.body.get("match");
+				done("Yours is the same idea as \"" + (m == null ? "another idea" : m.getString("title", "another idea"))
+						+ "\", so a moderator checks it before it's posted.", this::submissions);
+				return;
+			}
 			String into = r.string("combined");
 			if (into == null){ detail(r.string("id")); return; }
 			done((r.body.getBoolean("auto", false) ? "Your idea is almost the same as \"" : "Combined with \"") + r.body.getString("title", "an idea")
-					+ "\". It was posted first, so it stays the idea, and your name is on it too.", () -> detail(into));
+					+ "\". It was posted first, so it stays the idea. Your name and your idea are on it too.", () -> detail(into));
+			return;
+		}
+		JsonValue earlier = r.body == null ? null : r.body.get("earlier");
+		if ("old_idea".equals(r.error) && earlier != null){
+			Screen s = new Screen("This was suggested before", earlierText(earlier));
+			s.back = this::submissions;
+			s.note(earlier.getString("title", ""));
+			s.item("Post it anyway", null, () -> call(() -> api.submitSeenOld(title, body, type), x -> posted(x, title, body, type)));
+			s.item("Cancel", "Nothing is posted", this::submissions);
+			ui.show(s);
 			return;
 		}
 		if (!"similar_idea".equals(r.error) || r.body == null || r.body.get("match") == null){ problem(r, this::submissions); return; }
 		JsonValue m = r.body.get("match");
 		final String matchId = m.getString("id", "");
-		Screen s = new Screen("This idea is close to yours", "\"" + m.getString("title", "") + "\" by "
+		boolean same = "same".equals(r.body.getString("level", ""));
+		Screen s = new Screen(same ? "This is the same idea as yours" : "This idea is close to yours", "\"" + m.getString("title", "") + "\" by "
 				+ (m.get("author") == null ? "?" : m.get("author").getString("displayName", "?")) + ". Want to combine the two, or is yours different?");
 		s.back = this::submissions;
 		s.note(m.getString("body", ""));
-		s.item("Combine them", "Theirs was first, so it stays the idea. Your name goes on it too.",
+		if (earlier != null) s.note(earlierText(earlier));
+		s.item("Combine them", "Theirs was first, so it stays the idea. Your name and your idea go on it too.",
 				() -> call(() -> api.submitCombined(title, body, type, matchId), x -> posted(x, title, body, type)));
-		s.item("Mine is different", "Post it as its own idea", () -> call(() -> api.submitDifferent(title, body, type), x -> posted(x, title, body, type)));
+		s.item("Mine is different", same ? "A moderator checks it before it's posted" : "Post it as its own idea",
+				() -> call(() -> api.submitDifferent(title, body, type), x -> posted(x, title, body, type)));
 		s.item("Cancel", "Nothing is posted", this::submissions);
 		ui.show(s);
+	}
+
+	// "Pet cat" by Ana was suggested in Season 1 (March 3, 2027) and won the season.
+	static String earlierText(JsonValue e){
+		java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("MMMM d, yyyy", java.util.Locale.US);
+		f.setTimeZone(java.util.TimeZone.getTimeZone("America/New_York"));
+		JsonValue season = e.get("season"), author = e.get("author"), p = e.get("placed");
+		String who = author == null ? "" : " by " + author.getString("displayName", "?");
+		String when = (season == null ? "" : " in " + season.getString("title", "an earlier season")) + " (" + f.format(new java.util.Date(e.getLong("suggestedAt", 0))) + ")";
+		return "\"" + e.getString("title", "") + "\"" + who + " was suggested" + when + " and " + placedText(p) + ".";
+	}
+
+	static String placedText(JsonValue p){
+		if (p == null) return "is no longer on the ballot";
+		int rank = p.getInt("rank", 0), of = p.getInt("of", 0), upvotes = p.getInt("upvotes", 0);
+		String votes = upvotes + (upvotes == 1 ? " upvote" : " upvotes");
+		String result = p.getString("result", "voting");
+		if ("champion".equals(result)) return "won the season";
+		if ("bracket".equals(result)){
+			String seed = "made the bracket as seed " + p.getInt("seed", 0);
+			switch (p.getString("lostIn", "")){
+				case "round16": return seed + " and lost in the first round";
+				case "quarterfinal": return seed + " and lost in the quarterfinals";
+				case "semifinal": return seed + " and lost in the semifinals";
+				case "final": return seed + " and lost in the final";
+				default: return seed;
+			}
+		}
+		return "placed " + rank + " of " + of + " in the vote with " + votes + ", short of the bracket";
+	}
+
+	// Moderators (Chris, Nov 30): ideas a player called different that are the same as another idea.
+	private void ideaReviews(){
+		call(api::adminIdeaReviews, r -> {
+			Screen s = new Screen("Ideas to check", "Players said these are different from an idea they match. Post one as its own idea, or put the player on the matching idea.");
+			s.back = this::moderation;
+			if (!r.ok()){ s.warning(message(r)); s.item("Back", null, this::moderation); ui.show(s); return; }
+			JsonValue list = r.body.get("reviews"), rolled = r.body.get("rolled");
+			if (list == null || list.size == 0) s.note("Nothing waiting.");
+			else for (JsonValue v = list.child; v != null; v = v.next){
+				final JsonValue item = v;
+				JsonValue m = v.get("match");
+				s.item(v.getString("title", ""), "by " + v.get("author").getString("displayName", "?") + (m == null ? "" : " · matches \"" + m.getString("title", "") + "\""), () -> ideaReview(item));
+			}
+			if (rolled != null && rolled.size > 0){
+				s.heading("Rolled over");
+				s.note("Not cleared by the end of the submission month and not on the ballot. Each shows when the next season's submissions open.");
+				for (JsonValue v = rolled.child; v != null; v = v.next) s.note("\"" + v.getString("title", "") + "\" by " + v.get("author").getString("displayName", "?"));
+			}
+			s.item("Back", null, this::moderation);
+			ui.show(s);
+		});
+	}
+
+	private void ideaReview(JsonValue v){
+		final String id = v.getString("id", "");
+		JsonValue m = v.get("match");
+		Screen s = new Screen(v.getString("title", ""), "by " + v.get("author").getString("displayName", "?"));
+		s.back = this::ideaReviews;
+		s.note(v.getString("body", ""));
+		if (m != null){
+			s.heading("Matches \"" + m.getString("title", "") + "\" by " + m.get("author").getString("displayName", "?"));
+			s.note(m.getString("body", ""));
+			if (!m.getBoolean("showing", true)) s.warning("That idea isn't showing anymore.");
+		}
+		s.item("Post it as its own idea", null, () -> clearIdeaReview(id, "post", "Posted."));
+		if (m != null && m.getBoolean("showing", true))
+			s.item("Add them to \"" + m.getString("title", "") + "\"", "Their name and idea go on that ticket", () -> clearIdeaReview(id, "combine", "Added to the ticket."));
+		s.item("Back", null, this::ideaReviews);
+		ui.show(s);
+	}
+
+	private void clearIdeaReview(String id, String action, String doneText){
+		call(() -> api.adminClearIdeaReview(id, action), x -> {
+			if (x.ok()){ uncache("submissions", "results"); done(doneText, this::ideaReviews); } else problem(x, this::ideaReviews);
+		});
 	}
 
 	private void mergeIdea(String fromId, String fromTitle){
@@ -584,11 +680,13 @@ public final class CommunityController {
 			Screen s = new Screen(b.getString("title", ""), postTypeName(b.getString("type", "other")) + " · by " + b.get("author").getString("displayName", "?"));
 			s.back = this::submissions;
 			s.note(b.getString("body", ""));
+			// Chris, Nov 30: the first poster is the header; everyone combined into it is listed here with their own idea
 			JsonValue also = b.get("alsoSuggestedBy");
-			if (also != null && also.child != null){
-				java.util.List<String> names = new java.util.ArrayList<>();
-				for (JsonValue v = also.child; v != null; v = v.next) names.add(v.getString("displayName", "?"));
-				s.note("Also suggested by " + String.join(", ", names) + ".");
+			if (also != null) for (JsonValue v = also.child; v != null; v = v.next){
+				s.heading("Also suggested by " + v.getString("displayName", "?"));
+				String t = v.getString("title", null), text = v.getString("body", null);
+				if (t != null && !t.isEmpty()) s.note(t);
+				if (text != null && !text.isEmpty()) s.note(text);
 			}
 			if ("voting".equals(phase()) && !mine){
 				String count = upvotes < 0 ? null : upvotes + (upvotes == 1 ? " upvote" : " upvotes");
@@ -1251,6 +1349,7 @@ public final class CommunityController {
 			Screen s = new Screen("Moderation", "Open reports, most reported first.");
 			s.back = this::hub;
 			s.item("Start a new season", "Opens on the 1st of next month", this::startSeason);
+			s.item("Ideas to check", "Players said these are different from an idea they match", this::ideaReviews);
 			s.item("Find a player", "Ban or unban anyone by name or email", this::findPlayer);
 			if (IMAGES_ON) s.item("Pictures waiting", "Approve or remove held pictures", this::heldPictures);
 			if (!r.ok()){ s.warning(message(r)); s.item("Back", null, this::hub); ui.show(s); return; }
@@ -1469,6 +1568,9 @@ public final class CommunityController {
 					com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.COMMUNITY_NOT_ORIGINAL, adultHumor());
 			case "not_similar": return "That idea isn't close enough to yours to combine.";
 			case "similar_idea": return "There's already an idea close to yours.";
+			case "old_idea": return "That idea was suggested in an earlier season.";
+			case "match_gone": return "The idea it matched isn't showing anymore. Post it as its own idea instead.";
+			case "bad_action": return "That isn't something you can do here.";
 			case "bad_target": return "Pick a different idea to combine into.";
 			case "wrong_login": return "That email and password don't match.";
 			case "email_taken": return "There's already an account with that email. Try signing in.";

@@ -144,7 +144,7 @@ public class CommunityControllerTest {
 		reply("GET /v1/submissions", 200, "{\"submissions\":[]}");
 		reply("POST /v1/submissions", 409, "{\"error\":\"similar_idea\",\"match\":{\"id\":\"d1\",\"title\":\"Frost dragon boss\",\"body\":\"A frost dragon on floor 20\",\"author\":{\"id\":\"aa02\",\"displayName\":\"Ana\"}}}");
 		reply("GET /v1/submissions/d1", 200, "{\"id\":\"d1\",\"title\":\"Frost dragon boss\",\"body\":\"A frost dragon on floor 20\",\"type\":\"boss\",\"author\":{\"id\":\"aa02\",\"displayName\":\"Ana\"},"
-				+ "\"alsoSuggestedBy\":[{\"id\":\"aa01\",\"displayName\":\"Chris\"}],\"comments\":[]}");
+				+ "\"alsoSuggestedBy\":[{\"id\":\"aa01\",\"displayName\":\"Chris\",\"title\":\"Ice dragon\",\"body\":\"A dragon that breathes ice\"}],\"comments\":[]}");
 		controller().start();
 		tap("Submissions");
 		tap("+ Post an idea");
@@ -158,9 +158,11 @@ public class CommunityControllerTest {
 		String sent = null;
 		for (String q : requests) if (q.startsWith("POST /v1/submissions ")) sent = q;
 		assertTrue(sent, sent.contains("\"combineWith\":\"d1\"") && sent.contains("\"title\":\"Ice dragon\"") && sent.contains("\"type\":\"boss\""));
-		assertTrue(last().message, last().message.contains("Combined with \"Frost dragon boss\"") && last().message.contains("your name is on it too"));
+		assertTrue(last().message, last().message.contains("Combined with \"Frost dragon boss\"") && last().message.contains("Your name and your idea are on it too"));
 		tap("OK");
-		assertTrue(has(last(), "Also suggested by Chris."));
+		assertTrue(has(last(), "Also suggested by Chris"));
+		assertTrue("their own idea is on the ticket", has(last(), "A dragon that breathes ice"));
+		assertEquals("Boss · by Ana", last().message);
 
 		// "Mine is different" sends it again as its own idea
 		reply("POST /v1/submissions", 409, "{\"error\":\"similar_idea\",\"match\":{\"id\":\"d1\",\"title\":\"Frost dragon boss\",\"body\":\"x\",\"author\":{\"displayName\":\"Ana\"}}}");
@@ -175,6 +177,76 @@ public class CommunityControllerTest {
 		for (String q : requests) if (q.startsWith("POST /v1/submissions ")) sent = q;
 		assertTrue(sent, sent.contains("\"different\":true"));
 		assertEquals("Ice arena", last().title);
+	}
+
+	@Test public void theSameIdeaCalledDifferentWaitsForAModerator_andAnOldIdeaIsExplained(){
+		store.age = "pass"; store.token = "tok";
+		signedInWorld(false);
+		reply("GET /v1/season", 200, "{\"season\":{\"id\":\"s1\",\"title\":\"Season 2\",\"phase\":\"submissions\"}}");
+		reply("GET /v1/submissions", 200, "{\"submissions\":[]}");
+		String earlier = "{\"id\":\"o1\",\"title\":\"Pet cat\",\"author\":{\"displayName\":\"Ana\"},\"suggestedAt\":1804057200000,"
+				+ "\"season\":{\"title\":\"Season 1\"},\"placed\":{\"rank\":1,\"of\":3,\"upvotes\":2,\"seed\":1,\"result\":\"champion\"}}";
+		reply("POST /v1/submissions", 409, "{\"error\":\"similar_idea\",\"level\":\"same\",\"earlier\":" + earlier
+				+ ",\"match\":{\"id\":\"d1\",\"title\":\"More gold\",\"body\":\"Enemies drop more gold\",\"author\":{\"displayName\":\"Ana\"}}}");
+		controller().start();
+		tap("Submissions");
+		tap("+ Post an idea");
+		answers.add("More coin drops"); answers.add("Mobs drop more coins");
+		tap("Boss");
+		assertEquals("This is the same idea as yours", last().title);
+		assertTrue(has(last(), "A moderator checks it before it's posted"));
+		assertTrue(has(last(), "\"Pet cat\" by Ana was suggested in Season 1 (March 3, 2027) and won the season."));
+		reply("POST /v1/submissions", 202, "{\"queued\":true,\"id\":\"q1\",\"match\":{\"id\":\"d1\",\"title\":\"More gold\"}}");
+		tap("Mine is different");
+		assertTrue(last().message, last().message.contains("same idea as \"More gold\", so a moderator checks it before it's posted"));
+		tap("OK");
+
+		// only a past season matches: told when and how it placed, and can post anyway
+		reply("POST /v1/submissions", 409, "{\"error\":\"old_idea\",\"earlier\":" + earlier + "}");
+		tap("+ Post an idea");
+		answers.add("Cat friend"); answers.add("A cat pal");
+		tap("Boss");
+		assertEquals("This was suggested before", last().title);
+		reply("POST /v1/submissions", 201, "{\"id\":\"e9\"}");
+		reply("GET /v1/submissions/e9", 200, "{\"id\":\"e9\",\"title\":\"Cat friend\",\"body\":\"A cat pal\",\"type\":\"boss\",\"author\":{\"id\":\"aa01\",\"displayName\":\"Chris\"},\"comments\":[]}");
+		tap("Post it anyway");
+		String sent = null;
+		for (String q : requests) if (q.startsWith("POST /v1/submissions ")) sent = q;
+		assertTrue(sent, sent.contains("\"seenOld\":true") && sent.contains("\"title\":\"Cat friend\""));
+		assertEquals("Cat friend", last().title);
+	}
+
+	@Test public void placementReadsPlainly(){
+		com.badlogic.gdx.utils.JsonReader j = new com.badlogic.gdx.utils.JsonReader();
+		assertEquals("won the season", CommunityController.placedText(j.parse("{\"result\":\"champion\",\"seed\":1}")));
+		assertEquals("made the bracket as seed 3 and lost in the semifinals", CommunityController.placedText(j.parse("{\"result\":\"bracket\",\"seed\":3,\"lostIn\":\"semifinal\"}")));
+		assertEquals("made the bracket as seed 16 and lost in the first round", CommunityController.placedText(j.parse("{\"result\":\"bracket\",\"seed\":16,\"lostIn\":\"round16\"}")));
+		assertEquals("placed 22 of 40 in the vote with 1 upvote, short of the bracket", CommunityController.placedText(j.parse("{\"result\":\"voting\",\"rank\":22,\"of\":40,\"upvotes\":1}")));
+	}
+
+	@Test public void moderatorClearsTheIdeaQueue(){
+		store.age = "pass"; store.token = "tok";
+		signedInWorld(true);
+		reply("GET /v1/season", 200, "{\"season\":{\"id\":\"s1\",\"title\":\"Season 1\",\"phase\":\"submissions\"}}");
+		reply("GET /v1/admin/reports", 200, "{\"reports\":[]}");
+		reply("GET /v1/admin/idea-reviews", 200, "{\"reviews\":[{\"id\":\"a1\",\"title\":\"Richer monsters\",\"body\":\"Coin purses\",\"author\":{\"displayName\":\"Bo\"},"
+				+ "\"match\":{\"id\":\"d1\",\"title\":\"More gold\",\"body\":\"Enemies drop more gold\",\"showing\":true,\"author\":{\"displayName\":\"Ana\"}}}],"
+				+ "\"rolled\":[{\"id\":\"r1\",\"title\":\"Cat buddy\",\"author\":{\"displayName\":\"Cy\"}}]}");
+		controller().start();
+		tap("Moderation");
+		tap("Ideas to check");
+		assertTrue(has(last(), "\"Cat buddy\" by Cy"));
+		tap("Richer monsters");
+		assertTrue(has(last(), "Coin purses") && has(last(), "Enemies drop more gold"));
+		reply("POST /v1/admin/idea-reviews/a1", 200, "{\"ok\":true}");
+		tap("Add them to \"More gold\"");
+		assertTrue(requests.stream().anyMatch(r -> r.startsWith("POST /v1/admin/idea-reviews/a1 {\"action\":\"combine\"}")));
+		assertEquals("Added to the ticket.", last().message);
+		tap("OK");
+		tap("Richer monsters");
+		reply("POST /v1/admin/idea-reviews/a1", 409, "{\"error\":\"match_gone\"}");
+		tap("Post it as its own idea");
+		assertTrue(has(last(), "isn't showing anymore"));
 	}
 
 	@Test public void readingAnIdeaThenPostingItGetsCalledOut(){
