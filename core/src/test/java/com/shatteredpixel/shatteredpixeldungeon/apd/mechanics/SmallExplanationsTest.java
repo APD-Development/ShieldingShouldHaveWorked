@@ -52,7 +52,7 @@ public class SmallExplanationsTest {
 		MagesStaff staff = new MagesStaff(); staff.levelKnown = true;
 		com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfPrismaticLight wand = new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfPrismaticLight(); wand.levelKnown = true;
 		String text = StaffExplanation.details(staff, wand, new Hero());
-		assertTrue(text, text.contains("= 1 turn before target"));
+		assertTrue(text, text.contains("= 1 turn, before the target's resistance"));
 		assertFalse(text, text.contains("1 turns"));
 	}
 }
