@@ -186,7 +186,7 @@ public final class WndUimsdResearch {
     }
     private static void inspect(UimsdModel m,ResearchDocument d,ResearchDocument.Card c){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        for(ResearchDocument.Evidence evidence:c.evidence)add(entries,actions,evidence.label,"Inspect "+evidence.rows.size()+" contributing records.",()->chooseRows(m,evidence.label,evidence,0,row->openRow(m,evidence,row)));
+        for(ResearchDocument.Evidence evidence:c.evidence)add(entries,actions,evidence.label,"Look at the "+evidence.rows.size()+" records behind this.",()->chooseRows(m,evidence.label,evidence,0,row->openRow(m,evidence,row)));
         if(!c.evidence.isEmpty()){
             ResearchDocument.Evidence e=c.evidence.get(0);
             if(e.rows.size()==1 && Datasets.RUNS.equals(e.source.def.id)){
