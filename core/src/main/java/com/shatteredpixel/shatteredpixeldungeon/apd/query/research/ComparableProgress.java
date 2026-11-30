@@ -86,20 +86,20 @@ public final class ComparableProgress {
         Map<String, String> conditions = new LinkedHashMap<>();
         String rules = sharedRules(earlier.contributors, recent.contributors);
         if (rules == null)
-            return failed("Every metric contributor needs the same known, unmixed rules identity.");
+            return failed("Every counted run needs the same known, unmixed rules identity.");
         conditions.put("run.ruleset", rules);
 
         for (String key : CONDITIONS) {
             String value = sharedExact(earlierRows, earlier.contributors, recentRows, recent.contributors, key);
             if (value == null)
-                return failed("Every metric contributor needs the same exact recorded " + label(earlierRows, key) + ".");
+                return failed("Every counted run needs the same exact recorded " + label(earlierRows, key) + ".");
             conditions.put(key, value);
         }
 
         long[] earlierRange = dateRange(earlierRows, earlier.contributors);
         long[] recentRange = dateRange(recentRows, recent.contributors);
         if (earlierRange == null || recentRange == null)
-            return failed("Every metric contributor needs an exact positive recorded start date.");
+            return failed("Every counted run needs an exact positive recorded start date.");
         if (earlierRange[1] >= recentRange[0])
             return failed("The earlier group has to end before the recent group starts.");
 

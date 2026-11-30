@@ -54,7 +54,7 @@ public final class WndUimsdResearch {
         add(entries,actions,"Compare Run DNA","Pick run A and run B. You can open both runs behind every difference.",()->runs(m,r->chooseRun(m,r,"Run A",a->chooseRun(m,r,"Run B",b->document(m,ResearchDocument.dnaComparison(r,RunDna.build(r,a),RunDna.build(r,b)))))));
         add(entries,actions,ComparableProgressEntry.TITLE,"Use group A as your earlier runs and B as your recent ones, pick a number, and see exactly which runs count.",()->progressMenu(m));
         add(entries,actions,"Luck laboratory","Compare recorded generated loot and enemies against matching finished, random-seed runs. No scoring changes.",()->runs(m,r->chooseRun(m,r,"Luck laboratory",row->presentLuck(m,r,row))));
-        add(entries,actions,"Automatic discoveries","Find exploratory win-rate contrasts with sufficient matched data, then inspect the contributors.",()->runs(m,r->work(m,"Automatic discoveries",()->ResearchDocument.discoveries(Discoveries.build(r)),d->document(m,d))));
+        add(entries,actions,"Automatic discoveries","Finds win-rate differences that have enough matching runs, then shows the runs behind them.",()->runs(m,r->work(m,"Automatic discoveries",()->ResearchDocument.discoveries(Discoveries.build(r)),d->document(m,d))));
         add(entries,actions,"Statistical investigation lab","Capture filtered populations A and B, choose a metric, compare samples and inspect evidence.",()->studyMenu(m));
         add(entries,actions,"Saved experiments","Saved questions and groups. Results recalculate from your latest history.",()->savedExperiments(m));
         add(entries,actions,"Damage after equipping","Choose an equipment occurrence and a turn window, then inspect observed damage and its source records.",()->equipmentWindows(m));
@@ -268,7 +268,7 @@ public final class WndUimsdResearch {
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
             if(Datasets.RUNS.equals(data.def.id))add(entries,actions,"Win rate (%)","Finished runs with exactly recorded outcomes. Ascensions count as wins.",()->{if(saving)saveExperiment(m,p,PopulationStudy.WIN_RATE);else compare(m,p,PopulationStudy.WIN_RATE);});
             for(ColumnDef column:data.def.columns())if(column.type==ColumnDef.Type.NUM && (!column.isInternal() || p.a.showInternal && p.b.showInternal))add(entries,actions,column.label,column.description,()->{if(saving)saveExperiment(m,p,column.id);else compare(m,p,column.id);});
-            menu(m,"Comparison metric","Only exact recorded values contribute. Inspect both contributor lists and exclusions.",entries,actions,()->pickMeasure(m,saving));
+            menu(m,"Comparison metric","Only exact recorded values count. Check both lists of counted rows and what was left out.",entries,actions,()->pickMeasure(m,saving));
         }catch(IOException e){tell("Compare populations",e.getMessage());}
     }
     private static void compare(UimsdModel m,ResearchPins p,String measure){

@@ -76,7 +76,7 @@ public final class ResearchDocument {
         d.notes.add(0,Verdict.compare(c,label.toLowerCase(java.util.Locale.ROOT),"A","B",divisor));d.notes.add(1,c.note);
         d.cards.add(new Card(label+": A minus B",ResearchData.value(c.difference/divisor),Double.isFinite(c.difference) ? CellText.EXACT:CellText.UNKNOWN,
                 "A: n="+c.a.n+", mean="+ResearchData.value(c.a.mean/divisor)+", median="+ResearchData.value(c.a.median/divisor)+", SD="+ResearchData.value(c.a.sd/divisor)+", excluded="+c.a.excluded+".\nB: n="+c.b.n+", mean="+ResearchData.value(c.b.mean/divisor)+", median="+ResearchData.value(c.b.median/divisor)+", SD="+ResearchData.value(c.b.sd/divisor)+", excluded="+c.b.excluded+".\nOverlapping runs="+c.overlappingRuns+". Approximate 95% difference interval="+(c.intervalKnown ? ResearchData.value(c.low/divisor)+" to "+ResearchData.value(c.high/divisor):"? (requirements not met)")+". "+c.note,
-                new Evidence("Population A contributors",ar,c.a.contributors),new Evidence("Population B contributors",br,c.b.contributors)));
+                new Evidence("Rows counted in population A",ar,c.a.contributors),new Evidence("Rows counted in population B",br,c.b.contributors)));
         return d;
     }
     /** Connected evidence/export presentation for the fail-closed personal-progress model. */
@@ -95,12 +95,12 @@ public final class ResearchDocument {
         String interval=c.intervalKnown ? ResearchData.value(c.low/divisor)+" to "+ResearchData.value(c.high/divisor):"? (requirements not met)";
         d.cards.add(new Card(label+": recent minus earlier",ResearchData.value(c.difference/divisor),Double.isFinite(c.difference)?CellText.EXACT:CellText.UNKNOWN,
                 dates+"\nRecent: n="+c.a.n+", mean="+ResearchData.value(c.a.mean/divisor)+", median="+ResearchData.value(c.a.median/divisor)+", SD="+ResearchData.value(c.a.sd/divisor)+", excluded="+c.a.excluded+".\nEarlier: n="+c.b.n+", mean="+ResearchData.value(c.b.mean/divisor)+", median="+ResearchData.value(c.b.median/divisor)+", SD="+ResearchData.value(c.b.sd/divisor)+", excluded="+c.b.excluded+".\nApproximate 95% difference interval="+interval+". "+c.note,
-                new Evidence("Recent exact metric contributors",recentRows,result.recent.contributors),new Evidence("Earlier exact metric contributors",earlierRows,result.earlier.contributors)));
+                new Evidence("Recent runs behind the exact number",recentRows,result.recent.contributors),new Evidence("Earlier runs behind the exact number",earlierRows,result.earlier.contributors)));
         List<String> conditions=new ArrayList<>();conditions.add("Rules identity: "+result.recent.contributors.get(0).ruleset);
         for(String key:new String[]{com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.APD_VERSION,com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.HERO_CLASS,com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.DIFFICULTY,com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.DIFFICULTY_BALANCE,com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.CHALLENGES,com.shatteredpixel.shatteredpixeldungeon.apd.stats.CustomRuleFacts.IDENTITY}){
             ColumnDef column=recentRows.def.column(key);conditions.add(column.label+": "+ResearchData.label(recentRows,result.recent.contributors.get(0),key));
         }
-        conditions.add("These recorded conditions match exactly across all metric contributors. Equipment, route, player choices and unrecorded facts can still differ.");
+        conditions.add("These recorded conditions match exactly across every counted run. Equipment, route, player choices and unrecorded facts can still differ.");
         d.cards.add(new Card("Comparable recorded conditions",result.conditions.size()+" exact matches",CellText.EXACT,String.join("\n",conditions),
                 new Evidence("Recent condition records",recentRows,result.recent.contributors),new Evidence("Earlier condition records",earlierRows,result.earlier.contributors)));
         progressDefinition(d,"Earlier cohort definition",earlierRows,result.earlier,dates);
@@ -111,7 +111,7 @@ public final class ResearchDocument {
         Query q=result.query;List<String> lines=new ArrayList<>();lines.add("Exact query: "+QueryCodec.encode(q));
         lines.add("Rules scope: "+q.scope.rules+" "+q.scope.ruleset+". Hidden-information choice: "+q.showInternal+".");
         for(Filter filter:q.filters)lines.add(StatusText.describe(result.def,filter));if(q.filters.isEmpty())lines.add("No column filters.");
-        lines.add(dates);lines.add(sample.n+" exact metric contributors; "+sample.excluded+" matching rows excluded from the metric. Excluded values are not zero.");
+        lines.add(dates);lines.add(sample.n+" rows counted. "+sample.excluded+" matching rows left out of the number. Left-out values aren't counted as zero.");
         d.cards.add(new Card(title,result.rows.size()+" matching runs",CellText.EXACT,String.join("\n",lines),new Evidence("All matching cohort rows",result,result.rows)));
     }
     public static ResearchDocument discoveries(Discoveries.Result result){
@@ -123,7 +123,7 @@ public final class ResearchDocument {
         if(result.findings.isEmpty())d.notes.add("No clear differences found in these runs. That doesn't mean the groups are the same.");
         for(Discoveries.Finding f:result.findings)d.cards.add(new Card(f.label,ResearchData.value(f.difference)+" pp",CellText.EXACT,
                 Verdict.discovery(f)+"\nA won "+f.a.wins+" / "+f.a.rows.size()+"; B won "+f.b.wins+" / "+f.b.rows.size()+". Version: "+f.version+"; rules: "+f.rules+". Adjusted Wilson bands: A "+ResearchData.value(100*f.aLow)+" to "+ResearchData.value(100*f.aHigh)+"%; B "+ResearchData.value(100*f.bLow)+" to "+ResearchData.value(100*f.bHigh)+"%. Sample selection, gear, route and player experience can explain associations. Inspect both groups before drawing conclusions.",
-                new Evidence("Group A contributors",result.source,f.a.rows),new Evidence("Group B contributors",result.source,f.b.rows)));
+                new Evidence("Runs counted in group A",result.source,f.a.rows),new Evidence("Runs counted in group B",result.source,f.b.rows)));
         return d;
     }
     public Report report(long time,String version,boolean synthetic){

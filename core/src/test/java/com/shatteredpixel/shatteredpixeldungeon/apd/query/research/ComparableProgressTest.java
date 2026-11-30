@@ -137,7 +137,7 @@ public class ComparableProgressTest {
         assertEquals(1, result.recent.n); assertEquals(1, result.recent.excluded);
         assertEquals(1, document.cards.get(0).evidence.get(0).rows.size());
         assertEquals(2, document.cards.get(3).evidence.get(0).rows.size());
-        assertTrue(document.cards.get(3).detail.contains("1 matching rows excluded"));
+        assertTrue(document.cards.get(3).detail.contains("1 matching rows left out of the number"));
         assertTrue(document.cards.get(3).detail.contains(QueryCodec.encode(recent.query)));
     }
 

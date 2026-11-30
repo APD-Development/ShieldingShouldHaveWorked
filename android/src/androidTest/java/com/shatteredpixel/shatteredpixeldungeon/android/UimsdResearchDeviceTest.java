@@ -69,12 +69,12 @@ public class UimsdResearchDeviceTest {
             assertEquals(1,com.shatteredpixel.shatteredpixeldungeon.apd.query.research.SavedExperiments.load(file).size());
             closeWindows();UimsdModel reopened=readExperimentHistory(root);render(()->WndUimsdResearch.savedExperiments(reopened));tap("Scores by outcome");tap("View current results");metricValue("Score: A minus B","-20.00");
             PlayRunDeviceTest.visibilityScreenshot("uimsd-experiment-initial.png");
-            tap("Score: A minus B");tap("Population A contributors");render(()->{try{assertEquals(1,entries().size());}catch(Exception e){throw new RuntimeException(e);}});tap(0);
+            tap("Score: A minus B");tap("Rows counted in population A");render(()->{try{assertEquals(1,entries().size());}catch(Exception e){throw new RuntimeException(e);}});tap(0);
             render(()->{try{ResultTable.Line line=(ResultTable.Line)field(top(WndUimsdRow.class),"selected");assertEquals("win",line.row.runId);assertTrue(reopened.canGoBack());}catch(Exception e){throw new RuntimeException(e);}});
             closeWindows();recordedExperimentRun(root,"future-ascended",LifecycleEvents.OUTCOME_WON,50,true);
             UimsdModel future=readExperimentHistory(root);render(()->WndUimsdResearch.savedExperiments(future));tap("Scores by outcome");tap("View current results");metricValue("Score: A minus B","0.00");
             PlayRunDeviceTest.visibilityScreenshot("uimsd-experiment-future.png");
-            tap("Score: A minus B");tap("Population A contributors");render(()->{try{assertEquals("New qualifying ascension joins without changing the definition",2,entries().size());}catch(Exception e){throw new RuntimeException(e);}});
+            tap("Score: A minus B");tap("Rows counted in population A");render(()->{try{assertEquals("New qualifying ascension joins without changing the definition",2,entries().size());}catch(Exception e){throw new RuntimeException(e);}});
             assertArrayEquals(definition,java.nio.file.Files.readAllBytes(file.toPath()));assertArrayEquals(original,java.nio.file.Files.readAllBytes(new java.io.File(root,"runs/abandoned.apdlog").toPath()));
             closeWindows();Query beforePopulation=future.query();render(()->WndUimsdResearch.savedExperiments(future));tap("Scores by outcome");tap("Open population B");
             render(()->{assertEquals("One navigation entry per population link",1,future.depth());assertEquals(1,future.result().rows.size());assertEquals("dead",future.result().rows.get(0).runId);assertTrue(future.back());assertEquals(beforePopulation,future.query());});
@@ -336,7 +336,7 @@ public class UimsdResearchDeviceTest {
         try(ActivityScenario<AndroidLauncher> app=ActivityScenario.launch(AndroidLauncher.class)){
             Fixture f=begin();render(()->WndUimsdResearch.show(f.model));tap("Automatic discoveries");
             long end=System.currentTimeMillis()+30000;AtomicBoolean ready=new AtomicBoolean();while(System.currentTimeMillis()<end&&!ready.get()){render(()->{try{for(WndUimsdList.Entry e:entries())if(e.label.contains("percentage points"))ready.set(true);}catch(Exception e){throw new RuntimeException(e);}});Thread.sleep(100);}assertTrue(ready.get());
-            PlayRunDeviceTest.visibilityScreenshot("uimsd-discoveries.png");tap(0);tap("Group B contributors");render(()->{try{assertEquals(30,entries().size());}catch(Exception e){throw new RuntimeException(e);}});tap(0);
+            PlayRunDeviceTest.visibilityScreenshot("uimsd-discoveries.png");tap(0);tap("Runs counted in group B");render(()->{try{assertEquals(30,entries().size());}catch(Exception e){throw new RuntimeException(e);}});tap(0);
             render(()->{try{ResultTable.Line selected=(ResultTable.Line)field(top(WndUimsdRow.class),"selected");assertEquals("warrior",selected.row.text(f.def.indexOf("run.heroClass")));assertTrue(selected.row.num(f.def.indexOf("result.outcome"))!=1);}catch(Exception e){throw new RuntimeException(e);}});
         }
     }
@@ -346,7 +346,7 @@ public class UimsdResearchDeviceTest {
             render(()->{f.model.showQuery(f.query().addFilter(Filter.text("run.heroClass",Op.GROUP_TEXT,"warrior")));WndUimsdResearch.studyMenu(f.model);});tap("Capture current query as population B");closeWindows();
             render(()->WndUimsdResearch.studyMenu(f.model));tap("Compare populations A and B");tap("Score");await("Score: A minus B");
             render(()->{try{for(WndUimsdList.Entry e:entries())if(e.label.equals("Score: A minus B"))assertEquals("70.00",e.detail);}catch(Exception e){throw new RuntimeException(e);}});
-            PlayRunDeviceTest.visibilityScreenshot("uimsd-investigation.png");tap("Score: A minus B");tap("Population A contributors");tap(0);
+            PlayRunDeviceTest.visibilityScreenshot("uimsd-investigation.png");tap("Score: A minus B");tap("Rows counted in population A");tap(0);
             render(()->{try{ResultTable.Line line=(ResultTable.Line)field(top(WndUimsdRow.class),"selected");assertEquals("mage",line.row.text(f.def.indexOf("run.heroClass")));assertTrue(f.model.canGoBack());}catch(Exception e){throw new RuntimeException(e);}});
         }
     }
@@ -393,7 +393,7 @@ public class UimsdResearchDeviceTest {
             PlayRunDeviceTest.visibilityScreenshot("uimsd-comparable-progress.png");
 
             tap("Score: recent minus earlier");
-            tap("Recent exact metric contributors");
+            tap("Recent runs behind the exact number");
             render(()->{try{assertEquals(30,entries().size());}catch(Exception e){throw new RuntimeException(e);}});
             tap(0);
             render(()->{try{
