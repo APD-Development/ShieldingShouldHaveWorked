@@ -1217,12 +1217,12 @@ public class MechanicsExplanationTest {
  @Test public void tenacityDetailsUseCurrentHealthAndDoNotTreatMaximumAsCurrent(){
   RingOfTenacity r=new RingOfTenacity();r.anonymize();r.levelKnown=r.cursedKnown=true;r.level(3);hero.belongings.ring=r;r.activate(hero);hero.HP=hero.HT;
   String full=RingExplanation.details(r);hero.HP=hero.HT/2;String half=RingExplanation.details(r);
-  assertNotEquals(full,half);assertTrue(half,half.contains("× "+ObfuscationExplanation.number(RingOfTenacity.damageMultiplier(hero))));assertTrue(half.contains("not your reduction on every hit"));
+  assertNotEquals(full,half);assertTrue(half,half.contains("× "+ObfuscationExplanation.number(RingOfTenacity.damageMultiplier(hero))));assertTrue(half.contains("isn't your reduction on every hit"));
  }
  @Test public void tenacityRetainedDetailsShowCurrentProtectionOrCurseAcrossHealthAndBonuses(){
   RingOfTenacity ring=new RingOfTenacity();ring.anonymize();ring.levelKnown=ring.cursedKnown=true;hero.belongings.ring=ring;ring.activate(hero);
   for(boolean cursed:new boolean[]{false,true})for(int level:new int[]{0,3,8})for(int hp:new int[]{1,hero.HT/2,hero.HT}){
-   ring.cursed=cursed;ring.level(level);hero.HP=hp;String before=savedDescriptionHero(),text=RingExplanation.details(ring);float actual=RingOfTenacity.damageMultiplier(hero);String amount=ObfuscationExplanation.number(Math.abs(100*(1-actual)))+"% "+(actual>1?"more":"less")+" damage";assertTrue(text,text.contains(amount));assertTrue(text.contains("0.85^(ring value × fraction of HP missing)"));assertTrue(text,text.contains(ring.soloBuffedBonus()>0?"Damage reduction grows":ring.soloBuffedBonus()<0?"Extra damage taken grows":"currently has no effect on damage"));assertFalse(text.contains("Cursed rings increase damage instead"));if(ring.soloBuffedBonus()==0)assertFalse(text.contains("only near zero HP"));assertEquals(before,savedDescriptionHero());
+   ring.cursed=cursed;ring.level(level);hero.HP=hp;String before=savedDescriptionHero(),text=RingExplanation.details(ring);float actual=RingOfTenacity.damageMultiplier(hero);String amount=ObfuscationExplanation.number(Math.abs(100*(1-actual)))+"% "+(actual>1?"more":"less")+" damage";assertTrue(text,text.contains(amount));assertTrue(text.contains("0.85^(ring value × share of HP missing)"));assertTrue(text,text.contains(ring.soloBuffedBonus()>0?"Damage reduction grows":ring.soloBuffedBonus()<0?"Extra damage taken grows":"doesn't change damage right now"));assertFalse(text.contains("Cursed rings increase damage instead"));if(ring.soloBuffedBonus()==0)assertFalse(text.contains("only get close to the listed max near 0 HP"));assertEquals(before,savedDescriptionHero());
   }
  }
  @Test public void forceRetainedStanceBonusMatchesActualSeededDamageDifference(){
@@ -1231,7 +1231,7 @@ public class MechanicsExplanationTest {
    hero.STR=strength;ring.cursed=cursed;ring.level(level);stance.active=false;Random.pushGenerator(47);int ordinary;try{ordinary=RingOfForce.damageRoll(hero);}finally{Random.popGenerator();}stance.active=true;Random.pushGenerator(47);int boosted;try{boosted=RingOfForce.damageRoll(hero);}finally{Random.popGenerator();}String before=savedDescriptionHero(),text=RingExplanation.details(ring);assertTrue(text,text.contains("_"+(boosted-ordinary)+" extra damage_"));assertEquals(before,savedDescriptionHero());
   }
  }
- @Test public void magicImmuneRingDetailsDoNotClaimAnActiveBonus(){RingOfHaste r=new RingOfHaste();r.anonymize();r.levelKnown=r.cursedKnown=true;Buff.affect(hero,MagicImmune.class);assertTrue(RingExplanation.details(r).contains("not what is working right now"));}
+ @Test public void magicImmuneRingDetailsDoNotClaimAnActiveBonus(){RingOfHaste r=new RingOfHaste();r.anonymize();r.levelKnown=r.cursedKnown=true;Buff.affect(hero,MagicImmune.class);assertTrue(RingExplanation.details(r).contains("not what's working right now"));}
  @Test public void tinyPositiveMultipliersNeverDisplayAsZero(){assertNotEquals("0",ObfuscationExplanation.number(.00001f));assertFalse(ObfuscationExplanation.number(Float.POSITIVE_INFINITY).contains("Infinity"));}
  @Test public void forceKnownArmedBonusKeepsEnhancedRingsWhenUnknownStrengthWithholdsUnarmedRange(){
   RingOfForce force=new RingOfForce();force.anonymize();force.level(3);force.levelKnown=force.cursedKnown=true;hero.belongings.ring=force;force.activate(hero);RingOfMight unknown=new RingOfMight();unknown.levelKnown=false;hero.belongings.misc=unknown;Buff.affect(hero,EnhancedRings.class);
