@@ -49,21 +49,21 @@ public final class PastyExplanation {
         String text="_Current seasonal food effect_\n"+summary(hero);
         switch(Holiday.getCurrentHoliday()) {
             case LUNAR_NEW_YEAR:
-                return text+" The main meal provides a regular ration's nourishment. The leftovers provide half as much. On Diet reduces both portions to one third. The leftover goes into your inventory, or drops if it cannot be collected. Eating it later consumes its own normal meal action.";
+                return text+" The meal fills you like a regular ration. The leftovers fill half as much. On Diet cuts both to a third. The leftovers go in your backpack, or drop if there's no room. Eating them later takes a normal meal's time.";
             case APRIL_FOOLS: case EASTER:
-                return text+" Adds 2 turns of artifact-specific bonus recharge to each non-cursed artifact currently benefiting from its recharge effect.";
+                return text+" Adds 2 turns of bonus recharge to each non-cursed artifact that can use it.";
             case PRIDE:
-                return text+" If several enemies are next to you, the one you're targeting goes first. Charm prevents that enemy from attacking you while active; it does not make the enemy an ally. Immunity and resistance apply. Reapplication adds the resisted duration to a current Charm schedule and assigns you as its source. ";
+                return text+" If several enemies are next to you, the one you're targeting goes first. Charm stops that enemy from attacking you while it lasts. It doesn't make the enemy an ally. Immunity and resistance apply. If it's already charmed, the new time is added on and you become the charmer. ";
             case SHATTEREDPD_BIRTHDAY: case PD_BIRTHDAY:
                 return text+" The XP bonus is one tenth of your current level's full requirement, rounded down, with a minimum of 2 XP. It doesn't matter how close you are to the next level.";
             case HALLOWEEN:
                 return text+" Normally heals 5% of your maximum HP, rounded down, with a minimum of 3 HP. Your healing setting changes the amount restored, and healing stops at full health.";
             case WINTER_HOLIDAYS:
-                return text+" Each attached wand charger receives 0.5 charge. Partial charge carries over until it makes a full charge. At full, extra is lost. Already-full wands gain nothing. ";
+                return text+" Each wand you carry gets 0.5 charge. Partial charge carries over until it makes a full one. Anything past full is lost. ";
             case NEW_YEARS:
                 int offer=hero==null?0:Math.max(5,hero.HT/10);
                 Barrier barrier=hero==null?null:hero.buff(Barrier.class);
-                return text+" Normally grants shielding equal to 10% of your maximum HP, rounded down, with a minimum of 5. A stronger Barrier replaces a weaker one. The amounts do not add together."+(hero==null?"":" Your resulting Barrier reserve would be "+Math.max(offer,barrier==null?0:barrier.shielding())+" shield points.")+" A new shield at least as strong as your current Barrier resets its fading timer. A stronger Barrier keeps its current timer. The shield gradually fades and absorbs damage before you lose HP.";
+                return text+" Normally gives shielding equal to 10% of your maximum HP, rounded down, with a minimum of 5. A stronger Barrier replaces a weaker one. They don't add up."+(hero==null?"":" Your Barrier would be "+Math.max(offer,barrier==null?0:barrier.shielding())+" shield points.")+" A new shield at least as strong as your current Barrier resets its fading timer. A stronger Barrier keeps its current timer. The shield gradually fades and absorbs damage before you lose HP.";
             default: return text;
         }
     }
