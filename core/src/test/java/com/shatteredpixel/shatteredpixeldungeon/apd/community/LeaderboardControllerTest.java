@@ -123,7 +123,7 @@ public class LeaderboardControllerTest {
 		assertTrue(has(s, "Score: 1234"));
 		assertTrue(has(s, "Rules: difficulty 3, 2 challenges, enemy damage 125%"));
 		assertTrue(has(s, "the run's log"));
-		assertTrue(has(s, "used for leaderboards and to analyze how the game is played so we can improve it"));
+		assertTrue(has(s, "go on the leaderboards. I also use them to see how the game is played so I can improve it"));
 		assertEquals(0, posts());
 		tap("Don't send");
 		assertEquals(0, posts());

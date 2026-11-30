@@ -34,7 +34,9 @@ public final class SupportStore {
 	private SupportStore(){}
 
 	//the product ids, cheapest first. The same ids are set up in Play Console (one-time, consumable) and Steamworks.
-	public static final List<String> PRODUCTS = Collections.unmodifiableList(java.util.Arrays.asList("support_small", "support_medium", "support_large"));
+	//Chris, Nov 30: six tiers, US$2, 5, 10, 25, 50 and 100 (prices are set in each store; the number in the id is the US price).
+	public static final List<String> PRODUCTS = Collections.unmodifiableList(java.util.Arrays.asList(
+			"support_2", "support_5", "support_10", "support_25", "support_50", "support_100"));
 
 	//the Discord invite. Empty = no "Join the Discord" button.
 	public static final String DISCORD_INVITE = "https://discord.gg/YmcbvRXf9";

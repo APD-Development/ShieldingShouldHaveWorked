@@ -62,13 +62,20 @@ public class SupportStoreTest {
 		assertEquals("https://discord.gg/YmcbvRXf9", SupportStore.DISCORD_INVITE);
 	}
 
+	@Test public void sixTiersCheapestFirst(){
+		//Chris, Nov 30: $2, $5, $10, $25, $50, $100
+		assertEquals(Arrays.asList("support_2", "support_5", "support_10", "support_25", "support_50", "support_100"), SupportStore.PRODUCTS);
+	}
+
 	@Test public void productsKeepTheGamesOrderAndDropUnknownOnes(){
-		List<SupportStore.Product> store = Arrays.asList(new SupportStore.Product("support_large", "Large", "$10.00"),
-				new SupportStore.Product("other_thing", "Other", "$1.00"), new SupportStore.Product("support_small", "Small", "$1.99"), null);
+		List<SupportStore.Product> store = Arrays.asList(new SupportStore.Product("support_100", "$100", "$100.00"),
+				new SupportStore.Product("other_thing", "Other", "$1.00"), new SupportStore.Product("support_2", "$2", "$2.00"),
+				new SupportStore.Product("support_small", "Old id", "$1.99"), new SupportStore.Product("support_25", "$25", "$25.00"), null);
 		List<SupportStore.Product> out = SupportStore.ordered(store);
-		assertEquals(2, out.size());
-		assertEquals("support_small", out.get(0).id);
-		assertEquals("support_large", out.get(1).id);
+		assertEquals(3, out.size());
+		assertEquals("support_2", out.get(0).id);
+		assertEquals("support_25", out.get(1).id);
+		assertEquals("support_100", out.get(2).id);
 		assertTrue(SupportStore.ordered(null).isEmpty());
 	}
 

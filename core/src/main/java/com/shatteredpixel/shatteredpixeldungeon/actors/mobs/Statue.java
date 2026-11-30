@@ -193,9 +193,15 @@ public class Statue extends Mob {
 	public String description() {
 		String desc = Messages.get(this, "desc");
 		if (weapon != null){
-			desc += "\n\n" + Messages.get(this, "desc_weapon", weapon.name());
+			desc += "\n\n" + Messages.get(this, "desc_weapon", gearName(weapon));
 		}
 		return desc;
+	}
+
+	//Chris, Nov 30: examining a statue names its gear with the enchantment or glyph and the upgrade level,
+	//e.g. "blazing longsword +2". The gear is identified when it drops anyway.
+	public static String gearName( com.shatteredpixel.shatteredpixeldungeon.items.Item item ){
+		return item.name() + " +" + item.level();
 	}
 	
 	{

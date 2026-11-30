@@ -271,7 +271,7 @@ public class CommunityControllerTest {
 		assertNull(CommunityController.picturesLine(null));
 		assertNull(CommunityController.picturesLine(j.parse("[]")));
 		assertEquals("1 picture", CommunityController.picturesLine(j.parse("[{\"id\":\"a\",\"status\":\"approved\"}]")));
-		assertEquals("3 pictures (2 waiting for a moderator; only you can see them)", CommunityController.picturesLine(
+		assertEquals("3 pictures (2 waiting for a moderator, only you can see them)", CommunityController.picturesLine(
 				j.parse("[{\"status\":\"approved\"},{\"status\":\"held\"},{\"status\":\"held\"}]")));
 		assertFalse(CommunityController.IMAGES_ON);
 	}
