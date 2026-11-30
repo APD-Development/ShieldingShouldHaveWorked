@@ -52,7 +52,7 @@ What this does not do yet: replay the run from its seed in the game itself. A lo
 ## 5. Support the developer
 
 - APD Settings > **Support** (the section only exists with the `support` switch on): **Support the developer** and **Join the Discord** (https://discord.gg/YmcbvRXf9).
-- Support is a one-time purchase through the store the game came from. Products, all one-time and consumable: `support_small`, `support_medium`, `support_large`. Prices and names come from the store. A purchase is consumed right away so it can be bought again. It unlocks nothing and changes nothing in the game, the leaderboards or who can win a prize; the screen says so.
+- Support is a one-time purchase through the store the game came from. Products, all one-time and consumable: `support_2`, `support_5`, `support_10`, `support_25`, `support_50`, `support_100` (Chris, Nov 30: US$2, 5, 10, 25, 50, 100). Prices and names come from the store. A purchase is consumed right away so it can be bought again. It unlocks nothing and changes nothing in the game, the leaderboards or who can win a prize; the screen says so.
 - Android: Google Play billing 8.3.0 (`android/.../PlaySupportStore`). The billing client is made only when the player opens Support the developer. A pending purchase finishes on its own; one that completed while the game was closed is finished next time.
 - The game never mentions paying any other way and never links to an outside payment page; the only outside link is the Discord invite (`SupportStoreTest` checks the support code and settings text).
 - Steam: not built. It needs a Steam app (App ID) and a publisher Web API key before it can be built and tested.
