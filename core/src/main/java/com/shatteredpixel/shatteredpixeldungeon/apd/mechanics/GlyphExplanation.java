@@ -125,9 +125,9 @@ public final class GlyphExplanation {
         float multiplied=chance*power;String strength;
         if(armor.glyph instanceof Potential)strength="Gives "+n(Math.max(1,multiplied))+" charge units to each wand, limited by its capacity.";
         else if(armor.glyph instanceof Entanglement)strength="Gives "+Math.round((5+2*level)*Math.max(1,multiplied))+" Earthroot points, apart from its per-hit block limit. Moving ends that protection.";
-        else if(armor.glyph instanceof Repulsion)strength="Only adjacent attackers qualify. Push distance is up to "+Math.round(2*Math.max(1,multiplied))+" tiles before collisions and target restrictions.";
+        else if(armor.glyph instanceof Repulsion)strength="Only attackers next to you count. Push distance is up to "+Math.round(2*Math.max(1,multiplied))+" tiles before collisions and target restrictions.";
         else if(armor.glyph instanceof Affection)strength="Gives "+Math.round(Charm.DURATION*Math.max(1,multiplied))+" charm turns before resistance. The attacker cannot directly attack its charmer. Damage can shorten the effect.";
-        else strength="Only opposing-alignment attackers qualify. Gives "+Math.round((4+level)*Math.max(1,multiplied))+" points of bleeding, before it is cut at random and gets weaker each turn.";
+        else strength="Only enemy attackers count. Gives "+Math.round((4+level)*Math.max(1,multiplied))+" points of bleeding, before it is cut at random and gets weaker each turn.";
         return "Current activation chance: "+pct(multiplied)+" on each armor activation. "+strength;
     }
     public static String details(Armor armor,Hero hero){
@@ -155,9 +155,9 @@ public final class GlyphExplanation {
             float chance;String formula,strength;
             if(armor.glyph instanceof Potential){chance=(level+1f)/(level+6f);formula="(level + 1) / (level + 6)";strength="When it triggers, each wand gains max(1, multiplied chance) charge, up to full.";}
             else if(armor.glyph instanceof Entanglement){chance=.25f;formula="1 / 4";strength="When it triggers, Earthroot points = round((5 + 2 × level) × max(1, multiplied chance)). This is a pool of damage it can block, apart from Earthroot's per-hit limit. Moving ends it.";}
-            else if(armor.glyph instanceof Repulsion){chance=(level+1f)/(level+5f);formula="(level + 1) / (level + 5)";strength="Only adjacent attackers qualify. Push distance = round(2 × max(1, multiplied chance)) tiles before walls, collisions and target restrictions.";}
+            else if(armor.glyph instanceof Repulsion){chance=(level+1f)/(level+5f);formula="(level + 1) / (level + 5)";strength="Only attackers next to you count. Push distance = round(2 × max(1, multiplied chance)) tiles before walls, collisions and target restrictions.";}
             else if(armor.glyph instanceof Affection){chance=(level+3f)/(level+20f);formula="(level + 3) / (level + 20)";strength="On activation, charm duration = round("+n(Charm.DURATION)+" × max(1, multiplied chance)) turns before the target's resistance. Charm blocks attacks against the charmer, not against every other target. Damage can shorten it.";}
-            else if(armor.glyph instanceof Thorns){chance=(level+2f)/(level+12f);formula="(level + 2) / (level + 12)";strength="Only opposing-alignment attackers qualify. Bleeding = round((4 + level) × max(1, multiplied chance)), and it weakens as it ticks.";}
+            else if(armor.glyph instanceof Thorns){chance=(level+2f)/(level+12f);formula="(level + 2) / (level + 12)";strength="Only enemy attackers count. Bleeding = round((4 + level) × max(1, multiplied chance)), and it weakens as it ticks.";}
             else return "";
             effect="_"+name+"_\nLevel = max(0, armor level). Base activation chance = "+formula+" = "+pct(chance)+" per armor activation. Multiply that chance by glyph power."+(Float.isFinite(power)?" Current resulting chance, capped at 100%: "+pct(chance*power)+".":"")+" Even a sure trigger still needs a target. Power beyond a multiplied chance of 1 strengthens only the effect described here. "+strength;
         }
