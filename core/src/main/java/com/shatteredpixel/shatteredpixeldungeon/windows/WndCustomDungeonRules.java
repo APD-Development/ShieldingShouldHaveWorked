@@ -75,7 +75,7 @@ public class WndCustomDungeonRules extends Window {
         };
         scoringInfo.setRect(0,y,width,18);sc.add(scoringInfo);y=scoringInfo.bottom()+4;
         if(currentRun&&draft!=null&&(Dungeon.customScoring()==null||Dungeon.customScoring().recordVersion<2)){
-            RenderedTextBlock kept=PixelScene.renderTextBlock("Original score kept; multipliers preview new runs.",6);
+            RenderedTextBlock kept=PixelScene.renderTextBlock("This run keeps its original score. The multipliers shown are for new runs.",6);
             kept.hardlight(0x999999);kept.maxWidth(width);kept.setPos(0,y);sc.add(kept);y=kept.bottom()+4;
         }
         tabHeights[TAB_SCORING]=y;

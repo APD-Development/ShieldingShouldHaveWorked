@@ -40,9 +40,9 @@ public final class WndWallSearchResume {
         boolean canResumeWall = false;
         for (Action action : actions) if (action == Action.WALL_SEARCH) canResumeWall = true;
         String note = "Saved search on Floor " + saved.floor() + ". Manual searches completed here: " + saved.searches()
-                + ".\n\nSearch here performs one normal manual search at your current position. "
+                + ".\n\nSearch here does one normal search where you stand. "
                 + (canResumeWall ? "Resume wall search returns by a safe discovered route and searches once. "
-                    : "No meaningful wall search is available from this position. You can still inspect or forget the saved position. ")
+                    : "There's no wall worth searching from here. You can still look at or forget the saved position. ")
                 + "Movement and searching keep their normal costs. Visible enemies or danger stop the return. Your saved position is kept.";
         String[] options = new String[actions.length];
         for (int i = 0; i < actions.length; i++) options[i] = label(actions[i]);
