@@ -24,7 +24,7 @@ public class SmallExplanationsTest {
 		assertTrue(gold, gold.contains("Floor 4"));
 		assertTrue(KeyExplanation.details(new IronKey(2)).contains("a normal locked door"));
 		assertTrue(KeyExplanation.details(new CrystalKey(9)).contains("crystal chest or crystal door"));
-		assertTrue(KeyExplanation.details(new IronKey(0)).contains("No floor is recorded"));
+		assertTrue(KeyExplanation.details(new IronKey(0)).contains("has no floor recorded"));
 	}
 
 	@Test public void dewWithoutACharacterAssumesNothing(){
