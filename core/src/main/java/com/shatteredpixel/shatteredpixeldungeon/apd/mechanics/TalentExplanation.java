@@ -52,7 +52,7 @@ public final class TalentExplanation {
             case LIGHT_READING:
                 boolean cloak=talent==Talent.LIGHT_CLOAK;
                 boolean nativeClass= Dungeon.hero==null || Dungeon.hero.heroClass==(cloak?com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.ROGUE:com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC);
-                if(alternateDescription || !nativeClass)return "_Alternate charging bonus_\nThe "+(cloak?"artifact":"wand")+" charging factor is multiplied by 1 + 0.2 × rank / 3 = "+ObfuscationExplanation.number(1+.2f*rank/3f)+". This multiplies recharge progress, not whole charges granted immediately or all time-based effects. Each item keeps its capacity and charging rules.";
+                if(alternateDescription || !nativeClass)return "_Alternate charging bonus_\nYour "+(cloak?"artifact":"wand")+" charging speed is multiplied by 1 + 0.2 × rank / 3 = "+ObfuscationExplanation.number(1+.2f*rank/3f)+". It recharges faster. It doesn't hand out charges right away or speed up other timed effects. Capacity and the item's other charging rules stay the same.";
                 return "_Using the "+(cloak?"Cloak":"Holy Tome")+" from the backpack_\nYou can use it from your backpack without equipping it. Unequipped recharge power is multiplied by 0.75 × rank / 3 = "+ObfuscationExplanation.number(.75f*rank/3f)+", or "+ObfuscationExplanation.number(25f*rank)+"% of the equipped version's recharge. This changes recharge progress, not charge costs, ability strength or time. Curses and lost inventory still apply.";
             case SHARED_UPGRADES:
                 return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6; added duration = count turns. The mark keeps the bonus recorded when it was created. The chosen bow shot applies its own damage rules afterward. Identify contributing equipment to see its exact recorded bonus.";
@@ -171,7 +171,7 @@ public final class TalentExplanation {
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy monk=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy.class);
                 return "_Energy ratio and empowered abilities_\nThe nominal threshold is "+ObfuscationExplanation.number(100*ratio)+"% of capacity. It checks energy / capacity ≥ 1.2 − 0.2 × rank. Current stored comparison ratio: "+Float.toString(ratio)+". At rank 2 this is a hair over 0.8, so exactly 80% isn't enough; the rounded percentage label alone is insufficient. "
                     +(monk==null?"No active Monk energy state is being created for this preview.":"Current energy quotient: "+Float.toString(monk.energy/monk.energyCap())+"; empowered now: "+(monk.abilitiesEmpowered(Dungeon.hero)?"yes":"no")+".")
-                    +" Empowerment changes each ability under its own rule; it does not spend a second energy charge for the bonus. Flurry can trigger enchantments, Focus takes no setup time, Dash gets 4 more tiles of range, Kick's damage factor goes from 6 to 9 and it pushes nearby enemies, and Meditate heals and resists attacks.";
+                    +" Each ability gets its own upgrade, and the upgrade doesn't cost a second energy charge. Flurry can trigger enchantments, Focus takes no setup time, Dash gets 4 more tiles of range, Kick's damage multiplier goes from 6 to 9 and it pushes nearby enemies, and Meditate heals and resists attacks.";
             case COMBINED_ENERGY:
                 return "_Pairing ability types for one energy refund_\nA Monk ability must cost at least "+(5-rank)+" energy units, from 5−rank. Use it within 5 turns of a weapon ability, in either order. The first type records its own flag; completing the opposite type restores 1 energy and removes that record. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity; excess is not stored, and it does not refund weapon-ability charges or action time. The two flags persist through normal save/load, with their remaining effect timer.";
             case LETHAL_HASTE:
@@ -222,7 +222,7 @@ public final class TalentExplanation {
                 return "_Potion shielding_\nA normal potion gives a Barrier equal to "
                     + ObfuscationExplanation.number(100 * fraction) + "% of maximum HP, rounded to the nearest shield point. "
                     + (hp > 0 ? "At your current " + hp + " maximum HP: " + Math.round(hp * fraction) + " shield points. " : "")
-                    + "Formula: round(maximum HP × (0.030 + 0.035 × rank) × the consumed item's talent-effect factor). Some potion-derived items have a different factor. It replaces weaker Barrier. Stronger Barrier you already have is kept. It's a shield, not healing.";
+                    + "Formula: round(maximum HP × (0.030 + 0.035 × rank) × the item's talent strength). A normal potion has strength 1. Some potion-based items are stronger or weaker. It replaces weaker Barrier. Stronger Barrier you already have is kept. It's a shield, not healing.";
             case SHIELD_BATTERY:
                 return "_Converting wand charges_\nZap yourself with a charged wand to use all its charges for Barrier. Each charge contributes "
                     + (rank == 2 ? "6" : "4") + "% of maximum HP; round only the final total to the nearest shield point. "
@@ -231,7 +231,7 @@ public final class TalentExplanation {
             case INSCRIBED_POWER:
                 return "_Empowered wand uses_\nA normal scroll gives " + (1 + rank)
                     + " empowered wand uses. Each use gets +2 wand levels. "
-                    + "Uses = (1 + rank) × the item's talent factor, rounded down. A new application keeps the larger remaining use count instead of adding the counts. It's not a permanent upgrade.";
+                    + "Uses = (1 + rank) × the item's talent strength, rounded down. A normal scroll has strength 1. A new application keeps the larger remaining use count instead of adding the counts. It's not a permanent upgrade.";
             case SHIELD_OF_LIGHT:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate targeted protection_\nWhen an incoming attack comes from the currently selected enemy, the six-outcome check succeeds on 1 + rank outcomes: current chance " + ObfuscationExplanation.number(100f*(1+rank)/6f)
@@ -301,10 +301,10 @@ public final class TalentExplanation {
             case LIQUID_AGILITY:
                 return "_Potion accuracy and evasion_\nAt this rank, the temporary evasion benefit "
                     + (rank == 2 ? "guarantees a dodge in the normal accuracy-versus-evasion check" : "multiplies the evasion score by 3; it does not add a flat dodge percentage")
-                    + ". It lasts through the current action's remaining time, with extra time if the consumed item's talent-effect factor exceeds one. "
+                    + ". It lasts through the rest of the current action, and longer if the item's talent strength is above 1. "
                     + "The next normal non-thrown attack "
                     + (rank == 2 ? "uses guaranteed-hit accuracy" : "multiplies its accuracy score by 3")
-                    + ", available for five turns after a normal potion. A normal potion gives one use; other amounts give round(factor) uses when the factor is at least 0.5. "
+                    + ", available for five turns after a normal potion. A normal potion (strength 1) gives one use. Other items give round(strength) uses when their strength is at least 0.5. "
                     + "Weapon abilities, thrown weapons, a spinning Flail and a charged Crossbow shot don't use it up. A ready Precise Assault benefit takes priority instead of multiplying these two temporary bonuses. If both sides are guaranteed, the dodge wins.";
             case PRECISE_ASSAULT:
                 return "_Regular-attack accuracy_\nAfter a weapon ability, the ready benefit changes the next normal non-thrown attack's accuracy to "
@@ -317,7 +317,7 @@ public final class TalentExplanation {
                 return "_Nearby roots and grass_\nFor a normal potion, nearby enemies get " + rank
                     + " turns of Roots and up to " + (2 + 2 * rank) + " nearby tiles are selected for tall grass. "
                     + "The affected area is the potion's tile and its eight neighbors. Only open ground without a plant can grow tall grass. "
-                    + "Roots duration = rank × the consumed item's talent-effect factor; selected grass tiles = truncate((2 + 2 × rank) × that factor), limited by the nine-tile area. Other empty tiles nearby become short grass. No extra movement or free searching is granted.";
+                    + "Roots turns = rank × the item's talent strength (1 for a normal potion). Grass tiles = (2 + 2 × rank) × that strength, rounded down, up to the nine tiles in the area. Other empty tiles nearby become short grass. No extra movement or free searching is granted.";
             default:
                 if(!alternateDescription && Dungeon.hero!=null && Dungeon.hero.armorAbility!=null){
                     com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility ability=Dungeon.hero.armorAbility;

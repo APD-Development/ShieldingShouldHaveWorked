@@ -75,7 +75,7 @@ public final class WndUimsdSort {
 			entries.add(WndUimsdList.Entry.heading("Sorted by"));
 			for (int i = 0; i < sorts.size(); i++){
 				entries.add(WndUimsdList.Entry.item((i + 1) + ". " + labelOf(table, m.dataset() == null ? null : m.dataset().def, sorts.get(i).column) + ", " + way(sorts.get(i).descending),
-						i == 0 ? "tap to reverse or remove it" : "used when the keys above are equal; tap to reverse or remove it"));
+						i == 0 ? "tap to reverse or remove it" : "used when the keys above are equal. Tap to reverse or remove it"));
 				n++;
 			}
 		}

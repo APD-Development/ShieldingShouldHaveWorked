@@ -50,8 +50,8 @@ public final class WndUimsdResearch {
     public static void show(UimsdModel m){
         if(m.catalog()==null){tell("Research lab","History is not ready yet.");return;}
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        add(entries,actions,"Run DNA","Defined combat, healing, equipment and exploration rates; compare two run fingerprints.",()->runs(m,r->chooseRun(m,r,"Run DNA",row->document(m,ResearchDocument.dna(r,RunDna.build(r,row))))));
-        add(entries,actions,"Compare Run DNA","Choose run A and run B; inspect both original runs behind every difference.",()->runs(m,r->chooseRun(m,r,"Run A",a->chooseRun(m,r,"Run B",b->document(m,ResearchDocument.dnaComparison(r,RunDna.build(r,a),RunDna.build(r,b)))))));
+        add(entries,actions,"Run DNA","Combat, healing, equipment and exploration rates, and two runs side by side.",()->runs(m,r->chooseRun(m,r,"Run DNA",row->document(m,ResearchDocument.dna(r,RunDna.build(r,row))))));
+        add(entries,actions,"Compare Run DNA","Pick run A and run B. You can open both runs behind every difference.",()->runs(m,r->chooseRun(m,r,"Run A",a->chooseRun(m,r,"Run B",b->document(m,ResearchDocument.dnaComparison(r,RunDna.build(r,a),RunDna.build(r,b)))))));
         add(entries,actions,ComparableProgressEntry.TITLE,"Use group A as your earlier runs and B as your recent ones, pick a number, and see exactly which runs count.",()->progressMenu(m));
         add(entries,actions,"Luck laboratory","Compare recorded generated loot and enemies against matching finished, random-seed runs. No scoring changes.",()->runs(m,r->chooseRun(m,r,"Luck laboratory",row->presentLuck(m,r,row))));
         add(entries,actions,"Automatic discoveries","Find exploratory win-rate contrasts with sufficient matched data, then inspect the contributors.",()->runs(m,r->work(m,"Automatic discoveries",()->ResearchDocument.discoveries(Discoveries.build(r)),d->document(m,d))));
@@ -79,7 +79,7 @@ public final class WndUimsdResearch {
                 add(entries,actions,ResearchData.label(r,row,"equip.item")+" / turn "+ResearchData.label(r,row,"equip.start"),"Occurrence "+row.id,()->equipmentWindow(m,r,row));
             }
             if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded equipment matches. Older runs may not have equipment observations."));
-            menu(m,"Choose equipment occurrence","First 80 matching occurrences, in the current sort order. Narrow the table filters to find another. No equip occurrence is invented.",entries,actions,()->equipmentWindows(m));
+            menu(m,"Choose equipment occurrence","First 80 matching occurrences, in the current sort order. Narrow the table filters to find another. Only real equips are listed.",entries,actions,()->equipmentWindows(m));
         });
     }
     public static void equipmentWindow(UimsdModel m,QueryResult anchors,Row anchor){
@@ -109,7 +109,7 @@ public final class WndUimsdResearch {
                 add(entries,actions,ResearchData.label(r,row,"damage.source")+" / turn "+ResearchData.label(r,row,"damage.turn"),"Occurrence "+row.id,()->damageRecoveryWindow(m,r,row));
             }
             if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No exact recorded hero damage matches. Older runs may not have damage observations."));
-            menu(m,"Choose hero-damage occurrence","First 80 matching occurrences, in the current sort order. Narrow the Damage filters to find another. No occurrence is invented.",entries,actions,()->damageRecoveryWindows(m));
+            menu(m,"Choose hero-damage occurrence","First 80 matching occurrences, in the current sort order. Narrow the Damage filters to find another. Only real hits are listed.",entries,actions,()->damageRecoveryWindows(m));
         });
     }
     public static void damageRecoveryWindow(UimsdModel m,QueryResult anchors,Row anchor){
@@ -157,7 +157,7 @@ public final class WndUimsdResearch {
             add(entries,actions,"Use generation details for finished runs","Turn on hidden-information viewing for the selected filtered query and restrict it to finished runs. No save or history is changed.",()->{
                 UimsdScene.showResearchEvidence(m,r.query.withShowInternal(true).withScope(r.query.scope.withFinishedOnly(true)));luckRun(m,row);
             });
-            menu(m,"Luck laboratory","Dungeon generation details are hidden. You can turn them on for finished runs; runs still going stay hidden.",entries,actions,()->presentLuck(m,r,row));return;
+            menu(m,"Luck laboratory","Dungeon generation details are hidden. You can turn them on for finished runs. Runs still going stay hidden.",entries,actions,()->presentLuck(m,r,row));return;
         }
         document(m,ResearchDocument.luck(r,l));
     }
@@ -174,13 +174,13 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         if(d.cards.isEmpty())entries.add(WndUimsdList.Entry.warning(d.notes.isEmpty() ? "No result for this query.":d.notes.get(d.notes.size()-1)));
         for(ResearchDocument.Card c:d.cards)add(entries,actions,c.label,c.value,()->inspect(m,d,c));
-        add(entries,actions,"Export this analysis","Text, Markdown, HTML or CSV; includes definitions, exclusions and capped evidence lists.",()->export(m,d));
+        add(entries,actions,"Export this analysis","Text, Markdown, HTML or CSV. Includes definitions, what was left out and a capped evidence list.",()->export(m,d));
         menu(m,d.title,(m.catalog().synthetic?"DEMO DATA (made up).\n":"")+String.join("\n\n",d.notes),entries,actions,()->document(m,d));
     }
     private static void export(UimsdModel m,ResearchDocument d){
         Catalog catalog=m.catalog();Query query=m.query();boolean synthetic=catalog.synthetic;
         WndUimsdReport.show(m,d.title,()->{
-            if(m.catalog()!=catalog || !m.query().equals(query))throw new IllegalStateException("The query or history changed; reopen the analysis before exporting.");
+            if(m.catalog()!=catalog || !m.query().equals(query))throw new IllegalStateException("The query or history changed. Reopen the analysis before exporting.");
             return d.report(System.currentTimeMillis(),Game.version,synthetic);
         });
     }
@@ -194,7 +194,7 @@ public final class WndUimsdResearch {
                 for(String id:new String[]{EventDatasets.ATTACKS,EventDatasets.DAMAGE,EventDatasets.HEALS,EventDatasets.FLOORS,EventDatasets.EQUIPMENT}){
                     Dataset dataset=m.catalog().dataset(id);if(dataset==null || m.catalog().view(id)==null || row.runId.isEmpty())continue;
                     String key=EventDatasets.prefixOf(id)+".run";if(dataset.def.column(key)==null)continue;
-                    add(entries,actions,"Recorded "+dataset.def.title,"Browse context events for this run. Event rows may include more than this metric's numerator.",()->
+                    add(entries,actions,"Recorded "+dataset.def.title,"Browse what happened in this run around this number. Some rows may cover more than the number counts.",()->
                             UimsdScene.showResearchEvidence(m,Query.of(id).withScope(e.source.query.scope).withShowInternal(e.source.query.showInternal).addFilter(Filter.text(key,Op.GROUP_TEXT,row.runId))));
                 }
             }
@@ -216,12 +216,12 @@ public final class WndUimsdResearch {
     private static void pin(UimsdModel m,boolean first){
         try{ResearchPins p=pins(m).with(first,m.query(),m.currentRuleset());
             if(m.root()!=null)p.store(ResearchPins.file(m.root()));else sessionPins.put(m.catalog(),p);
-            tell("Population "+(first?"A":"B"),"Captured the matching rows before grouping, with the current filters, exact current rules and disclosure choices. "+(m.root()==null?"This session has no history folder, so this pin lasts for this session only.":"The query snapshot is saved; numbers are recalculated from history when compared."));
-        }catch(Exception e){tell("Population snapshot",e.getMessage());}
+            tell("Population "+(first?"A":"B"),"Saved the matching rows before grouping, with your current filters, rules and disclosure choices. "+(m.root()==null?"This session has no history folder, so this pin only lasts until you close the game.":"The query is saved. Its numbers are worked out again from your history when you compare."));
+        }catch(Exception e){tell("Couldn't save the population",e.getMessage());}
     }
     public static void studyMenu(UimsdModel m){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        add(entries,actions,"Capture current query as population A","Keeps the current dataset, filters, rules and disclosure choices; before grouping and paging.",()->pin(m,true));
+        add(entries,actions,"Capture current query as population A","Saves the current dataset, filters, rules and disclosure choices, before any grouping or paging.",()->pin(m,true));
         add(entries,actions,"Capture current query as population B","Change the table filters first to set up the second group.",()->pin(m,false));
         add(entries,actions,"Compare populations A and B","Pick a number or the win rate. Missing and uncertain values are left out.",()->pickMeasure(m));
         add(entries,actions,"Save named experiment","Save a question, both groups and a number. New runs that match get added when history reloads.",()->pickMeasure(m,true));
@@ -247,10 +247,10 @@ public final class WndUimsdResearch {
             Dataset data=m.catalog().dataset(Datasets.RUNS);
             if(data==null){tell(ComparableProgressEntry.TITLE,"The Runs dataset is unavailable in this build.");return;}
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-            add(entries,actions,"Win rate (%)","Finished runs with exact outcomes; ascensions count as wins.",()->progress(m,p,PopulationStudy.WIN_RATE));
+            add(entries,actions,"Win rate (%)","Finished runs with exact outcomes. Ascensions count as wins.",()->progress(m,p,PopulationStudy.WIN_RATE));
             for(ColumnDef column:data.def.columns())if(column.type==ColumnDef.Type.NUM && (!column.isInternal() || p.a.showInternal && p.b.showInternal && m.query().showInternal))
                 add(entries,actions,column.label,column.description,()->progress(m,p,column.id));
-            menu(m,"Progress metric","Recent B minus earlier A. Exact metric values contribute; matching unknown or uncertain rows remain inspectable and are never zero.",entries,actions,()->pickProgressMeasure(m));
+            menu(m,"Progress metric","Recent B minus earlier A. Only exact values count. Unknown or uncertain rows still show up so you can check them, and they never count as zero.",entries,actions,()->pickProgressMeasure(m));
         }catch(IOException e){tell(ComparableProgressEntry.TITLE,e.getMessage());}
     }
     private static void progress(UimsdModel m,ResearchPins p,String measure){
@@ -266,7 +266,7 @@ public final class WndUimsdResearch {
         try{ResearchPins p=pins(m);if(p.a==null || p.b==null || !p.a.dataset.equals(p.b.dataset)){tell("Compare populations","Capture both populations from the same dataset first.");return;}
             Dataset data=m.catalog().dataset(p.a.dataset);if(data==null){tell("Compare populations","The captured dataset is no longer available.");return;}
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-            if(Datasets.RUNS.equals(data.def.id))add(entries,actions,"Win rate (%)","Finished runs with exactly recorded outcomes; ascensions count as wins.",()->{if(saving)saveExperiment(m,p,PopulationStudy.WIN_RATE);else compare(m,p,PopulationStudy.WIN_RATE);});
+            if(Datasets.RUNS.equals(data.def.id))add(entries,actions,"Win rate (%)","Finished runs with exactly recorded outcomes. Ascensions count as wins.",()->{if(saving)saveExperiment(m,p,PopulationStudy.WIN_RATE);else compare(m,p,PopulationStudy.WIN_RATE);});
             for(ColumnDef column:data.def.columns())if(column.type==ColumnDef.Type.NUM && (!column.isInternal() || p.a.showInternal && p.b.showInternal))add(entries,actions,column.label,column.description,()->{if(saving)saveExperiment(m,p,column.id);else compare(m,p,column.id);});
             menu(m,"Comparison metric","Only exact recorded values contribute. Inspect both contributor lists and exclusions.",entries,actions,()->pickMeasure(m,saving));
         }catch(IOException e){tell("Compare populations",e.getMessage());}
@@ -280,13 +280,13 @@ public final class WndUimsdResearch {
     }
 
     private static File experimentFile(UimsdModel m)throws IOException{
-        if(m.root()==null)throw new IOException("No local history folder is available. Open your recorded history before saving experiments; a temporary session is not persistent.");
+        if(m.root()==null)throw new IOException("No local history folder is available. Open your recorded history before saving experiments. A temporary session isn't saved.");
         return SavedExperiments.file(m.root());
     }
     private static void saveExperiment(UimsdModel m,ResearchPins p,String measure){
         try{experimentFile(m);}catch(IOException e){tell("Saved experiments",e.getMessage());return;}
         Catalog cat=m.catalog();Query query=m.query();
-        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Experiment question","Use a short question as its name (up to 60 characters). Both captured populations and this metric are saved; results recalculate on opening.","",SavedViews.MAX_NAME,false,"Save","Cancel",(positive,text)->{
+        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Experiment question","Use a short question as its name (up to 60 characters). Both populations and this metric are saved. Results are worked out again when you open it.","",SavedViews.MAX_NAME,false,"Save","Cancel",(positive,text)->{
             if(!positive)return;
             if(m.catalog()!=cat || !m.query().equals(query)){tell("Saved experiments","History or disclosure choices changed. Reopen the lab before saving.");return;}
             try{SavedExperiments.Experiment e=SavedExperiments.create(experimentFile(m),text,text,p.a,p.b,measure,m.currentRuleset(),System.currentTimeMillis());experimentMenu(m,e.id);}

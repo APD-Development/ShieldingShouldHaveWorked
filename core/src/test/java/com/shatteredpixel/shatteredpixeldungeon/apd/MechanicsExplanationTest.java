@@ -598,7 +598,7 @@ public class MechanicsExplanationTest {
    assertEquals(1+.2f*rank/3f,RingOfEnergy.artifactChargeMultiplier(hero),.000001f);assertEquals(1,RingOfEnergy.wandChargeMultiplier(hero),0);
    hero.talents.get(2).put(Talent.LIGHT_CLOAK,0);hero.talents.get(2).put(Talent.LIGHT_READING,rank);
    assertEquals(1+.2f*rank/3f,RingOfEnergy.wandChargeMultiplier(hero),.000001f);assertEquals(1,RingOfEnergy.artifactChargeMultiplier(hero),0);
-   assertTrue(TalentExplanation.details(Talent.LIGHT_CLOAK,rank,true).contains("artifact charging factor"));assertTrue(TalentExplanation.details(Talent.LIGHT_READING,rank,true).contains("wand charging factor"));
+   assertTrue(TalentExplanation.details(Talent.LIGHT_CLOAK,rank,true).contains("artifact charging speed"));assertTrue(TalentExplanation.details(Talent.LIGHT_READING,rank,true).contains("wand charging speed"));
   }
  }
  @Test public void unidentifiedTwinUpgradeSourceMustNotChangeKnownWeaponInspection(){
@@ -2728,7 +2728,7 @@ public class MechanicsExplanationTest {
  @Test public void elementalBlastDescriptionsUseActualTypeFactorsAndDoNotDependOnHiddenLevels()throws Exception{
   java.lang.reflect.Field factors=com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.ElementalBlast.class.getDeclaredField("damageFactors");factors.setAccessible(true);java.util.Map<Class<? extends com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand>,Float> actual=(java.util.Map<Class<? extends com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand>,Float>)factors.get(null);assertEquals(13,actual.size());
   for(java.util.Map.Entry<Class<? extends com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand>,Float> entry:actual.entrySet()){com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand wand=entry.getKey().getConstructor().newInstance();com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff staff=describedStaff(wand,0);hero.belongings.weapon=staff;staff.levelKnown=false;wand.levelKnown=false;
-   for(int rank=0;rank<=4;rank++){hero.talents.get(3).put(Talent.ELEMENTAL_POWER,rank);float power=1+.25f*rank;String text=BlastExplanation.details(hero);assertEquals(entry.getValue(),com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.ElementalBlast.blastDamageFactor(entry.getKey()),0);assertTrue(text.contains("Current initial range: "+Math.round(15*power*entry.getValue())+"-"+Math.round(25*power*entry.getValue())));staff.level(10);wand.level(12);assertEquals(text,BlastExplanation.details(hero));}
+   for(int rank=0;rank<=4;rank++){hero.talents.get(3).put(Talent.ELEMENTAL_POWER,rank);float power=1+.25f*rank;String text=BlastExplanation.details(hero);assertEquals(entry.getValue(),com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.ElementalBlast.blastDamageFactor(entry.getKey()),0);assertTrue(text.contains("Right now that is "+Math.round(15*power*entry.getValue())+"-"+Math.round(25*power*entry.getValue())+" damage"));staff.level(10);wand.level(12);assertEquals(text,BlastExplanation.details(hero));}
   }
  }
  @Test public void ordinaryElementalBlastDescriptionUsesLiveTalentsAcrossAllThirteenStaffTypes()throws Exception{

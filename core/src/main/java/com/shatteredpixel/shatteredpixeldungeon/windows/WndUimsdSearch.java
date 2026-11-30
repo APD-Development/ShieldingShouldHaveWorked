@@ -18,7 +18,7 @@ public final class WndUimsdSearch {
     public static void open(Catalog catalog, Opener opener) {
         if(catalog==null||opener==null)return;
         ShatteredPixelDungeon.scene().addToFront(new WndTextInput(
-                "Search UIMSD", "Search tables, categories, and statistics. Offline; no AI required.",
+                "Search UIMSD", "Search tables, categories and statistics. Works offline, no AI needed.",
                 "", 120, false, "Search", "Cancel") {
             @Override public void onSelect(boolean confirmed, String value) {
                 if(!confirmed || value==null || value.trim().isEmpty())return;

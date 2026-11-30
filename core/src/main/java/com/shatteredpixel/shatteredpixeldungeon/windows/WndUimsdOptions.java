@@ -86,7 +86,7 @@ public final class WndUimsdOptions {
 		if (s.finishedOnly){
 			entries.add(Entry.note("This view includes finished runs only."));
 		} else {
-			entries.add(Entry.item("Include runs still going", "Only what you could see during play is used for them; their hidden information never is." + left(r.stats.unfinished))
+			entries.add(Entry.item("Include runs still going", "Only what you could see during play is used for them, never their hidden information." + left(r.stats.unfinished))
 					.checked(s.includeUnfinished));
 			actions.add(new Runnable(){ public void run(){ m.setScope(s.withUnfinished(!s.includeUnfinished)); show(m); } });
 		}
@@ -94,7 +94,7 @@ public final class WndUimsdOptions {
 		actions.add(new Runnable(){ public void run(){ m.setScope(s.withUnknownRuleset(!s.includeUnknownRuleset)); show(m); } });
 		entries.add(Entry.item("Include runs whose rules changed", "Runs where a setting was changed while playing." + left(r.stats.mixedRuleset)).checked(s.includeMixedRuleset));
 		actions.add(new Runnable(){ public void run(){ m.setScope(s.withMixedRuleset(!s.includeMixedRuleset)); show(m); } });
-		entries.add(Entry.item("Include repeated ranking records", "Imported ranking records of a run that is also recorded; normally counted once." + left(r.stats.duplicates)).checked(s.includeDuplicates));
+		entries.add(Entry.item("Include repeated ranking records", "Imported ranking records of a run that's also recorded. It normally counts once." + left(r.stats.duplicates)).checked(s.includeDuplicates));
 		actions.add(new Runnable(){ public void run(){ m.setScope(s.withDuplicates(!s.includeDuplicates)); show(m); } });
 
 		entries.add(Entry.heading("How the table is built"));

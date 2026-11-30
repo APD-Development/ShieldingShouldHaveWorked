@@ -67,7 +67,7 @@ public class WndUimsdChart extends Window {
         if(series==null || series.points.isEmpty()){
             y=text(content,"No matching groups. Close this chart to adjust the table filters or grouping.",7,UimsdStyle.MUTED,4,y,width-8).bottom()+4;
         }else{
-            y=text(content,"Same filters and group order as the table. Tap a group for details. Bars start at zero; ? has no bar. Marks keep their table meaning.",6,UimsdStyle.MUTED,4,y,width-8).bottom()+5;
+            y=text(content,"Same filters and group order as the table. Tap a group for details. Bars start at zero. ? has no bar. Marks keep their table meaning.",6,UimsdStyle.MUTED,4,y,width-8).bottom()+5;
             for(UimsdChart.Point point:series.points){
                 float top=y;
                 y=text(content,point.label,7,UimsdTable.color(point.labelState),4,y,width-8).bottom()+2;
