@@ -58,7 +58,7 @@ public final class UimsdGuide {
 		t.add(new Topic("what", start, "What UIMSD is",
 				"UIMSD is the game's statistics system. APD records every run you play, and UIMSD lets you look through that record: how each class does, "
 						+ "which gear you rely on, what ends your runs, how difficulty changes your odds.\n\n"
-						+ "You do not need to know anything about databases. Start on the Home page, which shows the numbers most players want, and tap the buttons on its cards to go deeper.\n\n"
+						+ "You don't need to know anything about databases. Start on the Home page, which shows the numbers most players want, and tap the buttons on its cards to go deeper.\n\n"
 						+ "UIMSD only reads what was recorded. It never changes your game.", "welcome"));
 		t.add(new Topic("home", start, "The Home page",
 				"Home sums up your finished runs in a few cards: how many you played and won, how each character does, how each difficulty does, the gear you use, "
@@ -66,7 +66,7 @@ public final class UimsdGuide {
 						+ "Each card has buttons that open the full table behind it. The Home button on the other screens brings you back here. "
 						+ "The Report button turns this page into something you can share.\n\n"
 						+ "Home shows runs played under your own rules by default. \"Rules: all (mixed)\" adds runs played under other rules, and says so, because "
-						+ "numbers from different rules are not directly comparable.", "home"));
+						+ "numbers from different rules aren't directly comparable.", "home"));
 		t.add(new Topic("ask", start, "Asking a question",
 				"The Ask a question card on Home is the easy way in. A question is a sentence with blanks: how many, or the average, total, highest, lowest or median of a number; "
 						+ "of what; per floor, per run, per turn or per hour you played; split by class, spell, floor and so on; only where some condition is true.\n\n"
@@ -78,12 +78,12 @@ public final class UimsdGuide {
 						+ "When you divide by what you did, every floor, run, turn or hour counts, including the quiet ones where nothing happened, so averages are fair.\n\n"
 						+ "# Going further\n"
 						+ "Open as a table gives the very same question in the table tools, with every filter, sort and column, for anyone who wants to keep digging. "
-						+ "Things you could not have known during a run (what an unidentified item really was) are shown only once the run is over and only if you switch hidden "
+						+ "Things you couldn't have known during a run (what an unidentified item really was) are shown only once the run is over and only if you switch hidden "
 						+ "details on.", ""));
 		t.add(new Topic("datasets", read, "Tables",
 				"UIMSD keeps four kinds of record: Runs, Items, Enemies and Deaths. A table is one way of looking at a record: Weapons and Armor are tables of Items, "
 						+ "Characters is a table of Runs.\n\n"
-						+ "The button at the top (it shows the name of the table you are in) opens the list of all tables, grouped by what they are about. Under it, a line says what the table shows.", "view"));
+						+ "The button at the top (it shows the table you're in) opens the list of all tables, grouped by what they are about. Under it, a line says what the table shows.", "view"));
 		t.add(new Topic("rows", read, "Lines, kinds and groups",
 				"A table has one line for each thing it lists. In tables like Weapons, each line is one KIND of thing, for example every War Hammer together, "
 						+ "with numbers about all of them: how many you met, how often you equipped them, how often you won with them.\n\n"
@@ -116,8 +116,8 @@ public final class UimsdGuide {
         t.add(new Topic("search", find, "Search all statistics",
                 "Tap Search UIMSD on Home or inside any table. Type the name of a mechanic, item type, enemy, number or category, "
                         + "and UIMSD finds matching tables and public statistic fields. Tap a result to open that table with normal filters and sorting.\n\n"
-                        + "Search works offline, including Unicode text and a few common terms across languages. It does not use an AI service, "
-                        + "so it does not understand arbitrary questions in every language yet. For custom calculations, use Ask a question.\n\n"
+                        + "Search works offline, including Unicode text and a few common terms across languages. It doesn't use AI, "
+                        + "so it can't answer any question in any language yet. For custom calculations, use Ask a question.\n\n"
                         + "Search never shows hidden values or unidentified items. Gaps in a recording still show as unknown.", ""));
 		t.add(new Topic("filters", find, "Filters",
 				"A filter keeps only the lines that match a rule, for example \"Class is Mage\" or \"Deepest is at least 5\".\n\n"
@@ -129,7 +129,7 @@ public final class UimsdGuide {
 				"Filters stack: a line has to pass ALL of them to stay. Add a second filter and the table gets smaller again. Remove a filter to widen the table.\n\n"
 						+ "Lines where a filter's column was never recorded are left out, not counted as a mismatch. The Notes button says how many each filter left out.", "filter2"));
 		t.add(new Topic("options", find, "Options",
-				"Options holds everything that is not a filter:\n"
+				"Options holds everything that isn't a filter:\n"
 						+ "- Show hidden information, for finished runs.\n"
 						+ "- Which runs count: your own rules or all, runs still going, runs with unknown or changed rules.\n"
 						+ "- Grouping and the smallest group shown.\n"
@@ -138,17 +138,17 @@ public final class UimsdGuide {
 		t.add(new Topic("marks", trust, "The marks: ?, >=, ~ and hidden",
 				"Every value says how sure it is, by its mark and its colour:\n"
 						+ "[exact] 12   exact: recorded exactly.\n"
-						+ "[lower] >=12   at least: the real number could be higher, because the recording has gaps or an older version of APD could not count it.\n"
+						+ "[lower] >=12   at least: the real number could be higher, because the recording has gaps or an older version of APD couldn't count it.\n"
 						+ "[inferred] ~6   worked out: not recorded exactly, for example healing taken from changes in your health, or a floor rebuilt from a seed.\n"
-						+ "[unknown] ?   unknown: it was never recorded. It is not zero.\n"
-						+ "[hidden] hidden   not available: it belongs to a run you are still playing, or hidden information is off.\n"
+						+ "[unknown] ?   unknown: it was never recorded. It isn't zero.\n"
+						+ "[hidden] hidden   not available: it belongs to a run you're still playing, or hidden information is off.\n"
 						+ "[legacy] Blue   comes from an imported ranking record.", "marks"));
 		t.add(new Topic("sample", trust, "Small samples",
 				"A number based on very few values can be misleading: a 100% win rate from 2 runs means little. Numbers resting on fewer than 5 values are shown dimmed. "
 						+ "Small groups are left out of grouped tables unless you ask for them in Options.", "sample"));
 		t.add(new Topic("coverage", trust, "How much is known",
 				"Runs recorded by older versions of APD lack some details, so some cells show ?. Under each column heading a small count such as 17/28 says how many of the lines have a recorded value.\n\n"
-						+ "The Notes button says what you are looking at, which runs are included, what was left out and why. Lines marked as tappable include what was left out. "
+						+ "The Notes button says what you're looking at, which runs are included, what was left out and why. Lines marked as tappable include what was left out. "
 						+ "Options > How much is known lists every column.", "coverage"));
 		t.add(new Topic("difficulty", trust, "Rules and difficulty",
 				"The rules of a run are its difficulty (1 to 5, 3 is the normal game), its challenges and its exotic-item setting. Runs played under different rules are kept apart, "
@@ -157,18 +157,18 @@ public final class UimsdGuide {
 						+ "not directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
 						+ "Runs recorded before difficulty existed show a ? for it: they were played with the normal balance, but their difficulty was never recorded.", ""));
 		t.add(new Topic("reports", share, "Sharing: reports",
-				"A report is a readable summary you can send to someone or keep: your overall numbers, the table you are looking at, one run, a group (a character, an item kind, an enemy), "
+				"A report is a readable summary you can send to someone or keep: your overall numbers, the table you're looking at, one run, a group (a character, an item kind, an enemy), "
 						+ "two runs or two groups side by side, or the seed floors of a run.\n\n"
 						+ "Find it under Options (Share a report of this table), on Home (Report), and in the window of a run or a group. Share it as text, or save it as Markdown, "
 						+ "a web page (open it in a browser and print it to PDF) or CSV for a spreadsheet.\n\n"
-						+ "Reports keep the marks and a legend, and say clearly which data is canonical. They never include hidden information of a run you are still playing; "
-						+ "hidden information of finished runs is included only if you switched it on, and then the report says so.", "reports"));
+						+ "Reports keep the marks and a legend, and say clearly which data is canonical. They never include hidden information from a run you're still playing. "
+						+ "Hidden information from finished runs is included only if you switched it on, and then the report says so.", "reports"));
 		t.add(new Topic("seedfloors", share, "Seed floors and canonical data",
 				"Every dungeon grows from a seed. For a finished run, open its window and choose Seed floors to see what every floor of its seed holds, including floors the run never reached.\n\n"
 						+ "Floors the run played show what the run recorded: that is history. All other floors are CANONICAL: they are what the seed gives when its floors are built in order "
-						+ "under fixed rules. That is not what the run would have met, because play changes later floors (items used, loot taken, monsters killed). "
+						+ "under fixed rules. That isn't what the run would have met, because play changes later floors (items used, loot taken, monsters killed). "
 						+ "Canonical lines carry the ~ mark and a Basis column, and are never mixed up with recorded ones.\n\n"
-						+ "Seed floors need a finished run and are not available while a game is open.", ""));
+						+ "Seed floors need a finished run and aren't available while a game is open.", ""));
 		t.add(new Topic("glossary", words, "Words used in UIMSD",
 				"# Run\nOne game, from the first floor to its end.\n"
 						+ "# Finished and still going\nA finished run has ended (won, died or abandoned). Hidden information of a run still going is never shown.\n"
