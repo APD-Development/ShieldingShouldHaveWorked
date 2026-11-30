@@ -29,7 +29,7 @@ public class SmallExplanationsTest {
 
 	@Test public void dewWithoutACharacterAssumesNothing(){
 		String text = DewExplanation.details(new Waterskin(), null);
-		assertTrue(text, text.contains("require a loaded character"));
+		assertTrue(text, text.contains("only show during a run"));
 		assertTrue(text, text.contains("of " + Waterskin.capacity() + " drops"));
 	}
 
