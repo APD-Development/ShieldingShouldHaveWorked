@@ -1513,7 +1513,7 @@ public class MechanicsExplanationTest {
    com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit kit=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit();kit.level(level);kit.levelKnown=kit.cursedKnown=true;
    java.lang.reflect.Field remaining=kit.getClass().getDeclaredField("warmUpDelay");remaining.setAccessible(true);remaining.setFloat(kit,warm);
    java.lang.reflect.Method factory=kit.getClass().getDeclaredMethod("passiveBuff");factory.setAccessible(true);Buff effect=(Buff)factory.invoke(kit);effect.target=hero;
-   com.watabou.utils.Bundle before=new com.watabou.utils.Bundle(),after=new com.watabou.utils.Bundle();kit.storeInBundle(before);String text=ArtifactExplanation.details(kit);kit.storeInBundle(after);assertEquals(before.toString(),after.toString());assertTrue(text,text.contains("provides 2 + Toolkit level = "+(2+level)));assertEquals(level==10,text.contains("Maximum upgrade reached"));
+   com.watabou.utils.Bundle before=new com.watabou.utils.Bundle(),after=new com.watabou.utils.Bundle();kit.storeInBundle(before);String text=ArtifactExplanation.details(kit);kit.storeInBundle(after);assertEquals(before.toString(),after.toString());assertTrue(text,text.contains("provides 2 + Toolkit level = "+(2+level)));assertEquals(level==10,text.contains("It's fully upgraded"));
    com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit restored=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit();restored.restoreFromBundle(before);assertEquals(warm,remaining.getFloat(restored),0);
    int expected=warm==0?0:level==10?1:level==0?(warm==101?101:50):(warm==101?26:13),ticks=0;
    while(remaining.getFloat(kit)>0&&ticks<102){effect.act();ticks++;}assertEquals("level="+level+" warm="+warm,expected,ticks);assertTrue(remaining.getFloat(kit)<=0);
@@ -1696,7 +1696,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty horn=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty();horn.levelKnown=horn.cursedKnown=true;hero.belongings.artifact=horn;horn.activate(hero);
   hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty.hornRecharge.class).gainCharge(1);
   com.watabou.utils.Bundle state=new com.watabou.utils.Bundle();horn.storeInBundle(state);assertEquals(1.25f,horn.currentCharges()+state.getFloat("partialcharge"),.0001f);
-  assertTrue(ArtifactExplanation.details(horn).contains("1.25 charges per whole hero-level"));assertTrue(ArtifactExplanation.summary(horn).contains("refills _90 hunger_"));
+  assertTrue(ArtifactExplanation.details(horn).contains("1.25 charges per full hero level"));assertTrue(ArtifactExplanation.summary(horn).contains("refills _90 hunger_"));
  }
  @Test public void unknownArtifactNumbersStayHiddenAcrossLevelAndChargeChanges(){
   com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood a=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood();a.levelKnown=false;String detail=ArtifactExplanation.details(a);a.level(9);assertEquals(detail,ArtifactExplanation.details(a));assertEquals("",ArtifactExplanation.summary(a));
@@ -1953,7 +1953,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass item=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass();item.levelKnown=item.cursedKnown=true;RingOfEnergy energy=new RingOfEnergy();hero.belongings.ring=energy;energy.levelKnown=false;String first=ArtifactEconomyExplanation.summary(item,hero);assertTrue(Float.isNaN(ArtifactEconomyExplanation.knownGain(item,hero)));hero.belongings.ring=new RingOfHaste();assertEquals(first,ArtifactEconomyExplanation.summary(item,hero));assertTrue(Float.isNaN(ArtifactEconomyExplanation.knownGain(item,hero)));
  }
  @Test public void artifactRatesExplainDifferentEventsAndPausedFullMeters(){
-  com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty horn=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty();horn.levelKnown=horn.cursedKnown=true;assertTrue(ArtifactEconomyExplanation.summary(horn,hero).contains("full experience level"));
+  com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty horn=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty();horn.levelKnown=horn.cursedKnown=true;assertTrue(ArtifactEconomyExplanation.summary(horn,hero).contains("full level of experience"));
   com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature sandals=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature();sandals.levelKnown=sandals.cursedKnown=true;assertTrue(ArtifactEconomyExplanation.summary(sandals,hero).contains("Trampling tall grass"));
   com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows cloak=new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows();cloak.levelKnown=cloak.cursedKnown=true;assertTrue(ArtifactEconomyExplanation.summary(cloak,hero).contains("Fully charged"));
  }
