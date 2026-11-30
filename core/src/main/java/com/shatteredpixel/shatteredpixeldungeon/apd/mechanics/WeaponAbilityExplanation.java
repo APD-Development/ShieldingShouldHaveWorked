@@ -67,7 +67,7 @@ public final class WeaponAbilityExplanation {
         if(base!=0){
             formula="Bonus input: "+base+" + "+(rounded?"round(":"")+n(scale)+" × weapon level"+(rounded?")":"")+"; apply the weapon's damage augmentation to that bonus separately.";
             if(level!=null){int input=base+(rounded?Math.round(scale*level):(int)(scale*level));formula+=" Current level: "+level+"; resulting added amount: "+weapon.augment.damageFactor(input)+" damage points.";}
-            else formula+=" This item's upgrade-dependent result is withheld while contributing levels or ring effects are unknown.";
+            else formula+=" This item's upgrade-based result isn't shown until every level and ring effect that affects it is known.";
         }
         switch(type){
             case "WornShortsword":case "Shortsword":case "Sword":case "Longsword":case "Greatsword":

@@ -149,7 +149,7 @@ public class UimsdResearchDeviceTest {
                 WndUimsdList list=top(WndUimsdList.class);Runnable restore=list.restoreOnSceneReset();list.hide();restore.run();
             }catch(Exception e){throw new RuntimeException(e);}});
             PlayRunDeviceTest.visibilityScreenshot("uimsd-equipment-window.png");
-            tap("Observed damage, next 10 turns");tap("Contributing damage records");
+            tap("Observed damage, next 10 turns");tap("Damage records counted");
             render(()->{try{assertEquals(2,entries().size());}catch(Exception e){throw new RuntimeException(e);}});tap(0);
             render(()->{try{assertNotNull(top(WndUimsdRow.class));assertEquals(2,f.model.result().rows.size());assertTrue(f.model.canGoBack());assertEquals(f.model.query(),QueryCodec.decode(QueryCodec.encode(f.model.query())));}catch(Exception e){throw new RuntimeException(e);}});
             assertArrayEquals(original,java.nio.file.Files.readAllBytes(raw.toPath()));
@@ -185,7 +185,7 @@ public class UimsdResearchDeviceTest {
                 WndUimsdList list=top(WndUimsdList.class);Runnable restore=list.restoreOnSceneReset();list.hide();restore.run();
             }catch(Exception e){throw new RuntimeException(e);}});
             PlayRunDeviceTest.visibilityScreenshot("uimsd-damage-recovery-window.png");
-            tap("Observed healing, next 10 turns");tap("Contributing healing records");
+            tap("Observed healing, next 10 turns");tap("Healing records counted");
             render(()->{try{assertEquals(2,entries().size());}catch(Exception e){throw new RuntimeException(e);}});tap(0);
             render(()->{try{assertNotNull(top(WndUimsdRow.class));assertEquals(2,f.model.result().rows.size());assertTrue(f.model.canGoBack());assertEquals(f.model.query(),QueryCodec.decode(QueryCodec.encode(f.model.query())));}catch(Exception e){throw new RuntimeException(e);}});
             assertArrayEquals(original,java.nio.file.Files.readAllBytes(raw.toPath()));

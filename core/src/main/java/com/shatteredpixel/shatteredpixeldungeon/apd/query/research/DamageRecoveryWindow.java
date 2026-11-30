@@ -95,7 +95,7 @@ public final class DamageRecoveryWindow {
         int undecidable=0;
         for(QueryResult.FilterReport f:heals.stats.filters)undecidable+=f.unknown+f.uncertain+f.hidden;
         String shown=overflow ? "?":total+" observed (at least)";
-        String detail="Exact contributing healing records="+contributing.size()
+        String detail="Exact healing records counted="+contributing.size()
                 +"; matched uncertain/invalid amounts or clocks excluded="+excluded
                 +"; filter evaluations excluded for unknown/uncertain/hidden fields="+undecidable
                 +". Zero means no healing was recorded, not that none happened."
@@ -103,7 +103,7 @@ public final class DamageRecoveryWindow {
         d.cards.add(new ResearchDocument.Card("Observed healing, next "+turns+(turns==1?" turn":" turns"),shown,
                 overflow ? CellText.UNKNOWN:CellText.LOWER,detail,
                 new ResearchDocument.Evidence("Anchor hero damage",anchors,Collections.singletonList(anchor)),
-                new ResearchDocument.Evidence("Contributing healing records",heals,contributing)));
+                new ResearchDocument.Evidence("Healing records counted",heals,contributing)));
         return d;
     }
 }

@@ -114,7 +114,7 @@ public final class GlyphExplanation {
         if((armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone)&&raw<0)return "This glyph does nothing at your armor's current level.";
         if(armor.glyph instanceof Brimstone)return brimstone(power,hero,false);
         if(armor.glyph instanceof Stone)return "Replaces normal evasion-based dodging with conditional damage reduction. Better would-be evasion helps, but the attacker matters. This glyph can block at most 75% of a hit.";
-        if(!Float.isFinite(power))return "Combined glyph values are withheld while contributing bonuses are unidentified or unavailable.";
+        if(!Float.isFinite(power))return "Combined glyph values aren't shown until every bonus that affects them is identified.";
         if(armor.glyph instanceof Flow)return "When moving through water, this glyph's current movement rate is "+n((2+.5f*raw)*power)+" times normal before other movement effects. Higher rate means less game time per step, not faster attacks.";
         if(armor.glyph instanceof Swiftness)return "When no enemy is within a 3-tile passable path, this glyph's current movement rate is "+n((1.2f+.04f*raw)*power)+" times normal before other movement effects.";
         if(armor.glyph instanceof Camouflage)return "Walking into grass gives "+Math.round((3+raw/2f)*power)+" turns of invisibility. Triggering it again keeps the longer duration. They don't add. Attacking or using magic can end invisibility early.";

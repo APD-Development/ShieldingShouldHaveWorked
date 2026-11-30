@@ -43,7 +43,7 @@ public final class ArmorExplanation {
                 + "Current augmentation adds " + armor.augment.defenseFactor(level) + " to the maximum-protection calculation and "
                 + armor.augment.evasionFactor(level) + " evasion points after the strength penalty. Evasion isn't a dodge chance. Challenge rules and the low-level protection safeguards are already included in the displayed protection range.\n";
         Integer strength = knownStrength(hero);
-        if (strength == null) return result + "Personal strength-dependent numbers are withheld because contributing bonuses are unknown or unavailable.";
+        if (strength == null) return result + "Numbers that depend on your strength aren't shown until every bonus that affects them is known.";
         int missing = Math.max(0, armor.STRReq() - strength);
         return result + "Known strength: " + strength + "; missing strength: " + missing + "; protection-roll penalty: " + 2 * missing
                 + " points. Armor after that penalty: " + Math.max(0, armor.DRMin() - 2 * missing) + "-" + Math.max(0, armor.DRMax() - 2 * missing)

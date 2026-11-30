@@ -724,7 +724,7 @@ public class MechanicsExplanationTest {
   armor.level(3);hero.STR=10;RingOfMight might=new RingOfMight();might.level(1);might.anonymize();might.levelKnown=might.cursedKnown=true;hero.belongings.ring=might;might.activate(hero);
   Buff.affect(hero,EnhancedRings.class);assertEquals(Integer.valueOf(hero.STR()),ArmorExplanation.knownStrength(hero));
   assertTrue(ArmorExplanation.details(armor,hero).contains("Known strength: "+hero.STR()));
-  might.levelKnown=false;String unknown=ArmorExplanation.details(armor,hero);might.level(9);assertEquals(unknown,ArmorExplanation.details(armor,hero));assertTrue(unknown.contains("withheld"));
+  might.levelKnown=false;String unknown=ArmorExplanation.details(armor,hero);might.level(9);assertEquals(unknown,ArmorExplanation.details(armor,hero));assertTrue(unknown.contains("shown until every"));
  }
  @Test public void armorUnknownUpgradeDetailsDoNotChangeWithHiddenLevel(){
   armor.levelKnown=false;armor.level(0);String detail=ArmorExplanation.details(armor,hero);armor.level(9);
@@ -1043,7 +1043,7 @@ public class MechanicsExplanationTest {
   }
  }
  @Test public void passiveBlockDescriptionDoesNotLeakUnknownWeaponOrMightUpgrades(){
-  com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield shield=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield();shield.levelKnown=false;String unknown=WeaponExplanation.blockDetails(shield,hero);shield.level(9);assertEquals(unknown,WeaponExplanation.blockDetails(shield,hero));shield.levelKnown=true;RingOfMight might=new RingOfMight();might.levelKnown=false;hero.belongings.ring=might;might.activate(hero);String hiddenRing=WeaponExplanation.blockDetails(shield,hero);might.level(9);assertEquals(hiddenRing,WeaponExplanation.blockDetails(shield,hero));assertTrue(hiddenRing.contains("Personal penalties are withheld"));
+  com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield shield=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield();shield.levelKnown=false;String unknown=WeaponExplanation.blockDetails(shield,hero);shield.level(9);assertEquals(unknown,WeaponExplanation.blockDetails(shield,hero));shield.levelKnown=true;RingOfMight might=new RingOfMight();might.levelKnown=false;hero.belongings.ring=might;might.activate(hero);String hiddenRing=WeaponExplanation.blockDetails(shield,hero);might.level(9);assertEquals(hiddenRing,WeaponExplanation.blockDetails(shield,hero));assertTrue(hiddenRing.contains("Your personal penalties aren't shown"));
  }
  @Test public void identifiedShieldShowsItsBlockNumberEvenWithAnUnknownRingOfMight(){ // Chris, Nov 20
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Targe targe=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Targe();

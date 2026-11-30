@@ -34,7 +34,7 @@ public final class CurseExplanation {
     public static String weapon(Weapon weapon,Hero hero,boolean detailed){
         if(weapon.enchantment==null||!weapon.enchantment.curse()||!weapon.cursedKnown||!weapon.enchantment.getClass().getPackage().getName().equals(Wayward.class.getPackage().getName()))return "";
         if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This known weapon curse is currently suppressed or overridden.";
-        float power=EnchantmentExplanation.knownPower(hero);if(!Float.isFinite(power))return "Combined curse values are withheld while contributing bonuses are unidentified or unavailable.";
+        float power=EnchantmentExplanation.knownPower(hero);if(!Float.isFinite(power))return "Combined curse values aren't shown until every bonus that affects them is identified.";
         String name=weapon.enchantment.getClass().getSimpleName(),effect;float base;
         switch(name){
             case "Annoying":base=1/20f;effect="Alerts floor monsters toward the attacker and dispels invisibility.";break;
@@ -57,7 +57,7 @@ public final class CurseExplanation {
     public static String armor(Armor armor,Hero hero,boolean detailed){
         if(armor.glyph==null||!armor.glyph.curse()||!armor.cursedKnown||!armor.glyph.getClass().getPackage().getName().equals(com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Bulk.class.getPackage().getName()))return "";
         if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This known armor curse is currently suppressed or overridden.";
-        float power=ArcanaInfoDisplay.knownArcanaPower(hero);if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);if(!Float.isFinite(power))return "Combined curse values are withheld while contributing bonuses are unidentified or unavailable.";
+        float power=ArcanaInfoDisplay.knownArcanaPower(hero);if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);if(!Float.isFinite(power))return "Combined curse values aren't shown until every bonus that affects them is identified.";
         String name=armor.glyph.getClass().getSimpleName(),effect;float base;
         switch(name){
             case "Bulk":if(armor.levelKnown&&armor.buffedLvl()<0)return "This curse does nothing at your armor's current level.";return "While this curse is active and you are on a closed or open door tile, your movement speed is "+n(power/3f)+" before other movement effects. A smaller rate makes each step take longer. It doesn't slow your attacks."+(detailed?"\n\nDoor-tile movement rate = power / 3. Movement time is divided by this number. Armor level doesn't change the rate, but it only works at level 0 or higher.":"");

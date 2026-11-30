@@ -67,13 +67,13 @@ public final class EquipmentWindow {
         }
         int undecidable=0;for(QueryResult.FilterReport f:damage.stats.filters)undecidable+=f.unknown+f.uncertain+f.hidden;
         String shown=overflow ? "?":total+" observed (at least)";
-        String detail="Exact contributing damage records="+contributing.size()+"; matched uncertain/invalid amounts or clocks excluded="+excluded
+        String detail="Exact damage records counted="+contributing.size()+"; matched uncertain/invalid amounts or clocks excluded="+excluded
                 +"; filter evaluations excluded for unknown/uncertain/hidden fields="+undecidable
                 +". Zero means no damage was recorded, not that none happened."
                 +(overflow ? " The sum exceeds the integer range; no numeric total is reported.":"");
         d.cards.add(new ResearchDocument.Card("Observed damage, next "+turns+(turns==1?" turn":" turns"),shown,overflow ? CellText.UNKNOWN:CellText.LOWER,detail,
                 new ResearchDocument.Evidence("Anchor equipment",anchors,Collections.singletonList(anchor)),
-                new ResearchDocument.Evidence("Contributing damage records",damage,contributing)));
+                new ResearchDocument.Evidence("Damage records counted",damage,contributing)));
         return d;
     }
 }
