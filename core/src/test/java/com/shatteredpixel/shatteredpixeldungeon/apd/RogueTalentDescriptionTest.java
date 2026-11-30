@@ -55,7 +55,7 @@ public class RogueTalentDescriptionTest {
         assertTrue(text, text.contains("regular main-dungeon floors"));
         assertTrue(text, text.contains("at least one secret room"));
         assertTrue(text, text.contains("at least two on a secrets-feeling floor"));
-        assertTrue(text, text.contains("revisiting does not reroll"));
+        assertTrue(text, text.contains("Revisiting does not reroll"));
         assertTrue(text, text.contains("doesn't show where the entrance is"));
         assertTrue(text, text.contains("hint doesn't mean"));
     }
