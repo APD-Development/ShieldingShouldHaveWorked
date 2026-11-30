@@ -509,8 +509,55 @@ public final class CommunityController {
 			if (title == null){ submissions(); return; }
 			ui.ask("Your idea", "Describe it. Others can comment and ask you questions.", "", 4000, true, body -> {
 				if (body == null){ submissions(); return; }
-				call(() -> api.submit(title, body, type), r -> { if (r.ok()){ uncache("submissions"); detail(r.string("id")); } else problem(r, this::submissions); });
+				call(() -> api.submit(title, body, type), r -> posted(r, title, body, type));
 			});
+		});
+	}
+
+	// What happened to a posted idea: posted, combined into a close one, or the server found a close one and asks.
+	private void posted(CommunityApi.Result r, String title, String body, String type){
+		if (r.ok()){
+			uncache("submissions");
+			String into = r.string("combined");
+			if (into == null){ detail(r.string("id")); return; }
+			done((r.body.getBoolean("auto", false) ? "Your idea is almost the same as \"" : "Combined with \"") + r.body.getString("title", "an idea")
+					+ "\". It was posted first, so it stays the idea, and your name is on it too.", () -> detail(into));
+			return;
+		}
+		if (!"similar_idea".equals(r.error) || r.body == null || r.body.get("match") == null){ problem(r, this::submissions); return; }
+		JsonValue m = r.body.get("match");
+		final String matchId = m.getString("id", "");
+		Screen s = new Screen("This idea is close to yours", "\"" + m.getString("title", "") + "\" by "
+				+ (m.get("author") == null ? "?" : m.get("author").getString("displayName", "?")) + ". Want to combine the two, or is yours different?");
+		s.back = this::submissions;
+		s.note(m.getString("body", ""));
+		s.item("Combine them", "Theirs was first, so it stays the idea. Your name goes on it too.",
+				() -> call(() -> api.submitCombined(title, body, type, matchId), x -> posted(x, title, body, type)));
+		s.item("Mine is different", "Post it as its own idea", () -> call(() -> api.submitDifferent(title, body, type), x -> posted(x, title, body, type)));
+		s.item("Cancel", "Nothing is posted", this::submissions);
+		ui.show(s);
+	}
+
+	private void mergeIdea(String fromId, String fromTitle){
+		call(api::submissions, r -> {
+			Screen s = new Screen("Combine \"" + fromTitle + "\" into...", r.ok() ? "Pick the idea to keep. This one's upvotes, comments and names move to it." : message(r));
+			s.back = () -> detail(fromId);
+			JsonValue list = r.ok() && r.body != null ? r.body.get("submissions") : null;
+			if (list != null) for (JsonValue v = list.child; v != null; v = v.next){
+				final String into = v.getString("id", ""), title = v.getString("title", "");
+				if (into.equals(fromId)) continue;
+				s.item(title, "by " + (v.get("author") == null ? "?" : v.get("author").getString("displayName", "?")), () -> {
+					Screen c = new Screen("Combine into \"" + title + "\"?", "\"" + fromTitle + "\" stops showing. It can't be split apart again.");
+					c.back = () -> mergeIdea(fromId, fromTitle);
+					c.item("Combine", null, () -> call(() -> api.adminMergeIdea(fromId, into), x -> {
+						if (x.ok()){ uncache("submissions", "results"); done("Combined.", () -> detail(into)); } else problem(x, () -> detail(fromId));
+					}));
+					c.item("Cancel", null, () -> mergeIdea(fromId, fromTitle));
+					ui.show(c);
+				});
+			}
+			s.item("Back", null, () -> detail(fromId));
+			ui.show(s);
 		});
 	}
 
@@ -537,6 +584,12 @@ public final class CommunityController {
 			Screen s = new Screen(b.getString("title", ""), postTypeName(b.getString("type", "other")) + " · by " + b.get("author").getString("displayName", "?"));
 			s.back = this::submissions;
 			s.note(b.getString("body", ""));
+			JsonValue also = b.get("alsoSuggestedBy");
+			if (also != null && also.child != null){
+				java.util.List<String> names = new java.util.ArrayList<>();
+				for (JsonValue v = also.child; v != null; v = v.next) names.add(v.getString("displayName", "?"));
+				s.note("Also suggested by " + String.join(", ", names) + ".");
+			}
 			if ("voting".equals(phase()) && !mine){
 				String count = upvotes < 0 ? null : upvotes + (upvotes == 1 ? " upvote" : " upvotes");
 				s.item(upvoted ? "Take back my upvote" : "Upvote this idea", count, () ->
@@ -547,6 +600,7 @@ public final class CommunityController {
 				s.item("Add a picture", "JPG or PNG, up to 1 MB, 8 per idea", () -> addPicture(id));
 				s.item("My pictures", "See or remove pictures on this idea", () -> myPictures(id));
 			}
+			if (me != null && me.getBoolean("admin", false)) s.item("Combine into another idea", "Moderator: for a copy of another idea", () -> mergeIdea(id, b.getString("title", "")));
 			if (!mine){
 				s.item("Report this idea", null, () -> report("submission", id, () -> detail(id)));
 				s.item("Block " + b.get("author").getString("displayName", "this player"), "Hide everything they post from you", () -> block(authorId, this::submissions));
@@ -1401,10 +1455,21 @@ public final class CommunityController {
 	}
 
 	// Plain-language text for every error code the server sends.
+	/** The player's adult humor setting (SPDSettings in the game; tests set it). */
+	public static volatile java.util.function.BooleanSupplier adultHumor = com.shatteredpixel.shatteredpixeldungeon.SPDSettings::apdAdultHumor;
+	static boolean adultHumor(){
+		try { return adultHumor != null && adultHumor.getAsBoolean(); } catch (RuntimeException e){ return false; }
+	}
+
 	static String message(CommunityApi.Result r){
 		if (r.status == 0) return "Can't reach the Community server. Check your connection and try again.";
 		String e = r.error == null ? "" : r.error;
 		switch (e){
+			case "not_original": return adultHumor() ? "Nice try, jackass. You already read that idea. Come up with an original one."
+					: "Nice try. You already read that idea. Come up with an original one.";
+			case "not_similar": return "That idea isn't close enough to yours to combine.";
+			case "similar_idea": return "There's already an idea close to yours.";
+			case "bad_target": return "Pick a different idea to combine into.";
 			case "wrong_login": return "That email and password don't match.";
 			case "email_taken": return "There's already an account with that email. Try signing in.";
 			case "weak_password": return "Passwords need at least 8 characters.";

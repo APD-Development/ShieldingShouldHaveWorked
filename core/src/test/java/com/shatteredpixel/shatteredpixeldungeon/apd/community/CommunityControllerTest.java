@@ -136,6 +136,63 @@ public class CommunityControllerTest {
 		assertEquals("Hero · by Chris", last().message);
 	}
 
+	//Chris, Nov 29: a close idea is offered a combine; theirs was first so it stays the idea and your name goes on it
+	@Test public void aCloseIdeaAsksToCombineOrPostAsDifferent(){
+		store.age = "pass"; store.token = "tok";
+		signedInWorld(false);
+		reply("GET /v1/season", 200, "{\"season\":{\"id\":\"s1\",\"title\":\"Season 1\",\"phase\":\"submissions\"}}");
+		reply("GET /v1/submissions", 200, "{\"submissions\":[]}");
+		reply("POST /v1/submissions", 409, "{\"error\":\"similar_idea\",\"match\":{\"id\":\"d1\",\"title\":\"Frost dragon boss\",\"body\":\"A frost dragon on floor 20\",\"author\":{\"id\":\"aa02\",\"displayName\":\"Ana\"}}}");
+		reply("GET /v1/submissions/d1", 200, "{\"id\":\"d1\",\"title\":\"Frost dragon boss\",\"body\":\"A frost dragon on floor 20\",\"type\":\"boss\",\"author\":{\"id\":\"aa02\",\"displayName\":\"Ana\"},"
+				+ "\"alsoSuggestedBy\":[{\"id\":\"aa01\",\"displayName\":\"Chris\"}],\"comments\":[]}");
+		controller().start();
+		tap("Submissions");
+		tap("+ Post an idea");
+		answers.add("Ice dragon"); answers.add("A dragon that breathes ice");
+		tap("Boss");
+		assertEquals("This idea is close to yours", last().title);
+		assertTrue(last().message, last().message.contains("\"Frost dragon boss\" by Ana"));
+		assertTrue(has(last(), "A frost dragon on floor 20"));
+		reply("POST /v1/submissions", 200, "{\"combined\":\"d1\",\"title\":\"Frost dragon boss\",\"auto\":false}");
+		tap("Combine them");
+		String sent = null;
+		for (String q : requests) if (q.startsWith("POST /v1/submissions ")) sent = q;
+		assertTrue(sent, sent.contains("\"combineWith\":\"d1\"") && sent.contains("\"title\":\"Ice dragon\"") && sent.contains("\"type\":\"boss\""));
+		assertTrue(last().message, last().message.contains("Combined with \"Frost dragon boss\"") && last().message.contains("your name is on it too"));
+		tap("OK");
+		assertTrue(has(last(), "Also suggested by Chris."));
+
+		// "Mine is different" sends it again as its own idea
+		reply("POST /v1/submissions", 409, "{\"error\":\"similar_idea\",\"match\":{\"id\":\"d1\",\"title\":\"Frost dragon boss\",\"body\":\"x\",\"author\":{\"displayName\":\"Ana\"}}}");
+		controller().start();
+		tap("Submissions");
+		tap("+ Post an idea");
+		answers.add("Ice arena"); answers.add("A dragon arena");
+		tap("Boss");
+		reply("POST /v1/submissions", 201, "{\"id\":\"e9\"}");
+		reply("GET /v1/submissions/e9", 200, "{\"id\":\"e9\",\"title\":\"Ice arena\",\"body\":\"A dragon arena\",\"type\":\"boss\",\"author\":{\"id\":\"aa01\",\"displayName\":\"Chris\"},\"comments\":[]}");
+		tap("Mine is different");
+		for (String q : requests) if (q.startsWith("POST /v1/submissions ")) sent = q;
+		assertTrue(sent, sent.contains("\"different\":true"));
+		assertEquals("Ice arena", last().title);
+	}
+
+	@Test public void readingAnIdeaThenPostingItGetsCalledOut(){
+		java.util.function.BooleanSupplier was = CommunityController.adultHumor;
+		try {
+			CommunityController.adultHumor = () -> false;
+			String clean = CommunityController.message(new CommunityApi.Result(409, null, "not_original"));
+			assertEquals("Nice try. You already read that idea. Come up with an original one.", clean);
+			CommunityController.adultHumor = () -> true;
+			assertEquals("Nice try, jackass. You already read that idea. Come up with an original one.",
+					CommunityController.message(new CommunityApi.Result(409, null, "not_original")));
+			CommunityController.adultHumor = () -> { throw new IllegalStateException("settings not ready"); };
+			assertEquals(clean, CommunityController.message(new CommunityApi.Result(409, null, "not_original")));
+		} finally {
+			CommunityController.adultHumor = was;
+		}
+	}
+
 	@Test public void picturesLine_countsShownAndHeld(){
 		com.badlogic.gdx.utils.JsonReader j = new com.badlogic.gdx.utils.JsonReader();
 		assertNull(CommunityController.picturesLine(null));

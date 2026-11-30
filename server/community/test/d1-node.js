@@ -25,5 +25,11 @@ export function testDb() {
       };
       return api;
     },
+    // D1 runs a batch as one transaction: all or nothing
+    async batch(statements) {
+      db.exec('BEGIN');
+      try { const out = []; for (const st of statements) out.push(await st.run()); db.exec('COMMIT'); return out; }
+      catch (e) { db.exec('ROLLBACK'); throw e; }
+    },
   };
 }

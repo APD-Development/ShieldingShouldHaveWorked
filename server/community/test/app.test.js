@@ -1045,3 +1045,78 @@ test('idea images: off without bindings; filter pass shows, block refuses, borde
   await call('DELETE', '/v1/account', null, ana.token);
   assert.equal(store.size, 0);
 });
+
+test('combining ideas: close asks, near-exact combines, an idea you already opened is refused, credits show on the ticket', async () => {
+  const { call, member } = setup();
+  const ana = await member('ana@x.com', 'Ana');
+  const bo = await member('bo@x.com', 'Bo');
+  const cy = await member('cy@x.com', 'Cy');
+  const dee = await member('dee@x.com', 'Dee');
+  const first = { title: 'Frost dragon boss', body: 'A frost dragon boss on floor twenty that freezes water tiles and breathes ice across the room.' };
+  const orig = (await call('POST', '/v1/submissions', first, ana.token)).body.id;
+
+  // a near-exact copy by someone who never opened it: the server combines it, Bo is listed, no second idea appears
+  const copy = await call('POST', '/v1/submissions', { title: 'Frost Dragon Boss!', body: 'something else entirely' }, bo.token);
+  assert.deepEqual([copy.status, copy.body.combined, copy.body.auto], [200, orig, true]);
+  assert.equal((await call('GET', '/v1/submissions')).body.submissions.length, 1);
+
+  // close but not the same: asked, with the match; nothing posted until they choose
+  const mine = { title: 'Ice dragon fight', body: 'A dragon boss that breathes ice and freezes the water tiles on floor twenty, with a lair.' };
+  const ask = await call('POST', '/v1/submissions', mine, cy.token);
+  assert.equal(ask.status, 409);
+  assert.equal(ask.body.error, 'similar_idea');
+  assert.equal(ask.body.match.id, orig);
+  assert.equal(ask.body.match.author.displayName, 'Ana');
+  assert.equal((await call('GET', '/v1/submissions')).body.submissions.length, 1);
+  const combined = await call('POST', '/v1/submissions', { ...mine, combineWith: orig }, cy.token);
+  assert.deepEqual([combined.status, combined.body.combined, combined.body.auto], [200, orig, false]);
+
+  // "mine is different" posts it as its own idea
+  const dMine = { title: 'Ice dragon arena', body: 'A dragon boss that breathes ice and freezes the water tiles on floor twenty, plus a hoard.' };
+  assert.equal((await call('POST', '/v1/submissions', dMine, dee.token)).status, 409);
+  const own = await call('POST', '/v1/submissions', { ...dMine, different: true }, dee.token);
+  assert.equal(own.status, 201);
+
+  // the ticket: Ana first, Bo and Cy listed; Ana opening her own idea isn't a view
+  const ticket = (await call('GET', `/v1/submissions/${orig}`, null, ana.token)).body;
+  assert.equal(ticket.author.displayName, 'Ana');
+  assert.deepEqual(ticket.alsoSuggestedBy.map((x) => x.displayName), ['Bo', 'Cy']);
+
+  // read it, then post it as your own: refused, even with "different" or a combine
+  const eve = await member('eve@x.com', 'Eve');
+  await call('GET', `/v1/submissions/${orig}`, null, eve.token);
+  for (const extra of [{}, { different: true }, { combineWith: orig }]) {
+    const r = await call('POST', '/v1/submissions', { title: 'Dragon of frost', body: 'A frost dragon boss on floor twenty that breathes ice and freezes water tiles.', ...extra }, eve.token);
+    assert.deepEqual([r.status, r.body.error], [409, 'not_original']);
+  }
+  assert.ok(!(await call('GET', `/v1/submissions/${orig}`)).body.alsoSuggestedBy.some((x) => x.displayName === 'Eve'));
+  // an unrelated idea from the same player is fine
+  assert.equal((await call('POST', '/v1/submissions', { title: 'Faster stairs', body: 'Holding the stairs button should skip the walking animation entirely please.' }, eve.token)).status, 201);
+
+  // combining is only into a close idea: not a way to get your name on any ticket
+  const far = await call('POST', '/v1/submissions', { title: 'Cat companion', body: 'A small cat follows the hero and finds hidden doors sometimes.', combineWith: orig }, (await member('fay@x.com', 'Fay')).token);
+  assert.equal(far.body.error, 'not_similar');
+});
+
+test('moderator combine: upvotes, comments and names move to the kept idea and the copy stops showing', async () => {
+  const { env, call, member, tick } = setup();
+  const chris = await member('chris@example.com', 'Chris');
+  const ana = await member('ana@x.com', 'Ana');
+  const bo = await member('bo@x.com', 'Bo');
+  const fan = await member('fan@x.com', 'Fan');
+  const keep = (await call('POST', '/v1/submissions', { title: 'Shop restock', body: 'Shops restock once per floor.' }, ana.token)).body.id;
+  const dupe = (await call('POST', '/v1/submissions', { title: 'Refill shops', body: 'Let merchants get new stock later.' }, bo.token)).body.id;
+  await call('POST', `/v1/submissions/${dupe}/comments`, { body: 'yes please' }, fan.token);
+  env.DB.raw.prepare('INSERT INTO upvotes (account_id, submission_id, created_at) VALUES (?, ?, 1), (?, ?, 1)').run(fan.id, dupe, ana.id, dupe);
+  assert.equal((await call('POST', `/v1/admin/submissions/${dupe}/merge`, { into: keep }, ana.token)).status, 403);
+  assert.equal((await call('POST', `/v1/admin/submissions/${dupe}/merge`, { into: dupe }, chris.token)).body.error, 'bad_target');
+  const r = await call('POST', `/v1/admin/submissions/${dupe}/merge`, { into: keep }, chris.token);
+  assert.equal(r.status, 200);
+  const ticket = (await call('GET', `/v1/submissions/${keep}`)).body;
+  assert.deepEqual(ticket.alsoSuggestedBy.map((x) => x.displayName), ['Bo']);
+  assert.deepEqual(ticket.comments.map((c) => c.body), ['yes please']);
+  const votes = env.DB.raw.prepare('SELECT account_id FROM upvotes WHERE submission_id = ?').all(keep).map((v) => v.account_id);
+  assert.deepEqual(votes, [fan.id], "Fan's vote moved; Ana can't upvote her own idea, so hers is dropped");
+  assert.equal((await call('GET', `/v1/submissions/${dupe}`)).status, 404);
+  assert.deepEqual((await call('GET', '/v1/submissions')).body.submissions.map((s) => s.id), [keep]);
+});

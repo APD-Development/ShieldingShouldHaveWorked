@@ -7,6 +7,7 @@
 // env.ADMIN_EMAILS  comma-separated emails that get the admin role (Chris)
 // env.now     optional clock () => ms, for tests
 
+import { closeness, closest, SAME_IDEA, CLOSE_IDEA } from './similar.js';
 import { newId, newCode, sha256, hashPassword, verifyPassword, randomHex, constantTimeEqual } from './crypto.js';
 import { clean } from './filter.js';
 import { googleVerifier } from './google.js';
@@ -507,17 +508,81 @@ route('GET', '/v1/submissions', async (env, req) => {
   })) });
 });
 
+// Posting an idea (combining, Chris Nov 29). The new idea is compared with this season's ideas by other players:
+//  - close to one the player already opened: refused (not_original). Read it, then post it as your own: no.
+//  - a near-exact copy: the server combines it, and the player is listed on the first poster's ticket.
+//  - close: the player is asked (409 similar_idea with the match). They send it again with combineWith (listed on that
+//    ticket) or different: true (posted as its own idea).
 route('POST', '/v1/submissions', async (env, req) => {
   const a = await needMember(env, req);
   const b = await body(req);
   const season = await currentSeason(env);
   if (phaseOf(season, now(env)) !== 'submissions') fail(409, 'submissions_closed');
   const type = postType(b.type);
+  const title = filtered(b.title, LIMITS.title, 'title'), text = filtered(b.body, LIMITS.body, 'body');
+  const { results: others } = await env.DB.prepare(
+    `SELECT s.id, s.title, s.body, s.author_id, a.display_name, (v.account_id IS NOT NULL) AS opened
+       FROM submissions s JOIN accounts a ON a.id = s.author_id
+       LEFT JOIN submission_views v ON v.submission_id = s.id AND v.account_id = ?
+      WHERE s.season_id = ? AND s.status = 'visible' AND a.banned = 0 AND s.author_id != ?`).bind(a.id, season.id, a.id).all();
+  const mine = { title, body: text };
+  if (others.some((o) => o.opened && closeness(mine, o) >= CLOSE_IDEA)) fail(409, 'not_original');
+  const best = closest(mine, others);
+  const credit = async (target, how) => {
+    await rateLimit(env, a, 'submissions');
+    await env.DB.prepare('INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) VALUES (?, ?, ?, ?)')
+      .bind(target.id, a.id, how, now(env)).run();
+    return json(200, { combined: target.id, title: target.title, auto: how === 'server' });
+  };
+  if (b.combineWith !== undefined) {
+    const target = others.find((o) => o.id === b.combineWith);
+    // only into an idea that really is close to this one: combining is not a way to get your name on any ticket
+    if (!target || closeness(mine, target) < CLOSE_IDEA) fail(400, 'not_similar');
+    return credit(target, 'player');
+  }
+  if (best && best.closeness >= SAME_IDEA) return credit(best.idea, 'server');
+  if (best && best.closeness >= CLOSE_IDEA && b.different !== true) {
+    const m = best.idea;
+    return json(409, { error: 'similar_idea', match: { id: m.id, title: m.title, body: m.body, author: { id: m.author_id, displayName: m.display_name } } });
+  }
   await rateLimit(env, a, 'submissions');
   const id = newId();
   await env.DB.prepare('INSERT INTO submissions (id, author_id, title, body, post_type, season_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, a.id, filtered(b.title, LIMITS.title, 'title'), filtered(b.body, LIMITS.body, 'body'), type, season.id, now(env)).run();
+    .bind(id, a.id, title, text, type, season.id, now(env)).run();
   return json(201, { id });
+});
+
+// everyone listed on a ticket besides the first poster, oldest first
+async function alsoSuggestedBy(env, submissionId) {
+  const { results } = await env.DB.prepare(
+    `SELECT a.id, a.display_name FROM submission_credits c JOIN accounts a ON a.id = c.account_id
+      WHERE c.submission_id = ? AND a.banned = 0 ORDER BY c.created_at, c.rowid`).bind(submissionId).all();
+  return results.map((r) => ({ id: r.id, displayName: r.display_name }));
+}
+
+// A moderator combines one idea into another: its upvotes, comments and names move to the other, and it stops showing.
+route('POST', '/v1/admin/submissions/([0-9a-f]+)/merge', async (env, req, [id]) => {
+  const admin = await needAdmin(env, req);
+  const b = await body(req);
+  const into = String(b.into || '');
+  if (!/^[0-9a-f]+$/.test(into) || into === id) fail(400, 'bad_target');
+  const from = await env.DB.prepare("SELECT * FROM submissions WHERE id = ? AND status = 'visible'").bind(id).first();
+  const to = await env.DB.prepare("SELECT * FROM submissions WHERE id = ? AND status = 'visible'").bind(into).first();
+  if (!from || !to) fail(404, 'not_found');
+  const t = now(env);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO upvotes (account_id, submission_id, created_at) SELECT account_id, ?, created_at FROM upvotes WHERE submission_id = ? AND account_id != ?')
+      .bind(to.id, from.id, to.author_id),
+    env.DB.prepare('DELETE FROM upvotes WHERE submission_id = ?').bind(from.id),
+    env.DB.prepare('UPDATE comments SET submission_id = ? WHERE submission_id = ?').bind(to.id, from.id),
+    env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) SELECT ?, ?, 'moderator', ? WHERE ? != ?")
+      .bind(to.id, from.author_id, t, from.author_id, to.author_id),
+    env.DB.prepare("INSERT OR IGNORE INTO submission_credits (submission_id, account_id, how, created_at) SELECT ?, account_id, how, created_at FROM submission_credits WHERE submission_id = ? AND account_id != ?")
+      .bind(to.id, from.id, to.author_id),
+    env.DB.prepare("UPDATE submissions SET status = 'merged', merged_into = ? WHERE id = ?").bind(to.id, from.id),
+  ]);
+  await audit(env, admin, 'merge_submission', `${from.id}>${to.id}`);
+  return json(200, { merged: from.id, into: to.id });
 });
 
 route('GET', '/v1/submissions/([0-9a-f]+)', async (env, req, [id]) => {
@@ -527,6 +592,10 @@ route('GET', '/v1/submissions/([0-9a-f]+)', async (env, req, [id]) => {
     `SELECT s.*, a.display_name FROM submissions s JOIN accounts a ON a.id = s.author_id
       WHERE s.id = ? AND s.status = 'visible' AND a.banned = 0`).bind(id).first();
   if (!s || blocked.has(s.author_id)) fail(404, 'not_found');
+  // remembered so this player can't post this idea as their own (POST /v1/submissions)
+  if (viewer && viewer.id !== s.author_id) {
+    await env.DB.prepare('INSERT OR IGNORE INTO submission_views (account_id, submission_id, first_at) VALUES (?, ?, ?)').bind(viewer.id, s.id, now(env)).run();
+  }
   const { results } = await env.DB.prepare(
     `SELECT c.id, c.parent_id, c.body, c.status, c.created_at, c.author_id, a.display_name, a.banned
        FROM comments c JOIN accounts a ON a.id = c.author_id WHERE c.submission_id = ? ORDER BY c.created_at`).bind(id).all();
@@ -537,7 +606,7 @@ route('GET', '/v1/submissions/([0-9a-f]+)', async (env, req, [id]) => {
       body: gone ? null : c.body, author: gone ? null : { id: c.author_id, displayName: c.display_name } };
   });
   return json(200, { id: s.id, title: s.title, body: s.body, type: s.post_type, createdAt: s.created_at,
-    author: { id: s.author_id, displayName: s.display_name }, comments });
+    author: { id: s.author_id, displayName: s.display_name }, alsoSuggestedBy: await alsoSuggestedBy(env, s.id), comments });
 });
 
 route('POST', '/v1/submissions/([0-9a-f]+)/comments', async (env, req, [id]) => {

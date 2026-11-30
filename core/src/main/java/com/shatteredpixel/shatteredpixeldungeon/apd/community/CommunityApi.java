@@ -105,6 +105,16 @@ public final class CommunityApi {
 	public Result submission(String id){ return call("GET", "/v1/submissions/" + id(id), null); }
 	public Result submit(String title, String body){ return call("POST", "/v1/submissions", obj("title", title, "body", body)); }
 	public Result submit(String title, String body, String type){ return call("POST", "/v1/submissions", obj("title", title, "body", body, "type", type)); }
+	/** Sends the idea again after the server found a close one: combine it into that idea (combineWith = its id) ... */
+	public Result submitCombined(String title, String body, String type, String combineWith){
+		return call("POST", "/v1/submissions", "{\"title\":" + quote(title) + ",\"body\":" + quote(body) + ",\"type\":" + quote(type) + ",\"combineWith\":" + quote(id(combineWith)) + "}");
+	}
+	/** ... or post it as its own idea. */
+	public Result submitDifferent(String title, String body, String type){
+		return call("POST", "/v1/submissions", "{\"title\":" + quote(title) + ",\"body\":" + quote(body) + ",\"type\":" + quote(type) + ",\"different\":true}");
+	}
+	/** Moderators: combine one idea into another (its upvotes, comments and names move over). */
+	public Result adminMergeIdea(String fromId, String intoId){ return call("POST", "/v1/admin/submissions/" + id(fromId) + "/merge", obj("into", id(intoId))); }
 
 	public Result comment(String submissionId, String parentId, String body){
 		return call("POST", "/v1/submissions/" + id(submissionId) + "/comments",
