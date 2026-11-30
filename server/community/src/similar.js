@@ -145,7 +145,8 @@ export async function compare(env, mine, pool, save = async () => {}) {
       for (let i = 0; i < missing.length; i++) { missing[i].embedding = filled[i]; await save(missing[i], filled[i]); }
       const list = pool.filter((o) => !hits.has(o.id)).map((o) => ({ o, sim: cosine(mine.vector, vec(o)) }))
         .filter((x) => x.sim >= SHORTLIST_FLOOR).sort((a, b) => b.sim - a.sim).slice(0, SHORTLIST);
-      const verdicts = await judge(env, mine, list.map((x) => x.o));
+      // nothing close by meaning: the AI has answered, so word overlap alone doesn't make a match
+      const verdicts = list.length ? await judge(env, mine, list.map((x) => x.o)) : [];
       if (verdicts) {
         ai = true;
         list.forEach((x, i) => { if (verdicts[i] !== 'different') put(x.o, verdicts[i]); });

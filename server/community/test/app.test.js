@@ -1247,6 +1247,12 @@ test('checks on the idea checks: a match the player was just shown can still be 
   const garbage = await call('POST', '/v1/submissions', { title: 'Fast travel', body: 'Teleport between floors you visited.' }, cy.token);
   assert.equal(garbage.status, 201, 'no usable answer and no word match: it posts');
 
+  // nothing close by meaning: words alone don't make a match once the AI has answered
+  env.AI = fakeAI();
+  env.AI.run = async (model, input) => (model.includes('bge') ? { data: input.text.map((t) => (t.startsWith('Less gold') ? [0, 1, 0] : [1, 0, 0])) } : assert.fail('nothing to judge'));
+  const less = await call('POST', '/v1/submissions', { title: 'Less gold', body: 'Enemies should drop less gold.' }, dee.token);
+  assert.equal(less.status, 201, 'far by meaning, so the shared words are ignored');
+
   // something that fails while settling the month doesn't break Community; the idea stays queued and settles later
   env.AI = fakeAI({ same: [['Pet cat', 'Kitty pal']] });
   const queued = (await call('POST', '/v1/submissions', { title: 'Kitty pal', body: 'A kitten that tags along.', different: true }, bo.token)).body;
