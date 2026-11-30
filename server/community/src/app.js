@@ -547,15 +547,21 @@ route('POST', '/v1/submissions', async (env, req) => {
     return json(200, { combined: target.id, title: target.title, auto: how === 'server' });
   };
   if (b.combineWith !== undefined) {
-    const target = now_.find((h) => h.idea.id === b.combineWith);
-    // only into an idea that really matches this one: combining is not a way to get your name on any ticket
-    if (!target) fail(400, 'not_similar');
-    return credit(target.idea, 'player');
+    // only into an idea that really matches this one: combining is not a way to get your name on any ticket.
+    // An idea the server showed this player as a match in the last hour counts too, so a match offered a moment ago
+    // can't be refused if the meaning check answers differently the second time.
+    const hit = now_.find((h) => h.idea.id === b.combineWith);
+    const offered = !hit && await env.DB.prepare('SELECT 1 AS ok FROM submission_offers WHERE account_id = ? AND submission_id = ? AND created_at > ?')
+      .bind(a.id, String(b.combineWith), now(env) - OFFER_MS).first();
+    const idea = hit ? hit.idea : offered ? pool.find((o) => o.id === b.combineWith && o.season_id === season.id) : null;
+    if (!idea) fail(400, 'not_similar');
+    return credit(idea, 'player');
   }
   const best = now_[0];
   if (best && best.level === 'copy') return credit(best.idea, 'server');
   if (best && b.different !== true) {
     const m = best.idea;
+    await env.DB.prepare('INSERT OR REPLACE INTO submission_offers (account_id, submission_id, created_at) VALUES (?, ?, ?)').bind(a.id, m.id, now(env)).run();
     return json(409, { error: 'similar_idea', level: best.level, earlier,
       match: { id: m.id, title: m.title, body: m.body, author: { id: m.author_id, displayName: m.display_name } } });
   }
@@ -570,6 +576,8 @@ route('POST', '/v1/submissions', async (env, req) => {
   if (review) return json(202, { queued: true, id, match: { id: best.idea.id, title: best.idea.title } });
   return json(201, { id });
 });
+
+const OFFER_MS = 60 * 60 * 1000; // how long a shown match can still be combined into
 
 const saveEmbedding = (env) => async (idea, vector) => {
   await env.DB.prepare('UPDATE submissions SET embedding = ? WHERE id = ?').bind(JSON.stringify(vector), idea.id).run();
@@ -674,8 +682,9 @@ async function settleIdeas(env) {
       if (hit) await creditInto(env, s, hit.idea.id, 'rolled');
       else await env.DB.prepare("UPDATE submissions SET status = 'rolled' WHERE id = ?").bind(s.id).run();
     } catch (e) {
+      // put it back in the queue for the next request to try again; Community keeps working meanwhile
+      console.error('settle failed', s.id, e);
       await env.DB.prepare("UPDATE submissions SET status = 'review' WHERE id = ? AND status = 'settling'").bind(s.id).run();
-      throw e;
     }
   }
   const season = await currentSeason(env);
@@ -1854,7 +1863,7 @@ export async function handle(request, env) {
   if (tooOld(request, env, url)) return json(426, { error: 'update_required' });
   // ideas left in the review queue at month end are settled before anyone sees the new month (settleIdeas)
   if (/^\/v1\/(submissions|season|admin\/idea-reviews)/.test(url.pathname)) {
-    try { await settleIdeas(env); } catch (e) { console.error(e); return json(500, { error: 'server_error' }); }
+    try { await settleIdeas(env); } catch (e) { console.error('settleIdeas', e); }
   }
   for (const r of routes) {
     if (r.method !== request.method) continue;

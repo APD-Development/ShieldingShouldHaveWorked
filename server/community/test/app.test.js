@@ -1063,7 +1063,9 @@ function fakeAI({ same = [], related = [] } = {}) {
     }
     ai.judges++;
     const ask = JSON.parse(input.messages[1].content);
-    return { response: JSON.stringify({ verdicts: ask.others.map((o) => verdict.get(key(ask.new.title, o.title)) || 'different') }) };
+    if (ai.raw) return { response: ai.raw(ask) };
+    const v = ask.others.map((o) => (ai.flip ? 'different' : verdict.get(key(ask.new.title, o.title)) || 'different'));
+    return { response: JSON.stringify({ verdicts: v }) };
   } };
   return ai;
 }
@@ -1219,6 +1221,52 @@ test('a match from a past season: the player is told when it was suggested and h
   await call('GET', '/v1/submissions/cc3', null, bo.token).catch(() => {});
   env.DB.raw.prepare('INSERT OR IGNORE INTO submission_views (account_id, submission_id, first_at) VALUES (?, ?, 1)').run(bo.id, 'cc3');
   assert.equal((await call('POST', '/v1/submissions', { title: 'Bosses only', body: 'A mode with only bosses.' }, bo.token)).body.error, 'not_original');
+});
+
+test('checks on the idea checks: a match the player was just shown can still be combined, odd model answers, month end twice at once', async () => {
+  const { env, call, member, tick } = setup();
+  env.AI = fakeAI({ same: [['More gold', 'More coin drops from mobs'], ['Pet cat', 'Cat buddy']] });
+  const chris = await member('chris@example.com', 'Chris');
+  const [ana, bo, cy, dee] = await Promise.all(['ana', 'bo', 'cy', 'dee'].map((n) => member(`${n}@x.com`, n[0].toUpperCase() + n.slice(1))));
+  const gold = (await call('POST', '/v1/submissions', { title: 'More gold', body: 'Enemies should drop more gold.' }, ana.token)).body.id;
+  const mine = { title: 'More coin drops from mobs', body: 'Monsters drop extra coins when killed.' };
+  assert.equal((await call('POST', '/v1/submissions', mine, bo.token)).body.level, 'same');
+  // the model answers differently the second time: the combine the player just chose still goes through
+  env.AI.flip = true;
+  const joined = await call('POST', '/v1/submissions', { ...mine, combineWith: gold }, bo.token);
+  assert.deepEqual([joined.status, joined.body.combined], [200, gold]);
+  // but an idea that matches by neither meaning nor words still can't be joined
+  env.AI.flip = false;
+  const cat = (await call('POST', '/v1/submissions', { title: 'Pet cat', body: 'A cat that follows you.' }, dee.token)).body.id;
+  env.AI.run = async (model, input) => (model.includes('bge') ? { data: input.text.map((t) => (t.startsWith('Pet cat') ? [0, 1, 0] : [1, 0, 0])) } : { response: '{"verdicts":["different"]}' });
+  const far = await call('POST', '/v1/submissions', { title: 'Boss rush', body: 'Only bosses back to back.', combineWith: cat }, cy.token);
+  assert.equal(far.body.error, 'not_similar');
+
+  // a model reply wrapped in a code block is still read; a reply that makes no sense falls back to word matching
+  env.AI = fakeAI();
+  env.AI.raw = (ask) => '```json\n' + JSON.stringify({ verdicts: ask.others.map((o) => (o.title === 'Pet cat' ? 'same' : 'different')) }) + '\n```';
+  const fenced = await call('POST', '/v1/submissions', { title: 'Cat buddy', body: 'A small cat pal.' }, cy.token);
+  assert.deepEqual([fenced.status, fenced.body.error, fenced.body.match.id], [409, 'similar_idea', cat]);
+  env.AI.raw = () => 'I think these are similar!';
+  const garbage = await call('POST', '/v1/submissions', { title: 'Fast travel', body: 'Teleport between floors you visited.' }, cy.token);
+  assert.equal(garbage.status, 201, 'no usable answer and no word match: it posts');
+
+  // something that fails while settling the month doesn't break Community; the idea stays queued and settles later
+  env.AI = fakeAI({ same: [['Pet cat', 'Kitty pal']] });
+  const queued = (await call('POST', '/v1/submissions', { title: 'Kitty pal', body: 'A kitten that tags along.', different: true }, bo.token)).body;
+  assert.equal(queued.queued, true);
+  tick(1e12);
+  const real = env.DB.prepare.bind(env.DB);
+  let broken = true;
+  env.DB.prepare = (sql) => { if (broken && /INSERT OR IGNORE INTO submission_credits/.test(sql)) throw new Error('db hiccup'); return real(sql); };
+  assert.equal((await call('GET', '/v1/season')).status, 200);
+  assert.equal(env.DB.raw.prepare('SELECT status FROM submissions WHERE id = ?').get(queued.id).status, 'review');
+  broken = false;
+  // two requests at once settle it once
+  await Promise.all([call('GET', '/v1/season'), call('GET', '/v1/submissions')]);
+  const credits = env.DB.raw.prepare('SELECT account_id FROM submission_credits WHERE submission_id = ?').all(cat).map((r) => r.account_id);
+  assert.deepEqual(credits, [bo.id]);
+  assert.equal(env.DB.raw.prepare('SELECT status FROM submissions WHERE id = ?').get(queued.id).status, 'combined');
 });
 
 test('moderator combine: upvotes, comments and names move to the kept idea and the copy stops showing', async () => {
