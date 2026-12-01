@@ -109,7 +109,7 @@ public final class StrikeExplanation {
             case "Sacrificial":effect="Makes you and targets bleed. Fresh bleeding starts at _"+Math.round(5*power)+"-"+Math.round(10*power)+" base damage_ for you and _"+Math.round(6*power)+"-"+Math.round(12*power)+"_ for targets, before protection. It gets weaker by a random amount each turn after that, and stronger bleeding already on the target is kept. Your bleeding goes on before the strike.";break;
             case "Wayward":effect="Each target has a _"+chance(.5f*power)+" chance_ to be hexed for _6 turns_.";break;
             case "Wondrous":effect="Each target has a _"+chance(power/2)+" chance_ to get a random cursed wand effect. Wondrous Resin can limit it to helpful effects. Each effect works as it normally does.";break;
-            default:return result+"\nThis screen doesn't work out this enchantment's extra cone effect, so nothing is guessed.";
+            default:return result+"\nThere are no cone details for this enchantment.";
         }
         return result+"\n\n_Current known cone effect_\n"+effect;
     }

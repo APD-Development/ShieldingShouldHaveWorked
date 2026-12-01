@@ -77,7 +77,7 @@ public final class WeaponExplanation {
     }
     public static String blockDetails(Weapon weapon,Hero hero){
         if(!passiveBlockWeapon(weapon))return "";
-        String text="_Passive weapon protection_\nEach hit rolls from 0 to the block maximum, usually near the middle, minus 2 per missing Strength point. This is on top of armor and Guard. When you fight unarmed, the weapon gives no block even while it's equipped. Other defense changes still apply after this.\nRapier's maximum is 1 and Quarterstaff's 2 damage points; Katana's is 3 + half its level, rounded down. Round Shield uses 4 + weapon level; Greatshield's is 6 + 2 × its level. Upgrades and temporary level boosts raise those maximums. Strength requirements use their own level rule.\n";
+        String text="_Passive weapon protection_\nEach hit rolls from 0 to the block maximum, usually near the middle, minus 2 per missing Strength point. This is on top of armor and Guard. When you fight unarmed, the weapon gives no block even while it's equipped. Other defense changes still apply after this.\nRapier's maximum is 1 and Quarterstaff's 2 damage points. Katana's is 3 + half its level, rounded down. Round Shield uses 4 + weapon level. Greatshield's is 6 + 2 × its level. Upgrades and temporary level boosts raise those maximums. Strength requirements use their own level rule.\n";
         if(!weapon.levelKnown)return text+"Identify it to see the numbers that depend on its level.";
         int maximum=weapon.defenseFactor(hero);text+="Current max block: "+Math.max(0,maximum)+", before missing strength. At zero or less, it blocks nothing. ";Integer strength=ArmorExplanation.knownStrength(hero);
         if(strength==null)return text+"Your penalty shows once every strength bonus on you is known.";
@@ -102,7 +102,7 @@ public final class WeaponExplanation {
     private static String detailsInInspection(Weapon weapon, Hero hero) {
         String result = "_Weapon damage, accuracy and time_\nThe damage range is the roll, before the target's defenses. The item's description shows its upgrade and augmentation effects. Excess strength, talents, rings, enchantments, abilities and the target's defenses can change the result.\n"
                 + "Each missing strength point divides the weapon's accuracy by 1.5 and multiplies its attack time by 1.2. Upgrades reduce strength requirements at +1, +3, +6, +10 and so on. Negative levels count as zero for this reduction. Mastery reduces the requirement by 2. Temporary level boosts don't always change it the same way upgrades do.\n"
-                + "Speed augmentation multiplies rolled damage by 0.7 and base attack time by 2/3. Damage augmentation multiplies rolled damage by 1.5 and base attack time by 5/3. Damage rounds to whole points. Faster attacks don't mean less damage.\n"
+                + "Speed augmentation multiplies rolled damage by 0.7 and base attack time by 2/3. Damage augmentation multiplies rolled damage by 1.5 and base attack time by 5/3. Damage rounds to whole points.\n"
                 + "Normal attack time = augmented base time × 1.2^missing strength / attack speed. Furor multiplies it by 1.09051^ring bonus. Sword Dance adds 0.6 to attack speed before the division. It doesn't multiply the final time by 0.6.\n";
         String block=blockDetails(weapon,hero);if(!block.isEmpty())result=block+"\n\n"+result;
         if (weapon instanceof SpiritBow || weapon instanceof SpiritBow.SpiritArrow)

@@ -79,7 +79,7 @@ public final class WeaponAbilityExplanation {
             case "Rapier":case "Katana":case "Tanto":case "Wakizashi":case "Tachi":case "Nodachi":
                 effect="Lunge needs you free of Roots, a target at least two tiles away and an open tile to land on within its reach. It moves toward the target before its attack, adding its damage bonus with normal defenses and attack time. If you move but don't attack, it still costs one charge and a step's time. It doesn't count as a finished weapon ability and doesn't give a free hit through an obstacle.";break;
             case "Gloves":case "Sai":case "Gauntlet":
-                effect="Combo Strike multiplies its bonus by your recent hit count. It adds damage. It doesn't multiply it. It uses up those recent hits and takes normal attack time. Always hitting doesn't get past special dodges, immunity or shields.";break;
+                effect="Combo Strike multiplies its bonus by your recent hit count. It uses up those recent hits and takes normal attack time. Always hitting doesn't get past special dodges, immunity or shields.";break;
             case "Greataxe":
                 effect="Retribution only works below 50% HP. Exactly half doesn't count. It adds its bonus and always hits. A kill takes no time. Otherwise it takes normal attack time. Charges, targets and defenses work as normal.";break;
             case "Flail":
@@ -99,10 +99,10 @@ public final class WeaponAbilityExplanation {
                 effect="Runic Slash boosts enchantment power by 3 + 0.5 × weapon level for that hit. "+(level==null?"The exact boost shows once the weapon is identified.":"Current boost: "+n(((RunicBlade)weapon).runicSlashEnchantBoost())+".")+" Each enchantment uses that boost with its own chance, strength and cap rules. The attack uses normal attack time and normal defenses.";break;
             case "Whip":effect="Lash hits every enemy you can see in reach, for the time of one attack. Charmed enemies are skipped. Each target always gets hit. Walls still block it.";break;
             case "Pickaxe":
-                effect="Pierce always hits and takes normal attack time. The added damage below only works on inorganic targets, Swarms, Bees, Crabs, Spinners and Scorpios. Other targets get no added damage from it. If the target survives, it gets 3 turns of Vulnerable. Vulnerable makes later attacks deal more damage while it lasts. The normal target defenses, special dodges and ability charge rules still apply. It's a flat bonus against those targets only; it doesn't double all damage.";break;
+                effect="Pierce always hits and takes normal attack time. The added damage below only works on inorganic targets, Swarms, Bees, Crabs, Spinners and Scorpios. If the target survives, it gets 3 turns of Vulnerable. Vulnerable makes later attacks deal more damage while it lasts. The normal target defenses, special dodges and ability charge rules still apply. It's a flat bonus against those targets only. It doesn't double all damage.";break;
             case "Crossbow":effect="Charged Shot readies your next shot instantly. You can't ready it twice. It doesn't fire anything yet, and the shot still takes normal time.";break;
             default:return "";
         }
-        return "_Duelist weapon ability_\n"+effect+"\n"+formula+" Ability access, charge capacity, target-specific costs and other talents follow the class and weapon rules. Looking at this panel doesn't ready an ability or spend a charge.";
+        return "_Duelist weapon ability_\n"+effect+"\n"+formula+" Ability access, charge capacity, target-specific costs and other talents follow the class and weapon rules.";
     }
 }
