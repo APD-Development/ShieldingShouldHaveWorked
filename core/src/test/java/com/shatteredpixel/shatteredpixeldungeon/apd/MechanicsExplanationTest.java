@@ -2556,7 +2556,7 @@ public class MechanicsExplanationTest {
  @Test public void spellDetailsDistinguishMagicImmunityFromUnknownRingKnowledge(){
   ring(2);hero.belongings.armor=armor;hero.belongings.weapon=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword();Buff.affect(hero,MagicImmune.class);
   for(com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell spell:new com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell[]{com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWeapon.INSTANCE,com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWard.INSTANCE,com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite.INSTANCE,com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.AuraOfProtection.INSTANCE}){
-   String text=SpellExplanation.details(spell,hero);assertTrue(text,text.contains("Magic immunity is switching off"));assertFalse(text,text.contains("Identify "));
+   String text=SpellExplanation.details(spell,hero);assertTrue(text,text.contains("Magic immunity turns "));assertFalse(text,text.contains("Identify "));
   }
  }
  @Test public void conciseHolyDescriptionsHideUnknownRingsAndDoNotInventUnarmoredProtection(){
