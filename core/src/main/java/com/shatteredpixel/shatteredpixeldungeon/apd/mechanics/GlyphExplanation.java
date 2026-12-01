@@ -72,7 +72,7 @@ public final class GlyphExplanation {
         }
         if(!armor.glyph.getClass().getPackage().getName().equals(Flow.class.getPackage().getName()))return fallback;
         if(armor.glyph instanceof Obfuscation)return ObfuscationExplanation.summary(armor,hero);
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity is turning off this glyph.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity turns this glyph off.";
         if(hero!=null&&!armor.hasGlyph(armor.glyph.getClass(),hero))return fallback+" Something else you have active is replacing this glyph.";
         if(!armor.levelKnown)return fallback;
         int raw=armor.buffedLvl(),level=Math.max(0,raw);float ring=ArcanaInfoDisplay.knownArcanaPower(hero),power=ring+ObfuscationExplanation.aura(hero);
@@ -80,7 +80,7 @@ public final class GlyphExplanation {
         if((armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone)&&raw<0)return "This glyph does nothing at the armor's current level.";
         if(armor.glyph instanceof Flow){float base=(2+.5f*raw)*(1+ObfuscationExplanation.aura(hero)),current=(2+.5f*raw)*power;return "Move at _"+playerNumber(current)+"×_ normal speed in water"+arcanaComparison(base,current,"×",hero)+".";}
         if(armor.glyph instanceof Swiftness){float base=(1.2f+.04f*raw)*(1+ObfuscationExplanation.aura(hero)),current=(1.2f+.04f*raw)*power;return "Move at _"+playerNumber(current)+"×_ normal speed when no enemy is within a _3-tile walking path_"+arcanaComparison(base,current,"×",hero)+".";}
-        if(armor.glyph instanceof Camouflage){int base=Math.round((3+raw/2f)*(1+ObfuscationExplanation.aura(hero))),current=Math.round((3+raw/2f)*power);return "Trampling tall grass grants _"+current+" turns_ of invisibility"+arcanaComparison(base,current," turns",hero)+". Attacking or using magic can end it early. Triggering it again resets it; it doesn't add.";}
+        if(armor.glyph instanceof Camouflage){int base=Math.round((3+raw/2f)*(1+ObfuscationExplanation.aura(hero))),current=Math.round((3+raw/2f)*power);return "Trampling tall grass grants _"+current+" turns_ of invisibility"+arcanaComparison(base,current," turns",hero)+". Attacking or using magic can end it early. Triggering it again resets it. It doesn't add.";}
         if(armor.glyph instanceof AntiMagic){
             int low=Math.round(raw*power),high=Math.round((3+1.5f*raw)*power);float without=1+ObfuscationExplanation.aura(hero);int baseLow=Math.round(raw*without),baseHigh=Math.round((3+1.5f*raw)*without);
             return "Blocks an extra _"+low+"-"+high+" damage_ from certain magical attacks"+".";
@@ -99,8 +99,8 @@ public final class GlyphExplanation {
         float base=armor.glyph instanceof Potential?(level+1f)/(level+6f):armor.glyph instanceof Entanglement?.25f:armor.glyph instanceof Repulsion?(level+1f)/(level+5f):armor.glyph instanceof Affection?(level+3f)/(level+20f):armor.glyph instanceof Thorns?(level+2f)/(level+12f):Float.NaN;
         if(!Float.isFinite(base))return fallback;
         String chance=playerChance(base,power,hero);float strength=Math.max(1,base*power);
-        if(armor.glyph instanceof Potential)return "Has a "+chance+" chance when you are hit to restore up to _"+playerNumber(strength)+" charge_ to each wand.";
-        if(armor.glyph instanceof Entanglement)return "Has a "+chance+" chance when you are hit to surround you with protective roots. They block up to _"+new com.shatteredpixel.shatteredpixeldungeon.plants.Earthroot.Armor().perHitLimit()+" damage per hit_, absorbing _"+Math.round((5+2*level)*strength)+" damage_ or more before breaking. Moving ends the protection. Repeated activations can refresh it.";
+        if(armor.glyph instanceof Potential)return "Has a "+chance+" chance when you're hit to restore up to _"+playerNumber(strength)+" charge_ to each wand.";
+        if(armor.glyph instanceof Entanglement)return "Has a "+chance+" chance when you're hit to surround you with protective roots. They block up to _"+new com.shatteredpixel.shatteredpixeldungeon.plants.Earthroot.Armor().perHitLimit()+" damage per hit_, absorbing _"+Math.round((5+2*level)*strength)+" damage_ or more before breaking. Moving ends the protection. Repeated activations can refresh it.";
         if(armor.glyph instanceof Repulsion)return "Has a "+chance+" chance to push an adjacent attacker back up to _"+Math.round(2*strength)+" tiles_.";
         if(armor.glyph instanceof Affection)return "Has a "+chance+" chance to charm your attacker for _"+Math.round(Charm.DURATION*strength)+" turns_, stopping it from attacking you. Damage can shorten the charm.";
         return "Has a "+chance+" chance to make an attacker bleed. Upgrades make the bleeding stronger, and extra power past a sure trigger makes it stronger still.";

@@ -91,7 +91,7 @@ public final class EnchantmentExplanation {
         if(weapon.enchantment==null)return "";
         String fallback=weapon.enchantment.desc();
         if(weapon.enchantment.curse()||!weapon.enchantment.getClass().getPackage().getName().equals(Blazing.class.getPackage().getName()))return fallback;
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity is turning off this enchantment.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity turns this enchantment off.";
         if(hero!=null&&!weapon.hasEnchant(weapon.enchantment.getClass(),hero))return fallback+" Something else you have active is replacing this enchantment.";
         if(weapon.enchantment instanceof Vampiric&&hero!=null&&com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled())return "Healing is off in your current rules, so this enchantment doesn't heal.";
         if(!weapon.levelKnown)return fallback;
