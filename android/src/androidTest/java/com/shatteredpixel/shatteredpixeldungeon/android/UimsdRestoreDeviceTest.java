@@ -805,7 +805,7 @@ public class UimsdRestoreDeviceTest {
                 assertEquals(statusText.get(), messageText(windows().get(0)));
                 assertSame("restoring a status never changes the query", statusQuery.get(), model().query());
                 clearWindows();
-                StringBuilder preview = new StringBuilder("Queued on this device. Nothing was sent: there is no server yet.\n\n");
+                StringBuilder preview = new StringBuilder("Queued on this device. Nothing was sent: there's no server yet.\n\n");
                 preview.append("run_id: ").append(new String(new char[100]).replace('\0', 'W')).append("\n__literal__ **literal**\n");
                 for (int i = 0; i < 40; i++) preview.append("Run preview field ").append(i).append(": recorded on this device.\n");
                 statusText.set(preview.toString());
@@ -956,7 +956,7 @@ public class UimsdRestoreDeviceTest {
                     }
                     PixelScene.uiCamera.width = 100;
                     WndUimsdChoices choices = new WndUimsdChoices("Queue", "Nothing is sent.",
-                            "Queue for submission (preview, sends nothing)", "Show what is queued for this run");
+                            "Queue for submission (preview, sends nothing)", "Show what's queued for this run");
                     Game.scene().addToFront(choices);
                     Field width = Window.class.getDeclaredField("width"); width.setAccessible(true);
                     int innerWidth = width.getInt(choices);

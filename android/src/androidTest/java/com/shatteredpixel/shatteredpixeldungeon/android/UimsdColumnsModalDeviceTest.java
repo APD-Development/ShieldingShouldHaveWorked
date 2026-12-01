@@ -256,7 +256,7 @@ public class UimsdColumnsModalDeviceTest {
                 body.scrollTo(expected[0],88);
                 assertEquals(expected[0],body.content().camera().scroll.x,0.1f);
             }catch(Exception e){throw new RuntimeException(e);}});
-            tapSort();tapLabel("Add a sort key");tapLabel("Statistic 6");tapLabel("Highest first");
+            tapSort();tapLabel("Add another sort column");tapLabel("Statistic 6");tapLabel("Highest first");
             until(()->{try{return picker()==null && !(Boolean)field(Game.scene(),"dirty");}catch(Exception e){return false;}});
             assertViewport(model.get(),expected[0],-1);
             tapSort();tapLabel("1. Statistic 6, highest first");tapLabel("Reverse it");
@@ -267,7 +267,7 @@ public class UimsdColumnsModalDeviceTest {
                 TableGeometry g=TableGeometry.of(model.get().table());expected[0]=g.lefts[9]-g.firstWidth();
                 body.scrollTo(expected[0],55);
             }catch(Exception e){throw new RuntimeException(e);}});
-            tapSort();tapLabel("Add a sort key");tapLabel("Statistic 9");tapLabel("Highest first");
+            tapSort();tapLabel("Add another sort column");tapLabel("Statistic 9");tapLabel("Highest first");
             until(()->{try{return picker()==null && !(Boolean)field(Game.scene(),"dirty");}catch(Exception e){return false;}});
             render(()->{try{
                 ScrollPane body=(ScrollPane)field(field(Game.scene(),"activeTable"),"body");

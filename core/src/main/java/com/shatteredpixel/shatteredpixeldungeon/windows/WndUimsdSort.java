@@ -75,15 +75,15 @@ public final class WndUimsdSort {
 			entries.add(WndUimsdList.Entry.heading("Sorted by"));
 			for (int i = 0; i < sorts.size(); i++){
 				entries.add(WndUimsdList.Entry.item((i + 1) + ". " + labelOf(table, m.dataset() == null ? null : m.dataset().def, sorts.get(i).column) + ", " + way(sorts.get(i).descending),
-						i == 0 ? "tap to reverse or remove it" : "used when the keys above are equal. Tap to reverse or remove it"));
+						i == 0 ? "tap to reverse or remove it" : "breaks ties in the columns above. Tap to reverse or remove it"));
 				n++;
 			}
 		}
 		entries.add(WndUimsdList.Entry.heading("Change"));
 		final int addIndex = sorts.size() < 3 ? n++ : -1;
-		if (addIndex >= 0) entries.add(WndUimsdList.Entry.item("Add a sort key", "sort by another column as well (up to three)"));
+		if (addIndex >= 0) entries.add(WndUimsdList.Entry.item("Add another sort column", "sort by another column as well (up to three)"));
 		final int clearIndex = sorts.isEmpty() ? -1 : n++;
-		if (clearIndex >= 0) entries.add(WndUimsdList.Entry.item("Clear sorting", "go back to the natural order"));
+		if (clearIndex >= 0) entries.add(WndUimsdList.Entry.item("Clear sorting", "go back to the original order"));
 		final int keys = sorts.size();
 		keep(WndUimsdList.menu("Sort",
 				"Tap a column heading in the table to sort by it quickly. Rows where the value is unknown always come last.", entries,
@@ -105,7 +105,7 @@ public final class WndUimsdSort {
 		List<WndUimsdList.Entry> options = new ArrayList<>();
 		options.add(WndUimsdList.Entry.item("Reverse it", "now " + way(!sorts.get(index).descending)));
 		options.add(WndUimsdList.Entry.item("Remove it", "stop sorting by this column"));
-		keep(WndUimsdList.menu("Sort key " + (index + 1), "", options, new WndUimsdList.Picker(){
+		keep(WndUimsdList.menu("Sort column " + (index + 1), "", options, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
 				List<Sort> next = new ArrayList<>(sorts);
