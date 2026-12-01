@@ -68,8 +68,8 @@ public final class UimsdGuide {
 						+ "Home shows runs played under your own rules by default. \"Rules: all (mixed)\" adds runs played under other rules, and says so, because "
 						+ "numbers from different rules aren't directly comparable.", "home"));
 		t.add(new Topic("ask", start, "Asking a question",
-				"The Ask a question card on Home is the easy way in. A question is a sentence with blanks: how many, or the average, total, highest, lowest or median of a number; "
-						+ "of what; per floor, per run, per turn or per hour you played; split by class, spell, floor and so on; only where some condition is true.\n\n"
+				"The Ask a question card on Home is the easy way in. A question is a sentence with blanks to fill in. "
+						+ "What to work out: how many, or the average, total, highest, lowest or median of a number. Of what. Whether to divide by floors, runs, turns or hours played. What to split it by, like class, spell or floor. And which cases to include.\n\n"
 						+ "# What it can answer\n"
 						+ "APD writes down what happens while you play: every step, rest and search, every item you use, every effect that starts or ends, every talent, spell and "
 						+ "ability, every change in your gold and every trade, as well as the fights, healing and floors. If it was recorded, you can ask about it, including questions "
@@ -153,8 +153,8 @@ public final class UimsdGuide {
 		t.add(new Topic("difficulty", trust, "Rules and difficulty",
 				"The rules of a run are its difficulty (1 to 5, 3 is the normal game), its challenges and its exotic-item setting. Runs played under different rules are kept apart, "
 						+ "so you never compare an easy run with a hard one by accident.\n\n"
-						+ "Tables show your own rules by default and the notes say how many runs used other rules. If you choose all rules, the table says MIXED RULES and the numbers are "
-						+ "not directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
+						+ "Tables show your own rules by default and the notes say how many runs used other rules. If you choose all rules, the table says MIXED RULES and the numbers "
+						+ "aren't directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
 						+ "Runs recorded before difficulty existed show a ? for it: they were played with the normal balance, but their difficulty was never recorded.", ""));
 		t.add(new Topic("reports", share, "Sharing: reports",
 				"A report is a readable summary you can send to someone or keep: your overall numbers, the table you're looking at, one run, a group (a character, an item kind, an enemy), "

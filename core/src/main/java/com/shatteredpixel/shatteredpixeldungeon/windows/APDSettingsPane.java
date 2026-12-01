@@ -426,7 +426,7 @@ public class APDSettingsPane extends Component {
                 disclosures.add(WndUimsdList.Entry.heading("Player input"));
                 disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key press/release and Back navigation. Typed text, passwords and keyboard contents are excluded."));
                 disclosures.add(WndUimsdList.Entry.heading("In-game actions"));
-                disclosures.add(WndUimsdList.Entry.note("Clicked game controls, available hero movement, attacks, interactions, settings changed and their numeric/boolean values. Text settings are redacted."));
+                disclosures.add(WndUimsdList.Entry.note("Game controls you tap, hero movement, attacks, interactions, and settings you change with their number or on/off values. Text settings are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
                 disclosures.add(WndUimsdList.Entry.note("Screens you opened, errors, memory use, load times, and when you leave and come back to APD. It never records what other app you used."));
                 disclosures.add(WndUimsdList.Entry.heading("Retention and sharing"));
@@ -648,7 +648,7 @@ public class APDSettingsPane extends Component {
 				try {
 					int runs = DemoGenerator.generate( demoRoot(), Ruleset.forNewRun(), System.currentTimeMillis() );
 					DemoData.viewDemo( true );
-					result = runs + " made-up runs written. UIMSD now shows DEMO data (the button below switches back to your real data). Your real history was not touched.";
+					result = runs + " made-up runs written. UIMSD now shows DEMO data. The button below switches back to your real data. Your real history wasn't touched.";
 				} catch (Throwable e) {
 					result = "Demo data failed: " + e;
 				}
@@ -687,7 +687,7 @@ public class APDSettingsPane extends Component {
             btnSections.setRect(x,pos,width,20);pos=btnSections.bottom()+2*GAP;
             if(section==ApdSettingsSection.ADVANCED && !diagnosticsLoaded){
                 status.text(ApdRecorder.status().summary());
-                try{storage.text(HistoryTransfer.storage().summary());}catch(Throwable e){storage.text("History storage could not be measured: "+e.getMessage());}
+                try{storage.text(HistoryTransfer.storage().summary());}catch(Throwable e){storage.text("History storage couldn't be measured: "+e.getMessage());}
                 diagnosticsLoaded=true;
             }
             for(SettingRow r:rows){

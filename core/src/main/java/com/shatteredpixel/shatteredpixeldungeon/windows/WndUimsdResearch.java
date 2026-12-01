@@ -234,7 +234,7 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         add(entries,actions,"Save this as the earlier group (A)","Saves these filters, rules and hidden information setting as group A.",()->pin(m,true));
         add(entries,actions,"Save this as the recent group (B)","Saves these filters, rules and hidden information setting as group B.",()->pin(m,false));
-        add(entries,actions,"Compare earlier A with recent B","Choose a metric. Results are recent minus earlier, and show nothing unless the rules and dates can be compared.",()->pickProgressMeasure(m));
+        add(entries,actions,"Compare earlier A with recent B","Pick a number to compare. Results are recent minus earlier, and show nothing unless the rules and dates can be compared.",()->pickProgressMeasure(m));
         add(entries,actions,"Open earlier group A","Reopen the exact results you saved.",()->openPin(m,true));
         add(entries,actions,"Open recent group B","Reopen the exact results you saved.",()->openPin(m,false));
         menu(m,ComparableProgressEntry.TITLE,"This uses the same groups A and B as the investigation lab. Saving here replaces that group, never your run history. A difference doesn't prove one thing causes the other.",entries,actions,()->progressMenu(m));
@@ -250,7 +250,7 @@ public final class WndUimsdResearch {
             add(entries,actions,"Win rate (%)","Finished runs with exact outcomes. Ascensions count as wins.",()->progress(m,p,PopulationStudy.WIN_RATE));
             for(ColumnDef column:data.def.columns())if(column.type==ColumnDef.Type.NUM && (!column.isInternal() || p.a.showInternal && p.b.showInternal && m.query().showInternal))
                 add(entries,actions,column.label,column.description,()->progress(m,p,column.id));
-            menu(m,"Progress metric","Recent B minus earlier A. Only exact values count. Unknown or uncertain rows still show up so you can check them, and they never count as zero.",entries,actions,()->pickProgressMeasure(m));
+            menu(m,"Number to compare","Recent B minus earlier A. Only exact values count. Unknown or uncertain rows still show up so you can check them, and they never count as zero.",entries,actions,()->pickProgressMeasure(m));
         }catch(IOException e){tell(ComparableProgressEntry.TITLE,e.getMessage());}
     }
     private static void progress(UimsdModel m,ResearchPins p,String measure){
@@ -268,7 +268,7 @@ public final class WndUimsdResearch {
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
             if(Datasets.RUNS.equals(data.def.id))add(entries,actions,"Win rate (%)","Finished runs with exactly recorded outcomes. Ascensions count as wins.",()->{if(saving)saveExperiment(m,p,PopulationStudy.WIN_RATE);else compare(m,p,PopulationStudy.WIN_RATE);});
             for(ColumnDef column:data.def.columns())if(column.type==ColumnDef.Type.NUM && (!column.isInternal() || p.a.showInternal && p.b.showInternal))add(entries,actions,column.label,column.description,()->{if(saving)saveExperiment(m,p,column.id);else compare(m,p,column.id);});
-            menu(m,"Comparison metric","Only exact recorded values count. Check both lists of counted rows and what was left out.",entries,actions,()->pickMeasure(m,saving));
+            menu(m,"Number to compare","Only exact recorded values count. Check both lists of counted rows and what was left out.",entries,actions,()->pickMeasure(m,saving));
         }catch(IOException e){tell("Compare groups",e.getMessage());}
     }
     private static void compare(UimsdModel m,ResearchPins p,String measure){
