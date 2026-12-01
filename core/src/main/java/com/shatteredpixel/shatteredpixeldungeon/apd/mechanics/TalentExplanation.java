@@ -58,7 +58,7 @@ public final class TalentExplanation {
                 return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6. Added duration = count turns. The mark keeps the bonus recorded when it was created. The chosen bow shot applies its own damage rules afterward. Identify the equipment involved to see its exact recorded bonus.";
             case BARKSKIN:
                 if(Dungeon.hero!=null&&Dungeon.hero.lvl*rank/3==0)return "_Barkskin protection_\nNo extra protection at your current level and talent rank.";
-                return "_Barkskin protection_\n"+(Dungeon.hero==null?"The maximum block is your level × talent rank ÷ 3, rounded down. ":"At your current level, this grants _0-"+(Dungeon.hero.lvl*rank/3)+" damage protection_. ")+"The maximum drops by 1 each turn. Each hit rolls from zero to the current maximum. Stronger Barkskin you already have is kept.";
+                return "_Barkskin protection_\n"+(Dungeon.hero==null?"The maximum block is round down(your level × talent rank ÷ 3). ":"At your current level, this grants _0-"+(Dungeon.hero.lvl*rank/3)+" damage protection_. ")+"The maximum drops by 1 each turn. Each hit rolls from zero to the current maximum. Stronger Barkskin you already have is kept.";
             case CACHED_RATIONS:
                 return "_Cached Rations_\nUp to _"+(1+rank)+" supply rations_ across the run, including rations already placed. Chests only appear on floors generated after you learn this, when there's room for one.\n\nRations fill you up and add 1 charge to a Cloak of Shadows you're carrying, up to full. They heal up to 5 HP, less with some healing rules, and none when healing is off.";
             case ROGUES_FORESIGHT:
@@ -231,7 +231,7 @@ public final class TalentExplanation {
             case INSCRIBED_POWER:
                 return "_Empowered wand uses_\nA normal scroll gives " + (1 + rank)
                     + " empowered wand uses. Each use gets +2 wand levels. "
-                    + "Uses = (1 + rank) × the item's talent strength, rounded down. A normal scroll has strength 1. Using another keeps whichever use count is bigger. They don't add.";
+                    + "Uses = round down((1 + rank) × the item's talent strength). A normal scroll has strength 1. Using another keeps whichever use count is bigger. They don't add.";
             case SHIELD_OF_LIGHT:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
                     return "_Alternate targeted protection_\nWhen the enemy you selected attacks you, there's a " + ObfuscationExplanation.number(100f*(1+rank)/6f)
@@ -317,7 +317,7 @@ public final class TalentExplanation {
                 return "_Nearby roots and grass_\nFor a normal potion, nearby enemies get " + rank
                     + " turns of Roots and up to " + (2 + 2 * rank) + " nearby tiles grow tall grass. "
                     + "The affected area is the potion's tile and its eight neighbors. Only open ground without a plant can grow tall grass. "
-                    + "Roots turns = rank × the item's talent strength (1 for a normal potion). Grass tiles = (2 + 2 × rank) × that strength, rounded down, up to the nine tiles in the area. Other empty tiles nearby become short grass.";
+                    + "Roots turns = rank × the item's talent strength (1 for a normal potion). Grass tiles = round down((2 + 2 × rank) × that strength), up to the nine tiles in the area. Other empty tiles nearby become short grass.";
             default:
                 if(!alternateDescription && Dungeon.hero!=null && Dungeon.hero.armorAbility!=null){
                     com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility ability=Dungeon.hero.armorAbility;
