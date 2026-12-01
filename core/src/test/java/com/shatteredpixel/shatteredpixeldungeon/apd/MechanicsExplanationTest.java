@@ -2471,7 +2471,7 @@ public class MechanicsExplanationTest {
  @Test public void rockArmorExplanationMatchesActualSmallHitRoundingAndLimitedReserve(){
   for(int level:new int[]{0,3,8})for(int reserve:new int[]{1,3,11})for(int damage:new int[]{1,2,7,20}){
    com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth.RockArmor armor=Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth.RockArmor.class);com.watabou.utils.Bundle state=new com.watabou.utils.Bundle();armor.storeInBundle(state);state.put("armor",reserve);state.put("wand_level",level);armor.restoreFromBundle(state);
-   String before=savedDescriptionHero();assertTrue(armor.desc(),armor.desc().contains("Reserve: _"+reserve+"_"));assertTrue(armor.desc(),armor.desc().contains("_"+(8+4*level)+"_ reserve"));assertTrue(MechanicsDetails.buff(armor,armor.desc()).contains("Armor left: "+reserve+" points"));assertEquals(before,savedDescriptionHero());
+   String before=savedDescriptionHero();assertTrue(armor.desc(),armor.desc().contains("Rock armor: _"+reserve+"_"));assertTrue(armor.desc(),armor.desc().contains("A guardian needs _"+(8+4*level)+"_ and room"));assertTrue(MechanicsDetails.buff(armor,armor.desc()).contains("Armor left: "+reserve+" points"));assertEquals(before,savedDescriptionHero());
    int spent=Math.min(reserve,(damage+1)/2);assertEquals(damage-spent,armor.previewAbsorb(damage));assertEquals(damage-spent,armor.absorb(damage));if(reserve<=spent)assertNull(hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth.RockArmor.class));else assertEquals(reserve-spent,armor.remainingReserve());Buff.detach(hero,com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth.RockArmor.class);
   }
  }
