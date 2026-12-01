@@ -161,7 +161,7 @@ public final class UimsdGuide {
 						+ "two runs or two groups side by side, or the seed floors of a run.\n\n"
 						+ "Find it under Options (Share a report of this table), on Home (Report), and in the window of a run or a group. Share it as text, or save it as Markdown, "
 						+ "a web page (open it in a browser and print it to PDF) or CSV for a spreadsheet.\n\n"
-						+ "Reports keep the marks and a legend, and say clearly which data is canonical. They never include hidden information from a run you're still playing. "
+						+ "Reports keep the marks and a legend, and say which data is canonical. They never include hidden information from a run you're still playing. "
 						+ "Hidden information from finished runs is included only if you switched it on, and then the report says so.", "reports"));
 		t.add(new Topic("seedfloors", share, "Seed floors and canonical data",
 				"Every dungeon grows from a seed. For a finished run, open its window and choose Seed floors to see what every floor of its seed holds, including floors the run never reached.\n\n"

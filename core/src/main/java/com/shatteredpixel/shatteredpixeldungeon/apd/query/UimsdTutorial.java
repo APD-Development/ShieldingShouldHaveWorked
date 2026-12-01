@@ -79,8 +79,8 @@ public final class UimsdTutorial {
 				+ "how many values were recorded. Older runs lack some details, which is why some cells show ?.", Expect.NEXT, "notes"));
 		s.add(new Step("reports", "Sharing a report", "Options has \"Share a report of this table\": the table you're looking at, with its filters, as text, Markdown, a web page or CSV. "
 				+ "Home has a Report button for your overall numbers. Reports keep the marks and say which data is canonical (rebuilt from a seed) and which was recorded.", Expect.NEXT, "options"));
-		s.add(new Step("home", "Home and Guide", "The Home button returns to the summary. The ? button opens the Guide, where you can read any topic "
-				+ "again or take this tour again.", Expect.NEXT, "home"));
+		s.add(new Step("home", "Home and Guide", "The Home button returns to the summary. The ? button opens the Guide, where you can reread any topic "
+				+ "or take this tour again.", Expect.NEXT, "home"));
 		STEPS = Collections.unmodifiableList(s);
 	}
 

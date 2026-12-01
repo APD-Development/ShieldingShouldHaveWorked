@@ -611,7 +611,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.ADVANCED,storage,"Storage used by recorded history and caches.");
         row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. Your saves aren't touched.");
         row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the Cleric lore and developer info settings.");
-        row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Makes made-up demo history, kept apart from real records.");
+        row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Creates made-up demo history, kept apart from real records.");
         row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Removes demo history only. Real run history isn't deleted.");
         row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD shows real history or clearly marked demo data.");
         sectionInfo=PixelScene.renderTextBlock("",6);sectionInfo.hardlight(0xBBBBBB);add(sectionInfo);

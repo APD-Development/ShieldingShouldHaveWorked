@@ -776,7 +776,7 @@ public final class CommunityController {
 		ui.ask("Report", "What's wrong with it? (one line)", "", 200, false, reason -> {
 			if (reason == null || reason.trim().isEmpty()){ after.run(); return; }
 			call(() -> api.report(kind, id, reason), r -> {
-				if (r.ok()) done("Reported. Thanks, a moderator will look at it.", after); else problem(r, after);
+				if (r.ok()) done("Reported. Thanks. A moderator will look at it.", after); else problem(r, after);
 			});
 		});
 	}
