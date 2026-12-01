@@ -101,7 +101,7 @@ public final class WndUimsdOptions {
 		entries.add(Entry.item(q.group == null ? "Group by..." : "Grouping: change or remove...",
 				"Count entries with the same value together, like runs per class."));
 		actions.add(new Runnable(){ public void run(){ pickGroup(m); } });
-		entries.add(Entry.item("Arrange the columns...", "Choose the order of the columns you show. Which columns show is in Columns."));
+		entries.add(Entry.item("Arrange the columns...", "Choose the order of the columns you show. Pick which columns show in Columns."));
 		actions.add(new Runnable(){ public void run(){ WndUimsdColumns.arrange(m); } });
 		entries.add(Entry.item("Smallest group shown: " + (q.minSample <= 1 ? "any size" : q.minSample + " or more"),
 				"Small groups give shaky averages, so you can hide them. They're still counted, not dropped."));
@@ -120,11 +120,11 @@ public final class WndUimsdOptions {
 		entries.add(Entry.heading("Saved views"));
 		entries.add(Entry.item("Save this table as a view...", "Keeps the table exactly as it is now (filters, sorting, columns, grouping, rules) under a name. It saves the question, not the numbers."));
 		actions.add(new Runnable(){ public void run(){ saveView(m); } });
-		entries.add(Entry.item("Open a saved view...", "Asks one of your saved questions again, of your history as it is now."));
+		entries.add(Entry.item("Open a saved view...", "Asks one of your saved questions again, using your history as it is now."));
 		actions.add(new Runnable(){ public void run(){ openViews(m); } });
 
 		entries.add(Entry.heading("Privacy"));
-		entries.add(Entry.item("What stays on this device", "What APD holds, and that nothing is sent anywhere."));
+		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing is sent anywhere."));
 		actions.add(new Runnable(){ public void run(){ privacy(m); } });
 
 		final java.io.File realRoot = ApdRecorder.historyRoot();
@@ -242,7 +242,7 @@ public final class WndUimsdOptions {
 	private static void viewActions( final UimsdModel m, final SavedViews.View view ){
 		final List<Entry> entries = new ArrayList<>();
 		if (view.question() != null)
-			entries.add(Entry.item("Open question", "Restores the exact question-builder choices and asks it of your history now."));
+			entries.add(Entry.item("Open question", "Brings back your exact choices and asks the question again with your history now."));
 		entries.add(Entry.item(view.question() == null ? "Open" : "Open as table", "Shows this view now."));
 		entries.add(Entry.item("Delete", "Removes this saved view. Your history isn't touched."));
 		showViewActions(view.name, entries, m, view);

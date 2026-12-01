@@ -59,7 +59,7 @@ public final class WndUimsdResearch {
         add(entries,actions,"Saved experiments","Saved questions and groups. Results recalculate from your latest history.",()->savedExperiments(m));
         add(entries,actions,"Damage after equipping","Pick a time you equipped something and how many turns after, then see the damage dealt and where it came from.",()->equipmentWindows(m));
         add(entries,actions,"Healing after damage","Pick a hit you took and see exactly how much HP you healed in the turns after.",()->damageRecoveryWindows(m));
-        menu(m,"Research lab","These tools read recorded history. Unknowns stay unknown. Demo results are made up and are always identified as demo data.",entries,actions,()->show(m));
+        menu(m,"Research lab","These tools read recorded history. Unknowns stay unknown. Demo results are made up and always labeled as demo data.",entries,actions,()->show(m));
     }
     //the Home front door's "Was I unlucky?" and "Am I getting better?"
     public static void luckLab(UimsdModel m){if(m.catalog()==null){tell("Luck laboratory","History isn't ready yet.");return;}runs(m,r->chooseRun(m,r,"Luck laboratory",row->presentLuck(m,r,row)));}
@@ -84,10 +84,10 @@ public final class WndUimsdResearch {
     }
     public static void equipmentWindow(UimsdModel m,QueryResult anchors,Row anchor){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        for(int turns:new int[]{1,5,10,20,50})add(entries,actions,"Next "+turns+(turns==1?" turn":" turns"),"Strictly after the equip turn, through equip turn + "+turns+" inclusive. Includes shield absorption.",()->{
+        for(int turns:new int[]{1,5,10,20,50})add(entries,actions,"Next "+turns+(turns==1?" turn":" turns"),"From the turn after you equip it, through "+turns+(turns==1?" turn":" turns")+" later. Includes damage your shields absorbed.",()->{
             Catalog cat=m.catalog();String rules=m.currentRuleset();work(m,"Damage after equipping",()->EquipmentWindow.answer(cat,anchors,anchor,turns,rules),d->document(m,d));
         });
-        menu(m,"Damage after equipping","Choose the time window. This measures observed damage after an event, not whether the equipment caused it.",entries,actions,()->equipmentWindow(m,anchors,anchor));
+        menu(m,"Damage after equipping","Choose the time window. This shows damage after you equipped it, not whether the gear caused it.",entries,actions,()->equipmentWindow(m,anchors,anchor));
     }
     public static boolean canDamageRecoveryWindow(QueryResult r,Row row){
         return r!=null && row!=null && !r.isGrouped() && EventDatasets.DAMAGE.equals(r.def.id)
@@ -114,7 +114,7 @@ public final class WndUimsdResearch {
     }
     public static void damageRecoveryWindow(UimsdModel m,QueryResult anchors,Row anchor){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        for(int turns:new int[]{1,5,10,20,50})add(entries,actions,"Next "+turns+(turns==1?" turn":" turns"),"Strictly after the damage turn, through damage turn + "+turns+" inclusive. Counts recorded HP healing, not shielding.",()->{
+        for(int turns:new int[]{1,5,10,20,50})add(entries,actions,"Next "+turns+(turns==1?" turn":" turns"),"From the turn after the hit, through "+turns+(turns==1?" turn":" turns")+" later. Counts HP healed, not shielding.",()->{
             Catalog cat=m.catalog();String rules=m.currentRuleset();work(m,"Healing after damage",()->DamageRecoveryWindow.answer(cat,anchors,anchor,turns,rules),d->document(m,d));
         });
         menu(m,"Healing after damage","Pick the time window. This shows healing after the damage, not that the damage caused it.",entries,actions,()->damageRecoveryWindow(m,anchors,anchor));
@@ -174,7 +174,7 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         if(d.cards.isEmpty())entries.add(WndUimsdList.Entry.warning(d.notes.isEmpty() ? "No result for this query.":d.notes.get(d.notes.size()-1)));
         for(ResearchDocument.Card c:d.cards)add(entries,actions,c.label,c.value,()->inspect(m,d,c));
-        add(entries,actions,"Export this analysis","Text, Markdown, HTML or CSV. Includes definitions, what was left out and a capped evidence list.",()->export(m,d));
+        add(entries,actions,"Export this analysis","Text, Markdown, HTML or CSV. Includes definitions, what was left out and a short list of the records behind it.",()->export(m,d));
         menu(m,d.title,(m.catalog().synthetic?"DEMO DATA (made up).\n":"")+String.join("\n\n",d.notes),entries,actions,()->document(m,d));
     }
     private static void export(UimsdModel m,ResearchDocument d){
@@ -232,8 +232,8 @@ public final class WndUimsdResearch {
     }
     private static void progressMenu(UimsdModel m){
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
-        add(entries,actions,"Save this as the earlier group (A)","Saves these filters, rules and hidden information setting as group A.",()->pin(m,true));
-        add(entries,actions,"Save this as the recent group (B)","Saves these filters, rules and hidden information setting as group B.",()->pin(m,false));
+        add(entries,actions,"Save this as the earlier group (A)","Saves these filters, rules and hidden-information setting as group A.",()->pin(m,true));
+        add(entries,actions,"Save this as the recent group (B)","Saves these filters, rules and hidden-information setting as group B.",()->pin(m,false));
         add(entries,actions,"Compare earlier A with recent B","Pick a number to compare. Results are recent minus earlier, and show nothing unless the rules and dates can be compared.",()->pickProgressMeasure(m));
         add(entries,actions,"Open earlier group A","Reopen the exact results you saved.",()->openPin(m,true));
         add(entries,actions,"Open recent group B","Reopen the exact results you saved.",()->openPin(m,false));

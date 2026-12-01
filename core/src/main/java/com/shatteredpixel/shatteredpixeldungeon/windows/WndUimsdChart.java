@@ -57,7 +57,7 @@ public class WndUimsdChart extends Window {
         RenderedTextBlock title=text(this,"Chart",9,UimsdStyle.TITLE,2,2,width-4);
         float pos=title.bottom()+3;
         StyledButton measures=new StyledButton(Chrome.Type.GREY_BUTTON_TR,
-                "Choose measure...",7){
+                "Choose what to chart...",7){
             @Override protected void onClick(){pickMeasure();}
         };
         measures.setRect(2,pos,width-4,20);add(measures);pos+=23;
@@ -120,7 +120,7 @@ public class WndUimsdChart extends Window {
         final List<UimsdChart.Measure> choices=model.chartMeasures();
         for(UimsdChart.Measure measure:choices) entries.add(WndUimsdList.Entry.item(measure.label).current(series!=null && measure.id.equals(series.measure.id)));
         hide();
-        ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Chart measure","Only the totals and averages this table has.",entries,
+        ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("What to chart","Only the totals and averages this table has.",entries,
                 (i,checked)->ShatteredPixelDungeon.scene().addToFront(new WndUimsdChart(model,choices.get(i).id)))
                 .restoreWith(()->{
                     WndUimsdChart restored=new WndUimsdChart(model,series==null ? UimsdChart.COUNT : series.measure.id);
