@@ -1953,11 +1953,11 @@ public final class CommunityController {
 			case "too_many_comments": return "Too many comments too fast. Wait a minute and try again.";
 			case "too_many_championComments": return "Too many comments too fast. Wait a minute and try again.";
 			case "too_many_reports": return "You've sent a lot of reports today.";
-			case "not_found": return "That isn't there any more.";
+			case "not_found": return "That isn't there anymore.";
 			case "no_season": return "No season is running right now.";
 			case "not_admin": return "Only moderators can do that.";
 			case "cannot_block_self": return "You can't block yourself.";
-			case "bad_parent": case "bad_id": return "That comment isn't there any more.";
+			case "bad_parent": case "bad_id": return "That comment isn't there anymore.";
 			case "bad_type": return "Pick a type for your idea and try again.";
 			case "images_not_enabled": return "Pictures on ideas aren't switched on yet.";
 			case "bad_image_type": return "Only JPG and PNG pictures can be added.";
@@ -1991,7 +1991,7 @@ public final class CommunityController {
 			case "too_many_mods": return "You've uploaded 5 mods or mod updates today. Try again tomorrow.";
 			case "mod_id_taken": return "Another player already uses that mod id. Change the id in hero.json.";
 			case "mod_removed": return "A moderator removed that mod, so it can't be uploaded again.";
-			case "already_claimed": return "You already took this run. It can only be played once, so it can't be started again.";
+			case "already_claimed": return "You already took this run. It can only be played once.";
 			case "not_claimed": return "Take this run to review first.";
 			case "review_closed": return "This run already has its 5 reviews.";
 			case "bad_tone": return "Pick the tone of your comment before sending.";

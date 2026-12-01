@@ -77,7 +77,7 @@ public final class UimsdGuide {
 						+ "# Per floor, per run, per hour\n"
 						+ "When you divide by what you did, every floor, run, turn or hour counts, including the quiet ones where nothing happened, so averages are fair.\n\n"
 						+ "# Going further\n"
-						+ "Open as a table gives the very same question in the table tools, with every filter, sort and column, for anyone who wants to keep digging. "
+						+ "Open as a table gives the same question in the table tools, with every filter, sort and column, for anyone who wants to keep digging. "
 						+ "Things you couldn't have known during a run (what an unidentified item really was) are shown only once the run is over and only if you switch hidden "
 						+ "details on.", ""));
 		t.add(new Topic("datasets", read, "Tables",
@@ -99,7 +99,7 @@ public final class UimsdGuide {
                         + "Tap a group for its details and links to the matching entries. At most 24 groups are shown. The rest are still in the table. "
                         + "For an ungrouped table, choose Options > Group by first.", ""));
 		t.add(new Topic("drill", read, "Opening a line: going deeper",
-				"Tapping a line opens a window with everything known about it, value by value, with the colour and mark of how sure each one is.\n\n"
+				"Tapping a line opens a window with everything known about it, value by value, with the color and mark of how sure each one is.\n\n"
 						+ "From there you can go one level down: to the individual items of that kind, or to the runs they appeared in. Each level down is a new table you can sort and filter too. "
 						+ "The line under the table's name says where you are.", "open"));
 		t.add(new Topic("back", read, "Back and Home",
@@ -136,7 +136,7 @@ public final class UimsdGuide {
 						+ "- How much is known in each column, and what the marks mean.\n"
 						+ "- Sharing a report of the table, and resetting it.", ""));
 		t.add(new Topic("marks", trust, "The marks: ?, >=, ~ and hidden",
-				"Every value says how sure it is, by its mark and its colour:\n"
+				"Every value says how sure it is, by its mark and its color:\n"
 						+ "[exact] 12   exact: recorded exactly.\n"
 						+ "[lower] >=12   at least: the real number could be higher, because the recording has gaps or an older version of APD couldn't count it.\n"
 						+ "[inferred] ~6   worked out: not recorded exactly, for example healing taken from changes in your health, or a floor rebuilt from a seed.\n"

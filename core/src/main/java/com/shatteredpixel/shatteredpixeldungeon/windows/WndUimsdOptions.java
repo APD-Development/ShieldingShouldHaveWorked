@@ -114,7 +114,7 @@ public final class WndUimsdOptions {
 		actions.add(() -> WndUimsdChart.show(m));
 		entries.add(Entry.item("How much is known, per column", "How many values were recorded exactly, only partly, or not at all."));
 		actions.add(new Runnable(){ public void run(){ coverage(m); } });
-		entries.add(Entry.item("What the marks mean", "?  >=  ~  and hidden, and the colours."));
+		entries.add(Entry.item("What the marks mean", "?  >=  ~  and hidden, and the colors."));
 		actions.add(new Runnable(){ public void run(){ legend(); } });
 
 		entries.add(Entry.heading("Saved views"));
@@ -220,7 +220,7 @@ public final class WndUimsdOptions {
 	//(queuing a run is a debug-only action) and Community has replaced it, so this is only what stays on the device and a way there.
 	private static void privacy( final UimsdModel m ){
 		final List<Entry> entries = new ArrayList<>();
-		entries.add(Entry.item("What stays on this device", "What APD holds. UIMSD never sends anything anywhere."));
+		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing is sent anywhere."));
 		entries.add(Entry.item("Community", "Sharing runs, seeds and script mods is in Community, on the title screen. Nothing is shared unless you choose it there."));
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Privacy", "", entries, new WndUimsdList.Picker(){
 			@Override
