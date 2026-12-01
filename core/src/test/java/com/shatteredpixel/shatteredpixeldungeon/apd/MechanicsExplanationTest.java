@@ -555,7 +555,7 @@ public class MechanicsExplanationTest {
     for(int level:new int[]{0,1,3,8})for(com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment augment:com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment.values()){
      weapon.level(level);weapon.augment=augment;target.pos=hero.pos+((type.equals("Spear")||type.equals("Glaive")||type.equals("Rapier")||type.equals("Katana"))?2:1);Dungeon.level.heroFOV[target.pos]=true;sprite.offered=null;ability.invoke(weapon,hero,target.pos);assertNotNull(type,sprite.offered);
      Integer actual=null;for(java.lang.reflect.Field field:sprite.offered.getClass().getDeclaredFields())if(field.getType()==int.class&&(field.getName().toLowerCase(java.util.Locale.ROOT).contains("boost"))){field.setAccessible(true);actual=field.getInt(sprite.offered);}
-     assertNotNull(type+" deferred added input",actual);String text=WeaponAbilityExplanation.details(weapon,hero);assertTrue(type+" "+actual+" "+text,text.contains("amount: "+actual+" damage points")||text.contains("defenses: "+actual+" points"));
+     assertNotNull(type+" deferred added input",actual);String text=WeaponAbilityExplanation.details(weapon,hero);assertTrue(type+" "+actual+" "+text,text.contains("Added damage: "+actual+".")||text.contains("defenses: "+actual+" points"));
     }
    }
   }finally{com.shatteredpixel.shatteredpixeldungeon.actors.Actor.remove(target);}
@@ -1653,7 +1653,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.actors.Char ordinary=new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat();
   for(int level:new int[]{0,1,3,8})for(com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment augment:com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment.values()){
    pick.level(level);pick.augment=augment;String detail=WeaponAbilityExplanation.details(pick,hero);int expected=augment.damageFactor(8+2*pick.buffedLvl());
-   assertTrue(detail,detail.contains("amount: "+expected+" damage points"));
+   assertTrue(detail,detail.contains("Added damage: "+expected+"."));
    for(com.shatteredpixel.shatteredpixeldungeon.actors.Char target:qualified)assertEquals(target.getClass().getSimpleName(),expected,pick.pierceDamageBoost(target));
    assertEquals(0,pick.pierceDamageBoost(ordinary));assertEquals(0,pick.pierceDamageBoost(null));
   }

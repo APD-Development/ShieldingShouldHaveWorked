@@ -66,7 +66,7 @@ public final class WeaponAbilityExplanation {
         boolean visible=known(weapon,hero);Integer level=visible?weapon.buffedLvl():null;
         if(base!=0){
             formula="Bonus: "+base+" + "+(rounded?"round(":"")+n(scale)+" × weapon level"+(rounded?")":"")+". The weapon's damage augmentation then applies to that bonus.";
-            if(level!=null){int input=base+(rounded?Math.round(scale*level):(int)(scale*level));formula+=" Current level: "+level+"; resulting added amount: "+weapon.augment.damageFactor(input)+" damage points.";}
+            if(level!=null){int input=base+(rounded?Math.round(scale*level):(int)(scale*level));formula+=" Current level: "+level+". Added damage: "+weapon.augment.damageFactor(input)+".";}
             else formula+=" The exact number shows once every level and ring effect on it is known.";
         }
         switch(type){
@@ -77,13 +77,13 @@ public final class WeaponAbilityExplanation {
             case "Spear":case "Glaive":
                 effect="Spike needs a visible target in reach that isn't next to you. It adds its bonus and always hits. If the target survives, it's pushed back 1 tile. Collision and immovability can limit movement. Attack time and defenses work as normal.";break;
             case "Rapier":case "Katana":case "Tanto":case "Wakizashi":case "Tachi":case "Nodachi":
-                effect="Lunge needs you not to be rooted, a target at least two tiles away and an open tile to land on within its reach. It moves toward the target before its attack, adding its damage bonus with normal defenses and attack time. If you move but don't attack, it still costs one charge and a step's time. It doesn't count as a finished weapon ability and doesn't give a free hit through an obstacle.";break;
+                effect="Lunge needs you free of Roots, a target at least two tiles away and an open tile to land on within its reach. It moves toward the target before its attack, adding its damage bonus with normal defenses and attack time. If you move but don't attack, it still costs one charge and a step's time. It doesn't count as a finished weapon ability and doesn't give a free hit through an obstacle.";break;
             case "Gloves":case "Sai":case "Gauntlet":
                 effect="Combo Strike multiplies its bonus by your recent hit count. It adds damage. It doesn't multiply it. It uses up those recent hits and takes normal attack time. Always hitting doesn't get past special dodges, immunity or shields.";break;
             case "Greataxe":
                 effect="Retribution only works below 50% HP. Exactly half doesn't count. It adds its bonus and always hits. A kill takes no time. Otherwise it takes normal attack time. Charges, targets and defenses work as normal.";break;
             case "Flail":
-                effect="Each Spin adds one spin, up to three, takes 1 turn and lasts at least 3 turns. The first spin costs a charge. More spins while you're still spinning are free. Your next attack uses up the spins and adds spins × the bonus below, even if a special dodge defeats the attempt.";break;
+                effect="Each Spin adds one spin, up to three, takes 1 turn and lasts at least 3 turns. The first spin costs a charge. More spins while you're still spinning are free. Your next attack uses up the spins and adds spins × the bonus below, even if a special dodge stops it.";break;
             case "Dagger":case "Dirk":case "AssassinsBlade":
                 int range=type.equals("Dagger")?5:type.equals("Dirk")?4:3;
                 effect="Sneak moves you to a visible empty tile you can walk to within "+range+" tiles. Rooting prevents it. Moving takes no time and gives at least 1 + weapon level turns of Invisibility (the counter shows one more). Longer Invisibility you already have is kept. "+(level==null?"The exact duration shows once the weapon is identified.":"Current duration: "+(1+level)+" turns.");break;
