@@ -1267,7 +1267,7 @@ public class MechanicsExplanationTest {
  }
  @Test public void recoveryDescriptionsCannotRestoreInventoryOrReviveTheHero(){
   Buff.affect(hero,com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory.class);com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack pack=new com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack();com.shatteredpixel.shatteredpixeldungeon.items.Ankh ankh=new com.shatteredpixel.shatteredpixeldungeon.items.Ankh();hero.HP=1;String heroBefore=savedDescriptionHero();
-  Random.pushGenerator(434);int next=Random.Int();Random.popGenerator();Random.pushGenerator(434);try{String recovery=UtilityItemExplanation.details(pack,hero);assertTrue(recovery,recovery.contains("base pickup time is "+ObfuscationExplanation.number(pack.pickupDelay())+" turn"));String revival=UtilityItemExplanation.details(ankh,hero);assertTrue(revival,revival.contains("pick two items to keep"));assertTrue(revival,revival.contains("locked floor is regenerated"));assertTrue(revival,revival.contains("Floor means round down"));assertEquals(next,Random.Int());}finally{Random.popGenerator();}
+  Random.pushGenerator(434);int next=Random.Int();Random.popGenerator();Random.pushGenerator(434);try{String recovery=UtilityItemExplanation.details(pack,hero);assertTrue(recovery,recovery.contains("Picking it up takes "+ObfuscationExplanation.number(pack.pickupDelay())+" turn"));String revival=UtilityItemExplanation.details(ankh,hero);assertTrue(revival,revival.contains("pick two items to keep"));assertTrue(revival,revival.contains("locked floor is regenerated"));assertTrue(revival,revival.contains("Floor means round down"));assertEquals(next,Random.Int());}finally{Random.popGenerator();}
   assertEquals(heroBefore,savedDescriptionHero());assertEquals(1,hero.HP);assertNotNull(hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory.class));assertFalse(ankh.isBlessed());
  }
  @Test public void progressionItemDetailsExplainRealTimeAndChargeWithoutChoosingAnything(){
@@ -1621,7 +1621,7 @@ public class MechanicsExplanationTest {
    wand.levelKnown=false;assertEquals(1,recipe.sampleOutput(inputs).quantity());wand.levelKnown=known;wand.storeInBundle(after);assertEquals(type.getSimpleName(),before.toString(),after.toString());
    assertEquals(expected,recipe.brew(inputs).quantity());assertEquals(0,wand.quantity());assertFalse("Real conversion retains its original inactive-infusion cleanup",wand.curseInfusionBonus);checked++;
   }
-  assertEquals(1248,checked);String text=UtilityItemExplanation.details(new com.shatteredpixel.shatteredpixeldungeon.items.ArcaneResin(),hero);assertTrue(text.contains("5 alchemy energy"));assertTrue(text.contains("current extra resin yield from Preservation is 0 resin units"));
+  assertEquals(1248,checked);String text=UtilityItemExplanation.details(new com.shatteredpixel.shatteredpixeldungeon.items.ArcaneResin(),hero);assertTrue(text.contains("5 alchemy energy"));assertTrue(text.contains("current extra resin yield from Preservation is 0 resin."));
  }
  @Test public void holsterRechargeIntervalsMatchActualScheduledChargeProgress(){
   for(float factor:new float[]{com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand.normalRechargeScaleFactor(),com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster.HOLSTER_SCALE_FACTOR})for(int missing=1;missing<=9;missing++){
