@@ -71,7 +71,7 @@ public final class EnchantmentExplanation {
             case "Eldritch":case "Elastic":return "(level + 1) / (level + 5)";
             case "Vorpal":return "1 / 4";
             case "Corrupting":return "(level + 5) / (level + 25)";
-            case "Vampiric":return "0.05 + 0.25 × your fraction of HP missing";
+            case "Vampiric":return "0.05 + 0.25 × your share of HP missing";
             default:return "";
         }
     }
@@ -150,7 +150,7 @@ public final class EnchantmentExplanation {
             case "Chilling":effect="Each trigger adds up to "+n(3*strength)+" turns of Chill, up to "+n(6*strength)+" turns total, before the target's resistance. More Chill slows it more, up to the normal cap.";break;
             case "Venomous":effect="Adds "+n((3+level/2f)*strength)+" turns of Poison. If the target wasn't poisoned, the first poison damage comes 3 turns later. Poison damage depends on how much is left.";break;
             case "Blocking":{int shield=Math.round((2+weapon.buffedLvl())*strength);effect=shield>0?"Grants "+shield+" shield points with a 5-turn timer. Hold Fast can slow or pause the timer. Taking damage can use up the shield sooner.":"At this weapon level it doesn't give any shield. It can still refresh the timer on a Blocking shield you already have.";break;}
-            case "Blooming":effect="Tries to grow "+n((1+.1f*level)*strength)+" tiles of grass. A fraction of a tile rounds up or down at random. Walls and blocked tiles can mean less grass grows.";break;
+            case "Blooming":effect="Tries to grow "+n((1+.1f*level)*strength)+" tiles of grass. A partial tile rounds up or down at random. Walls and blocked tiles can mean less grass grows.";break;
             case "Shocking":effect="Other creatures the lightning reaches take "+n(50*strength)+"% of the hit's damage, before their defenses and rounding. That includes neutral creatures. You, your allies and the creature you struck are spared. Water can extend the chain.";break;
             case "Eldritch":effect="Creatures that can see the attacker or target get "+n(5*strength)+" turns of fear before resistance. It spares the attacker, the creature hit and the attacker's allies. If you see someone else's hit, its target gets 5 turns of Vertigo instead.";break;
             case "Elastic":effect="Tries to knock the target back up to "+Math.round(2*strength)+" tiles. Terrain, collisions and some targets can stop it short.";break;
