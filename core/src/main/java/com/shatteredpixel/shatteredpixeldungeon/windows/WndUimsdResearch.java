@@ -243,7 +243,7 @@ public final class WndUimsdResearch {
         try{
             ResearchPins p=pins(m);
             if(p.a==null || p.b==null){tell(ComparableProgressEntry.TITLE,"Save both earlier A and recent B first.");return;}
-            if(!Datasets.RUNS.equals(p.a.dataset) || !Datasets.RUNS.equals(p.b.dataset)){tell(ComparableProgressEntry.TITLE,"Both saved groups must come from the Runs table. No conditions from other tables were ignored.");return;}
+            if(!Datasets.RUNS.equals(p.a.dataset) || !Datasets.RUNS.equals(p.b.dataset)){tell(ComparableProgressEntry.TITLE,"Both saved groups must come from the Runs table, so nothing was compared.");return;}
             Dataset data=m.catalog().dataset(Datasets.RUNS);
             if(data==null){tell(ComparableProgressEntry.TITLE,"The Runs table isn't available in this version.");return;}
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();

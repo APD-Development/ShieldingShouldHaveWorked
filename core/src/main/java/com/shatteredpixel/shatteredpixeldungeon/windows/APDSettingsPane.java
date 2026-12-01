@@ -592,7 +592,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.HOTBAR,chkFoodInHealing,"Also shows food in a Healing category slot. Eating still takes normal time.");
         row(ApdSettingsSection.HOTBAR,btnWaterskinSlot,"New runs only. It never moves things in a run you're continuing or changes spots you set by hand.");
         row(ApdSettingsSection.HOTBAR,btnClericQuickCasts,"Set up Cleric quick-cast buttons. Spell costs stay the same.");
-        row(ApdSettingsSection.VISIBILITY,btnSearchedWallColor,"Pick a color for searched-wall check marks. Corners and wall ends don't get marks. A mark means you searched there, not that nothing's hidden.");
+        row(ApdSettingsSection.VISIBILITY,btnSearchedWallColor,"Pick a color for searched-wall checkmarks. Corners and wall ends don't get marks. A mark means you searched there, not that nothing's hidden.");
         row(ApdSettingsSection.VISIBILITY,chkTileVisibility,"Makes tiles you can see easier to tell apart. Doesn't show anything you haven't found.");
         row(ApdSettingsSection.VISIBILITY,chkDotOverlay,"Takes effect right away. Shows or hides the damage-over-time panel, which you can collapse.");
         row(ApdSettingsSection.VISIBILITY,chkTrophyOutlines,"Takes effect right away, off by default. Shows bronze, silver and gold outlines on enemies you've defeated enough times. The Bestiary always shows them.");
