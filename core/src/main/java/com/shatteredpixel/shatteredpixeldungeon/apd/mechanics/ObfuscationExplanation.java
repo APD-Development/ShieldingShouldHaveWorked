@@ -36,7 +36,7 @@ public final class ObfuscationExplanation {
     public static String summary(Armor armor,Hero hero){
         if(!applies(armor))return "";
         String meaning="Makes unaware enemies less likely to notice you.";
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity is turning off this glyph.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity turns this glyph off.";
         if(hero!=null&&!armor.hasGlyph(Obfuscation.class,hero))return "Something else you have active is replacing this glyph.";
         if(!armor.levelKnown)return meaning;
         float value=base(Math.max(-1,armor.buffedLvl()));
@@ -50,7 +50,7 @@ public final class ObfuscationExplanation {
     public static String details(Armor armor,Hero hero){
         if(!applies(armor))return "";
         String rules="_How detection works_\nFor a normal sleeping enemy, the chance it notices you = 1 / (distance in tiles + your stealth).\nFor a normal wandering enemy: chance = 1 / (distance in tiles / 2 + your stealth points). It can't go over 100%. Each enemy rolls separately.\n\nAn enemy only rolls if it could notice you in the first place. Alerts, damage, invisibility, Silent Steps, flying and some special enemies can change or skip these rules. There's no single detection chance for every enemy.";
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity is switching this glyph off right now.\n\n"+rules;
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity turns this glyph off right now.\n\n"+rules;
         if(hero!=null&&!armor.hasGlyph(Obfuscation.class,hero))return "Something you have active is overriding or switching off this glyph right now.\n\n"+rules;
         if(!armor.levelKnown)return "The numbers for the armor's level stay hidden until it's identified.\n\n"+rules;
         int level=Math.max(-1,armor.buffedLvl());float value=base(level),power=ArcanaInfoDisplay.knownArcanaPower(hero);
