@@ -361,7 +361,7 @@ public class APDSettingsPane extends Component {
                 }
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(
                         "Waterskin Starting Hotbar Slot",
-                        "New runs only. Default Slot 2. Resuming a saved run keeps every manual assignment. Category hotbars have separate layouts.",
+                        "New runs only. Default Slot 2. A run you continue keeps any spots you set by hand. Category hotbars have separate layouts.",
                         choices, (index, checked) -> {
                             if (index < 0 || index > 7) return;
                             SPDSettings.waterskinStartingSlot(index - 1);
@@ -424,7 +424,7 @@ public class APDSettingsPane extends Component {
                 java.util.List<WndUimsdList.Entry> disclosures=new java.util.ArrayList<>();
                 disclosures.add(WndUimsdList.Entry.warning("OFF BY DEFAULT. Turning this on saves your APD activity on this phone until you turn it off."));
                 disclosures.add(WndUimsdList.Entry.heading("Player input"));
-                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key press/release and Back navigation. Typed text, passwords and keyboard contents are excluded."));
+                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key press/release and Back navigation. Typed text, passwords and keyboard contents are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("In-game actions"));
                 disclosures.add(WndUimsdList.Entry.note("Game controls you tap, hero movement, attacks, interactions, and settings you change with their number or on/off values. Text settings are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
@@ -465,7 +465,7 @@ public class APDSettingsPane extends Component {
                         if(index==1 && !SPDSettings.apdExtendedBugLogging()){
                             ShatteredPixelDungeon.scene().addToFront(new WndMessage(
                                     "Extended bug logging is off. Turn it on in Advanced Settings "
-                                    +"and read the full warning before collecting an action history. "
+                                    +"and read the full warning before it saves your actions. "
                                     +"You can still choose Standard now."));
                             return;
                         }
@@ -604,16 +604,16 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.SUPPORT,btnSupport,"A one-time purchase through your store. It unlocks nothing and changes nothing in the game, the leaderboards or prizes.");
         row(ApdSettingsSection.SUPPORT,btnDiscord,"Opens the game's Discord server.");
         row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");
-        row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of run history using the platform file chooser.");
+        row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of your run history with your phone's file picker.");
         row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");
         row(ApdSettingsSection.HISTORY,btnImport,"Import your APD rankings. Details that were never recorded show as unknown.");
-        row(ApdSettingsSection.ADVANCED,status,"Recording details: version, log ID and event counts. These are just information, not settings.");
+        row(ApdSettingsSection.ADVANCED,status,"Recording details: version, log ID and event counts. This is just information, not settings.");
         row(ApdSettingsSection.ADVANCED,storage,"Storage used by recorded history and caches.");
         row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. Your saves aren't touched.");
         row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the Cleric lore and developer info settings.");
         row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Makes made-up demo history, kept apart from real records.");
         row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Removes demo history only. Real run history isn't deleted.");
-        row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD displays real history or clearly marked demo data.");
+        row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD shows real history or clearly marked demo data.");
         sectionInfo=PixelScene.renderTextBlock("",6);sectionInfo.hardlight(0xBBBBBB);add(sectionInfo);
         btnSections=new SettingButton("< All APD settings"){@Override protected void onClick(){showSection(null);}};add(btnSections);
         for(ApdSettingsSection choice:ApdSettingsSection.values()){

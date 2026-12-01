@@ -169,7 +169,7 @@ public final class WndUimsdOptions {
 			say("There's no history folder to keep views in yet.");
 			return;
 		}
-		ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Save this view", "A name for this table (up to " + SavedViews.MAX_NAME + " characters). An existing view with the same name is replaced.",
+		ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Save this view", "A name for this table (up to " + SavedViews.MAX_NAME + " characters). It replaces a view with the same name.",
 				"", SavedViews.MAX_NAME, false, "Save", "Cancel", (positive, text) -> {
 				if (!positive) return;
 				SavedViews v = views(m);

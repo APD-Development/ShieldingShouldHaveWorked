@@ -122,7 +122,7 @@ public final class WndUimsdAsk {
 		entries.add(Entry.heading("Then"));
 		entries.add(Entry.item("Show the answer", "")); ids.add(ASK);
 		final Question cur = q;
-		showKept(WndUimsdList.menu("Ask a question", "Everything UIMSD has recorded can be asked about. Change any part of the sentence, then show the answer.", entries,
+		showKept(WndUimsdList.menu("Ask a question", "You can ask about anything UIMSD has recorded. Change any part of the sentence, then show the answer.", entries,
 				new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
@@ -175,7 +175,7 @@ public final class WndUimsdAsk {
             entries.add(Entry.note("Nothing matches. Try a name, or 'average score of runs by class'."));
         for (UimsdTopicSearch.Hit hit : hits) entries.add(Entry.item(hit.label, hit.detail));
         entries.add(Entry.item("Search again", "look for another topic"));
-        showKept(WndUimsdList.menu("Search UIMSD", "Search public topics or ask a question in everyday words. What was understood is shown before anything opens.",
+        showKept(WndUimsdList.menu("Search UIMSD", "Search public topics or ask a question in everyday words. You'll see what it understood before anything opens.",
                 entries, new WndUimsdList.Picker() {
                     @Override public void onPick(int i, boolean checked) {
                         if (interpreted != null && i == 0) {
@@ -317,7 +317,7 @@ public final class WndUimsdAsk {
 		scratch.showQuery(Questions.toQuery(q, cat.dataset(q.dataset).def));
 		final DatasetDef def = cat.dataset(q.dataset).def;
 		List<Entry> entries = new ArrayList<>();
-		if (q.filters.isEmpty()) entries.add(Entry.note("No conditions: the whole history is looked at."));
+		if (q.filters.isEmpty()) entries.add(Entry.note("No conditions: it looks at your whole history."));
 		else for (Filter f : q.filters) entries.add(Entry.item(StatusText.describe(def, f), "tap to remove"));
 		entries.add(Entry.heading("Add"));
 		entries.add(Entry.item("Add a condition", "for example: class is Cleric, difficulty is at least 4, floor is 5"));
@@ -403,7 +403,7 @@ public final class WndUimsdAsk {
 	private static void saveQuestion( final Catalog cat, final Host host, final Question q ){
 		final Dataset dataset = cat == null ? null : cat.dataset(q.dataset);
 		if (host == null || host.root() == null || dataset == null) return;
-		show(new WndUimsdTextInput("Save this question", "A name for this question (up to " + SavedViews.MAX_NAME + " characters). An existing saved view with the same name is replaced.",
+		show(new WndUimsdTextInput("Save this question", "A name for this question (up to " + SavedViews.MAX_NAME + " characters). It replaces a saved view with the same name.",
 				"", SavedViews.MAX_NAME, false, "Save", "Cancel", (positive, text) -> {
 			if (!positive) return;
 			SavedViews views = SavedViews.load(SavedViews.fileIn(host.root()));
