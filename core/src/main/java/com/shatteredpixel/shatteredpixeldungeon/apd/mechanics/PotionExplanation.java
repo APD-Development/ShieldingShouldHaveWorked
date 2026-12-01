@@ -26,11 +26,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 public final class PotionExplanation {
     private PotionExplanation(){}
     private static String n(float value){return ObfuscationExplanation.number(value);}
-    private static String timed(String effect,float duration){return "Gives "+effect+" for "+n(duration)+" turns before resistance. If you already have a longer one, that's kept. They don't add. This is time in the game, not real-world seconds.";}
+    private static String timed(String effect,float duration){return "Gives "+effect+" for "+n(duration)+" turns before resistance. If you already have a longer one, that's kept. They don't add.";}
     public static String details(Potion potion,Hero hero){
         String text=effect(potion,hero);
         if(text.isEmpty())return "";
-        return "_Known potion effect_\n"+text+" Drinking takes one turn and uses up the potion. Reading this doesn't drink, throw or identify anything.";
+        return "_Known potion effect_\n"+text+" Drinking takes one turn and uses up the potion.";
     }
     /** Effect body only, so an imbued food is not described as a separate potion-drinking action. */
     public static String effect(Potion potion,Hero hero){
@@ -52,7 +52,7 @@ public final class PotionExplanation {
             case "UnstableBrew":text="Picks a random potion effect. Drinking it never picks an effect that only works thrown. Throwing it rerolls effects that don't work thrown. Some effects are more likely than others. With Pharmacophobia, drinking it can't pick Healing.";break;
             case "PotionOfHealing":text="The base healing pool is 0.8 × max HP + 14, rounded down. "+(hero==null?"":"At your current max HP that's "+(int)(.8f*hero.HT+14)+" base HP, before Vial, healing modifiers and missing HP. ")+"It heals over time, not all at once. It also cures Poison, Cripple, Weakness, Vulnerable, Bleeding, Blindness, Drowsy, Slow and Vertigo. With Pharmacophobia it poisons instead of healing. Check your Healing buff to see how much is left.";break;
             case "PotionOfShielding":text="Gives Barrier equal to 0.6 × max HP + 10, rounded down. "+(hero==null?"":"At your current max HP that's "+(int)(.6f*hero.HT+10)+" shield points. ")+"A stronger Barrier you already have is kept. It doesn't heal or raise max HP. It fades and gets used up by damage like any shield. With Pharmacophobia it poisons instead.";break;
-            case "PotionOfStrength":text="Permanently adds 1 Strength. That's 1 point, not a percent boost to damage or a heal. Gear requirements and strength bonuses use their own formulas. It doesn't identify or upgrade anything.";break;
+            case "PotionOfStrength":text="Permanently adds 1 Strength. Gear requirements and strength bonuses use their own formulas.";break;
             case "PotionOfExperience":text="Gives enough XP for a full level. "+(hero==null?"":"Current amount: "+hero.maxExp()+" XP. ")+"Your saved progress, the max-level rules and XP effects still apply.";break;
             case "PotionOfInvisibility":text=timed("Invisibility",Invisibility.DURATION)+" Attacking still ends invisibility. Some enemies can still sense you, and you can still take damage.";break;
             case "PotionOfHaste":text=timed("Haste",Haste.DURATION)+" Haste makes you move 3 times as fast.";break;
@@ -65,11 +65,11 @@ public final class PotionExplanation {
             case "PotionOfLiquidFlame":text="Shattering it starts fire on the 3 × 3 tiles around where it lands. Fire spreads and burns as normal. It can hit nearby allies.";break;
             case "PotionOfFrost":text="Shattering it freezes the 3 × 3 tiles around where it lands. Freezing works as normal.";break;
             case "PotionOfSnapFreeze":text="It hits the impact tile and the eight tiles around it, skipping walls. It freezes right away and gives Roots for "+n(Roots.DURATION*2)+" turns before resistance. Roots stop you moving but not attacking.";break;
-            case "PotionOfMastery":text="Permanently lowers one weapon or armor's Strength requirement by 2. It only works once per item and doesn't work on the Spirit Bow. It isn't an upgrade and doesn't identify anything.";break;
+            case "PotionOfMastery":text="Permanently lowers one weapon or armor's Strength requirement by 2. It only works once per item and doesn't work on the Spirit Bow.";break;
             case "PotionOfEarthenArmor":text="Gives Barkskin of 2 + round down(hero level / 3). It weakens by 1 every 50 turns. "+(hero==null?"":"At your current level that's "+(2+hero.lvl/3)+" points. ")+"Each hit rolls from 0 up to that strength to block. Stronger Barkskin you already have is kept. It loses 1 strength at a time, not all at once.";break;
-            case "PotionOfCleansing":text="Removes bad effects, except ally-control effects and Lost Inventory. Fills 450 hunger. Then gives 5 turns of Cleansing. It doesn't bring back a lost backpack or remove allies.";break;
+            case "PotionOfCleansing":text="Removes bad effects, except ally-control effects and Lost Inventory. Fills 450 hunger. Then gives 5 turns of Cleansing.";break;
             case "PotionOfCorrosiveGas":text="It releases a strength-225 gas cloud over the 3 × 3 tiles where it lands. Any share that would land in a wall goes to the middle tile. Corrosion starts at 2 + round down(scaling depth / 5). "+(hero==null?"":"At this depth that's "+(2+Dungeon.scalingDepth()/5)+". ")+"After that it hurts like normal Corrosion. It can hit your allies.";break;
-            case "PotionOfShroudingFog":text="It releases a strength-1620 fog cloud over the 3 × 3 tiles where it lands. Any share that would land in a wall goes to the middle tile. The cloud blocks sight. It doesn't find hidden doors or identify items.";break;
+            case "PotionOfShroudingFog":text="It releases a strength-1620 fog cloud over the 3 × 3 tiles where it lands. Any share that would land in a wall goes to the middle tile. The cloud blocks sight.";break;
             case "PotionOfStormClouds":text="It releases a strength-1080 cloud over the 3 × 3 tiles where it lands. Any share that would land in a wall goes to the middle tile. Water and electricity interact with it as normal. It can hit you too.";break;
             case "PotionOfDragonsBreath":text="The breath cone reaches at most 6 tiles across 60 degrees, and walls block it. It sets the area on fire, and creatures caught in it are Crippled for 5 turns.";break;
             case "PotionOfDivineInspiration":text="Adds 2 talent points to one tier you pick. A tier you already boosted can't be boosted again. You can only pick tiers your class has unlocked, and talent rank limits still apply. You choose the tier, then spend the points yourself.";break;

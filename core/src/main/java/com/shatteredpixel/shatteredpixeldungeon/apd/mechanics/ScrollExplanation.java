@@ -59,7 +59,7 @@ public final class ScrollExplanation {
             case "ScrollOfMirrorImage":text="Tries to make 2 mirror images next to you. If there isn't room, you get fewer. The images fight on their own.";break;
             case "ScrollOfPrismaticImage":text="If you already have a Prismatic Image on the floor or waiting, it heals to full. Otherwise you get a Prismatic Guard with 10 + round down(2.5 × hero level) max HP. "+(hero==null?"":"New guard: "+PrismaticGuard.maxHP(hero)+" HP. ")+"That's the image's HP, not healing or max HP for you.";break;
             case "ScrollOfDivination":text="Reveals up to 4 potion, scroll and ring types you don't know yet. If fewer than 4 are unknown, you get fewer.";break;
-            case "ScrollOfIdentify":text="Identifies the item you pick. Only that item is identified.";break;
+            case "ScrollOfIdentify":text="Identifies the item you pick.";break;
             case "ScrollOfMagicMapping":text="Maps the current floor and finds hidden doors and traps.";break;
             case "ScrollOfUpgrade":text="Upgrades the item you pick by 1. Each item turns that into its own damage, protection, charge or ring effect. The Strength requirement doesn't always drop by exactly 1. Curses, losing a glyph or enchantment, and hardening work as usual.";break;
             case "ScrollOfEnchantment":text="Gives you three enchantments or glyphs to pick from for a weapon or armor. The first uses the common pool, the second the uncommon pool and the third the general pool with the earlier choices excluded. The third isn't always rare.";break;
@@ -67,13 +67,13 @@ public final class ScrollExplanation {
             case "ScrollOfTransmutation":text="Turns the item you pick into another of the same kind. What you get and what carries over depends on the kind of item.";break;
             case "ScrollOfMetamorphosis":text="Swaps the talent you pick for one from another class. Your points move over. The new talent can work differently than it does for its own class, and its own details explain how.";break;
             case "ScrollOfTeleportation":text="Teleports you somewhere on the floor. It can't take you through walls or into locked rooms.";break;
-            case "ScrollOfPassage":text="Takes you to floor max(1, current floor − 1 − ((current floor − 2) mod 5)). "+(hero==null?"":"On this floor that's floor "+Math.max(1,Dungeon.depth-1-(Dungeon.depth-2)%5)+". ")+"It takes you to that floor. It doesn't search, sell anything or teleport you anywhere else.";break;
+            case "ScrollOfPassage":text="Takes you to floor max(1, current floor − 1 − ((current floor − 2) mod 5))."+(hero==null?"":" On this floor that's floor "+Math.max(1,Dungeon.depth-1-(Dungeon.depth-2)%5)+".");break;
             case "ScrollOfGathering":text="Gathers the loot lying around the floor into one pile by the downstairs. Only loot you've seen moves. Loot on traps or in rooms behind locked doors stays put. Containers, shop stock, carried gear, keys, quest items and Lost Backpacks stay put too. It needs a safe spot for the pile.";break;
             case "ScrollOfForwarding":text="Sends the loot lying around to a pile outside the next region's shop. The current region is skipped. Read late in the dungeon, it sends loot to the Imp shop on floor 20. "+(hero==null?"":com.shatteredpixel.shatteredpixeldungeon.apd.loot.LootScrollRules.destinationDepth(Dungeon.depth)<0?"There's no shop floor to send loot to from here. ":"It goes to floor "+com.shatteredpixel.shatteredpixeldungeon.apd.loot.LootScrollRules.destinationDepth(Dungeon.depth)+". ")+"Loot that hasn't arrived yet is kept safe in your save. Nothing is automatically sold. It only moves loot you've seen. Loot on traps or in locked rooms stays put, and so do containers, shop stock, keys, quest items and Lost Backpacks. Unlike Gathering, it can't send lit bombs to another floor.";break;
-            case "ScrollOfSirensSong":text="The monster you pick is Enthralled. If it's immune, it's Charmed instead. Other visible enemy monsters get Charm for "+n(Charm.DURATION)+" turns, so they won't attack you. A charmed enemy won't attack you, but it isn't your ally.";break;
+            case "ScrollOfSirensSong":text="The monster you pick is Enthralled. If it's immune, it's Charmed instead. Other visible enemy monsters get Charm for "+n(Charm.DURATION)+" turns. A charmed enemy won't attack you, but it isn't your ally.";break;
             case "ScrollOfChallenge":text="Makes a challenge arena for 100 turns. Incoming damage is multiplied by 0.67, before armor. It applies once per hit, whether the damage comes from a creature or something else. Hunger is paused while it lasts. Leaving the arena ends it. Its size is 1 tile out on floors 5, 10 and 20, and 2 or 3 tiles elsewhere depending on how much you can see.";break;
             default:return "";
         }
-        return "_Known scroll effect_\n"+text+" Reading it works as normal. This screen doesn't read or use up the scroll.";
+        return "_Known scroll effect_\n"+text;
     }
 }
