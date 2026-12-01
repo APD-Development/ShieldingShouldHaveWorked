@@ -32,7 +32,7 @@ public final class RingExplanation {
         if(ring instanceof RingOfAccuracy)effect="Attack accuracy score × 1.3^bonus = × "+n(RingOfAccuracy.accuracyMultiplier(b))+". This multiplies accuracy. It isn't a hit chance. The enemy's evasion still matters.";
         else if(ring instanceof RingOfEvasion)effect="Evasion score × 1.125^bonus = × "+n(RingOfEvasion.evasionMultiplier(b))+". This multiplies evasion. It isn't a dodge chance. The enemy's accuracy still matters.";
         else if(ring instanceof RingOfElements)effect="Damage or duration from the elements it covers × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". Below 1 means less than normal. It doesn't protect from every kind of damage or every debuff.";
-        else if(ring instanceof RingOfEnergy)effect="Wand/artifact/heroic-armor recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". Recharge time is divided by this. It speeds up recharging. It doesn't add charges.";
+        else if(ring instanceof RingOfEnergy)effect="Wand, artifact and armor-ability recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". Recharge time is divided by this. It speeds up recharging. It doesn't add charges.";
         else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". Attack time is divided by this. Damage and movement aren't affected.";
         else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". Movement time is divided by this. Attacks aren't affected.";
         else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. Maximum HP is multiplied by 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before max HP is rounded. Strength uses the ring's normal bonus. Temporary ring boosts can change HP too.";
@@ -60,7 +60,7 @@ public final class RingExplanation {
             effect+=". The weapon's augmentation and enchantment can still apply. Weapon abilities recharge at half speed for at least 50 turns after you start the stance, even if you turn it off early.";
         }
         else return "";
-        String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity is switching off ring effects. These are what your identified gear would give, not what's working right now.\n\n":"";
+        String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity turns ring effects off. These are what your identified gear would give, not what's working right now.\n\n":"";
         return state+"_What this ring gives_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1. Each upgrade adds 1. Curses and temporary effects can change that value. Results shown are rounded.";
     }
 }
