@@ -47,7 +47,7 @@ public final class BlandfruitExplanation {
         if(!recognized(fruit))return "There are no details for this imbued fruit.";
         if(fruit.potionAttrib instanceof PotionOfLiquidFlame)return "_Eating releases fire around you._ Throw it to release the fire at the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfToxicGas)return "_Eating releases toxic gas around you._ Throw it to release the gas at the landing tile instead.";
-        if(fruit.potionAttrib instanceof PotionOfParalyticGas)return "_Eating releases paralysing gas around you._ Throw it to release the gas at the landing tile instead.";
+        if(fruit.potionAttrib instanceof PotionOfParalyticGas)return "_Eating releases paralyzing gas around you._ Throw it to release the gas at the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfFrost)return "_Eating releases freezing cold around you._ Throw it to freeze the area around the landing tile instead.";
         if(fruit.potionAttrib instanceof PotionOfHealing){
             if(Dungeon.hero!=null&&Dungeon.isChallenged(Challenges.NO_HEALING))return "_Pharmacophobia: poisons you instead of healing._ It still cures ailments first.";
@@ -65,12 +65,12 @@ public final class BlandfruitExplanation {
     }
     public static String details(Blandfruit fruit,Hero hero){
         if(fruit.potionAttrib==null)return "You can't eat uncooked fruit.";
-        if(!recognized(fruit))return "There are no details for this imbued fruit, so nothing here is guessed.";
+        if(!recognized(fruit))return "There are no details for this imbued fruit.";
         String effect=PotionExplanation.effect(fruit.potionAttrib,hero);
         String text="_Cooked fruit: "+fruit.name()+"_\n"+effect;
         if(fruit.potionAttrib instanceof PotionOfHealing&&Dungeon.isChallenged(Challenges.NO_HEALING))
             text+="\n_Current challenge: Pharmacophobia._ Instead of healing, it gives Poison"+(hero==null?" for a duration based on your level.":" for "+(4+hero.lvl/2)+" turns (4 plus half your level, rounded down).")+" Poison damage changes over time. Immunity and resistance still apply.";
-        if(harmfulMeal(fruit))text+="\n_Eating it is dangerous:_ the effect above goes off on your own tile. Eating it doesn't stop that.";
+        if(harmfulMeal(fruit))text+="\n_Eating it is dangerous:_ the effect above goes off on your own tile.";
         else text+="\nYou get the effect as part of the meal. It only takes the eating time shown.";
         if(releasesEffectWhenThrown(fruit)){
             text+="\nThrown on the ground, it shatters where it lands and leaves _1 portion of fruit chunks_ you can eat. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. Throwing it doesn't feed you. Eat the chunks after. Thrown into a well or pit, it just drops in.";

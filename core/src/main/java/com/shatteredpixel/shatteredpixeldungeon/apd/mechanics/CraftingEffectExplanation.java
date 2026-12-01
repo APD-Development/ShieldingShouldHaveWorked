@@ -31,7 +31,7 @@ public final class CraftingEffectExplanation {
         if(!(item instanceof Runestone||item instanceof Spell))return "";
         String effect;
         switch(item.getClass().getSimpleName()){
-            case "StoneOfAggression":effect="A target that isn't a boss or miniboss gets Aggression for 20 turns. Monsters would rather attack it. It doesn't deal damage, doesn't control every creature, and doesn't let anything attack through walls.";break;
+            case "StoneOfAggression":effect="A target that isn't a boss or miniboss gets Aggression for 20 turns. Monsters would rather attack it. It deals no damage.";break;
             case "StoneOfFear":effect="Whatever it hits gets Terror for "+ObfuscationExplanation.number(Terror.DURATION)+" turns and runs from you.";break;
             case "StoneOfDeepSleep":effect="A monster where it lands falls into Magical Sleep. It sleeps until something wakes it.";break;
             case "StoneOfClairvoyance":effect="Maps a radius of about 20 tiles around where it lands and finds secrets there. The floor's edges and normal mapping rules still apply.";break;
@@ -43,7 +43,7 @@ public final class CraftingEffectExplanation {
             case "StoneOfEnchantment":effect="Gives a weapon or armor a random enchantment or glyph. It won't give the one the item already has, and the usual curse rules and limits still apply. ";break;
             case "StoneOfBlast":effect="It explodes like a conjured bomb. The base bomb roll is 4 + scaling depth to 12 + 3 × scaling depth, right now "+(4+Dungeon.scalingDepth())+"-"+(12+3*Dungeon.scalingDepth())+" damage, before armor and other defenses. It can hit you, your allies and loot on the floor.";break;
             case "StoneOfShock":effect="Hits everything within 2 steps of where it lands. Each one is Paralyzed for 1 turn. Call the number hit H. If it hits anything, your wands gain 1 + H charges. Wands can't go past full. ";break;
-            case "CurseInfusion":effect="Curses the item you pick. Weapons, armor and wands gain 1 + (base level / 6, rounded down) levels while the curse infusion lasts. It adds levels, not flat damage, and isn't a permanent upgrade. Removing the curse works the normal way for that item. Rings curse the way rings normally do.";break;
+            case "CurseInfusion":effect="Curses the item you pick. Weapons, armor and wands gain 1 + (base level / 6, rounded down) levels while the curse infusion lasts. It adds levels, not flat damage. Removing the curse works the normal way for that item. Rings curse the way rings normally do.";break;
             case "MagicalInfusion":effect="Pick an item to upgrade. It keeps its enchantment or glyph and its own stats. ";break;
             case "WildEnergy":effect="Does a cursed wand effect, then gives 1 wand charge and 4 artifact recharge. It also gives 8 turns of wand Recharging and 8 more turns of Artifact Recharging, which can recharge the Horn. Items can't go past full. The cursed effect is random and can hurt you. ";break;
             case "TelekineticGrab":effect="Picks up loose items and stuck thrown weapons, if you have room. It doesn't open chests. Picking everything up takes at most 1 turn. ";break;
