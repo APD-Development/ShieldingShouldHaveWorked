@@ -71,7 +71,7 @@ public final class CurseExplanation {
             }
             case "Multiplicity":base=1/20f;effect="If there's an open tile next to you, it can make a mirror image of you or a monster. On a hero it's 50/50 which one. It won't copy a boss, NPC or similar attacker. You get a normal monster for that floor instead. No room, or a large creature that doesn't fit, can stop it.";break;
             case "Overgrowth":base=1/20f;effect="Sets off a random plant effect on you. The Warden's usual plant bonuses don't apply to this. The plant works as it normally does.";break;
-            case "Stench":base=1/8f;effect="Creates toxic gas around you. The gas spreads and thins out.";if(detailed)effect+=" Each burst adds 250 gas, which spreads and fades like normal gas.";break;
+            case "Stench":base=1/8f;effect="Creates toxic gas around you. The gas spreads and thins out.";if(detailed)effect+=" Each burst adds 250 gas.";break;
             default:return "";
         }
         return chance(base,power,detailed)+effect+(detailed?"\n\nArmor upgrades don't change these chances. Known Arcana and your current protective aura change its power. Immunities and terrain still apply.":"");
