@@ -99,7 +99,7 @@ public final class WeaponAbilityExplanation {
                 effect="Runic Slash boosts enchantment power by 3 + 0.5 × weapon level for that hit. "+(level==null?"The exact boost shows once the weapon is identified.":"Current boost: "+n(((RunicBlade)weapon).runicSlashEnchantBoost())+".")+" Each enchantment uses that boost with its own chance, strength and cap rules. The attack uses normal attack time and normal defenses.";break;
             case "Whip":effect="Lash hits every enemy you can see in reach, for the time of one attack. Charmed enemies are skipped. Each target always gets hit. Walls still block it.";break;
             case "Pickaxe":
-                effect="Pierce always hits and takes normal attack time. The added damage below only works on inorganic targets, Swarms, Bees, Crabs, Spinners and Scorpios. If the target survives, it gets 3 turns of Vulnerable. Vulnerable makes later attacks deal more damage while it lasts. The normal target defenses, special dodges and ability charge rules still apply. It's a flat bonus against those targets only. It doesn't double all damage.";break;
+                effect="Pierce always hits and takes normal attack time. The added damage below only works on inorganic targets, Swarms, Bees, Crabs, Spinners and Scorpios. If the target survives, it gets 3 turns of Vulnerable. Vulnerable makes later attacks deal more damage while it lasts. The normal target defenses, special dodges and ability charge rules still apply. It's a flat bonus. It doesn't double all damage.";break;
             case "Crossbow":effect="Charged Shot readies your next shot instantly. You can't ready it twice. It doesn't fire anything yet, and the shot still takes normal time.";break;
             default:return "";
         }
