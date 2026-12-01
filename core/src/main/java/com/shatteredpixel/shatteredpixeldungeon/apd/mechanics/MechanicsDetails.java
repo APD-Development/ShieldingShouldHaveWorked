@@ -145,7 +145,7 @@ public final class MechanicsDetails {
         if(buff instanceof Barrier){
             Barrier barrier=(Barrier)buff;float factor=holdFastDecay(buff.target);
             float rate=Math.min(1f,barrier.shielding()/20f)*factor;
-            extra+="_Barrier decay_\nBarrier fades over time. It loses one point each time its decay reaches 100%. Progress: "+ObfuscationExplanation.number(100*barrier.decayProgress())+"%. Right now it adds "+ObfuscationExplanation.number(100*rate)+"% each turn, Hold Fast included. Below 20 shield points, it fades slower the less is left. Damage can also use it up.\n\n";
+            extra+="_Barrier decay_\nBarrier fades over time. It loses one point each time its decay reaches 100%. Progress: "+ObfuscationExplanation.number(100*barrier.decayProgress())+"%. Right now it adds "+ObfuscationExplanation.number(100*rate)+"% each turn, Hold Fast included. Below 20 shield points, it fades more slowly the less is left. Damage can also use it up.\n\n";
         }
         boolean linkedPower=buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany.PowerBuff
                 &&((com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany.PowerBuff)buff).isDurationExtendedByLink();
