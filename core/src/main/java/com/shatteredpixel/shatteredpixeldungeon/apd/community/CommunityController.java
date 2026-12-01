@@ -424,7 +424,7 @@ public final class CommunityController {
 		}
 		if (shown + held == 0) return null;
 		String line = (shown + held) + ((shown + held) == 1 ? " picture" : " pictures");
-		if (held > 0) line += " (" + held + " waiting for a moderator, only you can see " + (held == 1 ? "it" : "them") + ")";
+		if (held > 0) line += " (" + held + " waiting for a moderator, so only you can see " + (held == 1 ? "it" : "them") + ")";
 		return line;
 	}
 
@@ -1099,7 +1099,7 @@ public final class CommunityController {
 			c.set(java.util.Calendar.DAY_OF_YEAR, 1);
 			pickWinner("year", c.getTimeInMillis() - DAY_MS, "Last year");
 		});
-		s.item("Name a Hardest bounty winner", "Won runs on All hardest with all 9 challenges", this::pickBounty);
+		s.item("Name a Hardest bounty winner", "Winning runs on All hardest with all 9 challenges", this::pickBounty);
 		s.item("Check a claim code", "Winners not claimed yet", this::claimsAdmin);
 		s.item("Back", null, this::moderation);
 		ui.show(s);
@@ -1716,7 +1716,7 @@ public final class CommunityController {
 
 	private void heldPictures(){
 		call(api::adminImages, r -> {
-			Screen s = new Screen("Pictures waiting", "The filter wasn't sure about these. Nobody else sees them until approved.");
+			Screen s = new Screen("Pictures waiting", "The filter wasn't sure about these. Nobody else sees them until you approve them.");
 			s.back = this::moderation;
 			if (!r.ok()){ s.warning(message(r)); s.item("Back", null, this::moderation); ui.show(s); return; }
 			JsonValue list = r.body.get("images");
