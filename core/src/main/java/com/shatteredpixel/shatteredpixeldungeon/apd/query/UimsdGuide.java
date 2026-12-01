@@ -117,12 +117,12 @@ public final class UimsdGuide {
                 "Tap Search UIMSD on Home or inside any table. Type the name of a mechanic, item type, enemy, number or category, "
                         + "and UIMSD finds matching tables and public statistic fields. Tap a result to open that table with normal filters and sorting.\n\n"
                         + "Search works offline, including Unicode text and a few common terms across languages. It doesn't use AI, "
-                        + "so it can't answer any question in any language yet. For custom calculations, use Ask a question.\n\n"
+                        + "so it can't understand every question in every language yet. For custom calculations, use Ask a question.\n\n"
                         + "Search never shows hidden values or unidentified items. Gaps in a recording still show as unknown.", ""));
 		t.add(new Topic("filters", find, "Filters",
 				"A filter keeps only the lines that match a rule, for example \"Class is Mage\" or \"Deepest is at least 5\".\n\n"
 						+ "Tap Filter and follow three steps: choose what to filter on, choose how to compare (is, is not, is at least, is between, is one of...), "
-						+ "then choose a value. Where the possible values are known, you pick them from a list: the classes you have played, Won or Died, the difficulty levels. "
+						+ "then choose a value. Where the possible values are known, you pick them from a list: the classes you've played, Won or Died, the difficulty levels. "
 						+ "Numbers, dates and free text are typed.\n\n"
 						+ "Each filter appears as a button above the table. Tap it to change or remove it.", "filter"));
 		t.add(new Topic("stacked", find, "Several filters at once",
@@ -171,7 +171,7 @@ public final class UimsdGuide {
 						+ "Seed floors need a finished run and aren't available while a game is open.", ""));
 		t.add(new Topic("glossary", words, "Words used in UIMSD",
 				"# Run\nOne game, from the first floor to its end.\n"
-						+ "# Finished and still going\nA finished run has ended (won, died or abandoned). Hidden information of a run still going is never shown.\n"
+						+ "# Finished and still going\nA finished run has ended (won, died or abandoned). Hidden information from a run still going is never shown.\n"
 						+ "# Line (row)\nOne line of a table: one run, one kind of item, one meeting with an enemy.\n"
 						+ "# Kind and individual\nA kind is every War Hammer together. An individual item is one particular War Hammer in one run.\n"
 						+ "# Recorded\nThe game wrote it down while you played. Exact unless marked.\n"
