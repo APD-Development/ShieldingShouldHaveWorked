@@ -2584,7 +2584,7 @@ public class MechanicsExplanationTest {
  @Test public void alternateShieldOfLightDescriptionMatchesActualSelectedEnemyDefense()throws Exception{
   java.lang.reflect.Field field=Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");field.setAccessible(true);Object unsafe=field.get(null);SelectedEnemyProbe probe=(SelectedEnemyProbe)unsafe.getClass().getMethod("allocateInstance",Class.class).invoke(unsafe,SelectedEnemyProbe.class);com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator previous=com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator.instance;
   try{com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator.instance=probe;PlainStatusTarget enemy=new PlainStatusTarget();probe.selected=enemy;
-   for(int rank=1;rank<=2;rank++){hero.talents.get(0).put(Talent.SHIELD_OF_LIGHT,rank);assertTrue(MechanicsDetails.talent(Talent.SHIELD_OF_LIGHT,rank,"").contains(ObfuscationExplanation.number(100f*(1+rank)/6f)+"% for that matching attack"));
+   for(int rank=1;rank<=2;rank++){hero.talents.get(0).put(Talent.SHIELD_OF_LIGHT,rank);assertTrue(MechanicsDetails.talent(Talent.SHIELD_OF_LIGHT,rank,"").contains(ObfuscationExplanation.number(100f*(1+rank)/6f)+"% chance ((1 + rank) in 6) to block 1 damage"));
     for(int seed=0;seed<50;seed++){Random.pushGenerator(seed);boolean blocks=Random.Int(6)<1+rank;Random.popGenerator();Random.pushGenerator(seed);try{assertEquals(blocks?9:10,hero.defenseProc(enemy,10));}finally{Random.popGenerator();}}
     assertEquals(10,hero.defenseProc(new PlainStatusTarget(),10));
    }
@@ -2619,7 +2619,7 @@ public class MechanicsExplanationTest {
  @Test public void intuitionDescriptionsMatchRealIdentificationFactorsAndStacking(){
   Talent[] types={Talent.VETERANS_INTUITION,Talent.ADVENTURERS_INTUITION,Talent.SCHOLARS_INTUITION,Talent.SURVIVALISTS_INTUITION,Talent.THIEFS_INTUITION};
   com.shatteredpixel.shatteredpixeldungeon.items.Item[] items={new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword(),new MailArmor(),new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfMagicMissile(),new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife(),new RingOfAccuracy()};
-  for(Talent talent:types)for(int rank=1;rank<=2;rank++){for(Talent other:types)hero.talents.get(0).put(other,0);hero.talents.get(0).put(talent,rank);String text=MechanicsDetails.talent(talent,rank,"");assertTrue(text.contains("how fast items identify"));for(int j=0;j<items.length;j++){float expected=1;
+  for(Talent talent:types)for(int rank=1;rank<=2;rank++){for(Talent other:types)hero.talents.get(0).put(other,0);hero.talents.get(0).put(talent,rank);String text=MechanicsDetails.talent(talent,rank,"");assertTrue(text.contains("x faster as you"));for(int j=0;j<items.length;j++){float expected=1;
     if(talent==Talent.VETERANS_INTUITION)expected=j==0?1+.75f*rank:j==1?1+rank:1;
     if(talent==Talent.ADVENTURERS_INTUITION)expected=j==0?1+1.5f*rank:j==1?1+.75f*rank:1;
     if(talent==Talent.SCHOLARS_INTUITION&&j==2)expected=1+2*rank;
