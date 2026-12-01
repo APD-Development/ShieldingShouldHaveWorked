@@ -3164,7 +3164,7 @@ public class MechanicsExplanationTest {
  @Test public void identifiedRingSummariesRemainBriefAndLabelSuppressedEffects(){
   RingOfAccuracy ring=new RingOfAccuracy();ring.anonymize();ring.levelKnown=ring.cursedKnown=true;hero.belongings.ring=ring;
   String plain=ring.info();assertTrue(plain.contains("Accuracy bonus"));assertTrue(plain.contains("not hit chance"));assertFalse(plain.contains("percentage points"));assertTrue(plain.length()<250);
-  Buff.affect(hero,MagicImmune.class);assertTrue(ring.info().contains("inactive while you are magic-immune"));
+  Buff.affect(hero,MagicImmune.class);assertTrue(ring.info().contains("don't work while you're magic-immune"));
  }
  @Test public void allContainerDescriptionsMatchTheirAcceptedItemsAndLiveCapacity(){
   com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag[] bags={hero.belongings.backpack,new com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier(),new com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder(),new com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch(),new com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster()};
