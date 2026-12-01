@@ -83,7 +83,7 @@ public final class UimsdGuide {
 		t.add(new Topic("datasets", read, "Tables",
 				"UIMSD keeps four kinds of record: Runs, Items, Enemies and Deaths. A table is one way of looking at a record: Weapons and Armor are tables of Items, "
 						+ "Characters is a table of Runs.\n\n"
-						+ "The button at the top (it shows the table you're in) opens the list of all tables, grouped by what they are about. Under it, a line says what the table shows.", "view"));
+						+ "The button at the top (it shows the table you're in) opens the list of all tables, grouped by what they're about. Under it, a line says what the table shows.", "view"));
 		t.add(new Topic("rows", read, "Lines, kinds and groups",
 				"A table has one line for each thing it lists. In tables like Weapons, each line is one KIND of thing, for example every War Hammer together, "
 						+ "with numbers about all of them: how many you met, how often you equipped them, how often you won with them.\n\n"
@@ -165,7 +165,7 @@ public final class UimsdGuide {
 						+ "Hidden information from finished runs is included only if you switched it on, and then the report says so.", "reports"));
 		t.add(new Topic("seedfloors", share, "Seed floors and canonical data",
 				"Every dungeon grows from a seed. For a finished run, open its window and choose Seed floors to see what every floor of its seed holds, including floors the run never reached.\n\n"
-						+ "Floors the run played show what the run recorded: that is history. All other floors are CANONICAL: they are what the seed gives when its floors are built in order "
+						+ "Floors the run played show what the run recorded: that's history. All other floors are CANONICAL: they're what the seed gives when its floors are built in order "
 						+ "under fixed rules. That isn't what the run would have met, because play changes later floors (items used, loot taken, monsters killed). "
 						+ "Canonical lines carry the ~ mark and a Basis column, and are never mixed up with recorded ones.\n\n"
 						+ "Seed floors need a finished run and aren't available while a game is open.", ""));

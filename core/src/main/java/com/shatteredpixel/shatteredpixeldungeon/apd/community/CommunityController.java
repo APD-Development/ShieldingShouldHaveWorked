@@ -1987,7 +1987,7 @@ public final class CommunityController {
 			case "sprite_wrong_size": return "That mod's sprite.png must be 256x128, the same layout as the built-in hero sprites.";
 			case "json_too_large": return "That mod's hero.json is larger than 16 KB.";
 			case "bad_json_mod": return "That mod's hero.json can't be read.";
-			case "bad_mod_id": return "That mod's id may only use a-z, 0-9, '.', '_' and '-' (up to 64 characters).";
+			case "bad_mod_id": return "That mod's id can only use a-z, 0-9, '.', '_' and '-' (up to 64 characters).";
 			case "too_many_mods": return "You've uploaded 5 mods or mod updates today. Try again tomorrow.";
 			case "mod_id_taken": return "Another player already uses that mod id. Change the id in hero.json.";
 			case "mod_removed": return "A moderator removed that mod, so it can't be uploaded again.";
