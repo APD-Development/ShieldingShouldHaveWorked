@@ -316,6 +316,7 @@ reseeded each round, one changeable vote per matchup, ties to higher seed, champ
 Server changes deploy by pushing to deploy/community-server; app changes reach players through the 8-hour Play builds.
 
 ## Run log
+- 2026-12-01 3 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-12-01 2 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-12-01 1 AM ET (scheduled): short run, no code change, no CI. Every approved item done or blocked; daily alpha APK still PAUSED. Still blocked on Chris: R2 + Workers AI cost/setup, borderline-hold OK?, server deploy approval, Badge-or-what for the new-search achievement; next priority needed.
 - 2026-11-30 4 PM ET (scheduled): merged text/slop-sweep (tests 4079/0, server 75/75), bug-report CI green, Play 957 from 10ea0ddd uploaded to the closed test. Bundle label ADHD Pixel Dungeon, versionCode 957, BILLING present; GitHub release play-957 with dev APK and source.
