@@ -107,7 +107,7 @@ public final class ArtifactEconomyExplanation {
         if(item instanceof SandalsOfNature)return "While the cursed footwear's Naturalism is active, trampled grass doesn't drop its usual seeds, runestones or dew. Berries and talent drops still happen. The footwear doesn't charge normally.";
         if(item instanceof ChaliceOfBlood)return "A cursed Chalice multiplies the healing delay by 1.5, so natural healing takes 50% longer. Other hunger, regeneration and healing rules still apply. You can't prick yourself with it, and artifact recharging doesn't heal you through it.";
         if(item instanceof UnstableSpellbook)return "While cursed, you can only read Remove Curse and Anti-magic scrolls. Other reading limits still apply. You can't read from the Spellbook, add scrolls to it, or recharge it normally.";
-        if(item instanceof CapeOfThorns)return "The curse binds the Cape to you while it is worn. Its damage storage and deflection still work normally.";
+        if(item instanceof CapeOfThorns)return "The curse binds the Cape to you while it's worn. Its damage storage and deflection still work normally.";
         return "This artifact is cursed. While cursed, none of its normal benefits are active.";
     }
     public static String details(Artifact item,Hero hero){

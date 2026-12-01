@@ -42,7 +42,7 @@ public final class CloakExplanation {
             +"\n\nThe first stealth check spends a charge. Each payment resets the countdown to four turns. If you can't pay, invisibility ends and you're interrupted. If an attack or spell breaks invisibility while a payment is due and you have a charge left, it still spends that charge. Invisibility from other sources can stay on."
             +"\n\n_Upgrading_\nEach charge you pay earns Cloak progress, not hero XP. Target hero level = 1 + 2 × Cloak level + max(0, Cloak level − 6). Let D = hero level − target. Progress = round(10 × 1.1^D) for D ≥ 0, or round(10 × 0.75^(−D)) for D < 0."
             +(hero==null?" Your own numbers only show during a run.":" Each payment earns you _"+experiencePerPayment(cloak,hero)+" Cloak progress points_ right now.")
-            +(level>=cloak.maximumUpgradeSteps()?" It's fully upgraded. Using it more won't upgrade it.":" Next upgrade: _"+((level+1)*50)+" progress points_ ((Cloak level + 1) × 50). One payment can give at most one upgrade, and leftover progress carries over.")
+            +(level>=cloak.maximumUpgradeSteps()?" It's fully upgraded.":" Next upgrade: _"+((level+1)*50)+" progress points_ ((Cloak level + 1) × 50). One payment can give at most one upgrade, and leftover progress carries over.")
             +" Each upgrade adds one charge of capacity, up to 10, but doesn't fill it. Current capacity: _"+cloak.maximumCharges()+" charges_.";
         return text;
     }

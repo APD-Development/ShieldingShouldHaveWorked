@@ -119,7 +119,7 @@ public final class GlyphExplanation {
         if(armor.glyph instanceof Swiftness)return "With no enemy within a 3-tile walking path, you move "+n((1.2f+.04f*raw)*power)+" times normal before other movement effects.";
         if(armor.glyph instanceof Camouflage)return "Walking into grass gives you "+Math.round((3+raw/2f)*power)+" turns of invisibility. Triggering it again keeps the longer one. They don't add. Attacking or using magic can end it early.";
         if(armor.glyph instanceof AntiMagic)return "Adds a "+Math.round(raw*power)+"-"+Math.round((3+1.5f*raw)*power)+" damage block roll against magical attacks. That's damage blocked, not a percentage.";
-        if(armor.glyph instanceof Viscosity){float q=(level+1f)/(level+6f)*power;return q<=1?"Delays "+pct(q)+" of the remaining attack damage, rounded up. The damage is delayed, not cancelled.":"The rest of the damage is delayed and shrinks before it hits you. Delayed damage can still kill you.";}
+        if(armor.glyph instanceof Viscosity){float q=(level+1f)/(level+6f)*power;return q<=1?"Delays "+pct(q)+" of the remaining attack damage, rounded up. The damage is delayed, not canceled.":"The rest of the damage is delayed and shrinks before it hits you. Delayed damage can still kill you.";}
         float chance=armor.glyph instanceof Potential?(level+1f)/(level+6f):armor.glyph instanceof Entanglement?.25f:armor.glyph instanceof Repulsion?(level+1f)/(level+5f):armor.glyph instanceof Affection?(level+3f)/(level+20f):armor.glyph instanceof Thorns?(level+2f)/(level+12f):Float.NaN;
         if(Float.isNaN(chance))return "";
         float multiplied=chance*power;String strength;

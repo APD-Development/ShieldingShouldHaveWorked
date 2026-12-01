@@ -59,7 +59,7 @@ public final class BlastExplanation {
     public static String details(Hero hero){
         if(hero==null)return "";
         MagesStaff staff=hero.belongings.getItem(MagesStaff.class);
-        if(staff==null||staff.wandClass()==null)return "\n\n_Elemental Blast_\nYou need an imbued Mage's Staff. The wand imbued into it picks the blast's effects. This doesn't check the staff's hidden upgrade level.";
+        if(staff==null||staff.wandClass()==null)return "\n\n_Elemental Blast_\nYou need an imbued Mage's Staff. The wand imbued into it picks the blast's effects.";
         Class<? extends Wand> type=staff.wandClass();
         float power=1+.25f*hero.pointsInTalent(Talent.ELEMENTAL_POWER),factor=ElementalBlast.blastDamageFactor(type);
         int radius=4+hero.pointsInTalent(Talent.BLAST_RADIUS),barrier=hero.pointsInTalent(Talent.REACTIVE_BARRIER);
@@ -77,7 +77,7 @@ public final class BlastExplanation {
         else if(type==WandOfTransfusion.class)result+="\nAllies and charmed characters heal round(10 × effect power) = "+Math.round(10*power)+" HP, and any extra becomes Barrier. Other living targets are charmed by you for "+n(power*Charm.DURATION/2)+" turns. Other undead take a 15-25 roll scaled by effect power instead.";
         else if(type==WandOfCorruption.class)result+="\nSurviving enemies get "+n(power*5)+" turns of Amok.";
         else if(type==WandOfRegrowth.class)result+="\nEach plant-free tile has a "+n(Math.min(100,33*power))+"% chance to grow tall grass (0.33 × effect power). Targets that aren't your allies get "+n(power*Roots.DURATION)+" turns of Roots. Terrain, plants and target rules still apply.";
-        result+="\nReactive Barrier at rank "+barrier+" gives round(min(4 + rank, characters affected) × 2.5 × rank) shield points, if you've learned it and the blast affected anyone. Each blast effect counts characters in its own way, so the count isn't just how many took damage. If you already have a stronger Barrier, you keep it. This screen can't know how many characters a blast will affect.";
+        result+="\nReactive Barrier at rank "+barrier+" gives round(min(4 + rank, characters affected) × 2.5 × rank) shield points, if you've learned it and the blast affected anyone. Each blast effect counts characters in its own way, so the count isn't just how many took damage. If you already have a stronger Barrier, you keep it.";
         return result;
     }
 }

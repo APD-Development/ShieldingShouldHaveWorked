@@ -141,7 +141,7 @@ public final class EnchantmentExplanation {
     private static String describeInInspection(Weapon weapon,Hero hero,boolean detailed){
         if(weapon.enchantment==null||weapon.enchantment.curse()||!weapon.enchantment.getClass().getPackage().getName().equals(Blazing.class.getPackage().getName()))return "";
         if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This enchantment is switched off or overridden right now.";
-        if(!weapon.levelKnown)return "Identify the weapon's upgrades to see the enchantment math for its level. Hidden upgrades aren't counted here.";
+        if(!weapon.levelKnown)return "Identify the weapon's upgrades to see the enchantment math for its level.";
         String name=weapon.enchantment.getClass().getSimpleName();int level=Math.max(0,weapon.buffedLvl());float power=knownPower(hero);
         if(!Float.isFinite(power))return "Combined enchantment values aren't shown until every bonus that affects them is identified.";
         float base=chance(name,level,hero),multiplied=base*power,strength=Math.max(1,multiplied);String effect;
