@@ -27,7 +27,7 @@ public final class RoseExplanation {
     public static int unarmedMaximum(DriedRose rose){return rose.isIdentified()?rose.ghostStrength()-8:-1;}
     public static String summary(DriedRose rose){
         if(!rose.isIdentified())return "";
-        return "After completing the Ghost's quest, equip the rose and fill its charge to summon him. His base stats are _"+maximumHealth(rose)+" HP_ and _"+rose.ghostStrength()+" strength_. While summoned, the rose's charge display shows his health and recharging heals him instead. Keep the Rose equipped. Magic immunity also makes him fade.";
+        return "After completing the Ghost's quest, equip the Rose and fill its charge to summon him. His base stats are _"+maximumHealth(rose)+" HP_ and _"+rose.ghostStrength()+" strength_. While summoned, the Rose's charge display shows his health and recharging heals him instead. Keep the Rose equipped. Magic immunity also makes him fade.";
     }
     public static String details(DriedRose rose,Hero hero){
         if(!rose.isIdentified())return "";
