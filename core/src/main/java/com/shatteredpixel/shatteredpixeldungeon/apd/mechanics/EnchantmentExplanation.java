@@ -91,7 +91,7 @@ public final class EnchantmentExplanation {
         if(weapon.enchantment==null)return "";
         String fallback=weapon.enchantment.desc();
         if(weapon.enchantment.curse()||!weapon.enchantment.getClass().getPackage().getName().equals(Blazing.class.getPackage().getName()))return fallback;
-        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity is turning off this enchantment.";
+        if(hero!=null&&hero.buff(MagicImmune.class)!=null)return fallback+" Magic immunity turns this enchantment off.";
         if(hero!=null&&!weapon.hasEnchant(weapon.enchantment.getClass(),hero))return fallback+" Something else you have active is replacing this enchantment.";
         if(weapon.enchantment instanceof Vampiric&&hero!=null&&com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled())return "Healing is off in your current rules, so this enchantment doesn't heal.";
         if(!weapon.levelKnown)return fallback;
@@ -140,7 +140,7 @@ public final class EnchantmentExplanation {
     }
     private static String describeInInspection(Weapon weapon,Hero hero,boolean detailed){
         if(weapon.enchantment==null||weapon.enchantment.curse()||!weapon.enchantment.getClass().getPackage().getName().equals(Blazing.class.getPackage().getName()))return "";
-        if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This enchantment is switched off or overridden right now, so it isn't doing anything.";
+        if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This enchantment is switched off or overridden right now.";
         if(!weapon.levelKnown)return "Identify the weapon's upgrades to see the enchantment math for its level. Hidden upgrades aren't counted here.";
         String name=weapon.enchantment.getClass().getSimpleName();int level=Math.max(0,weapon.buffedLvl());float power=knownPower(hero);
         if(!Float.isFinite(power))return "Combined enchantment values aren't shown until every bonus that affects them is identified.";

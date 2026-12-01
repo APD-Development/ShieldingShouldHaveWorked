@@ -424,7 +424,7 @@ public final class CommunityController {
 		}
 		if (shown + held == 0) return null;
 		String line = (shown + held) + ((shown + held) == 1 ? " picture" : " pictures");
-		if (held > 0) line += " (" + held + " waiting for a moderator, only you can see " + (held == 1 ? "it" : "them") + ")";
+		if (held > 0) line += " (" + held + " waiting for a moderator, so only you can see " + (held == 1 ? "it" : "them") + ")";
 		return line;
 	}
 
@@ -1099,7 +1099,7 @@ public final class CommunityController {
 			c.set(java.util.Calendar.DAY_OF_YEAR, 1);
 			pickWinner("year", c.getTimeInMillis() - DAY_MS, "Last year");
 		});
-		s.item("Name a Hardest bounty winner", "Won runs on All hardest with all 9 challenges", this::pickBounty);
+		s.item("Name a Hardest bounty winner", "Winning runs on All hardest with all 9 challenges", this::pickBounty);
 		s.item("Check a claim code", "Winners not claimed yet", this::claimsAdmin);
 		s.item("Back", null, this::moderation);
 		ui.show(s);
@@ -1716,7 +1716,7 @@ public final class CommunityController {
 
 	private void heldPictures(){
 		call(api::adminImages, r -> {
-			Screen s = new Screen("Pictures waiting", "The filter wasn't sure about these. Nobody else sees them until approved.");
+			Screen s = new Screen("Pictures waiting", "The filter wasn't sure about these. Nobody else sees them until you approve them.");
 			s.back = this::moderation;
 			if (!r.ok()){ s.warning(message(r)); s.item("Back", null, this::moderation); ui.show(s); return; }
 			JsonValue list = r.body.get("images");
@@ -1953,11 +1953,11 @@ public final class CommunityController {
 			case "too_many_comments": return "Too many comments too fast. Wait a minute and try again.";
 			case "too_many_championComments": return "Too many comments too fast. Wait a minute and try again.";
 			case "too_many_reports": return "You've sent a lot of reports today.";
-			case "not_found": return "That isn't there any more.";
+			case "not_found": return "That isn't there anymore.";
 			case "no_season": return "No season is running right now.";
 			case "not_admin": return "Only moderators can do that.";
 			case "cannot_block_self": return "You can't block yourself.";
-			case "bad_parent": case "bad_id": return "That comment isn't there any more.";
+			case "bad_parent": case "bad_id": return "That comment isn't there anymore.";
 			case "bad_type": return "Pick a type for your idea and try again.";
 			case "images_not_enabled": return "Pictures on ideas aren't switched on yet.";
 			case "bad_image_type": return "Only JPG and PNG pictures can be added.";
@@ -1991,7 +1991,7 @@ public final class CommunityController {
 			case "too_many_mods": return "You've uploaded 5 mods or mod updates today. Try again tomorrow.";
 			case "mod_id_taken": return "Another player already uses that mod id. Change the id in hero.json.";
 			case "mod_removed": return "A moderator removed that mod, so it can't be uploaded again.";
-			case "already_claimed": return "You already took this run. It can only be played once, so it can't be started again.";
+			case "already_claimed": return "You already took this run. It can only be played once.";
 			case "not_claimed": return "Take this run to review first.";
 			case "review_closed": return "This run already has its 5 reviews.";
 			case "bad_tone": return "Pick the tone of your comment before sending.";

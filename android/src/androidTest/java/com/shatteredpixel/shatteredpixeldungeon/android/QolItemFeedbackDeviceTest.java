@@ -394,7 +394,7 @@ public class QolItemFeedbackDeviceTest {
                 "50% more damage","2.5 times its normal power","lasts 10 turns","another staff zap refreshes it");
         ordinaryTalentWindowRenders(Talent.ARCANE_VISION,2,HeroClass.MAGE,HeroSubClass.NONE,
                 "10 turns","15 turns","Transfusion targets allies","wards hit surviving targets",
-                "Frost does not trigger this","already frozen");
+                "Frost doesn't trigger this","already frozen");
         ordinaryTalentWindowRenders(Talent.SPEEDY_STEALTH,3,HeroClass.ROGUE,HeroSubClass.FREERUNNER,
                 "up to 10","freerunning is inactive and off cooldown","moves at 2x speed");
         ordinaryTalentWindowRenders(Talent.LIQUID_AGILITY,2,HeroClass.DUELIST,HeroSubClass.NONE,
@@ -466,7 +466,7 @@ public class QolItemFeedbackDeviceTest {
             com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking.BlockBuff effect=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking.BlockBuff();effect.target=Dungeon.hero;effect.setShield(10);return new WndInfoBuff(effect);
         },"Countdown:","qol-existing-status-clear-concise-Blocking.png");
         String[] statusNames={"Invisibility","Invulnerability","Cripple","Stamina","Blindness","Roots","PinCushion","Barkskin","ArcaneArmor","RevealedArea","GravityChaosTracker","SwarmIntelTracker","Drowsy","MagicalSleep","FireImbue","FrostImbue","Adrenaline","Fury","AdrenalineSurge","Healing","GreaterHaste","WellFed","PhysicalEmpower","WandEmpower","Amok","Charm","Terror","Dread","Vertigo","Light","LifeLink","MagicImmune","BlobImmunity","EnhancedRings","PrismaticGuard","Frost","Levitation","ToxicImbue","LockedFloor","Burning","Corrosion","Ooze","ScrollEmpower","MagicalSight","MindVision","Shadows"};
-        String[] statusText={"last known position","ordinary damage","twice as long","two thirds","normal scroll and tome reading","Teleportation","quantity: 3","3 turns apart","3 turns apart","3 × 3","pulse count: 11","visible monsters","Incoming damage","1 HP per turn","50% chance","3 turns of Chill","hero does not gain","health is above 50%","Added strength: 2","Healing reserve: 100 HP","haste units: 6","multiple of 18","Adds 3 damage","Adds 4 damage","visible hero","shortens the effect by 5 turns","regardless of damage amount","Remaining fear updates","eight neighboring directions","base sight","combined raw shares can exceed","Suppressed equipment","Burning and Poison","Might's strength bonus","Stored health: 5","Freezing belongings","sacrificial fire","Gas releases left: 2","Recovery grace","Base damage per turn","Base damage grows each turn","flying prevents water","Wand casts left: 3","Sight through walls","within 2 tiles","Refresh countdown: 2"};
+        String[] statusText={"last known position","ordinary damage","twice as long","two thirds","normal scroll and tome reading","Teleportation","quantity: 3","3 turns apart","3 turns apart","3 × 3","pulse count: 11","visible monsters","Incoming damage","1 HP per turn","50% chance","3 turns of Chill","hero does not gain","health is above 50%","Added strength: 2","Healing left: 100 HP","Haste points left: 6","multiple of 18","Adds 3 damage","Adds 4 damage","visible hero","shortens the effect by 5 turns","regardless of damage amount","Remaining fear updates","eight neighboring directions","base sight","combined raw shares can exceed","Suppressed equipment","Burning and Poison","Might's strength bonus","Stored health: 5","Freezing belongings","sacrificial fire","Gas releases left: 2","Recovery grace","Base damage per turn","Base damage grows each turn","flying prevents water","Wand casts left: 3","Sight through walls","within 2 tiles","Refresh countdown: 2"};
         for(int i=0;i<statusNames.length;i++){
             final String name=statusNames[i];
             calculationWindow(()->{
@@ -642,7 +642,7 @@ public class QolItemFeedbackDeviceTest {
         TopScoresDeviceTest.render(()->{beforeMealClass[0]=Dungeon.hero.heroClass;beforeMealLevel[0]=Dungeon.hero.lvl;beforeMealMetamorphs.putAll(Dungeon.hero.metamorphedTalents);});
         String[] mealNames={"ENERGIZING_MEAL","MYSTICAL_MEAL","INVIGORATING_MEAL","SATIATED_SPELLS","FOCUSED_MEAL","ENLIGHTENING_MEAL","EMPOWERING_MEAL","STRENGTHENING_MEAL","COMBINED_LETHALITY","SATIATED_SPELLS","FOCUSED_MEAL","ENLIGHTENING_MEAL"};
         HeroClass[] mealClasses={HeroClass.MAGE,HeroClass.ROGUE,HeroClass.HUNTRESS,HeroClass.CLERIC,HeroClass.DUELIST,HeroClass.CLERIC,HeroClass.MAGE,HeroClass.DUELIST,HeroClass.DUELIST,HeroClass.WARRIOR,HeroClass.WARRIOR,HeroClass.WARRIOR};
-        String[] mealExpected={"1 extra charge every 4 turns","including whether it can recharge the Horn","Haste triples movement speed","next qualifying spell cast","_1 weapon-ability charge_","_1 Tome charge_","3 direct-wand damage rolls","total remaining bonus","Bosses and minibosses cannot be executed","delays decay for at least","_+1 damage_","both wand and artifact Recharging"};
+        String[] mealExpected={"1 extra charge every 4 turns","including whether it can recharge the Horn","Haste triples movement speed","next qualifying spell cast","_1 weapon-ability charge_","_1 Tome charge_","3 direct-wand damage rolls","total remaining bonus","Bosses and minibosses can't be executed","delays decay for at least","_+1 damage_","both wand and artifact Recharging"};
         try{for(int index=0;index<mealNames.length;index++){
             final String name=mealNames[index];final HeroClass mealClass=mealClasses[index];final boolean alternate=index>=9;
             TopScoresDeviceTest.render(()->{Dungeon.hero.heroClass=mealClass;Dungeon.hero.lvl=1;Dungeon.hero.metamorphedTalents.clear();if(alternate)Dungeon.hero.metamorphedTalents.put(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.HEARTY_MEAL,com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent.valueOf(name));});
@@ -778,7 +778,7 @@ public class QolItemFeedbackDeviceTest {
     }
     private static void retainedTrinketDescriptionsRender()throws Exception{
         Item[] items={new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.PetrifiedSeed(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.MossyClump(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.EyeOfNewt(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CrackedSpyglass(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube(),new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion()};
-        String[] expected={"seeds or runestones","Excludes Floor 1","cannot be spent as alchemy energy","Increases evasion","sense enemies through walls","Search can uncover it","maximum health","slows natural healing","once for each type"};
+        String[] expected={"seeds or runestones","Excludes Floor 1","can't be spent as alchemy energy","Increases evasion","sense enemies through walls","Search can uncover it","maximum health","slows natural healing","once for each type"};
         for(int i=0;i<items.length;i++)for(boolean use:new boolean[]{false,true}){
             Item item=items[i];String required=expected[i];AtomicReference<WndInfoItem> shown=new AtomicReference<>();boolean[] temporarilyOwned={false};
             TopScoresDeviceTest.render(()->{item.level(3);item.levelKnown=item.cursedKnown=true;if(item instanceof com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft){assertTrue(item.info().contains("_50%_"));assertTrue(item.info().contains("your allies _and your enemies_"));}assertTrue(item.info(),item.info().contains(required));if(use&&!Dungeon.hero.belongings.contains(item)){Dungeon.hero.belongings.backpack.items.add(item);temporarilyOwned[0]=true;}
@@ -956,7 +956,7 @@ public class QolItemFeedbackDeviceTest {
         }finally{TopScoresDeviceTest.render(()->{Dungeon.hero.belongings.weapon=previous[0];Dungeon.hero.belongings.secondWep=previous[1];Dungeon.hero.talents.get(2).clear();Dungeon.hero.talents.get(2).putAll(talents);Dungeon.hero.heroClass=previousClass;Dungeon.hero.subClass=previousSubclass;});}
     }
     private static void gradualHealingNonStackDescriptionsRender()throws Exception{
-        com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing();potion.anonymize();showItem(potion,"Repeated doses do not add","qol-healing-potion-no-stacking.png",true);
+        com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing potion=new com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing();potion.anonymize();showItem(potion,"Repeated doses don't add","qol-healing-potion-no-stacking.png",true);
         AtomicReference<Window> shown=new AtomicReference<>();TopScoresDeviceTest.render(()->{com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing healing=new com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing();healing.setHeal(100,.25f,0);assertTrue(healing.desc().contains("Next heal: up to 25 HP"));com.watabou.utils.Bundle before=new com.watabou.utils.Bundle();healing.storeInBundle(before);Window window=new WndInfoBuff(healing);GameScene.show(window);shown.set(window);com.watabou.utils.Bundle after=new com.watabou.utils.Bundle();healing.storeInBundle(after);assertEquals(before.toString(),after.toString());});
         try{Thread.sleep(300);TopScoresDeviceTest.render(()->assertDescriptionViewport(shown.get()));TopScoresDeviceTest.screenshot("qol-gradual-healing-concise-status.png");}finally{TopScoresDeviceTest.render(()->shown.get().hide());}
     }
@@ -1117,7 +1117,7 @@ public class QolItemFeedbackDeviceTest {
     private static void remainingBattlemageDescriptionsRender()throws Exception{
         HeroClass previousClass=Dungeon.hero.heroClass;com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass previousSubclass=Dungeon.hero.subClass;
         com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand[] wands={new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption(),new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfFireblast(),new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion(),new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding()};
-        String[] expected={"attack nearby creatures","burning creatures and tiles","charmed by you","Basic wards cannot be repaired"};
+        String[] expected={"attack nearby creatures","burning creatures and tiles","charmed by you","Basic wards can't be repaired"};
         try{
             for(int index=0;index<wands.length;index++){
                 com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand wand=wands[index];com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff staff=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff();
@@ -1162,11 +1162,11 @@ public class QolItemFeedbackDeviceTest {
         }
         aquaticHealingBuffDescriptionRenders("_30 HP_","qol-aquatic-buff-stored-hp.png");
         com.watabou.utils.Bundle original=new com.watabou.utils.Bundle();TopScoresDeviceTest.render(()->{Dungeon.apdStoreCustomRules(original);com.watabou.utils.Bundle all=new com.watabou.utils.Bundle(),rules=new com.watabou.utils.Bundle();com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.defaults().with(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.HEALING,0).store(rules);all.put("apd_custom_rules",rules);Dungeon.apdRestoreCustomRules(all);});
-        try{com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood vial=new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood();TopScoresDeviceTest.render(()->{vial.level(3);vial.levelKnown=vial.cursedKnown=true;});showItem(vial,"rules disable the healing","qol-blood-vial-disabled-healing.png",true,true);aquaticHealingBuffDescriptionRenders("reserve is still spent","qol-aquatic-buff-disabled-healing.png");}finally{TopScoresDeviceTest.render(()->Dungeon.apdRestoreCustomRules(original));}
+        try{com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood vial=new com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood();TopScoresDeviceTest.render(()->{vial.level(3);vial.levelKnown=vial.cursedKnown=true;});showItem(vial,"rules disable the healing","qol-blood-vial-disabled-healing.png",true,true);aquaticHealingBuffDescriptionRenders("stored healing is still spent","qol-aquatic-buff-disabled-healing.png");}finally{TopScoresDeviceTest.render(()->Dungeon.apdRestoreCustomRules(original));}
     }
     private static void reviewedElixirDescriptionsRender()throws Exception{
         showItem(new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall(),"10 extra turns","qol-feather-fall-extra-time.png",true);
-        showItem(new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfArcaneArmor(),"does not stack","qol-arcane-armor-no-stack.png",true);
+        showItem(new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfArcaneArmor(),"doesn't stack","qol-arcane-armor-no-stack.png",true);
         showItem(new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfMight(),"five level-ups","qol-might-level-duration.png",true);
         AtomicReference<Window> shown=new AtomicReference<>();AtomicReference<com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff> effect=new AtomicReference<>();TopScoresDeviceTest.render(()->{assertNull(Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall.FeatherBuff.class));effect.set(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff.append(Dungeon.hero,com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall.FeatherBuff.class,50));Window window=new WndInfoBuff(effect.get());GameScene.show(window);shown.set(window);});
         try{Thread.sleep(300);TopScoresDeviceTest.render(()->assertDescriptionViewport(shown.get()));TopScoresDeviceTest.screenshot("qol-feather-buff-concise.png");}finally{TopScoresDeviceTest.render(()->{shown.get().hide();effect.get().detach();});}
@@ -1482,7 +1482,7 @@ public class QolItemFeedbackDeviceTest {
                 showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine.Seed(),warden?"levitates instead":"Keep away from pits","qol-stormvine-warden-"+warden+".png",true);
                 showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.Mageroyal.Seed(),warden?"protection from harmful clouds":"Does not restore health","qol-mageroyal-warden-"+warden+".png",true);
             }
-            showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed(),"cannot be eaten raw","qol-blandfruit-bush-raw-warning.png",true);
+            showItem(new com.shatteredpixel.shatteredpixeldungeon.plants.BlandfruitBush.Seed(),"You can't eat it raw","qol-blandfruit-bush-raw-warning.png",true);
         }finally{TopScoresDeviceTest.render(()->Dungeon.hero.subClass=previous);}
     }
     private static void seedRuleDescriptionsAndDartPickerRender()throws Exception{
@@ -1640,7 +1640,7 @@ public class QolItemFeedbackDeviceTest {
             TopScoresDeviceTest.screenshot("qol-trinity-effect-specific-cost-normal.png");TopScoresDeviceTest.render(()->shown.get().hide());
         }finally{TopScoresDeviceTest.render(()->Dungeon.hero.armorAbility=previous[0]);}
         showItem(new com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew(),"including you and allies","qol-aqua-brew-knockback-warning.png",true);
-        com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation transmute=new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation();TopScoresDeviceTest.render(transmute::anonymize);showItem(transmute,"Armor, plain darts, brews, elixirs and unique artifacts cannot be changed","qol-transmutation-actual-restrictions.png",true);
+        com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation transmute=new com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation();TopScoresDeviceTest.render(transmute::anonymize);showItem(transmute,"Armor, plain darts, brews, elixirs and unique artifacts can't be changed","qol-transmutation-actual-restrictions.png",true);
     }
     private static void amuletChoicesRender()throws Exception{
         com.shatteredpixel.shatteredpixeldungeon.items.Amulet amulet=new com.shatteredpixel.shatteredpixeldungeon.items.Amulet();

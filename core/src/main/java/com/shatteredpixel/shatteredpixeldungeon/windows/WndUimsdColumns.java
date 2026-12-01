@@ -98,8 +98,8 @@ public final class WndUimsdColumns {
 
 	private static void moveOne( final UimsdModel m, final String id ){
 		List<WndUimsdList.Entry> entries = new ArrayList<>();
-		entries.add(WndUimsdList.Entry.item("Move left", "One place towards the front."));
-		entries.add(WndUimsdList.Entry.item("Move right", "One place towards the back."));
+		entries.add(WndUimsdList.Entry.item("Move left", "One place toward the front."));
+		entries.add(WndUimsdList.Entry.item("Move right", "One place toward the back."));
 		entries.add(WndUimsdList.Entry.item("Make first", "It becomes the first column, the one that stays in place while the rest scroll."));
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Move column", "", entries, new WndUimsdList.Picker(){
 			@Override

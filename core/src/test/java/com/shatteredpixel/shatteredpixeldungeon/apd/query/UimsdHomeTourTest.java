@@ -198,7 +198,7 @@ public class UimsdHomeTourTest {
 			assertTrue(id, t.text.length() > 200);
 		}
 		assertTrue(UimsdGuide.topic("seedfloors").text.contains("CANONICAL"));
-		assertTrue(UimsdGuide.topic("seedfloors").text.contains("not what the run would have met"));
+		assertTrue(UimsdGuide.topic("seedfloors").text.contains("isn't what the run would have met"));
 		assertTrue(UimsdGuide.topic("difficulty").text.contains("?"));
 		assertTrue(UimsdGuide.topic("reports").text.contains("hidden information"));
 		assertTrue(UimsdTutorial.indexOf("reports") > UimsdTutorial.indexOf("coverage"));

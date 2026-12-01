@@ -171,7 +171,7 @@ public class APDSettingsPane extends Component {
 		add( optExotic );
 
 		info = PixelScene.renderTextBlock(
-				"Exact chance that a generated Potion of Healing becomes Shielding, including drops affected by Exotic Crystals. 0% prevents this conversion. Other potions and scrolls keep their normal behavior.", 6 );
+				"The exact chance a Potion of Healing drop becomes Shielding, including drops changed by Exotic Crystals. 0% prevents this conversion. Other potions and scrolls keep their normal behavior.", 6 );
 		add( info );
 
 		chkRecord = new SettingCheckBox( "Record run history" ) {
@@ -262,7 +262,7 @@ public class APDSettingsPane extends Component {
         chkStairNavigation=new SettingCheckBox("Stair navigation shortcut"){
             @Override protected void onClick(){super.onClick();SPDSettings.stairNavigationShortcut(checked());
                 if(checked()) ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-                    "Tap the staircase icon beside the hotbar, above the side controls, and choose Stairs Up or Stairs Down. Only discovered stairs are available. Enable Auto-enter Stairs below to also change floors on arrival."));
+                    "Tap the staircase icon beside the hotbar, above the side controls, and choose Stairs Up or Stairs Down. Only discovered stairs are available. Turn on Auto-enter Stairs below to also take them when you arrive."));
             }
         };
         chkStairNavigation.checked(SPDSettings.stairNavigationShortcut());add(chkStairNavigation);
@@ -334,7 +334,7 @@ public class APDSettingsPane extends Component {
                             }));
                 } else {
                     ShatteredPixelDungeon.scene().addToFront(new WndOptions("Game speed",
-                            "Only changes animation speed. Turns and combat work the same.", "0.5x", "1x", "2x") {
+                            "Only changes how fast things animate. Turns and combat work the same.", "0.5x", "1x", "2x") {
                         @Override protected void onSelect(int index) {
                             if (!com.shatteredpixel.shatteredpixeldungeon.apd.PlaybackGroup.allowed(index)) return;
                             SPDSettings.playbackSpeed(index);
@@ -361,7 +361,7 @@ public class APDSettingsPane extends Component {
                 }
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(
                         "Waterskin Starting Hotbar Slot",
-                        "New runs only. Default Slot 2. Resuming a saved run keeps every manual assignment. Category hotbars have separate layouts.",
+                        "New runs only. Default Slot 2. A run you continue keeps any spots you set by hand. Category hotbars have separate layouts.",
                         choices, (index, checked) -> {
                             if (index < 0 || index > 7) return;
                             SPDSettings.waterskinStartingSlot(index - 1);
@@ -415,22 +415,22 @@ public class APDSettingsPane extends Component {
                 if (!checked()) {
                     SPDSettings.apdExtendedBugLogging(false);
                     ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-                            "Extended logging is off. The locally stored action journal has been cleared. "
+                            "Extended logging is off. Your saved action log was deleted. "
                             +"Standard bug reports still work."));
                     return;
                 }
                 // The checkbox is NOT enabled merely because it was tapped.
                 checked(false);
                 java.util.List<WndUimsdList.Entry> disclosures=new java.util.ArrayList<>();
-                disclosures.add(WndUimsdList.Entry.warning("OFF BY DEFAULT. Turning this on begins collecting APD activity on this device until you turn it off."));
+                disclosures.add(WndUimsdList.Entry.warning("OFF BY DEFAULT. Turning this on saves your APD activity on this phone until you turn it off."));
                 disclosures.add(WndUimsdList.Entry.heading("Player input"));
-                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key press/release and Back navigation. Typed text, passwords and keyboard contents are excluded."));
+                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key press/release and Back navigation. Typed text, passwords and keyboard contents are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("In-game actions"));
-                disclosures.add(WndUimsdList.Entry.note("Clicked game controls, available hero movement, attacks, interactions, settings changed and their numeric/boolean values. Text settings are redacted."));
+                disclosures.add(WndUimsdList.Entry.note("Game controls you tap, hero movement, attacks, interactions, and settings you change with their number or on/off values. Text settings are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
                 disclosures.add(WndUimsdList.Entry.note("Screens you opened, errors, memory use, load times, and when you leave and come back to APD. It never records what other app you used."));
                 disclosures.add(WndUimsdList.Entry.heading("Retention and sharing"));
-                disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MiB (oldest actions are dropped first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. Your saves are never read for this."));
+                disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MB (oldest actions are dropped first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. Your saves are never read for this."));
                 disclosures.add(WndUimsdList.Entry.action("Enable Extended logging (I understand)"));
                 disclosures.add(WndUimsdList.Entry.action("Keep logging OFF"));
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(
@@ -455,17 +455,17 @@ public class APDSettingsPane extends Component {
                 final RedButton source=this;
                 ShatteredPixelDungeon.scene().addToFront(new WndOptions(
                         "Bug report type",
-                        "Standard keeps the original report. Extended requires logging to be turned ON "
-                        +"in Advanced Settings after reading the full disclosure, and adds the chronological "
-                        +"in-game action history since the last successfully saved extended report, "
-                        +"plus time APD spent in the background. Review the saved file before sharing.",
+                        "Standard is the normal report. Extended needs logging turned on in Advanced Settings, "
+                        +"after you read the full disclosure. It adds your in-game actions, in order, "
+                        +"since your last saved extended report, plus time APD spent in the background. "
+                        +"Look over the saved file before sharing.",
                         "Standard", "Extended") {
                     @Override protected void onSelect(int index) {
                         if(index!=0 && index!=1)return;
                         if(index==1 && !SPDSettings.apdExtendedBugLogging()){
                             ShatteredPixelDungeon.scene().addToFront(new WndMessage(
                                     "Extended bug logging is off. Turn it on in Advanced Settings "
-                                    +"and read the full warning before collecting an action history. "
+                                    +"and read the full warning before it saves your actions. "
                                     +"You can still choose Standard now."));
                             return;
                         }
@@ -543,8 +543,8 @@ public class APDSettingsPane extends Component {
 					boolean gone = DemoData.delete( demoRoot() );
 					btnDemoView.text( demoViewText() );
 					ShatteredPixelDungeon.scene().addToFront( new WndMessage( gone
-							? "All demo data removed. Your real history was not touched. UIMSD shows real data."
-							: "Nothing was removed: that folder is not demo data." ) );
+							? "All demo data removed. Your real history wasn't touched. UIMSD shows real data."
+							: "Nothing was removed: that folder isn't demo data." ) );
 				}
 			};
 			add( btnDemoRemove );
@@ -561,7 +561,7 @@ public class APDSettingsPane extends Component {
         btnHotbarLayout=new SettingButton("Hotbar: "+com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[SPDSettings.apdHotbarMode()]){ @Override protected void onClick(){
             java.util.List<WndUimsdList.Entry> choices=new java.util.ArrayList<>();
             for(int i=0;i<com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES.length;i++)choices.add(WndUimsdList.Entry.item(com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[i]).current(i==SPDSettings.apdHotbarMode()));
-            ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Hotbar layout","Immediate. Classic item positions and saved custom layouts are kept when switching modes.",choices,(index,checked)->{
+            ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Hotbar layout","Takes effect right away. Classic item spots and saved custom layouts are kept when you switch modes.",choices,(index,checked)->{
                 SPDSettings.apdHotbarMode(index);btnHotbarLayout.text("Hotbar: "+com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[index]);com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.cancel();com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar.updateLayout();com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.refresh();
             }));
         }};add(btnHotbarLayout);
@@ -579,7 +579,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,btnAutoPickupWalkover,"Tap to switch. Walking over a normal pile picks the whole pile up, one item per pickup turn, then keeps walking to where you tapped. Only with no enemies (default): not while an enemy is in view. Even with enemies nearby: always. Chests, shop items and hidden items are never picked up this way.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoPickupWhenFull,"Off by default. When off, walking over an item you have no room for doesn't stop you or try to pick it up. Gold, energy, dew and keys are always picked up.");
         row(ApdSettingsSection.GAMEPLAY,chkFullPackSwapPrompt,"On by default. When a pickup fails because your backpack is full, opens the backpack so you can swap something out. Off: you just get the can't carry message.");
-        row(ApdSettingsSection.GAMEPLAY,chkContinueTrapDiscovery,"Off by default. On: revealing a hidden trap while moving keeps your destination and held movement. Normal pathfinding still avoids discovered hazards where it normally would. Stepping onto a trap, trap confirmation, enemies, damage, blocked routes and manual cancellation keep their normal behavior. Off: trap discovery can stop movement. Manual Search and other secret discoveries keep their normal interruptions.");
+        row(ApdSettingsSection.GAMEPLAY,chkContinueTrapDiscovery,"Off by default. On: revealing a hidden trap while moving keeps your destination and held movement. Pathfinding still avoids hazards you've found. Stepping onto a trap, trap confirmation, enemies, damage, blocked routes and manual cancellation keep their normal behavior. Off: trap discovery can stop movement. Manual Search and other secret discoveries keep their normal interruptions.");
         row(ApdSettingsSection.GAMEPLAY,btnPlaybackSpeed,"How fast things animate. Turns and combat work the same.");
         row(ApdSettingsSection.GAMEPLAY,btnHealingConfirmation,"Takes effect right away. Choose which healing actions ask first, and at what low health.");
         row(ApdSettingsSection.GAMEPLAY,chkAdult,"Off keeps humor clean. Verified under-18 accounts can't turn on adult humor.");
@@ -604,16 +604,16 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.SUPPORT,btnSupport,"A one-time purchase through your store. It unlocks nothing and changes nothing in the game, the leaderboards or prizes.");
         row(ApdSettingsSection.SUPPORT,btnDiscord,"Opens the game's Discord server.");
         row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");
-        row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of run history using the platform file chooser.");
+        row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of your run history with your phone's file picker.");
         row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");
         row(ApdSettingsSection.HISTORY,btnImport,"Import your APD rankings. Details that were never recorded show as unknown.");
-        row(ApdSettingsSection.ADVANCED,status,"Recording details: version, log ID and event counts. These are just information, not settings.");
+        row(ApdSettingsSection.ADVANCED,status,"Recording details: version, log ID and event counts. This is just information, not settings.");
         row(ApdSettingsSection.ADVANCED,storage,"Storage used by recorded history and caches.");
         row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. Your saves aren't touched.");
         row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the Cleric lore and developer info settings.");
         row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Makes made-up demo history, kept apart from real records.");
         row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Removes demo history only. Real run history isn't deleted.");
-        row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD displays real history or clearly marked demo data.");
+        row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD shows real history or clearly marked demo data.");
         sectionInfo=PixelScene.renderTextBlock("",6);sectionInfo.hardlight(0xBBBBBB);add(sectionInfo);
         btnSections=new SettingButton("< All APD settings"){@Override protected void onClick(){showSection(null);}};add(btnSections);
         for(ApdSettingsSection choice:ApdSettingsSection.values()){
@@ -648,7 +648,7 @@ public class APDSettingsPane extends Component {
 				try {
 					int runs = DemoGenerator.generate( demoRoot(), Ruleset.forNewRun(), System.currentTimeMillis() );
 					DemoData.viewDemo( true );
-					result = runs + " made-up runs written. UIMSD now shows DEMO data (the button below switches back to your real data). Your real history was not touched.";
+					result = runs + " made-up runs written. UIMSD now shows DEMO data. The button below switches back to your real data. Your real history wasn't touched.";
 				} catch (Throwable e) {
 					result = "Demo data failed: " + e;
 				}
@@ -687,7 +687,7 @@ public class APDSettingsPane extends Component {
             btnSections.setRect(x,pos,width,20);pos=btnSections.bottom()+2*GAP;
             if(section==ApdSettingsSection.ADVANCED && !diagnosticsLoaded){
                 status.text(ApdRecorder.status().summary());
-                try{storage.text(HistoryTransfer.storage().summary());}catch(Throwable e){storage.text("History storage could not be measured: "+e.getMessage());}
+                try{storage.text(HistoryTransfer.storage().summary());}catch(Throwable e){storage.text("History storage couldn't be measured: "+e.getMessage());}
                 diagnosticsLoaded=true;
             }
             for(SettingRow r:rows){

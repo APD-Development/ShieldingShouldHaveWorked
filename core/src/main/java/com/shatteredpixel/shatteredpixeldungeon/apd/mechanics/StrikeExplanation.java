@@ -94,7 +94,7 @@ public final class StrikeExplanation {
             case "Lucky":effect="Each enemy has a _"+chance(.125f*power)+" chance_ to drop an item from Lucky's usual loot selection. Each enemy can grant this bonus only once. Formula: chance = 12.5% × "+n(power)+", capped at 100%.";break;
             case "Projecting":effect="Deals _"+n(30*power)+"% of a normal attack damage roll_ to each other target, rounded before defenses. Rolls damage separately for each target.";break;
             case "Unstable":effect="Each other target gets a random enchantment effect and its own damage roll. That enchantment uses its own chance and limits.";break;
-            case "Vorpal":effect="For fresh bleeding on other targets, the first damage tick is _"+Math.round(5*power)+"-"+Math.round(10*power)+" base damage_, before protection. Each later tick weakens randomly. A stronger bleed is kept. Formula: first tick = round(random between 5 × "+n(power)+" and 10 × "+n(power)+").";break;
+            case "Vorpal":effect="For fresh bleeding on other targets, the first turn of bleeding deals _"+Math.round(5*power)+"-"+Math.round(10*power)+" base damage_, before protection. Each turn after that it weakens randomly. A stronger bleed is kept. Formula: first turn = round(random between 5 × "+n(power)+" and 10 × "+n(power)+").";break;
             case "Corrupting":effect="Tries to corrupt living monsters other than the main target. Chance rises from _"+chance(.05f*power)+"_ at full health toward _"+chance(.25f*power)+"_ at very low health. Monsters that are already corrupted or immune can't be.\nFormula: (5% + 20% × share of HP missing) × "+n(power)+", capped at 100%.";break;
             case "Crystal":effect="Deals _"+Math.round(10*power)+"-"+Math.round(20*power)+" base magic damage_ to each other target and restores up to _"+n(4*power)+"% of full weapon durability_ per target. Damage is rounded after multiplying a 10-20 roll by "+n(power)+". It can't repair past full.";break;
             case "Grim":effect="Tries to kill other targets. Chance rises from _"+chance(.06f*power)+"_ at full health toward _"+chance(.30f*power)+"_ at very low health. On success, deals damage equal to current HP before other damage rules. Protection or immunity can prevent a kill.\nFormula: (6% + 24% × share of HP missing) × "+n(power)+", capped at 100%.";break;
@@ -102,14 +102,14 @@ public final class StrikeExplanation {
             case "Annoying":effect="Each target has a _"+chance(.2f*power)+" chance_ to become amok for _6 turns_.";break;
             case "Displacing":effect="Each target has a _"+chance(.5f*power)+" chance_ to teleport elsewhere on this floor. It needs somewhere to go. A monster that was hunting you goes back to wandering.";break;
             case "Dazzling":effect="Each target has a _"+chance(.5f*power)+" chance_ to become blind for _6 turns_.";break;
-            case "Explosive":effect="Has a _"+chance(.5f*power)+" chance_ to explode at one random target. There is one chance for the whole cone, not one per target. The blast can hurt you and allies.";break;
+            case "Explosive":effect="Has a _"+chance(.5f*power)+" chance_ to explode at one random target. There's one chance for the whole cone, not one per target. The blast can hurt you and allies.";break;
             case "Friendly":effect="Each target has a _"+chance(.5f*power)+" chance_ to be charmed toward you for _6 turns_.";break;
             case "Polarized":effect="Each target has a _"+chance(.5f*power)+" chance_ to take a separate _24-36 base damage_ roll. Striking Force increases the chance, not that damage range. Defenses still apply.";break;
             case "Pressurized":effect="Each cone tile has a _"+chance(power/2)+" chance_ to become water where the ground allows. Pushes targets up to _"+Math.round(2*power)+" tiles_. Obstacles and some targets can stop it short. The main target isn't pushed twice.";break;
             case "Sacrificial":effect="Makes you and targets bleed. Fresh bleeding starts at _"+Math.round(5*power)+"-"+Math.round(10*power)+" base damage_ for you and _"+Math.round(6*power)+"-"+Math.round(12*power)+"_ for targets, before protection. It gets weaker by a random amount each turn after that, and stronger bleeding already on the target is kept. Your bleeding goes on before the strike.";break;
             case "Wayward":effect="Each target has a _"+chance(.5f*power)+" chance_ to be hexed for _6 turns_.";break;
             case "Wondrous":effect="Each target has a _"+chance(power/2)+" chance_ to get a random cursed wand effect. Wondrous Resin can limit it to helpful effects. Each effect works as it normally does.";break;
-            default:return result+"\nThis screen doesn't work out this enchantment's extra cone effect, so nothing is guessed.";
+            default:return result+"\nThere are no cone details for this enchantment.";
         }
         return result+"\n\n_Current known cone effect_\n"+effect;
     }

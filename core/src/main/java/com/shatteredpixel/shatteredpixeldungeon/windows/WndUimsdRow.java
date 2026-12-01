@@ -97,18 +97,18 @@ public class WndUimsdRow extends Window {
 			//Developer preview: queue this finished run locally for a future submission feature. Nothing is sent anywhere (no server exists yet).
 			if (com.watabou.utils.DeviceCompat.isDebug() && WndUimsdReport.isRunsTable(def) && row.finished && !row.imported && !row.runId.isEmpty() && m.root() != null){
 				if (SubmissionQueue.isQueued(m.root(), row.runId)){
-					actions.add(new Action("Show what is queued for this run", new Runnable(){
+					actions.add(new Action("Show what's queued for this run", new Runnable(){
 						@Override
 						public void run(){
 							String text = SubmissionQueue.preview(m.root(), row.runId);
-							ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", text == null ? "This run is not queued." : text, false));
+							ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", text == null ? "This run isn't queued." : text, false));
 						}
 					}));
 					actions.add(new Action("Take this run out of the queue", new Runnable(){
 						@Override
 						public void run(){
 							boolean gone = SubmissionQueue.withdraw(m.root(), row.runId);
-							ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", gone ? "Removed from the queue." : "It could not be removed.", false));
+							ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", gone ? "Removed from the queue." : "It couldn't be removed.", false));
 						}
 					}));
 				}
@@ -118,9 +118,9 @@ public class WndUimsdRow extends Window {
 						SubmissionQueue.Queued q = SubmissionQueue.enqueueRun(m.root(), row.runId, com.watabou.noosa.Game.version, System.currentTimeMillis());
 						String msg;
 						switch (q.result){
-							case QUEUED: msg = "Queued on this device. Nothing was sent: there is no server yet."; break;
+							case QUEUED: msg = "Queued on this device. Nothing was sent: there's no server yet."; break;
 							case ALREADY_QUEUED: msg = "This run is already queued."; break;
-							case REFUSED: msg = "This run cannot be queued: " + q.detail + "."; break;
+							case REFUSED: msg = "This run can't be queued: " + q.detail + "."; break;
 							default: msg = q.detail;
 						}
 						ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", msg, false));
@@ -144,7 +144,7 @@ public class WndUimsdRow extends Window {
 								RunTurnBrowser.openAt(m.catalog(), r, row)));
 					} catch (IllegalArgumentException stale) {
 						ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-								"This occurrence or its recorded run changed. Reopen the table."));
+								"This entry or its run changed. Reopen the table."));
 					}
 				}));
 			if (WndUimsdResearch.canEquipmentWindow(r))

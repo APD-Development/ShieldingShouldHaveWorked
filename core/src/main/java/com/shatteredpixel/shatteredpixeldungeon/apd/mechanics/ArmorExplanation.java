@@ -41,7 +41,7 @@ public final class ArmorExplanation {
                 + " damage points. Strength requirement: " + armor.STRReq() + " points.\n"
                 + "At one higher level with the same challenge and augmentation: " + armor.DRMin(level + 1) + "-" + armor.DRMax(level + 1) + " base protection points.\n"
                 + "The current augment adds " + armor.augment.defenseFactor(level) + " to max protection and "
-                + armor.augment.evasionFactor(level) + " evasion points after the strength penalty. Evasion isn't a dodge chance. The protection range shown already counts challenge rules and the minimum protection for low levels.\n";
+                + armor.augment.evasionFactor(level) + " evasion points after the strength penalty. The protection range shown already counts challenge rules and the minimum protection for low levels.\n";
         Integer strength = knownStrength(hero);
         if (strength == null) return result + "Numbers that depend on your strength aren't shown until every bonus that affects them is known.";
         int missing = Math.max(0, armor.STRReq() - strength);

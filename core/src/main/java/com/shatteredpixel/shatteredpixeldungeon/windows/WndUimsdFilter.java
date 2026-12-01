@@ -118,7 +118,7 @@ public final class WndUimsdFilter {
 		final Filter f = m.query().filters.get(index);
 		List<Entry> entries = new ArrayList<>();
 		entries.add(Entry.item("Change it", "pick another comparison or value for the same column"));
-		entries.add(Entry.item("Remove it", "show everything this filter was leaving out again"));
+		entries.add(Entry.item("Remove it", "bring back everything this filter left out"));
 		show(WndUimsdList.menu("Filter", StatusText.describe(m.dataset().def, f), entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
@@ -222,7 +222,7 @@ public final class WndUimsdFilter {
 						public void got( String hi ){
 							Long a = CellFormatter.parse(col, lo), b = CellFormatter.parse(col, hi);
 							if (a == null || b == null){
-								ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "That is not a valid value. " + hint + ".", false));
+								ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "That isn't a valid value. " + hint + ".", false));
 								return;
 							}
 							finish(m, index, Filter.num(col.id, Op.BETWEEN, a, b));
@@ -236,7 +236,7 @@ public final class WndUimsdFilter {
 				public void got( String s ){
 					Long a = CellFormatter.parse(col, s);
 					if (a == null){
-						ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "That is not a valid value. " + hint + ".", false));
+						ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "That isn't a valid value. " + hint + ".", false));
 						return;
 					}
 					finish(m, index, Filter.num(col.id, op, a));
