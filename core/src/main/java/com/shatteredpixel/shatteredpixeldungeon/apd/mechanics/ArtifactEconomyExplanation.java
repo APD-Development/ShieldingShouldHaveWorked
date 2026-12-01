@@ -62,10 +62,10 @@ public final class ArtifactEconomyExplanation {
     }
     private static String units(Artifact item){
         if(item instanceof AlchemistsToolkit)return "energy points per full hero level of experience";
-        if(item instanceof HornOfPlenty||item instanceof MasterThievesArmband)return "charge units per full hero level of experience";
+        if(item instanceof HornOfPlenty||item instanceof MasterThievesArmband)return "charges per full hero level of experience";
         if(item instanceof SandalsOfNature)return "meter points per grass tile trampled";
         if(item instanceof TalismanOfForesight||item instanceof DriedRose)return "meter points per turn of normal recharging";
-        return "charge units per turn of normal recharging";
+        return "charge per turn of normal recharging";
     }
     public static String summary(Artifact item,Hero hero){
         if(!item.isIdentified())return "";
@@ -114,7 +114,7 @@ public final class ArtifactEconomyExplanation {
         if(!item.isIdentified())return "";if(item.cursed)return cursed(item);
         int level=item.level(),missing=item.maximumCharges()-item.currentCharges();String extra="";
         if(item instanceof AlchemistsToolkit)extra="Stores "+item.currentCharges()+" alchemy energy. A full hero-level of experience provides 2 + Toolkit level = "+(2+level)+" energy before recharge bonuses. Energize spends 6 energy per upgrade, up to +10.\n\n"+(level==10?"It's fully upgraded. It's ready on its next warm-up check.":"Equipping starts a warm-up. Once it's set up, a full warm-up takes (10 − Toolkit level)² = "+((10-level)*(10-level))+((10-level)*(10-level)==1?" turn":" turns")+" at this level. Partial warm-up progress is kept if you upgrade it. The icon's percentage shows warm-up progress, not stored energy.");
-        else if(item instanceof EtherealChains)extra="Natural recharge fills up to "+(5+2*level)+" charges (5 + 2 × growth stage). Below that limit, base gain = 1 / (40 − 2 × missing charges) per turn. A full hero level of experience adds 6 charges. Above the natural limit, that gain is multiplied by limit / current charges. Recharge effects stop working at twice the natural recharge limit, but one big boost that starts just below it can go past that.";
+        else if(item instanceof EtherealChains)extra="Natural recharge fills up to "+(5+2*level)+" charges (5 + 2 × growth). Below that limit, base gain = 1 / (40 − 2 × missing charges) per turn. A full hero level of experience adds 6 charges. Above the natural limit, that gain is multiplied by limit / current charges. Recharge effects stop working at twice the natural recharge limit, but one big boost that starts just below it can go past that.";
         else if(item instanceof CloakOfShadows||item instanceof HolyTome)extra="Base turns per new charge = 45 − missing whole charges − extra high-level bonus, where the extra bonus is 5 × (upgrade steps − 7) / 3 once you're past 7 upgrade steps, and 0 before that. Current base interval: "+n(1/baseGain(item))+" turns. Recharge bonuses shorten this by dividing it. "+(item instanceof CloakOfShadows?"The Cloak passively recharges only when not cloaked. When it's not worn, Light Cloak lets it charge at 0.75 × talent rank / 3 of the normal rate. Invisibility normally uses a charge every 4 turns and can end early if you attack or use magic.":"When it's not worn, Light Reading lets it charge at 0.75 × talent rank / 3 of the normal rate. Each spell has its own requirements, charge cost and effect. Recharging doesn't lower those costs.");
         else if(item instanceof TimekeepersHourglass)extra="Natural recharge takes 90 − 3 × missing charges = "+n(90f-3*missing)+" turns per charge before recharge bonuses.\n\n_Stasis_\nSpends up to 2 charges for 5 turns each. You can't act or be hurt while everything else keeps going.\n\n_Time Freeze_\nEach charge pays for 2 turns of your actions. Partial time carries over between actions. Faster actions fit more uses into that time. Attacking or using magic ends it early. Traps and plants stepped on during the freeze activate when it ends.";
         else if(item instanceof UnstableSpellbook)extra="Natural recharge takes 120 − 5 × missing charges = "+n(120f-5*missing)+" turns per charge before recharge bonuses. A regular reading costs 1 charge and rolls a random scroll effect, never Transmutation. If that type has been added, you can spend 1 more charge to choose its exotic effect instead. Adding a scroll it asks for uses up that scroll, takes 2 turns and upgrades the book.";
@@ -136,7 +136,7 @@ public final class ArtifactEconomyExplanation {
         else if(item instanceof DriedRose)external="4% charge without a summoned ghost. Otherwise, "+n(1+level/3f)+" × recharge power HP for the ghost, rounded and limited by its missing health";
         if(!external.isEmpty())extra+="\n\nRecharge effects add "+external+" per point of recharge power.";
         if(item instanceof CloakOfShadows||item instanceof HolyTome)extra+=" The unworn "+(item instanceof CloakOfShadows?"Light Cloak":"Light Reading")+" modifier also applies.";
-        String growth=item.maximumUpgradeSteps()==10?"":"\n\nGrowth stage: "+level+" of "+item.maximumUpgradeSteps()+", displayed as +"+item.visiblyUpgraded()+". These formulas use the growth level.";
+        String growth=item.maximumUpgradeSteps()==10?"":"\n\nGrowth: "+level+" of "+item.maximumUpgradeSteps()+", shown as +"+item.visiblyUpgraded()+". These formulas use that growth number.";
         return ("_How it charges_\n"+summary(item,hero)+"\n\n"+extra+growth).trim();
     }
 }
