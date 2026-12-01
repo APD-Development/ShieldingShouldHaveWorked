@@ -25,11 +25,22 @@ public class FoodRefillMatchesEatingTest {
 		HeadlessTestSupport.start();
 		oldHero = Dungeon.hero;
 		oldChallenges = Dungeon.challenges;
+		//these are the everyday foods: pin the date-based holiday to none so a December run tests the same meal
+		setHoliday(com.shatteredpixel.shatteredpixeldungeon.utils.Holiday.NONE);
+	}
+
+	private static void setHoliday(com.shatteredpixel.shatteredpixeldungeon.utils.Holiday h){
+		try {
+			Field f = com.shatteredpixel.shatteredpixeldungeon.utils.Holiday.class.getDeclaredField("cached");
+			f.setAccessible(true);
+			f.set(null, h);
+		} catch (Exception e){ throw new RuntimeException(e); }
 	}
 
 	@After public void tearDown(){
 		Dungeon.hero = oldHero;
 		Dungeon.challenges = oldChallenges;
+		com.shatteredpixel.shatteredpixeldungeon.utils.Holiday.clearCachedHoliday();
 	}
 
 	private static Field level() throws Exception {
