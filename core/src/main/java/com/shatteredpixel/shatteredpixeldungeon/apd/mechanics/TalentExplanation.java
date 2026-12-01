@@ -53,7 +53,7 @@ public final class TalentExplanation {
                 boolean cloak=talent==Talent.LIGHT_CLOAK;
                 boolean nativeClass= Dungeon.hero==null || Dungeon.hero.heroClass==(cloak?com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.ROGUE:com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC);
                 if(alternateDescription || !nativeClass)return "_Alternate charging bonus_\nYour "+(cloak?"artifact":"wand")+" charging speed is multiplied by 1 + 0.2 × rank / 3 = "+ObfuscationExplanation.number(1+.2f*rank/3f)+". Capacity and the item's other charging rules stay the same.";
-                return "_Using the "+(cloak?"Cloak":"Holy Tome")+" from the backpack_\nYou can use it from your backpack without equipping it. From the backpack, recharge speed is multiplied by 0.75 × rank / 3 = "+ObfuscationExplanation.number(.75f*rank/3f)+", or "+ObfuscationExplanation.number(25f*rank)+"% of the equipped version's recharge. It changes recharge speed only, not charge costs, ability strength or time. Curses and lost inventory still apply.";
+                return "_Using the "+(cloak?"Cloak":"Holy Tome")+" from the backpack_\nYou can use it from your backpack without equipping it. From the backpack, it recharges at 0.75 × rank / 3 = "+ObfuscationExplanation.number(.75f*rank/3f)+" times its equipped speed, or "+ObfuscationExplanation.number(25f*rank)+"%. It changes recharge speed only, not charge costs, ability strength or time. Curses and lost inventory still apply.";
             case SHARED_UPGRADES:
                 return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6. Added duration = count turns. The mark keeps the bonus recorded when it was created. The chosen bow shot applies its own damage rules afterward. Identify the equipment involved to see its exact recorded bonus.";
             case BARKSKIN:
@@ -101,7 +101,7 @@ public final class TalentExplanation {
             case SOUL_SIPHON:
                 return "_Healing when others hit a soul-marked enemy_\nAgainst a soul-marked enemy, physical damage from someone other than you counts for 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"%, rounded to whole points. Damage past the enemy's remaining HP and shield doesn't count. You heal round up(that amount × 0.4), up to your missing HP. Soul Eater can also turn it into food.";
             case SOUL_EATER:
-                return "_Soul-mark hunger relief and meal benefits_\nDamage dealt to a soul-marked enemy gives damage × rank / 3 = "+ObfuscationExplanation.number(rank/3f)+" hunger points per damage point. Damage past the enemy's HP and shield doesn't count. Allies' hits count for less, per Soul Siphon. When a soul-marked enemy dies there's also a "+(10*rank)+"% chance (rank out of 10) to trigger your eating talents without filling you up.";
+                return "_Soul-mark hunger relief and meal benefits_\nDamage dealt to a soul-marked enemy relieves rank / 3 = "+ObfuscationExplanation.number(rank/3f)+" hunger points per damage point. Damage past the enemy's HP and shield doesn't count. Allies' hits count for less, per Soul Siphon. When a soul-marked enemy dies there's also a "+(10*rank)+"% chance (rank out of 10) to trigger your eating talents without filling you up.";
             case NECROMANCERS_MINIONS:
                 return "_An allied wraith from a soul-marked death_\nA dying soul-marked monster that isn't a wraith itself has a 0.4 × rank / 3 = "+ObfuscationExplanation.number(100*.4f*rank/3f)+"% chance to spawn a wraith where it died. The wraith fights for you. It rolls once per death. If there's no room, no wraith appears even when the roll succeeds.";
             case IRON_WILL:
@@ -129,7 +129,7 @@ public final class TalentExplanation {
                 return "_Combo time after a kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula: 15 + 15 × rank. This sets the timer. It doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay.";
             case LETHAL_DEFENSE:
                 int cycle=com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield.cooldownDuration();
-                return "_Seal recharge time from combo kills_\nA combo-finisher takedown (a kill or an enemy converted to your alignment) subtracts "+Math.round(cycle*(rank/3f))+" turns from the broken seal's recharge counter. Formula: round("+cycle+" × rank ÷ 3). The counter can't go below −"+cycle+" turns. Activating the shield adds its usual "+cycle+"-turn cycle and floors the new counter at zero, so stored negative credit can make the next shield ready sooner. Splash kills count too.";
+                return "_Seal recharge time from combo kills_\nA combo-finisher takedown (a kill or an enemy converted to your alignment) subtracts "+Math.round(cycle*(rank/3f))+" turns from the broken seal's recharge counter. Formula: round("+cycle+" × rank ÷ 3). The counter can't go below −"+cycle+" turns. Activating the shield adds its usual "+cycle+"-turn cycle, and the new counter can't go below zero, so stored negative turns can make the next shield ready sooner. Splash kills count too.";
             case ENERGIZING_MEAL:
                 return "_Wand recharge after eating_\nEating grants _"+(2+3*rank)+" turns of wand Recharging_, or keeps a longer one you already have. Each wand gains _1 extra charge every 4 turns_, up to full. Some of this duration can pass during the eating action.\nRecharge duration = 2 + 3 × talent rank.";
             case MYSTICAL_MEAL:
@@ -148,11 +148,11 @@ public final class TalentExplanation {
                     +" Blindness or shadowmeld turns it off. Mind Vision and mapping don't add to this range.";
             case ENHANCED_COMBO:
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo combo=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.class);
-                return "_Combo upgrades_\nAt rank 1 and 7+ combo, Clobber knocks a living target back 3 tiles instead of 2 and gives 3 turns of Vertigo. This stronger knockback can push enemies into pits. Walls and obstacles still stop it. It uses your combo count from before the hit.\nAt rank 2 and 9+ combo, Parry stays up for its whole window instead of ending after the first block.\nAt rank 3, Slam, Crush and Fury can leap to a target up to 1 + round down(combo / 3) tiles away. You need a clear line to the target and a free tile next to it. Roots stop the leap. The leap is part of the finisher. Its time and combo cost don't change. Combo requirements and Clobber/Parry already-used restrictions still apply.\n"
+                return "_Combo upgrades_\nAt rank 1 and 7+ combo, Clobber knocks a living target back 3 tiles instead of 2 and gives 3 turns of Vertigo. This stronger knockback can push enemies into pits. Walls and obstacles still stop it. It uses your combo count from before the hit.\nAt rank 2 and 9+ combo, Parry stays up for its whole window instead of ending after the first block.\nAt rank 3, Slam, Crush and Fury can leap to a target up to 1 + round down(combo / 3) tiles away. You need a clear line to the target and a free tile next to it. Roots stop the leap. The leap is part of the finisher. Its time and combo cost don't change. Combo requirements and the once-per-combo limits on Clobber and Parry still apply.\n"
                     +(combo==null?"You have no combo going, so there's no range to show.":"Current combo: "+combo.getComboCount()+". At rank 3 the leap could reach targets up to "+(1+combo.getComboCount()/3)+" tiles away, if there's a clear path and you can move.");
             case HEROIC_ENERGY:
                 float costFactor=com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility.heroicEnergyFactor(rank);
-                return "_Armor-ability charge cost_\nAt this rank, armor abilities cost "+ObfuscationExplanation.number(costFactor)+"x their base charge, or "+ObfuscationExplanation.number(100*costFactor)+"%. It only lowers the charge each use spends. Each ability's own panel shows its final cost. It multiplies the cost before those.";
+                return "_Armor-ability charge cost_\nAt this rank, armor abilities cost "+ObfuscationExplanation.number(costFactor)+"x their base charge, or "+ObfuscationExplanation.number(100*costFactor)+"%. It only lowers the charge each use spends. It multiplies the base cost before other cost changes. Each ability's own panel shows its final cost.";
             case DEATHLESS_FURY:
                 return "_Emergency berserk and level-progress recovery_\nAt 0 HP, berserk can start on its own only while rage is at least 100% and its state is ready, with this talent present. Base recovery afterward is "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.baseLevelRecovery(rank))+" levels' worth of experience (4 − rank). Partial level progress reduces that amount. Rage over 100% also multiplies recovery by (2 − rage). This is a shield, not healing. The Berserker can still die if protection ends at 0 HP.";
             case EVASIVE_ARMOR:
@@ -250,7 +250,7 @@ public final class TalentExplanation {
                 return "_Added strength points_\nAdds round down(base strength × " + ObfuscationExplanation.number(strengthFraction)
                     + ") strength points. The percentage uses base strength, excluding Ring of Might, Adrenaline Surge and this talent's own bonus. "
                     + (Dungeon.hero == null ? "" : "Current base strength: " + Dungeon.hero.STR + " points. This rank adds " + strongmanAdded(Dungeon.hero.STR, strengthFraction) + ". ")
-                    + "The result is rounded down to whole strength points and can stay unchanged until enough base strength is gained.";
+                    + "It rounds down to whole strength points, so it may not change until your base strength goes up enough.";
             case DESPERATE_POWER:
                 return "_Last-charge wand level_\nWhen a charged wand is down to exactly one charge, this talent adds " + rank
                     + (rank == 1 ? " wand level" : " effective wand levels") + " to its cast. It doesn't add damage or permanent upgrades. What that does depends on the wand. A stronger Magic Charge and Wild Magic's own cap can change the final level. Wand details show the current result without spending the charge.";
@@ -266,7 +266,7 @@ public final class TalentExplanation {
             case PROJECTILE_MOMENTUM:
                 return "_Thrown weapons while freerunning_\n_"+(50*rank)+"% more accuracy_ and _"+(15*rank)+"% more damage_. The damage bonus includes extra damage from strength and is rounded to the nearest point. You need to be freerunning, not just have momentum. Accuracy goes against the enemy's evasion. It isn't a hit chance.";
             case SPEEDY_STEALTH:
-                return "_Invisible momentum and movement_\nWhile invisible, with freerunning ready and not already active, each turn adds two momentum stacks, capped at ten. Cooldown blocks this stack gain. "
+                return "_Invisible momentum and movement_\nWhile invisible, with freerunning ready and not already active, each turn adds two momentum stacks, capped at ten. You gain no stacks during the cooldown. "
                     + (rank >= 2 ? "At this rank, invisibility also pauses the active freerunning countdown. " : "")
                     + (rank == 3 ? "While invisible you move twice as fast even when not freerunning, so steps take half the usual time. Freerunning doesn't double it again. " : "")
                     + "It doesn't speed up attacks.";
@@ -274,7 +274,7 @@ public final class TalentExplanation {
                 return "_Ready staff strike_\nYour ready staff strike multiplies damage by "
                     + ObfuscationExplanation.number(1f+rank/6f) + " and rounds to a whole damage point. Formula: round(damage × (1 + rank / 6)). "
                     + "Its staff on-hit effect gets its own power of " + ObfuscationExplanation.number(1f+rank/2f)
-                    + ". That power only strengthens this wand's staff effect. It doesn't multiply weapon damage again. Chance, duration or amount can use it differently for different wands. Your next staff hit uses it up.";
+                    + ". That power only strengthens this wand's staff effect. It doesn't multiply weapon damage again. Each wand uses it its own way, for chance, duration or amount. Your next staff hit uses it up.";
             case SHARED_ENCHANTMENT:
                 return "_Borrowing the bow's enchantment_\nChance each time: rank ÷ 3, so "
                     + ObfuscationExplanation.number(100f*rank/3f) + "% now. If it borrows, the bow's enchantment gets a chance to trigger. "

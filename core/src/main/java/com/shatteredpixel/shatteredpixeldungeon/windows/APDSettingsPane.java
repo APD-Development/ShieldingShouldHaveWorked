@@ -424,7 +424,7 @@ public class APDSettingsPane extends Component {
                 java.util.List<WndUimsdList.Entry> disclosures=new java.util.ArrayList<>();
                 disclosures.add(WndUimsdList.Entry.warning("OFF BY DEFAULT. Turning this on saves your APD activity on this phone until you turn it off."));
                 disclosures.add(WndUimsdList.Entry.heading("Player input"));
-                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key press/release and Back navigation. Typed text, passwords and keyboard contents are left out."));
+                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key presses and releases and Back navigation. Typed text, passwords and keyboard contents are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("In-game actions"));
                 disclosures.add(WndUimsdList.Entry.note("Game controls you tap, hero movement, attacks, interactions, and settings you change with their number or on/off values. Text settings are left out."));
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
@@ -579,7 +579,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,btnAutoPickupWalkover,"Tap to switch. Walking over a normal pile picks the whole pile up, one item per pickup turn, then keeps walking to where you tapped. Only with no enemies (default): not while an enemy is in view. Even with enemies nearby: always. Chests, shop items and hidden items are never picked up this way.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoPickupWhenFull,"Off by default. When off, walking over an item you have no room for doesn't stop you or try to pick it up. Gold, energy, dew and keys are always picked up.");
         row(ApdSettingsSection.GAMEPLAY,chkFullPackSwapPrompt,"On by default. When a pickup fails because your backpack is full, opens the backpack so you can swap something out. Off: you just get the can't carry message.");
-        row(ApdSettingsSection.GAMEPLAY,chkContinueTrapDiscovery,"Off by default. On: revealing a hidden trap while moving keeps your destination and held movement. Pathfinding still avoids hazards you've found. Stepping onto a trap, trap confirmation, enemies, damage, blocked routes and manual cancellation keep their normal behavior. Off: trap discovery can stop movement. Manual Search and other secret discoveries keep their normal interruptions.");
+        row(ApdSettingsSection.GAMEPLAY,chkContinueTrapDiscovery,"Off by default. On: revealing a hidden trap while moving keeps your destination and held movement. Pathfinding still avoids hazards you've found. Stepping onto a trap, trap confirmation, enemies, damage, blocked routes and canceling it yourself keep their normal behavior. Off: trap discovery can stop movement. Manual Search and other secret discoveries keep their normal interruptions.");
         row(ApdSettingsSection.GAMEPLAY,btnPlaybackSpeed,"How fast things animate. Turns and combat work the same.");
         row(ApdSettingsSection.GAMEPLAY,btnHealingConfirmation,"Takes effect right away. Choose which healing actions ask first, and at what low health.");
         row(ApdSettingsSection.GAMEPLAY,chkAdult,"Off keeps humor clean. Verified under-18 accounts can't turn on adult humor.");
@@ -598,7 +598,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.VISIBILITY,chkTrophyOutlines,"Takes effect right away, off by default. Shows bronze, silver and gold outlines on enemies you've defeated enough times. The Bestiary always shows them.");
         row(ApdSettingsSection.VISIBILITY,chkStairNavigation,"A shortcut to stairs you've already found.");
         row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Takes the stairs automatically when stair navigation gets you there.");
-        row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded statistics, queries and investigation tools.");
+        row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded stats, questions and research tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");
         row(ApdSettingsSection.HISTORY,chkLeaderboardSubmit,"Off by default. On: after a run, you can choose Submit to leaderboard. Nothing is sent unless you tap it, and it needs a Community account.");
         row(ApdSettingsSection.SUPPORT,btnSupport,"A one-time purchase through your store. It unlocks nothing and changes nothing in the game, the leaderboards or prizes.");
