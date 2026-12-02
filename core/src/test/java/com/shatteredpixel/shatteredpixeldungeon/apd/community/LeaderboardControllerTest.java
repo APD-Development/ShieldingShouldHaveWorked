@@ -212,7 +212,7 @@ public class LeaderboardControllerTest {
 		String sent = body("POST /v1/admin/winners ");
 		assertTrue(sent, sent.contains("\"runId\":\"ab12\"") && sent.contains("\"board\":\"week\"") && sent.contains("\"periodStart\":" + WEEK)
 				&& sent.contains("\"prize\":\"$20\""));
-		assertTrue(has(last(), "Ana is named the winner"));
+		assertTrue(has(last(), "Ana is now the winner"));
 	}
 
 	@Test public void aModeratorChecksTheCodeAWinnerPosted(){
@@ -239,7 +239,7 @@ public class LeaderboardControllerTest {
 		String lastClaim = null;
 		for (String q : requests) if (q.startsWith("POST /v1/admin/winners/c0ffee/claim ")) lastClaim = q;
 		assertTrue(lastClaim, lastClaim.contains("\"code\":\"apd-1a2b3-c4d5e\""));
-		assertTrue(has(last(), "The code matches. Ana's prize is marked claimed."));
+		assertTrue(has(last(), "The code matches. Ana's prize now shows as claimed."));
 	}
 
 	@Test public void theBountyIsAWinOnAllHardestWithAllNineChallenges(){

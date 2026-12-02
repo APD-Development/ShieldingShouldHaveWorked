@@ -1144,7 +1144,7 @@ public final class CommunityController {
 		ui.ask("Prize for " + name, "What they won, as players will see it (for example $20).", "", 60, false, prize -> {
 			if (prize == null || prize.trim().isEmpty()){ winnersAdmin(); return; }
 			call(() -> api.adminNameWinner(runId, board, periodStart, prize.trim()), r -> {
-				if (r.ok()) done(name + " is named the winner. They see a claim code in My prizes.", this::winnersAdmin);
+				if (r.ok()) done(name + " is now the winner. They see a claim code in My prizes.", this::winnersAdmin);
 				else problem(r, this::winnersAdmin);
 			});
 		});
@@ -1175,7 +1175,7 @@ public final class CommunityController {
 			if (code == null || code.trim().isEmpty()){ claimsAdmin(); return; }
 			call(() -> api.adminCheckClaim(winnerId, code.trim()), r -> {
 				if (!r.ok()){ problem(r, this::claimsAdmin); return; }
-				if (r.body != null && r.body.getBoolean("match", false)) done("The code matches. " + name + "'s prize is marked claimed.", this::claimsAdmin);
+				if (r.body != null && r.body.getBoolean("match", false)) done("The code matches. " + name + "'s prize now shows as claimed.", this::claimsAdmin);
 				else done("That code doesn't match. Nothing changed.", this::claimsAdmin);
 			});
 		}));
@@ -1355,7 +1355,7 @@ public final class CommunityController {
 
 	/** Leaving without sending keeps the verdict waiting; Community opens on it next time. */
 	private void reviewVerdictLater(){
-		Screen s = new Screen("Your review", "Your verdict hasn't been sent. Community will ask for it again next time.");
+		Screen s = new Screen("Your review", "You haven't sent your verdict yet. Community will ask for it again next time.");
 		s.item("Back", null, ui::leave);
 		ui.show(s);
 	}
@@ -1637,7 +1637,7 @@ public final class CommunityController {
 					done("Installed. Pick it from Mods on the hero select screen.", () -> modDetail(id, fromSubscribed));
 				} catch (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModInstaller.Refused e){
 					Screen x = new Screen("Community", null);
-					x.warning("Can't install this mod: " + e.getMessage() + ". Your installed mods weren't changed.");
+					x.warning("Can't install this mod: " + e.getMessage() + ". Your installed mods stay as they were.");
 					x.item("OK", null, () -> modDetail(id, fromSubscribed));
 					x.back = () -> modDetail(id, fromSubscribed);
 					ui.show(x);
@@ -1927,7 +1927,7 @@ public final class CommunityController {
 			case "run_not_ranked": return "Only a ranked run can win.";
 			case "already_a_winner": return "That run is already a winner for that board.";
 			case "prize_already_claimed": return "Someone already claimed that prize.";
-			case "bad_board": return "That isn't a board a prize can be for.";
+			case "bad_board": return "Prizes can't go to that board.";
 			case "bad_prize": return "Say what the prize is, in 60 characters or fewer.";
 			case "log_has_device": return "This run's log still had your phone model in it, so APD didn't send it. Update the game and try again.";
 			case "bad_log": return "The server couldn't read this run's log.";

@@ -104,7 +104,7 @@ public final class WndUimsdOptions {
 		entries.add(Entry.item("Arrange the columns...", "Choose the order of the columns you show. Pick which columns show in Columns."));
 		actions.add(new Runnable(){ public void run(){ WndUimsdColumns.arrange(m); } });
 		entries.add(Entry.item("Smallest group shown: " + (q.minSample <= 1 ? "any size" : q.minSample + " or more"),
-				"Small groups give shaky averages, so you can hide them. They're still counted, not dropped."));
+				"Small groups give shaky averages, so you can hide them. It still counts them. It doesn't drop them."));
 		actions.add(new Runnable(){ public void run(){ pickMinSample(m); } });
 
 		entries.add(Entry.heading("Understanding this table"));
@@ -124,7 +124,7 @@ public final class WndUimsdOptions {
 		actions.add(new Runnable(){ public void run(){ openViews(m); } });
 
 		entries.add(Entry.heading("Privacy"));
-		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing is sent anywhere."));
+		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing goes anywhere."));
 		actions.add(new Runnable(){ public void run(){ privacy(m); } });
 
 		final java.io.File realRoot = ApdRecorder.historyRoot();
@@ -220,7 +220,7 @@ public final class WndUimsdOptions {
 	//(queuing a run is a debug-only action) and Community has replaced it, so this is only what stays on the device and a way there.
 	private static void privacy( final UimsdModel m ){
 		final List<Entry> entries = new ArrayList<>();
-		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing is sent anywhere."));
+		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing goes anywhere."));
 		entries.add(Entry.item("Community", "Sharing runs, seeds and script mods is in Community, on the title screen. It only shares what you choose there."));
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Privacy", "", entries, new WndUimsdList.Picker(){
 			@Override

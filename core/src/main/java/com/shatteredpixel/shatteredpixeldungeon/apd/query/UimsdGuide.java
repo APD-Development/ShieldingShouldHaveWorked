@@ -155,7 +155,7 @@ public final class UimsdGuide {
 						+ "so you never compare an easy run with a hard one by accident.\n\n"
 						+ "Tables show your own rules by default and the notes say how many runs used other rules. If you choose all rules, the table says MIXED RULES and the numbers "
 						+ "aren't directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
-						+ "Runs recorded before difficulty existed show a ? for it: they were played with the normal balance, but their difficulty was never recorded.", ""));
+						+ "Runs recorded before difficulty existed show a ? for it: they used the normal balance, but APD didn't record their difficulty.", ""));
 		t.add(new Topic("reports", share, "Sharing: reports",
 				"A report is a readable summary you can send to someone or keep: your overall numbers, the table you're looking at, one run, a group (a character, an item kind, an enemy), "
 						+ "two runs or two groups side by side, or the seed floors of a run.\n\n"

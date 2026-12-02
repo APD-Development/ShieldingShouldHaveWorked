@@ -224,7 +224,7 @@ public final class WndUimsdResearch {
         add(entries,actions,"Save these results as group A","Saves this table, its filters, rules and hidden-information setting, before any grouping or pages.",()->pin(m,true));
         add(entries,actions,"Save these results as group B","Change the table filters first to set up the second group.",()->pin(m,false));
         add(entries,actions,"Compare groups A and B","Pick a number or the win rate. It leaves out missing and uncertain values.",()->pickMeasure(m));
-        add(entries,actions,"Save named experiment","Save a question, both groups and a number. New runs that match get added when history reloads.",()->pickMeasure(m,true));
+        add(entries,actions,"Save named experiment","Save a question, both groups and a number. New matching runs join when history reloads.",()->pickMeasure(m,true));
         add(entries,actions,"Saved experiments","Reopen results, look at the groups, rename or delete one.",()->savedExperiments(m));
         add(entries,actions,"Open group A","Reopen the exact results you saved.",()->openPin(m,true));
         add(entries,actions,"Open group B","Reopen the exact results you saved.",()->openPin(m,false));

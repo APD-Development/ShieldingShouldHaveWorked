@@ -543,7 +543,7 @@ public class APDSettingsPane extends Component {
 					boolean gone = DemoData.delete( demoRoot() );
 					btnDemoView.text( demoViewText() );
 					ShatteredPixelDungeon.scene().addToFront( new WndMessage( gone
-							? "All demo data removed. Your real history wasn't touched. UIMSD shows real data."
+							? "APD removed all demo data. It didn't touch your real history. UIMSD shows real data."
 							: "APD didn't remove anything. That folder isn't demo data." ) );
 				}
 			};
@@ -648,7 +648,7 @@ public class APDSettingsPane extends Component {
 				try {
 					int runs = DemoGenerator.generate( demoRoot(), Ruleset.forNewRun(), System.currentTimeMillis() );
 					DemoData.viewDemo( true );
-					result = runs + " made-up runs written. UIMSD now shows DEMO data. The button below switches back to your real data. Your real history wasn't touched.";
+					result = runs + " made-up runs written. UIMSD now shows DEMO data. The button below switches back to your real data. It didn't touch your real history.";
 				} catch (Throwable e) {
 					result = "Demo data failed: " + e;
 				}
