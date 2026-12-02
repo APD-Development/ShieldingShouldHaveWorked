@@ -88,7 +88,7 @@ public final class WandExplanation {
         if (wand instanceof WandOfWarding) {
             result += "\n\n_Ward capacity_\nThis wand supports " + (2+wand.previewBaseLevel())
                 + " points of wards: 2 + its wand level, including resin and curse infusion. Each ward uses points equal to its tier. Other charging Warding wands add their own capacity. "
-                + "You need a free point to create or upgrade a ward. At full capacity, zapping a tier 4-6 sentry heals it instead. Tier 1-3 wards can't be zapped. "
+                + "You need a free point to create or upgrade a ward. At full capacity, zapping a tier 4-6 sentry heals it instead. You can't zap tier 1-3 wards. "
                 + "Temporary level boosts don't add wards but make them hit and heal harder.";
 
         }

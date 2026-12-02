@@ -62,7 +62,7 @@ public final class TalentExplanation {
             case CACHED_RATIONS:
                 return "_Cached Rations_\nUp to _"+(1+rank)+" supply rations_ across the run, including rations already placed. Chests only appear on floors generated after you learn this, when there's room for one.\n\nRations fill you up and add 1 charge to a Cloak of Shadows you're carrying, up to full. They heal up to 5 HP, less with some healing rules, and none when healing is off.";
             case ROGUES_FORESIGHT:
-                return "_Rogue's Foresight_\nA _"+(25*(2+rank))+"% chance_ to hint that a regular main-dungeon floor contains secrets. Requires at least one secret room, or at least two on a secrets-feeling floor.\n\nEach floor rolls once. Coming back doesn't reroll it. A hint doesn't show where the entrance is. No hint doesn't mean there are no secrets.";
+                return "_Rogue's Foresight_\nA _"+(25*(2+rank))+"% chance_ to hint that a regular main-dungeon floor contains secrets. It needs at least one secret room, or at least two on a secrets-feeling floor.\n\nEach floor rolls once. Coming back doesn't reroll it. A hint doesn't show where the entrance is. No hint doesn't mean there are no secrets.";
             case NATURES_BOUNTY:
                 return "_Berries from high grass_\nYou can get "+(2+2*rank)+" berries per run (2 + 2 × rank), minus berries that already dropped. Trampling high grass can drop a berry until you hit the limit. If T berries have dropped so far, the next target floor is T + 2 when T is below 5, otherwise T + 3. The drop chance is 1 in 90 before that floor, 1 in 30 on it and 1 in 10 afterward.";
             case NATURES_AID:
@@ -139,8 +139,8 @@ public final class TalentExplanation {
             case SATIATED_SPELLS:
                 int mealShieldPoints=1+2*rank;
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
-                    return "_Shielding after eating_\nEating sets your Barrier to _"+mealShieldPoints+" shield points_ if it has that many or fewer, then delays decay for at least _10 turns_. A larger Barrier is left unchanged, including its decay timing. A longer delay you already have is kept. Shields don't add together.\nShield = 1 + 2 × talent rank.";
-                return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next spell cast, keeping stronger shielding. The benefit lasts until used. Eating several meals doesn't stack it. A linked powered ally can receive the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
+                    return "_Shielding after eating_\nEating sets your Barrier to _"+mealShieldPoints+" shield points_ if it has that many or fewer, then delays decay for at least _10 turns_. A larger Barrier stays as it is, decay timing included. A longer delay you already have is kept. Shields don't add together.\nShield = 1 + 2 × talent rank.";
+                return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next spell cast, keeping stronger shielding. The benefit lasts until you use it. Eating several meals doesn't stack it. A linked powered ally can get the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
             case FARSIGHT:
                 float visionFactor=1+.25f*rank;
                 return "_Sight range_\nAt this rank, your sight range is multiplied by 1 + 0.25 × rank = "+ObfuscationExplanation.number(visionFactor)+". It doesn't let you see through walls. Other vision effects apply, then the range rounds to the nearest tile, capped at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what you can see."
