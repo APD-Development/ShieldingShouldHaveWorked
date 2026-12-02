@@ -33,7 +33,7 @@ public final class BombExplanation {
         if(bomb instanceof HolyBomb)text+="\n_Holy bonus_\nUndead and demons take an extra roll from the same range, times 0.5. It's rolled separately, so it isn't always exactly 50% more.";
         if(bomb instanceof FlashBangBomb)text+="\n_Flashbang bonus_\nThe extra shock damage is another roll divided by 4. It paralyzes anyone caught in it who survives for "+ObfuscationExplanation.number(Paralysis.DURATION)+" turns, with the normal resistance and escape rules.";
         if(bomb instanceof Firebomb)text+="\n_Fire_\nIt starts fires in the area, smaller ones over pits. Fire spread, terrain and Burning use their normal rules.";
-        if(bomb instanceof FrostBomb)text+="\n_Freezing_\nTiles in the blast freeze, and creatures there are Frozen for 2 turns.";
+        if(bomb instanceof FrostBomb)text+="\n_Freezing_\nTiles in the blast freeze, and creatures there get 2 turns of Frost.";
         if(bomb instanceof SmokeBomb)text+="\n_Smoke_\nIt fills the area with smoke, thickest in the middle. The smoke blocks sight.";
         if(bomb instanceof ShrapnelBomb)text+="\n_Shrapnel_\nIt hits everything you can see within 8 tiles, not just the small bomb area. Each target rolls damage separately, and armor reduces it. ";
         if(bomb instanceof RegrowthBomb)text+="\n_Regrowth_\nTiles in the blast grow grass. It usually grows 2 plants, sometimes 3, plus one special plant if there's room. Odds for the special plant: Dewcatcher 6, Seedpod 3, Starflower 1 (out of 10). Walls and blocked tiles can mean fewer plants.";

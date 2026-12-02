@@ -39,7 +39,7 @@ public final class WandExplanation {
             + ". Charges: " + wand.curCharges + "/" + wand.maxCharges
             + ". Temporary bonuses can strengthen this cast without upgrading the wand. "
             + "Upgrading adds one permanent level, uses up one resin bonus if it has one, and may remove a curse.";
-        if (levels[0] != levels[1]) result += "\nWild Magic gives two equally likely level bonuses. Its cap and any stronger Magic Charge are already included in this range.";
+        if (levels[0] != levels[1]) result += "\nWild Magic gives two equally likely level bonuses. This range already includes its cap and any stronger Magic Charge.";
         if(Dungeon.hero!=null&&Dungeon.hero.subClass==com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.WARLOCK){
             result+="\n\n_Warlock Soul Mark_\nEach time it hits something other than you, mark chance = clamp(1 − (0.92^(wand level × charges used + 1) − 0.07), 0, 1). It rolls once per creature hit. Wild Magic can spend a different number of charges than this counts.";
             if(wand instanceof WandOfWarding)result+=" Each ward uses the wand level it was made with.";
@@ -77,7 +77,7 @@ public final class WandExplanation {
             result += "\n\n_Corruption strength, not damage_\nCorrupting strength = 3 + wand level / 3. Current strength: "
                 + ObfuscationExplanation.number(WandOfCorruption.corruptionPower(levels[0]))
                 + (levels[0]==levels[1]?"":" to "+ObfuscationExplanation.number(WandOfCorruption.corruptionPower(levels[1])))
-                + ". It's compared to the target's corruption resistance. "
+                + ". It goes up against the target's corruption resistance. "
                 + "Resistance uses a monster-specific base, multiplied by 1 + 4 × (current HP / maximum HP)². Each major negative effect halves that resistance. A minor one multiplies it by 0.75. These multiply together. "
                 + "An enemy's resistance is 1 + its XP value, more when ascended. Mimics and statues instead use 1 + floor depth. Piranhas and bees use 1 + floor depth / 2. Wraiths use (1 + scaling depth / 4) / 5. Swarms use a special XP value. "
                 + "If strength is higher than the adjusted resistance, it tries to corrupt. Targets immune to corruption get Doom instead. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Targets already corrupted or doomed have their own limits. It checks the ratio against a random number from 0 to 1, so a ratio of 0 or less never passes and 1 or more always does. "

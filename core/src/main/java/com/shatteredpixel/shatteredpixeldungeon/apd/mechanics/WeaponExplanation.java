@@ -106,7 +106,7 @@ public final class WeaponExplanation {
                 + "Normal attack time = augmented base time × 1.2^missing strength / attack speed. Furor multiplies it by 1.09051^ring bonus. Sword Dance adds 0.6 to attack speed before the division. It doesn't multiply the final time by 0.6.\n";
         String block=blockDetails(weapon,hero);if(!block.isEmpty())result=block+"\n\n"+result;
         if (weapon instanceof SpiritBow || weapon instanceof SpiritBow.SpiritArrow)
-            return result + "Spirit Bow shots also have Sniper shot timing and Nature's Power bonuses, which aren't shown here.";
+            return result + "Spirit Bow shots also have Sniper shot timing and Nature's Power bonuses, which this doesn't show.";
         if (!weapon.levelKnown) return result + "Identify this weapon's upgrades to see your attack time.";
         Float delay = normalAttackDelay(weapon, hero);
         if (delay == null) return result + "Your attack time shows once you identify every ring bonus on you.";

@@ -122,7 +122,7 @@ public final class TalentExplanation {
                 return "_Trading places with an ally_\nYou can swap with a movable ally up to "+(2*rank)+" tiles away (2 × rank). The warp still needs a walkable path to the ally and room to land. Hazards and immovable allies still block it. It can't teleport you through walls.";
             case ENDLESS_RAGE:
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
-                return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When you activate berserk above 100%, the shield is multiplied by stored rage (1 at 100%), and the recovery counters are multiplied by (2 − that number), with their normal rounding.";
+                return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When you activate berserk above 100%, stored rage multiplies the shield (1 at 100%), and (2 − that number) multiplies the recovery counters, with their normal rounding.";
             case ENRAGED_CATALYST:
                 return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
             case CLEAVE:
@@ -156,7 +156,7 @@ public final class TalentExplanation {
             case DEATHLESS_FURY:
                 return "_Emergency berserk and level-progress recovery_\nAt 0 HP, berserk can start on its own only while rage is at least 100% and you aren't still recovering from your last berserk. Base recovery afterward is "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.baseLevelRecovery(rank))+" levels' worth of experience (4 − rank). Partial level progress reduces that amount. Rage over 100% also multiplies recovery by (2 − rage). This is a shield, not healing. The Berserker can still die if protection ends at 0 HP.";
             case EVASIVE_ARMOR:
-                String evasion="_Added evasion while freerunning_\nWhile freerunning, you gain rank × your extra strength over your armor's requirement as evasion. At this rank that's "+rank+" points per excess strength point. This is added after the armor's missing-strength penalty. Augmentation can add its own points afterward. Freerunning's own bonus is round down(hero level / 2). This is evasion, not a dodge chance. With no armor on, you don't get this part. Speedy Stealth rank 3's speed boost doesn't count as freerunning.";
+                String evasion="_Added evasion while freerunning_\nWhile freerunning, you gain rank × your extra strength over your armor's requirement as evasion. At this rank that's "+rank+" points per excess strength point. It comes after the armor's missing-strength penalty. Augmentation can add its own points afterward. Freerunning's own bonus is round down(hero level / 2). This is evasion, not a dodge chance. With no armor on, you don't get this part. Speedy Stealth rank 3's speed boost doesn't count as freerunning.";
                 if(Dungeon.hero!=null){
                     com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor worn=Dungeon.hero.belongings.armor();Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
                     if(worn==null)evasion+=" You're not wearing armor, so this part is zero.";
@@ -165,7 +165,7 @@ public final class TalentExplanation {
                 }
                 return evasion;
             case UNENCUMBERED_SPIRIT:
-                return "_Equipment-tier energy gain_\nKill energy is multiplied by 1 plus your armor bonus plus your weapon bonus. At rank 3, tier 1 or lower adds 1. Otherwise at rank 2 or higher, tier 2 or lower adds 0.75. Otherwise at rank 1 or higher, tier 3 or lower adds 0.5. Higher tiers or empty slots add nothing. The armor and weapon bonuses add together first. Brawler's Stance leaves out the weapon part. Tier isn't the upgrade level. The normal energy cap still applies. Rank 3 also gives you identified cloth armor and gloves.";
+                return "_Equipment-tier energy gain_\nMultiply kill energy by 1 plus your armor bonus plus your weapon bonus. At rank 3, tier 1 or lower adds 1. Otherwise at rank 2 or higher, tier 2 or lower adds 0.75. Otherwise at rank 1 or higher, tier 3 or lower adds 0.5. Higher tiers or empty slots add nothing. The armor and weapon bonuses add together first. Brawler's Stance leaves out the weapon part. Tier isn't the upgrade level. The normal energy cap still applies. Rank 3 also gives you identified cloth armor and gloves.";
             case MONASTIC_VIGOR:
                 float ratio=1.2f-.2f*rank;
                 com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy monk=Dungeon.hero==null?null:Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy.class);
@@ -209,14 +209,14 @@ public final class TalentExplanation {
                 }
                 return "_Identification progress_\n" + effect + " Other identify speed bonuses multiply with this. Each item still has its own rules for how much one use counts. Shard of Oblivion can leave an item ready to identify instead of revealing it.";
             case HOLD_FAST:
-                return "_Holding position_\nWaiting readies extra protection until you move. The Warrior must still have the seal's shield status, including its recovery period. The protection roll is _"+rank+"-"+(2*rank)+" damage per hit_, capped at 6 for the Warrior. Other heroes are capped by armor tier plus current upgrades, or zero without armor. Very weak armor can make that cap negative.\n\n_Keeping your benefits_\nCombo, Barrier, Blocking, the seal's shield-expiry delay and Berserk shield loss "+(rank==1?"run at half their normal rate":rank==2?"run at a quarter of their normal rate":rank==3?"are paused":"use their normal rate")+" while you hold position. Their other conditions still apply. It doesn't pause every status effect.";
+                return "_Holding position_\nWaiting readies extra protection until you move. The Warrior must still have the seal's shield status, including its recovery period. The protection roll is _"+rank+"-"+(2*rank)+" damage per hit_, capped at 6 for the Warrior. For other heroes, the cap is armor tier plus current upgrades, or zero without armor. Very weak armor can make that cap negative.\n\n_Keeping your benefits_\nCombo, Barrier, Blocking, the seal's shield-expiry delay and Berserk shield loss "+(rank==1?"run at half their normal rate":rank==2?"run at a quarter of their normal rate":rank==3?"are paused":"use their normal rate")+" while you hold position. Their other conditions still apply. It doesn't pause every status effect.";
             case HEARTY_MEAL:
                 return "_Healing from eating_\nEating while under 33.4% of your max HP heals " + (2+2*rank)
                     + " HP, before any healing modifiers. This is a flat amount, not a percentage of maximum HP. Above that, it doesn't heal. You can't heal past your max HP. Extra healing doesn't become shielding.";
             case IRON_STOMACH:
                 return "_Protection while eating_\nThe protection only lasts while you're still eating. At this rank, damage you take is "
                     + (rank == 2 ? "set to zero" : "divided by four, leaving 25% before rounding")
-                    + ". It isn't armor or a shield. Damage is rounded to whole points afterward, and later damage rules still apply.";
+                    + ". It isn't armor or a shield. Damage rounds to whole points afterward, and later damage rules still apply.";
             case LIQUID_WILLPOWER:
                 float fraction = .030f + .035f * rank;
                 return "_Potion shielding_\nA normal potion gives a Barrier equal to "
@@ -258,13 +258,13 @@ public final class TalentExplanation {
                 return "_Wild Magic's temporary level bonus_\nBefore the cap, Wild Magic adds " + ((4+rank)/2)
                     + " or " + ((5+rank)/2) + " wand levels, 50/50. "
                     + "If the wand's level is below " + (3+rank) + ", add the selected bonus but stop at " + (3+rank)
-                    + ". Wands already above that aren't lowered. A stronger Magic Charge is checked after that.";
+                    + ". Wands already above that aren't lowered. It checks for a stronger Magic Charge after that.";
             case POINT_BLANK:
                 return "_Thrown-attack accuracy by range_\nAt adjacent range, the bow or thrown weapon's accuracy is multiplied by "
                     + ObfuscationExplanation.number(.5f+.25f*rank) + ". Without the talent it's 0.5. At longer range it stays 1.5. "
                     + "Formula at adjacent range: 0.5 + 0.25 × rank. These multiply accuracy. They aren't hit chances. Target evasion, other accuracy effects and special hit rules still matter.";
             case PROJECTILE_MOMENTUM:
-                return "_Thrown weapons while freerunning_\n_"+(50*rank)+"% more accuracy_ and _"+(15*rank)+"% more damage_. The damage bonus includes extra damage from strength and is rounded to the nearest point. You need to be freerunning, not just have momentum. Accuracy goes against the enemy's evasion. It isn't a hit chance.";
+                return "_Thrown weapons while freerunning_\n_"+(50*rank)+"% more accuracy_ and _"+(15*rank)+"% more damage_. The damage bonus includes extra damage from strength and rounds to the nearest point. You need to be freerunning, not just have momentum. Accuracy goes against the enemy's evasion. It isn't a hit chance.";
             case SPEEDY_STEALTH:
                 return "_Invisible momentum and movement_\nWhile invisible, with freerunning ready and not already active, each turn adds two momentum stacks, capped at ten. You gain no stacks during the cooldown. "
                     + (rank >= 2 ? "At this rank, invisibility also pauses the active freerunning countdown. " : "")
@@ -297,7 +297,7 @@ public final class TalentExplanation {
                 return "_Marked-enemy damage multiplier_\nA thrown-weapon hit, excluding the Spirit Bow's arrow, marks that enemy for five turns. Melee attacks against the marked enemy deal damage multiplied by "
                     + ObfuscationExplanation.number(1f + .1f * rank)
                     + " and round to the nearest damage point. Formula: round(damage × (1 + 0.1 × rank)). "
-                    + "It's applied after the flat talent bonuses, so it boosts those too. The mark lasts until its timer expires or a new thrown target replaces it. Melee hits don't use it up.";
+                    + "It comes after the flat talent bonuses, so it boosts those too. The mark lasts until its timer expires or a new thrown target replaces it. Melee hits don't use it up.";
             case LIQUID_AGILITY:
                 return "_Potion accuracy and evasion_\nAt this rank, the temporary evasion benefit "
                     + (rank == 2 ? "guarantees a dodge in the normal accuracy-versus-evasion check" : "multiplies the evasion score by 3. It doesn't add a flat dodge percentage")
