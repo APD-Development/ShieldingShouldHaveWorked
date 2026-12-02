@@ -60,7 +60,7 @@ public final class TalentExplanation {
                 if(Dungeon.hero!=null&&Dungeon.hero.lvl*rank/3==0)return "_Barkskin protection_\nNo extra protection at your current level and talent rank.";
                 return "_Barkskin protection_\n"+(Dungeon.hero==null?"The maximum block is round down(your level × talent rank ÷ 3). ":"At your current level, this grants _0-"+(Dungeon.hero.lvl*rank/3)+" damage protection_. ")+"The maximum drops by 1 each turn. Each hit rolls from zero to the current maximum. If you already have stronger Barkskin, you keep it.";
             case CACHED_RATIONS:
-                return "_Cached Rations_\nUp to _"+(1+rank)+" supply rations_ across the run, including rations already placed. Chests only appear on floors generated after you learn this, when there's room for one.\n\nRations fill you up and add 1 charge to a Cloak of Shadows you're carrying, up to full. They heal up to 5 HP, less with some healing rules, and none when healing is off.";
+                return "_Cached Rations_\nUp to _"+(1+rank)+" supply rations_ across the run, including rations already placed. Chests only appear on floors the game builds after you learn this, when there's room for one.\n\nRations fill you up and add 1 charge to a Cloak of Shadows you're carrying, up to full. They heal up to 5 HP, less with some healing rules, and none when healing is off.";
             case ROGUES_FORESIGHT:
                 return "_Rogue's Foresight_\nA _"+(25*(2+rank))+"% chance_ to hint that a regular main-dungeon floor contains secrets. It needs at least one secret room, or at least two on a secrets-feeling floor.\n\nEach floor rolls once. Coming back doesn't reroll it. A hint doesn't show where the entrance is. No hint doesn't mean there are no secrets.";
             case NATURES_BOUNTY:
@@ -161,7 +161,7 @@ public final class TalentExplanation {
                     com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor worn=Dungeon.hero.belongings.armor();Integer strength=ArmorExplanation.knownStrength(Dungeon.hero);
                     if(worn==null)evasion+=" You're not wearing armor, so this part is zero.";
                     else if(worn.levelKnown&&strength!=null)evasion+=" With your current strength and armor, at this rank Evasive Armor adds "+(rank*Math.max(0,strength-worn.STRReq()))+" evasion while freerunning.";
-                    else evasion+=" Your exact number shows once every upgrade and bonus on your armor is known.";
+                    else evasion+=" Your exact number shows once you know every upgrade and bonus on your armor.";
                 }
                 return evasion;
             case UNENCUMBERED_SPIRIT:
@@ -250,7 +250,7 @@ public final class TalentExplanation {
                 return "_Added strength points_\nAdds round down(base strength × " + ObfuscationExplanation.number(strengthFraction)
                     + ") strength points. The percentage uses base strength, excluding Ring of Might, Adrenaline Surge and this talent's own bonus. "
                     + (Dungeon.hero == null ? "" : "Current base strength: " + Dungeon.hero.STR + " points. This rank adds " + strongmanAdded(Dungeon.hero.STR, strengthFraction) + ". ")
-                    + "It rounds down to whole strength points, so it may not change until your base strength goes up enough.";
+                    + "It rounds down to whole strength points, so it can stay the same until your base strength goes up enough.";
             case DESPERATE_POWER:
                 return "_Last-charge wand level_\nWhen a charged wand is down to exactly one charge, this talent adds " + rank
                     + (rank == 1 ? " wand level" : " effective wand levels") + " to its cast. It doesn't add damage or permanent upgrades. What that does depends on the wand. A stronger Magic Charge and Wild Magic's own cap can change the final level. Wand details show the current result without spending the charge.";
@@ -281,7 +281,7 @@ public final class TalentExplanation {
                     + "At rank 3 it always borrows, but the enchantment still has to trigger. Magic immunity prevents the borrowed on-hit effect. The thrown weapon's own enchantment can trigger too.";
             case PROVOKED_ANGER:
                 return "_Added attack damage_\nWhen it's ready, it adds " + (1 + 2 * rank)
-                    + " damage points to your next attack, then it's used up. Formula: 1 + 2 × rank. It's a flat amount, not a percentage. It stays ready for five turns after damage breaks a shielding buff. Later defenses, shielding and attack effects can still change final HP loss.";
+                    + " damage points to your next attack, then it's gone. Formula: 1 + 2 × rank. It's a flat amount, not a percentage. It stays ready for five turns after damage breaks a shielding buff. Later defenses, shielding and attack effects can still change final HP loss.";
             case LINGERING_MAGIC:
             case PATIENT_STRIKE:
             case SUCKER_PUNCH:

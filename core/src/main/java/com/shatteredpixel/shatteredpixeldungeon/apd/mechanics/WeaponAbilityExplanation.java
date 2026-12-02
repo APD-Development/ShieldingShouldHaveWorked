@@ -67,7 +67,7 @@ public final class WeaponAbilityExplanation {
         if(base!=0){
             formula="Bonus: "+base+" + "+(rounded?"round(":"")+n(scale)+" × weapon level"+(rounded?")":"")+". The weapon's damage augmentation then applies to that bonus.";
             if(level!=null){int input=base+(rounded?Math.round(scale*level):(int)(scale*level));formula+=" Current level: "+level+". Added damage: "+weapon.augment.damageFactor(input)+".";}
-            else formula+=" The exact number shows once every level and ring effect on it is known.";
+            else formula+=" The exact number shows once you know every level and ring effect on it.";
         }
         switch(type){
             case "WornShortsword":case "Shortsword":case "Sword":case "Longsword":case "Greatsword":

@@ -80,7 +80,7 @@ public final class WeaponExplanation {
         String text="_Passive weapon protection_\nEach hit rolls from 0 to the block maximum, usually near the middle, minus 2 per missing Strength point. This is on top of armor and Guard. When you fight unarmed, the weapon gives no block even while it's equipped. Other defense changes still apply after this.\nRapier's maximum is 1 and Quarterstaff's 2 damage points. Katana's is 3 + half its level, rounded down. Round Shield uses 4 + weapon level. Greatshield's is 6 + 2 × its level. Upgrades and temporary level boosts raise those maximums. Strength requirements use their own level rule.\n";
         if(!weapon.levelKnown)return text+"Identify it to see the numbers that depend on its level.";
         int maximum=weapon.defenseFactor(hero);text+="Current max block: "+Math.max(0,maximum)+", before missing strength. At zero or less, it blocks nothing. ";Integer strength=ArmorExplanation.knownStrength(hero);
-        if(strength==null)return text+"Your penalty shows once every strength bonus on you is known.";
+        if(strength==null)return text+"Your penalty shows once you know every strength bonus on you.";
         int missing=Math.max(0,weapon.STRReq()-strength);
         return text+"Known strength: "+strength+". Missing strength: "+missing+", so subtract "+(2*missing)+" from each roll, but never below 0. Current block from this weapon: 0-"+Math.max(0,maximum-2*missing)+" protection points.";
     }
