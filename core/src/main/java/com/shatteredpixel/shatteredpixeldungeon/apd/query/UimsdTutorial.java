@@ -74,7 +74,7 @@ public final class UimsdTutorial {
 		s.add(new Step("columns", "Columns", "Tap Columns and switch a column on or off. There are far more columns than fit on the screen, so they're grouped by topic.", Expect.COLUMNS, "columns"));
 		s.add(new Step("marks", "The marks", "12 was recorded exactly. >=12 means at least 12. ~6 was worked out, not recorded exactly. ? means unknown: never recorded, and not zero. "
 				+ "Hidden means it belongs to a run you're still playing.", Expect.NEXT, "table.firstRow"));
-		s.add(new Step("sample", "Small samples", "A number based on fewer than 5 values is shown dimmed: a 100% win rate from 2 runs means little.", Expect.NEXT, "table.header"));
+		s.add(new Step("sample", "Small samples", "A number based on fewer than 5 values shows dimmed: a 100% win rate from 2 runs means little.", Expect.NEXT, "table.header"));
 		s.add(new Step("coverage", "How much is known", "The Notes button says what you're looking at and what's left out. Options > How much is known shows, column by column, "
 				+ "how many values were recorded. Older runs lack some details, which is why some cells show ?.", Expect.NEXT, "notes"));
 		s.add(new Step("reports", "Sharing a report", "Options has \"Share a report of this table\": the table you're looking at, with its filters, as text, Markdown, a web page or CSV. "

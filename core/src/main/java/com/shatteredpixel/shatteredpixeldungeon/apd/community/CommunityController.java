@@ -965,7 +965,7 @@ public final class CommunityController {
 		s.back = this::hub;
 		for (String line : run.describe()) s.note(line);
 		s.note(SUBMIT_NOTE);
-		s.note("Before it's ranked, the server checks the run's log against its seed, rules and score. A run that doesn't add up is held for review.");
+		s.note("Before it's ranked, the server checks the run's log against its seed, rules and score. A run that doesn't add up goes to review.");
 		s.item("Submit", null, () -> submitLeaderboard(run));
 		s.item("Don't send", null, this::hub);
 		ui.show(s);
@@ -1300,7 +1300,7 @@ public final class CommunityController {
 				+ "They never see the seed's code or how you died until they've played. You see their verdicts once all 5 are done.");
 		s.back = this::hub;
 		s.heading(setupText(setupJson(run.setup)) + (run.deathDepth > 0 ? " · died on floor " + run.deathDepth : ""));
-		s.note("Pick what kind of review you want. Reviewers see your choice before they write. Bullying can still be reported.");
+		s.note("Pick what kind of review you want. Reviewers see your choice before they write. You can still report bullying.");
 		s.item("Roasts allowed", null, () -> submitReview(run, "roasts"));
 		s.item("Straight advice only", null, () -> submitReview(run, "advice"));
 		s.item("Encouraging", null, () -> submitReview(run, "encouraging"));

@@ -96,7 +96,7 @@ public final class UimsdGuide {
         t.add(new Topic("charts", read, "Charts",
                 "In a grouped table, open Options > Charts. Choose the count or one of the table's totals or averages. "
                         + "Bars share a zero baseline, including negative values. Unknown values have no bar. The same filters, rules, group order and uncertainty marks apply.\n\n"
-                        + "Tap a group for its details and links to the matching entries. At most 24 groups are shown. The rest are still in the table. "
+                        + "Tap a group for its details and links to the matching entries. It shows at most 24 groups. The rest are still in the table. "
                         + "For an ungrouped table, choose Options > Group by first.", ""));
 		t.add(new Topic("drill", read, "Opening a line: going deeper",
 				"Tapping a line opens a window with everything known about it, value by value, with the color and mark of how sure each one is.\n\n"
@@ -112,7 +112,7 @@ public final class UimsdGuide {
 		t.add(new Topic("sort", read, "Sorting",
 				"Tap a column heading to sort by it. Tap again to reverse, and again to go back to the original order. "
 						+ "Lines where the value is unknown (?) always go to the end, so unknown never looks like zero.\n\n"
-						+ "The Sort button lets you sort by up to three columns, so ties are broken by the next one.", "sort"));
+						+ "The Sort button lets you sort by up to three columns, so the next one breaks ties.", "sort"));
         t.add(new Topic("search", find, "Search all statistics",
                 "Tap Search UIMSD on Home or inside any table. Type the name of a mechanic, item type, enemy, number or category, "
                         + "and UIMSD finds matching tables and public statistic fields. Tap a result to open that table with normal filters and sorting.\n\n"
@@ -144,7 +144,7 @@ public final class UimsdGuide {
 						+ "[hidden] hidden   not available: it belongs to a run you're still playing, or hidden information is off.\n"
 						+ "[legacy] Blue   comes from an imported ranking record.", "marks"));
 		t.add(new Topic("sample", trust, "Small samples",
-				"A number based on very few values can be misleading: a 100% win rate from 2 runs means little. Numbers resting on fewer than 5 values are shown dimmed. "
+				"A number based on very few values can be misleading: a 100% win rate from 2 runs means little. Numbers resting on fewer than 5 values show dimmed. "
 						+ "Small groups are left out of grouped tables unless you ask for them in Options.", "sample"));
 		t.add(new Topic("coverage", trust, "How much is known",
 				"Runs recorded by older versions of APD lack some details, so some cells show ?. Under each column heading a small count such as 17/28 says how many of the lines have a recorded value.\n\n"
@@ -171,7 +171,7 @@ public final class UimsdGuide {
 						+ "Seed floors need a finished run and aren't available while a game is open.", ""));
 		t.add(new Topic("glossary", words, "Words used in UIMSD",
 				"# Run\nOne game, from the first floor to its end.\n"
-						+ "# Finished and still going\nA finished run has ended (won, died or abandoned). Hidden information from a run still going is never shown.\n"
+						+ "# Finished and still going\nA finished run has ended (won, died or abandoned). Hidden information from a run still going never shows.\n"
 						+ "# Line (row)\nOne line of a table: one run, one kind of item, one meeting with an enemy.\n"
 						+ "# Kind and individual\nA kind is every War Hammer together. An individual item is one particular War Hammer in one run.\n"
 						+ "# Recorded\nThe game wrote it down while you played. Exact unless marked.\n"
