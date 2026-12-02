@@ -68,7 +68,7 @@ public final class TalentExplanation {
             case NATURES_AID:
                 return "_Barkskin from a visible plant_\nActivating a plant within sight grants _0-2 damage protection_. The maximum drops by 1 every _"+(1+2*rank)+" turns_. Each hit rolls a fresh amount from zero to the current maximum. Stronger Barkskin you already have is kept.";
             case HEIGHTENED_SENSES:
-                return "_Sensing nearby creatures_\nYou sense creatures within "+(1+rank)+" tiles (1 + rank). Monsters you can't see in that range show up, along with the tiles around them. Neutral stealthy mimics and object-like characters are excluded. Other sensing effects don't add to this range. The bigger one wins. It doesn't find secret doors or let you shoot through walls.";
+                return "_Sensing nearby creatures_\nYou sense creatures within "+(1+rank)+" tiles (1 + rank). Monsters you can't see in that range show up, along with the tiles around them. Neutral stealthy mimics and object-like characters don't show up. Other sensing effects don't add to this range. The bigger one wins. It doesn't find secret doors or let you shoot through walls.";
             case DURABLE_PROJECTILES:
                 return "_Longer thrown-weapon durability_\nThrown weapons last 1.25 + 0.25 × rank = "+ObfuscationExplanation.number(1.25f+.25f*rank)+"x as long. Upgrades, the holster, augmentation and Sharpshooting still apply.";
             case DURABLE_TIPS:
@@ -93,7 +93,7 @@ public final class TalentExplanation {
             case WAND_PRESERVATION:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.MAGE))
                     return "_Extra resin from a wand_\nConverting a wand to resin adds "+rank+" resin to the normal yield of 2 × (wand level excluding resin bonuses + 1). It's a flat amount, not a percentage. The wand is still used up, and the usual rules on which wands can convert still apply.";
-                return "_Preserving the staff's previous wand_\nWhen imbuing an already imbued staff, you get the old wand back at +0 if you haven't used this yet. It goes into your backpack, or drops at your feet if it can't. At rank 2, leveling up lets you use it again. Rank 1 doesn't refresh. Resin bonuses on the newly imbued wand are removed under the normal imbuing rules.";
+                return "_Preserving the staff's previous wand_\nWhen imbuing an already imbued staff, you get the old wand back at +0 if you haven't used this yet. It goes into your backpack, or drops at your feet if it can't. At rank 2, leveling up lets you use it again. Rank 1 doesn't refresh. Imbuing removes resin bonuses from the new wand as usual.";
             case MYSTICAL_CHARGE:
                 return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power (rank ÷ 2). Each equipped artifact charges at its own rate. Artifact-specific details show how each item uses recharge power.";
             case EXCESS_CHARGE:
@@ -111,7 +111,7 @@ public final class TalentExplanation {
                     return "_Keeping an armor glyph during upgrades_\nThe normal glyph-loss check starts when upgrading from +"+(5+rank)+" instead of +4. The chance is min(100%, 10 × 2^(armor level before the upgrade − 4)%). Curses and inscribing upgrades work as normal.";
                 return "_Moving a glyph with the seal_\nRank 1 supports common and uncommon glyphs. Rank 2 also supports rare glyphs. The seal has to carry a glyph before you can move it. The glyph moves over as it is.";
             case LETHAL_MOMENTUM:
-                return "_A chance for a free attack_\nOn an enemy-aligned monster's death to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. If it triggers, your next attack or throw takes no time. That can be the killing blow itself. It still uses ammo. It doesn't stack.";
+                return "_A chance for a free attack_\nWhen the hero, a weapon or a weapon enchantment kills an enemy monster, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. If it triggers, your next attack or throw takes no time. That can be the killing blow itself. It still uses ammo. It doesn't stack.";
             case IMPROVISED_PROJECTILES:
                 return "_Blinding with a thrown item_\nThrowing an item that isn't a thrown weapon at a creature that isn't on your side gives Blindness for "+(1+rank)+" turns (1 + rank), when this talent is ready. When it triggers, it goes on a 50-turn cooldown. The throw takes its normal time.";
             case BACKUP_BARRIER:
@@ -122,7 +122,7 @@ public final class TalentExplanation {
                 return "_Trading places with an ally_\nYou can swap with a movable ally up to "+(2*rank)+" tiles away (2 × rank). The warp still needs a walkable path to the ally and room to land. Hazards and immovable allies still block it. It can't teleport you through walls.";
             case ENDLESS_RAGE:
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
-                return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When activating berserk above 100%, the shield is multiplied by stored rage (1 at 100%), and the recovery counters are multiplied by (2 − that number), with their normal rounding.";
+                return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When you activate berserk above 100%, the shield is multiplied by stored rage (1 at 100%), and the recovery counters are multiplied by (2 − that number), with their normal rounding.";
             case ENRAGED_CATALYST:
                 return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana is applied. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
             case CLEAVE:
@@ -175,7 +175,7 @@ public final class TalentExplanation {
             case COMBINED_ENERGY:
                 return "_Pairing ability types for one energy refund_\nA Monk ability must cost at least "+(5-rank)+" energy (5 − rank). Use it within 5 turns of a weapon ability, in either order. The first one is remembered. Using the other type then restores 1 energy and clears it. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity. Extra energy is lost, and it doesn't refund weapon-ability charges or time.";
             case LETHAL_HASTE:
-                return "_Movement after an ability kill_\nA weapon-ability kill of an enemy gives you "+(2+2*rank)+" Greater Haste moves (2 + 2 × rank). This resets what's left. It doesn't add to it. Each step uses one and takes no time. Each turn also uses one. Attacks still take normal time.";
+                return "_Movement after an ability kill_\nKilling an enemy with a weapon ability gives you "+(2+2*rank)+" Greater Haste moves (2 + 2 × rank). This resets what's left. It doesn't add to it. Each step uses one and takes no time. Each turn also uses one. Attacks still take normal time.";
 
             case FOCUSED_MEAL:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.DUELIST))

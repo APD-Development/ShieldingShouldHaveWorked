@@ -37,7 +37,7 @@ public final class AbilityExplanation {
     }
     public static String details(ArmorAbility ability, Hero hero) {
         boolean trinity=ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.Trinity;
-        String result="_Armor charge_\n"+(trinity?"Each stored effect shows its own charge cost. There is no single cost for Trinity.":"Base cost: "+n(ability.baseChargePoints())+" charge points out of 100.");
+        String result="_Armor charge_\n"+(trinity?"Each stored effect shows its own charge cost. There's no single cost for Trinity.":"Base cost: "+n(ability.baseChargePoints())+" charge points out of 100.");
         if(hero==null)return result;
         int rank=hero.pointsInTalent(Talent.HEROIC_ENERGY);
         if(rank>0)result+=" Heroic Energy reduces the cost by "+n(100*(1-ArmorAbility.heroicEnergyFactor(rank)))+"% at rank "+rank+".";

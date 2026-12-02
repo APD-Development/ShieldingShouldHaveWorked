@@ -337,6 +337,6 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         add(entries,actions,"Delete this experiment","Your run history, saved views and other experiments stay.",()->{try{SavedExperiments.delete(experimentFile(m),e.id);savedExperiments(m);}catch(IOException error){tell("Saved experiments",error.getMessage());}});
         add(entries,actions,"Keep experiment","",()->experimentMenu(m,e.id));
-        menu(m,"Delete "+e.name+"?","Only this saved experiment will be deleted.",entries,actions,()->deleteExperiment(m,e));
+        menu(m,"Delete "+e.name+"?","This deletes only this saved experiment.",entries,actions,()->deleteExperiment(m,e));
     }
 }

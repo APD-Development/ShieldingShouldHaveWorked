@@ -255,7 +255,7 @@ public final class WndUimsdOptions {
 				final Question question = view.question();
 				if (question != null && i == 0){
 					if (m.catalog() == null || m.catalog().dataset(question.dataset) == null){
-						say("This question can't be opened: what it asks about isn't in this version.");
+						say("Can't open this question: what it asks about isn't in this version.");
 						return;
 					}
 					WndUimsdAsk.builder(m.catalog(), m.currentRuleset(), new WndUimsdAsk.Host(){
@@ -267,7 +267,7 @@ public final class WndUimsdOptions {
 				if ((question == null && i == 0) || (question != null && i == 1)){
 					Query q = view.query();
 					if (q == null || m.catalog() == null || m.catalog().view(q.dataset) == null){
-						say("This view can't be opened: the table it uses isn't in this version.");
+						say("Can't open this view: the table it uses isn't in this version.");
 						return;
 					}
 					m.showQuery(q);

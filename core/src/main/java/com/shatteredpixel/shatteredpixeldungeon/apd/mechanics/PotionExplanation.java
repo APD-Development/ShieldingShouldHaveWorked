@@ -72,7 +72,7 @@ public final class PotionExplanation {
             case "PotionOfShroudingFog":text="It releases a strength-1620 fog cloud over the 3 × 3 tiles where it lands. Any share that would land in a wall goes to the middle tile. The cloud blocks sight.";break;
             case "PotionOfStormClouds":text="It releases a strength-1080 cloud over the 3 × 3 tiles where it lands. Any share that would land in a wall goes to the middle tile. Water and electricity interact with it as normal. It can hit you too.";break;
             case "PotionOfDragonsBreath":text="The breath cone reaches at most 6 tiles across 60 degrees, and walls block it. It sets the area on fire, and creatures caught in it are Crippled for 5 turns.";break;
-            case "PotionOfDivineInspiration":text="Adds 2 talent points to one tier you pick. A tier you already boosted can't be boosted again. You can only pick tiers your class has unlocked, and talent rank limits still apply. You choose the tier, then spend the points yourself.";break;
+            case "PotionOfDivineInspiration":text="Adds 2 talent points to one tier you pick. You can't boost the same tier twice. You can only pick tiers your class has unlocked, and talent rank limits still apply. You choose the tier, then spend the points yourself.";break;
             default:return "";
         }
         return text;
