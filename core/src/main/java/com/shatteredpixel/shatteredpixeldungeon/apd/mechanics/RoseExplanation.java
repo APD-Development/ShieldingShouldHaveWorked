@@ -32,7 +32,7 @@ public final class RoseExplanation {
     public static String details(DriedRose rose,Hero hero){
         if(!rose.isIdentified())return "";
         int level=rose.level();
-        return "_Summoning_\nComplete the Ghost's quest, wear an uncursed Rose and fill its _"+rose.maximumCharges()+"% charge_. You also need no Magic Immunity and an open neighboring tile. Summoning takes _1 turn_, empties the meter and ends your invisibility. Only one ghost can be summoned at a time."
+        return "_Summoning_\nComplete the Ghost's quest, wear an uncursed Rose and fill its _"+rose.maximumCharges()+"% charge_. You also need no Magic Immunity and an open neighboring tile. Summoning takes _1 turn_, empties the meter and ends your invisibility. You can only have one ghost out at a time."
             +"\n\n_Base statistics_\nMaximum HP = 40 + 10 × Rose level = _"+maximumHealth(rose)+" HP_. Strength = 13 + round down(Rose level / 2) = _"+rose.ghostStrength()+"_. Unarmed damage: _1-"+unarmedMaximum(rose)+"_ (maximum = Strength − 8), with middle rolls more common. A weapon replaces that roll and can add 0 to (ghost Strength − weapon requirement) damage from excess Strength."
             +"\nAccuracy = hero level + 9. Evasion = hero level + 4."
             +(hero==null?" Your own numbers only show during a run.":" Current base scores: _"+(hero.lvl+9)+" accuracy_ and _"+(hero.lvl+4)+" evasion_.")

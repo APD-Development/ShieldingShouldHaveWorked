@@ -40,7 +40,7 @@ public final class MetalExplanation {
         }
         ArrayList<Item> inputs=new ArrayList<>();inputs.add(weapon);LiquidMetal.Recipe recipe=new LiquidMetal.Recipe();
         if(recipe.testIngredients(inputs))text+="Recycling this stack gives "+recipe.sampleOutput(inputs).quantity()+" metal for "+recipe.cost(inputs)+" alchemy energy and uses up the stack. ";
-        else text+="This stack can't be recycled right now because it's cursed. ";
-        return text+"This uses the weapon's known permanent level and the stack's current condition. Temporary level boosts aren't counted.";
+        else text+="You can't recycle this stack right now because it's cursed. ";
+        return text+"This uses the weapon's known permanent level and the stack's current condition. Temporary level boosts don't count.";
     }
 }

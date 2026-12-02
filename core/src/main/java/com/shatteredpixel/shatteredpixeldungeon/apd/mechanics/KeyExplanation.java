@@ -25,7 +25,7 @@ public final class KeyExplanation {
     public static String details(Key key){
         String target=key instanceof GoldenKey?"a locked chest":key instanceof CrystalKey?"a crystal chest or crystal door":key instanceof IronKey?"a normal locked door":key instanceof WornKey?"a locked exit":"a matching lock";
         String text="_Using this key_\nThis key opens "+target+". ";
-        text+=key.depth>0?"It's for Floor "+key.depth+". A key from another floor won't work. ":"This key has no floor recorded, so it can't be matched to one. ";
+        text+=key.depth>0?"It's for Floor "+key.depth+". A key from another floor won't work. ":"This key has no floor recorded, so it doesn't match any floor. ";
         return text+"Picking it up adds it to your journal. Keys don't take up backpack slots. Using one uses it up and takes "+ObfuscationExplanation.number(Key.TIME_TO_UNLOCK)+(Key.TIME_TO_UNLOCK==1?" turn.":" turns.")+" You have to stand next to a locked door. You can open a chest from beside it or while standing on it. These keys work on main-dungeon floors, not side areas. Crystal doors and crystal chests on the same floor share your supply of crystal keys.";
 
     }
