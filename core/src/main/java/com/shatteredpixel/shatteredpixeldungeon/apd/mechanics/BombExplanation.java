@@ -31,7 +31,7 @@ public final class BombExplanation {
         else text+="This type doesn't explode like a normal bomb. It does its special effect instead. ";
         if(bomb instanceof ArcaneBomb)text+="\n_Arcane blast_\nHits everything within 2 tiles with that roll, ignoring armor. Resistances, immunities and shields still work.";
         if(bomb instanceof HolyBomb)text+="\n_Holy bonus_\nUndead and demons take an extra roll from the same range, times 0.5. It's rolled separately, so it isn't always exactly 50% more.";
-        if(bomb instanceof FlashBangBomb)text+="\n_Flashbang bonus_\nThe extra shock damage is another roll divided by 4. Anyone caught in it who survives is paralyzed for "+ObfuscationExplanation.number(Paralysis.DURATION)+" turns, with the normal resistance and escape rules.";
+        if(bomb instanceof FlashBangBomb)text+="\n_Flashbang bonus_\nThe extra shock damage is another roll divided by 4. It paralyzes anyone caught in it who survives for "+ObfuscationExplanation.number(Paralysis.DURATION)+" turns, with the normal resistance and escape rules.";
         if(bomb instanceof Firebomb)text+="\n_Fire_\nIt starts fires in the area, smaller ones over pits. Fire spread, terrain and Burning use their normal rules.";
         if(bomb instanceof FrostBomb)text+="\n_Freezing_\nTiles in the blast freeze, and creatures there are Frozen for 2 turns.";
         if(bomb instanceof SmokeBomb)text+="\n_Smoke_\nIt fills the area with smoke, thickest in the middle. The smoke blocks sight.";

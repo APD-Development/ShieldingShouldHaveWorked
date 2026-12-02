@@ -109,7 +109,7 @@ public final class EnchantmentExplanation {
             case "Eldritch":return "Has a "+chance+" chance to frighten creatures that witness the attack for _"+playerNumber(5*strength)+" turns_. Spares you and your allies. Normally spares the target you struck.";
             case "Vorpal":return "Has a "+chance+" chance to replace a hit's immediate damage with bleeding. Harder hits cause heavier bleeding, which weakens over time.";
             case "Lucky":return "Has a "+chance+" chance to make a killing blow drop extra loot, unless you've outleveled that enemy."+(base*power>1?" At 100%, more enchantment power can improve the reward instead.":"");
-            case "Corrupting":return "Has a "+chance+" chance to turn an enemy you kill into a corrupted ally. Some enemies can't be corrupted."+(strength>1.1f?" The new ally also gains _"+Math.round(5*(strength-1))+" turns_ of adrenaline.":"");
+            case "Corrupting":return "Has a "+chance+" chance to turn an enemy you kill into a corrupted ally. It can't corrupt some enemies."+(strength>1.1f?" The new ally also gains _"+Math.round(5*(strength-1))+" turns_ of adrenaline.":"");
             case "Vampiric":{
                 int healing=com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomCombatHooks.percentage(com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomDungeonRules.Slider.HEALING);
                 return "Has a "+chance+" chance to heal you for about _"+playerNumber(50*strength*healing/100f)+"%_ of the attack's damage, limited by missing health. It triggers more often when you're low on health.";
@@ -140,10 +140,10 @@ public final class EnchantmentExplanation {
     }
     private static String describeInInspection(Weapon weapon,Hero hero,boolean detailed){
         if(weapon.enchantment==null||weapon.enchantment.curse()||!weapon.enchantment.getClass().getPackage().getName().equals(Blazing.class.getPackage().getName()))return "";
-        if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This enchantment is switched off or overridden right now.";
+        if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This enchantment is off or overridden right now.";
         if(!weapon.levelKnown)return "Identify the weapon's upgrades to see the enchantment math for its level.";
         String name=weapon.enchantment.getClass().getSimpleName();int level=Math.max(0,weapon.buffedLvl());float power=knownPower(hero);
-        if(!Float.isFinite(power))return "Combined enchantment values aren't shown until every bonus that affects them is identified.";
+        if(!Float.isFinite(power))return "Combined enchantment values stay hidden until you identify every bonus that affects them.";
         float base=chance(name,level,hero),multiplied=base*power,strength=Math.max(1,multiplied);String effect;
         switch(name){
             case "Blazing":effect="Can set an enemy on fire for 8 turns. If the target's already burning, it also deals a fire damage roll based on depth, times "+n(.67f*strength)+", before rounding and the target's defenses.";break;

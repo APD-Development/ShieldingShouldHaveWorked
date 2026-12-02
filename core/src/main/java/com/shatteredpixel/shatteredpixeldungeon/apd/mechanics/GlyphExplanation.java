@@ -58,7 +58,7 @@ public final class GlyphExplanation {
         String fallback=armor.glyph.desc();
         if(armor.glyph.curse()){
             if(!armor.cursedKnown)return "";
-            if(hero!=null&&(hero.buff(MagicImmune.class)!=null||!armor.hasGlyph(armor.glyph.getClass(),hero)))return fallback+" The curse is switched off right now.";
+            if(hero!=null&&(hero.buff(MagicImmune.class)!=null||!armor.hasGlyph(armor.glyph.getClass(),hero)))return fallback+" The curse is off right now.";
             if(armor.glyph.getClass()==com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Bulk.class&&armor.levelKnown){
                 if(armor.buffedLvl()<0)return "This curse does nothing right now.";
                 float ring=ArcanaInfoDisplay.knownArcanaPower(hero),aura=ObfuscationExplanation.aura(hero);
@@ -107,14 +107,14 @@ public final class GlyphExplanation {
     }
     public static String summary(Armor armor,Hero hero){
         if(armor.glyph==null||armor.glyph.curse()||armor.glyph instanceof Obfuscation||!armor.glyph.getClass().getPackage().getName().equals(Flow.class.getPackage().getName()))return "";
-        if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This glyph is switched off or overridden right now.";
+        if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This glyph is off or overridden right now.";
         if(!armor.levelKnown)return "Identify the armor's upgrades to see the glyph's numbers for its level.";
         int raw=armor.buffedLvl(),level=Math.max(0,raw);float power=ArcanaInfoDisplay.knownArcanaPower(hero);
         if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);
         if((armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone)&&raw<0)return "This glyph does nothing at your armor's current level.";
         if(armor.glyph instanceof Brimstone)return brimstone(power,hero,false);
         if(armor.glyph instanceof Stone)return "You can't dodge normally. Instead you take less damage, based on how well you would have dodged and how accurate the attacker is. It blocks at most 75% of a hit.";
-        if(!Float.isFinite(power))return "Combined glyph values aren't shown until every bonus that affects them is identified.";
+        if(!Float.isFinite(power))return "Combined glyph values stay hidden until you identify every bonus that affects them.";
         if(armor.glyph instanceof Flow)return "In water, you move "+n((2+.5f*raw)*power)+" times normal speed, before other movement effects. Each step takes less time. Attacks aren't faster.";
         if(armor.glyph instanceof Swiftness)return "With no enemy within a 3-tile walking path, you move "+n((1.2f+.04f*raw)*power)+" times normal before other movement effects.";
         if(armor.glyph instanceof Camouflage)return "Walking into grass gives you "+Math.round((3+raw/2f)*power)+" turns of invisibility. Triggering it again keeps the longer one. They don't add. Attacking or using magic can end it early.";
@@ -135,14 +135,14 @@ public final class GlyphExplanation {
         if(armor.glyph instanceof Obfuscation)return ObfuscationExplanation.details(armor,hero);
         String name=armor.glyph.getClass().getSimpleName();
         if(!armor.glyph.getClass().getPackage().getName().equals(Flow.class.getPackage().getName()))return "";
-        if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This glyph is switched off or overridden right now.";
+        if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This glyph is off or overridden right now.";
         if(!armor.levelKnown)return "Identify the armor's upgrade level to see the glyph math for its level.";
         int raw=armor.buffedLvl(),level=Math.max(0,raw);float power=ArcanaInfoDisplay.knownArcanaPower(hero);
         if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);
         boolean passive=armor.glyph instanceof Flow||armor.glyph instanceof Swiftness||armor.glyph instanceof Camouflage||armor.glyph instanceof AntiMagic||armor.glyph instanceof Brimstone;
         if(passive&&raw<0)return "This glyph does nothing at your armor's current level.";
-        String amount="Known Arcana and your current protective aura give glyph power "+n(power)+". Arcana multiplies its own ring bonuses. The protective aura adds to that before the glyph uses it. Sources that aren't identified yet are left out.\n\n";
-        if(!Float.isFinite(power))amount="Combined power isn't shown because some gear that adds to it isn't identified or isn't available. The formulas below don't include hidden bonuses.\n\n";
+        String amount="Known Arcana and your current protective aura give glyph power "+n(power)+". Arcana multiplies its own ring bonuses. The protective aura adds to that before the glyph uses it. It leaves out sources you haven't identified yet.\n\n";
+        if(!Float.isFinite(power))amount="Combined power stays hidden because some gear that adds to it isn't identified or available. The formulas below don't include hidden bonuses.\n\n";
         String effect;
         if(armor.glyph instanceof Flow)effect="_Flow_\nIn water, speed = (2 + 0.5 × armor level) × power. Base before power: "+n(2+.5f*raw)+" times normal."+(Float.isFinite(power)?" With current known power: "+n((2+.5f*raw)*power)+" times normal.":"")+" Each step is that many times faster. It doesn't work on dry ground or for attacks. Each armor level adds 0.5.";
         else if(armor.glyph instanceof Swiftness)effect="_Swiftness_\nWith no enemy within 3 tiles, movement speed bonus = (1.2 + 0.04 × armor level) × power. Base before power: "+n(1.2f+.04f*raw)+" times normal."+(Float.isFinite(power)?" With current known power: "+n((1.2f+.04f*raw)*power)+" times normal.":"")+" Each armor level adds 0.04. It only works while no enemy is that close. It doesn't speed up attacks.";
@@ -150,7 +150,7 @@ public final class GlyphExplanation {
         else if(armor.glyph instanceof AntiMagic)effect="_Anti-magic_\nMagical damage it covers gets a block roll from round(armor level × power) to round((3 + 1.5 × armor level) × power) damage points."+(Float.isFinite(power)?" Current range: "+Math.round(raw*power)+"-"+Math.round((3+1.5f*raw)*power)+" points.":"")+" That's damage blocked per hit, not a percentage. Armor tier doesn't affect the range. Level and power do. Rolls lean toward the middle.";
         else if(armor.glyph instanceof Brimstone)effect="_Brimstone_\n"+brimstone(power,hero,true);
         else if(armor.glyph instanceof Stone)effect="_Stone_\nYou can't dodge normally. Instead, the glyph compares the attacker's accuracy to the evasion you would have had. Let p be its hit chance: p = accuracy / (2 × evasion) when evasion ≥ accuracy, otherwise p = 1 − evasion / (2 × accuracy). You take damage × clamp((1 + 3 × p) / 4, 0.25, 1), rounded up. So it blocks up to 75%, depending on the attacker. Armor level doesn't change this.";
-        else if(armor.glyph instanceof Viscosity){float q=(level+1f)/(level+6f)*power;effect="_Viscosity_\nDelayed share q = (max(0, armor level) + 1) / (max(0, armor level) + 6) × power."+(Float.isFinite(power)?" Current q: "+n(q)+".":"")+" For q ≤ 1, round up(remaining attack damage × q) is delayed. For q > 1, the remaining damage is first cut to round(damage / q), and all of that is delayed. Delayed damage still hits you: after one turn, each turn deals max(1, round down(delayed damage left × 0.1)). Delayed damage stacks. Later protection and immunity can still change how much HP you lose.";}
+        else if(armor.glyph instanceof Viscosity){float q=(level+1f)/(level+6f)*power;effect="_Viscosity_\nDelayed share q = (max(0, armor level) + 1) / (max(0, armor level) + 6) × power."+(Float.isFinite(power)?" Current q: "+n(q)+".":"")+" For q ≤ 1, it delays round up(remaining attack damage × q). For q > 1, it first cuts the remaining damage to round(damage / q), then delays all of it. Delayed damage still hits you: after one turn, each turn deals max(1, round down(delayed damage left × 0.1)). Delayed damage stacks. Later protection and immunity can still change how much HP you lose.";}
         else {
             float chance;String formula,strength;
             if(armor.glyph instanceof Potential){chance=(level+1f)/(level+6f);formula="(level + 1) / (level + 6)";strength="When it triggers, each wand gains max(1, multiplied chance) charge, up to full.";}

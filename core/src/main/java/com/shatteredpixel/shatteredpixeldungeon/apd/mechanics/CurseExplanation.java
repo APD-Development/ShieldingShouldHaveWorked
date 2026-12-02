@@ -33,12 +33,12 @@ public final class CurseExplanation {
     private static String chance(float base,float power,boolean detailed){return "Current chance: "+pct(base*power)+" on a hit. "+(detailed?"Base chance "+pct(base)+" × known effect power "+n(power)+", up to 100%. Not every curse gets stronger once it always triggers. ":"");}
     public static String weapon(Weapon weapon,Hero hero,boolean detailed){
         if(weapon.enchantment==null||!weapon.enchantment.curse()||!weapon.cursedKnown||!weapon.enchantment.getClass().getPackage().getName().equals(Wayward.class.getPackage().getName()))return "";
-        if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This curse is switched off or overridden right now.";
-        float power=EnchantmentExplanation.knownPower(hero);if(!Float.isFinite(power))return "Combined curse values aren't shown until every bonus that affects them is identified.";
+        if(hero!=null&&(!weapon.hasEnchant(weapon.enchantment.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This curse is off or overridden right now.";
+        float power=EnchantmentExplanation.knownPower(hero);if(!Float.isFinite(power))return "Combined curse values stay hidden until you identify every bonus that affects them.";
         String name=weapon.enchantment.getClass().getSimpleName(),effect;float base;
         switch(name){
             case "Annoying":base=1/20f;effect="Alerts monsters on the floor to the attacker and breaks invisibility.";break;
-            case "Dazzling":base=1/10f;effect="Anyone who can see the target can be blinded. The attacker gets "+n(Blindness.DURATION)+" turns of Blindness. Others who see it get half that, before resistance. It can hit allies.";break;
+            case "Dazzling":base=1/10f;effect="It can blind anyone who can see the target. The attacker gets "+n(Blindness.DURATION)+" turns of Blindness. Others who see it get half that, before resistance. It can hit allies.";break;
             case "Displacing":base=1/12f;effect="Can teleport the target somewhere random, if it can be moved and there's somewhere to send it. A hunting monster that teleports away stops chasing you.";break;
             case "Friendly":base=1/10f;effect="Can charm the attacker and target to each other: "+n(Charm.DURATION)+" turns for the attacker, half that for the target, before resistance. It deals no damage to someone who already has the attacker charmed.";break;
             case "Polarized":base=.5f;effect="When the curse triggers, the hit deals 1.5x damage, rounded. Otherwise it deals no damage. More power changes how often it triggers, not the 1.5x damage.";if(detailed)effect+=" Before rounding, armor and later effects, the average is 1.5 × the trigger chance (at most 100%) = "+n(1.5f*Math.max(0,Math.min(1,base*power)))+".";break;
@@ -56,8 +56,8 @@ public final class CurseExplanation {
     }
     public static String armor(Armor armor,Hero hero,boolean detailed){
         if(armor.glyph==null||!armor.glyph.curse()||!armor.cursedKnown||!armor.glyph.getClass().getPackage().getName().equals(com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Bulk.class.getPackage().getName()))return "";
-        if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This curse is switched off or overridden right now.";
-        float power=ArcanaInfoDisplay.knownArcanaPower(hero);if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);if(!Float.isFinite(power))return "Combined curse values aren't shown until every bonus that affects them is identified.";
+        if(hero!=null&&(!armor.hasGlyph(armor.glyph.getClass(),hero)||hero.buff(MagicImmune.class)!=null))return "This curse is off or overridden right now.";
+        float power=ArcanaInfoDisplay.knownArcanaPower(hero);if(Float.isFinite(power))power+=ObfuscationExplanation.aura(hero);if(!Float.isFinite(power))return "Combined curse values stay hidden until you identify every bonus that affects them.";
         String name=armor.glyph.getClass().getSimpleName(),effect;float base;
         switch(name){
             case "Bulk":if(armor.levelKnown&&armor.buffedLvl()<0)return "This curse does nothing at your armor's current level.";return "While you're standing in a doorway, your movement speed is "+n(power/3f)+" before other movement effects. A smaller rate makes each step take longer. It doesn't slow your attacks."+(detailed?"\n\nDoorway movement rate = power / 3. Movement time is divided by this number. Armor level doesn't change the rate, but it only works at level 0 or higher.":"");

@@ -52,16 +52,16 @@ public final class ObfuscationExplanation {
         String rules="_How detection works_\nFor a normal sleeping enemy, the chance it notices you = 1 / (distance in tiles + your stealth).\nFor a normal wandering enemy: chance = 1 / (distance in tiles / 2 + your stealth points). It can't go over 100%. Each enemy rolls separately.\n\nAn enemy only rolls if it could notice you in the first place. Alerts, damage, invisibility, Silent Steps, flying and some special enemies can change or skip these rules. There's no single detection chance for every enemy.";
         if(hero!=null&&hero.buff(MagicImmune.class)!=null)return "Magic immunity turns this glyph off right now.\n\n"+rules;
         if(hero!=null&&!armor.hasGlyph(Obfuscation.class,hero))return "Something you have active is overriding or switching off this glyph right now.\n\n"+rules;
-        if(!armor.levelKnown)return "The numbers for the armor's level stay hidden until it's identified.\n\n"+rules;
+        if(!armor.levelKnown)return "The numbers for the armor's level stay hidden until you identify it.\n\n"+rules;
         int level=Math.max(-1,armor.buffedLvl());float value=base(level),power=ArcanaInfoDisplay.knownArcanaPower(hero);
         if(value==0)return "This glyph does nothing at your armor's current level.\n\n"+rules;
         String result="_What this armor gives_\nArmor level: "+level+". Before bonuses: 1 + armor level / 3 = "+number(value)+" stealth points. This is an added score, not a percentage or a chance to stay hidden.\n";
         result+="Each armor level adds 1/3 stealth. At the next level the base score would be "+number(base(level+1))+" points.\n";
         if(Float.isFinite(power)){
             result+="Your identified Arcana ring effect multiplies this score by "+number(power)+": "+number(value)+" × "+number(power)+" = "+number(value*power)+" stealth points. At the next armor level: "+number(base(level+1)*power)+" points with the same ring bonuses.\n";
-            result+="Each Arcana level multiplies it by 1.175. Several Arcana bonuses add up first, then that power is applied. Curses and temporary ring bonuses can change the result.\n";
+            result+="Each Arcana level multiplies it by 1.175. Several Arcana bonuses add up first, then the game applies that power. Curses and temporary ring bonuses can change the result.\n";
             if(aura(hero)>0)result+="Your current protective aura adds "+number(aura(hero))+" to the ring bonus before it multiplies the armor score: "+number(value)+" × ("+number(power)+" + "+number(aura(hero))+") = "+number(value*(power+aura(hero)))+" points.\n";
-        }else result+="The score with ring bonuses isn't shown because a bonus that adds to it isn't identified or isn't available.\n";
+        }else result+="The score with ring bonuses stays hidden because a bonus that adds to it isn't identified or available.\n";
         return result+"Decimals shown here are rounded. The game uses the exact numbers.\n\n"+rules;
     }
 }

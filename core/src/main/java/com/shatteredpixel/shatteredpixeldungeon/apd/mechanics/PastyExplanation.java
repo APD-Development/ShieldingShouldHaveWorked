@@ -32,7 +32,7 @@ public final class PastyExplanation {
             case APRIL_FOOLS: case EASTER:
                 return "Gives non-cursed artifacts a small burst of recharge. The amount depends on the artifact.";
             case PRIDE:
-                return "Charms one adjacent enemy for 5 turns before resistance, preventing it from attacking you. Bosses and minibosses are unaffected.";
+                return "Charms one adjacent enemy for 5 turns before resistance, preventing it from attacking you. It doesn't affect bosses or minibosses.";
             case SHATTEREDPD_BIRTHDAY: case PD_BIRTHDAY:
                 return "Grants _"+(hero==null?"10% of a full level's XP requirement, with a minimum of 2 XP":Math.max(2,hero.maxExp()/10)+" XP")+"_.";
             case HALLOWEEN:
@@ -53,7 +53,7 @@ public final class PastyExplanation {
             case APRIL_FOOLS: case EASTER:
                 return text+" Adds 2 turns of bonus recharge to each non-cursed artifact that can use it.";
             case PRIDE:
-                return text+" If several enemies are next to you, the one you're targeting goes first. Charm stops that enemy from attacking you while it lasts. It doesn't make the enemy an ally. Immunity and resistance apply. If it's already charmed, the new time is added on and you become the charmer. ";
+                return text+" If several enemies are next to you, the one you're targeting goes first. Charm stops that enemy from attacking you while it lasts. It doesn't make the enemy an ally. Immunity and resistance apply. If it's already charmed, it adds the new time and you become the charmer. ";
             case SHATTEREDPD_BIRTHDAY: case PD_BIRTHDAY:
                 return text+" The XP bonus is one tenth of your current level's full requirement, rounded down, with a minimum of 2 XP. It doesn't matter how close you are to the next level.";
             case HALLOWEEN:
