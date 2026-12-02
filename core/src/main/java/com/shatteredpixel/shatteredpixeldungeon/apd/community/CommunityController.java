@@ -1577,7 +1577,7 @@ public final class CommunityController {
 			if (!r.ok()) s.warning(message(r));
 			else {
 				JsonValue list = r.body.get("mods");
-				if (list == null || list.size == 0) s.note(subscribedOnly ? "You haven't subscribed to any mods." : "No mods have been shared yet.");
+				if (list == null || list.size == 0) s.note(subscribedOnly ? "You haven't subscribed to any mods." : "Nobody has shared a mod yet.");
 				else for (JsonValue m = list.child; m != null; m = m.next){
 					final String id = m.getString("id");
 					JsonValue a = m.get("author");
@@ -1661,7 +1661,7 @@ public final class CommunityController {
 		com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary lib = com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary.scan(modsDir);
 		Screen s = new Screen("Upload a mod", "Pick one of your installed mods. Uploading the same mod id again replaces your old version.");
 		s.back = this::workshop;
-		if (lib.heroes.isEmpty()) s.note("No valid mods are installed. Put your mod in the mods folder (see the modding guide) first.");
+		if (lib.heroes.isEmpty()) s.note("You don't have any valid mods installed. Put your mod in the mods folder (see the modding guide) first.");
 		for (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary.Installed i : lib.heroes)
 			s.item(i.mod.name, "id " + i.mod.id, () -> modUpload(i));
 		for (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModLibrary.Refused f : lib.refused)
@@ -1918,7 +1918,7 @@ public final class CommunityController {
 					com.shatteredpixel.shatteredpixeldungeon.apd.text.AuthoredLanguage.COMMUNITY_NOT_ORIGINAL, adultHumor());
 			case "not_similar": return "That idea isn't close enough to yours to combine.";
 			case "similar_idea": return "There's already an idea close to yours.";
-			case "old_idea": return "That idea was suggested in an earlier season.";
+			case "old_idea": return "Someone suggested that idea in an earlier season.";
 			case "match_gone": return "The idea it matched isn't showing anymore. Post it as its own idea instead.";
 			case "bad_action": return "That isn't something you can do here.";
 			case "bad_target": return "Pick a different idea to combine into.";
@@ -1926,7 +1926,7 @@ public final class CommunityController {
 			case "log_not_complete": return "This run's log isn't complete, so you can't submit it.";
 			case "run_not_ranked": return "Only a ranked run can win.";
 			case "already_a_winner": return "That run is already a winner for that board.";
-			case "prize_already_claimed": return "That prize was already claimed.";
+			case "prize_already_claimed": return "Someone already claimed that prize.";
 			case "bad_board": return "That isn't a board a prize can be for.";
 			case "bad_prize": return "Say what the prize is, in 60 characters or fewer.";
 			case "log_has_device": return "This run's log still had your phone model in it, so it wasn't sent. Update the game and try again.";

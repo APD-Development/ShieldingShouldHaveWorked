@@ -250,7 +250,7 @@ public class APDSettingsPane extends Component {
                 for(com.shatteredpixel.shatteredpixeldungeon.apd.qol.SearchedWallAppearance.Color color:com.shatteredpixel.shatteredpixeldungeon.apd.qol.SearchedWallAppearance.Color.values())
                     choices.add(WndUimsdList.Entry.item(color.label+(color.ordinal()==SPDSettings.searchedWallColor()?" (current)":"")));
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Searched-wall checkmarks",
-                        "Pick a color. It changes your marks right away. A mark means you searched there, not that nothing's hidden. Only spots that could hold a door get marked.",choices,
+                        "Pick a color. It changes your marks right away. A mark means you searched there, not that nothing's hidden. It only marks spots that could hold a door.",choices,
                         (index,checked)->{SPDSettings.searchedWallColor(index);btnSearchedWallColor.text(searchedWallColorText());}));
             }
         };add(btnSearchedWallColor);
@@ -573,9 +573,9 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.GAMEPLAY,chkRatKingSearch,"Off by default. After you beat Goo, Search on floor 5 finds the Rat King's entrance. It still costs the turns it would take to walk there and search. Wait for temporary effects to wear off first.");
         row(ApdSettingsSection.GAMEPLAY,btnWaitingInterruptions,"Choose whether waiting stops at full health, when you start starving, or at low HP. Low HP is off by default. You can turn all three off.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoEatWaiting,"Off by default. While waiting, eats a ration or cooked meat when the trigger you picked happens. It takes normal eating time and uses one food. With nothing suitable to eat, waiting stops the way you've set it to.");
-        row(ApdSettingsSection.GAMEPLAY,btnAutoEatTrigger,"Saved separately from Auto-Eat and the waiting stops. It never eats special, raw or unknown food on its own.");
+        row(ApdSettingsSection.GAMEPLAY,btnAutoEatTrigger,"It's a separate setting from Auto-Eat and the waiting stops. It never eats special, raw or unknown food on its own.");
         row(ApdSettingsSection.GAMEPLAY,chkSingleTapSearch,"On: tap to search nearby, hold to examine a tile, enemy or item. Off: tap to examine, hold to search. Searching takes the normal turns. Examining is free.");
-        row(ApdSettingsSection.VISIBILITY,chkAdaptiveSearchChoice,"On: Search comes first in open rooms, and Wall Search comes first when a nearby wall hasn't been checked. Off: Search always comes first. You can still pick either one, and nothing searches on its own.");
+        row(ApdSettingsSection.VISIBILITY,chkAdaptiveSearchChoice,"On: Search comes first in open rooms, and Wall Search comes first when you haven't checked a nearby wall. Off: Search always comes first. You can still pick either one, and nothing searches on its own.");
         row(ApdSettingsSection.GAMEPLAY,btnAutoPickupWalkover,"Tap to switch. Walking over a normal pile picks the whole pile up, one item per pickup turn, then keeps walking to where you tapped. Only with no enemies (default): not while an enemy is in view. Even with enemies nearby: always. It never picks up chests, shop items or hidden items this way.");
         row(ApdSettingsSection.GAMEPLAY,chkAutoPickupWhenFull,"Off by default. When off, walking over an item you have no room for doesn't stop you or try to pick it up. It always picks up gold, energy, dew and keys.");
         row(ApdSettingsSection.GAMEPLAY,chkFullPackSwapPrompt,"On by default. When a pickup fails because your backpack is full, opens the backpack so you can swap something out. Off: you just get the can't carry message.");

@@ -221,7 +221,7 @@ public final class WndUimsdOptions {
 	private static void privacy( final UimsdModel m ){
 		final List<Entry> entries = new ArrayList<>();
 		entries.add(Entry.item("What stays on this device", "What APD keeps here. Nothing is sent anywhere."));
-		entries.add(Entry.item("Community", "Sharing runs, seeds and script mods is in Community, on the title screen. Nothing is shared unless you choose it there."));
+		entries.add(Entry.item("Community", "Sharing runs, seeds and script mods is in Community, on the title screen. It only shares what you choose there."));
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Privacy", "", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
@@ -302,7 +302,7 @@ public final class WndUimsdOptions {
 			}
 		}
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Rules",
-				"Rules are the difficulty, challenges and exotic-item setting a run was played with. Runs with different rules are kept apart so they're never compared by accident.",
+				"Rules are the difficulty, challenges and exotic-item setting a run was played with. It keeps runs with different rules apart so you never compare them by accident.",
 				entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){

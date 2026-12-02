@@ -80,7 +80,7 @@ public final class WndUimsdAsk {
 		if (q == null || cat.dataset(q.dataset) == null){
 			List<Dataset> sets = Questions.askable(cat);
 			if (sets.isEmpty()){
-				ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "Nothing's been recorded to ask about yet. Play a run and ask again.", false));
+				ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", "There's nothing recorded to ask about yet. Play a run and ask again.", false));
 				return;
 			}
 			q = Question.about(sets.get(0).def.id);

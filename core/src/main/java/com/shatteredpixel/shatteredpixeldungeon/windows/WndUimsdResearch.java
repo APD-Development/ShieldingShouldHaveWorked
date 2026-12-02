@@ -59,7 +59,7 @@ public final class WndUimsdResearch {
         add(entries,actions,"Saved experiments","Saved questions and groups. Results recalculate from your latest history.",()->savedExperiments(m));
         add(entries,actions,"Damage after equipping","Pick a time you equipped something and how many turns after, then see the damage dealt and where it came from.",()->equipmentWindows(m));
         add(entries,actions,"Healing after damage","Pick a hit you took and see exactly how much HP you healed in the turns after.",()->damageRecoveryWindows(m));
-        menu(m,"Research lab","These tools read recorded history. Unknowns stay unknown. Demo results are made up and always labeled as demo data.",entries,actions,()->show(m));
+        menu(m,"Research lab","These tools read recorded history. Unknowns stay unknown. Demo results are made up and always show as demo data.",entries,actions,()->show(m));
     }
     //the Home front door's "Was I unlucky?" and "Am I getting better?"
     public static void luckLab(UimsdModel m){if(m.catalog()==null){tell("Luck laboratory","History isn't ready yet.");return;}runs(m,r->chooseRun(m,r,"Luck laboratory",row->presentLuck(m,r,row)));}
@@ -234,7 +234,7 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         add(entries,actions,"Save this as the earlier group (A)","Saves these filters, rules and hidden-information setting as group A.",()->pin(m,true));
         add(entries,actions,"Save this as the recent group (B)","Saves these filters, rules and hidden-information setting as group B.",()->pin(m,false));
-        add(entries,actions,"Compare earlier A with recent B","Pick a number to compare. Results are recent minus earlier, and show nothing unless the rules and dates can be compared.",()->pickProgressMeasure(m));
+        add(entries,actions,"Compare earlier A with recent B","Pick a number to compare. Results are recent minus earlier, and show nothing unless the rules and dates match up.",()->pickProgressMeasure(m));
         add(entries,actions,"Open earlier group A","Reopen the exact results you saved.",()->openPin(m,true));
         add(entries,actions,"Open recent group B","Reopen the exact results you saved.",()->openPin(m,false));
         menu(m,ComparableProgressEntry.TITLE,"This uses the same groups A and B as the investigation lab. Saving here replaces that group, never your run history. A difference doesn't prove one thing causes the other.",entries,actions,()->progressMenu(m));
@@ -280,7 +280,7 @@ public final class WndUimsdResearch {
     }
 
     private static File experimentFile(UimsdModel m)throws IOException{
-        if(m.root()==null)throw new IOException("No local history folder is available. Open your recorded history before saving experiments. A temporary session isn't saved.");
+        if(m.root()==null)throw new IOException("No local history folder is available. Open your recorded history before saving experiments. APD doesn't save a temporary session.");
         return SavedExperiments.file(m.root());
     }
     private static void saveExperiment(UimsdModel m,ResearchPins p,String measure){
