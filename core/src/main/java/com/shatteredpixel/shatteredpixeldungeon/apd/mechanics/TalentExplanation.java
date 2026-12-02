@@ -33,7 +33,7 @@ public final class TalentExplanation {
             case SHIELDING_DEW:
                 return "_Shielding Dew_\nDew healing you don't need becomes shielding, up to _"+(20*rank)+"% of maximum HP_ in total. "+(Dungeon.hero==null?"":"Current cap: _"+Math.round(Dungeon.hero.HT*.2f*rank)+" shield points_. ")+"A stronger shield you already have is kept. Healing modifiers and Vial of Blood can change how much healing you receive.\nBase dew benefit = round(maximum HP × 5% × drops). Shielding cap = round(maximum HP × 20% × talent rank).";
             case SEARING_LIGHT:
-                return "_Searing Light_\nA hit that consumes an enemy's Illumination adds _"+(1+2*rank)+" damage_ before later damage bonuses and protection (1 + 2 × talent rank). It applies once per Illumination, not on every hit. On other classes, wand and artifact effects can light up enemies instead, with a 20-turn cooldown. The Priest's own Illumination damage is extra.";
+                return "_Searing Light_\nA hit that uses up an enemy's Illumination adds _"+(1+2*rank)+" damage_ before later damage bonuses and protection (1 + 2 × talent rank). It applies once per Illumination, not on every hit. On other classes, wand and artifact effects can light up enemies instead, with a 20-turn cooldown. The Priest's own Illumination damage is extra.";
             case AGGRESSIVE_BARRIER:
                 return "_Aggressive Barrier_\nAt _50% health or less_, gain _"+(1+2*rank)+" shield points_ when the Duelist starts a weapon ability. Keeps stronger shielding. On other classes, it triggers on a normal attack instead, with a _50-turn cooldown_.\nShield = 1 + 2 × talent rank.";
             case WEAPON_RECHARGING:
@@ -72,7 +72,7 @@ public final class TalentExplanation {
             case DURABLE_PROJECTILES:
                 return "_Longer thrown-weapon durability_\nThrown weapons last 1.25 + 0.25 × rank = "+ObfuscationExplanation.number(1.25f+.25f*rank)+"x as long. Upgrades, the holster, augmentation and Sharpshooting still apply.";
             case DURABLE_TIPS:
-                return "_Slower dart-tip wear_\nTipped darts last "+(1+rank)+"x as long (1 + rank). Then the lotus slows wear further, and the expected uses are rounded to a whole number. A result of at least 100 uses has no durability wear. Otherwise final wear is 100 divided by the rounded uses, plus the 0.001 correction. Charged Shot can add its own uses before that limit. It only changes how fast tipped darts wear out. Different tip types keep their own base durability.";
+                return "_Slower dart-tip wear_\nTipped darts last "+(1+rank)+"x as long (1 + rank). Then the lotus slows wear further, and the expected uses are rounded to a whole number. A result of at least 100 uses has no durability wear. Otherwise final wear is 100 divided by the rounded uses, plus 0.001. Charged Shot can add its own uses before that limit. It only changes how fast tipped darts wear out. Different tip types keep their own base durability.";
             case SEER_SHOT:
                 return "_Seeing where a shot lands_\nFor Huntress, a bow shot into an empty tile reveals the area for "+(5*rank)+" turns (5 × rank), then starts a 20-turn cooldown. For other classes, a thrown weapon landing on an empty tile does this instead. It reveals the area where it lands. Hitting a creature doesn't count as an empty-tile shot.";
             case ENHANCED_LETHALITY:
@@ -109,7 +109,7 @@ public final class TalentExplanation {
             case RUNIC_TRANSFERENCE:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.WARRIOR))
                     return "_Keeping an armor glyph during upgrades_\nThe normal glyph-loss check starts when upgrading from +"+(5+rank)+" instead of +4. The chance is min(100%, 10 × 2^(armor level before the upgrade − 4)%). Curses and inscribing upgrades work as normal.";
-                return "_Moving a glyph with the seal_\nRank 1 supports common and uncommon glyphs. Rank 2 also supports rare glyphs. The seal must actually carry a glyph for transfer to be available. The glyph moves over as it is.";
+                return "_Moving a glyph with the seal_\nRank 1 supports common and uncommon glyphs. Rank 2 also supports rare glyphs. The seal has to carry a glyph before you can move it. The glyph moves over as it is.";
             case LETHAL_MOMENTUM:
                 return "_A chance for a free attack_\nOn an enemy-aligned monster's death to the hero, a weapon or a weapon enchantment, the trigger chance is 0.34 + 0.33 × rank = "+ObfuscationExplanation.number(100*(.34f+.33f*rank))+"%. If it triggers, your next attack or throw takes no time. That can be the killing blow itself. It still uses ammo. It doesn't stack.";
             case IMPROVISED_PROJECTILES:
@@ -124,14 +124,14 @@ public final class TalentExplanation {
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
                 return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When activating berserk above 100%, the shield is multiplied by stored rage (1 at 100%), and the recovery counters are multiplied by (2 − that number), with their normal rounding.";
             case ENRAGED_CATALYST:
-                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana is applied. Rage above 100% adds no further Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
+                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana is applied. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
             case CLEAVE:
                 return "_Combo time after a kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula: 15 + 15 × rank. This sets the timer. It doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay.";
             case LETHAL_DEFENSE:
                 int cycle=com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield.cooldownDuration();
                 return "_Seal recharge time from combo kills_\nA combo-finisher takedown (a kill or an enemy converted to your alignment) subtracts "+Math.round(cycle*(rank/3f))+" turns from the broken seal's recharge counter. Formula: round("+cycle+" × rank ÷ 3). The counter can't go below −"+cycle+" turns. Activating the shield adds its usual "+cycle+"-turn cycle, and the new counter can't go below zero, so stored negative turns can make the next shield ready sooner. Splash kills count too.";
             case ENERGIZING_MEAL:
-                return "_Wand recharge after eating_\nEating grants _"+(2+3*rank)+" turns of wand Recharging_, or keeps a longer one you already have. Each wand gains _1 extra charge every 4 turns_, up to full. Some of this duration can pass during the eating action.\nRecharge duration = 2 + 3 × talent rank.";
+                return "_Wand recharge after eating_\nEating grants _"+(2+3*rank)+" turns of wand Recharging_, or keeps a longer one you already have. Each wand gains _1 extra charge every 4 turns_, up to full. Some of this duration can pass while you eat.\nRecharge duration = 2 + 3 × talent rank.";
             case MYSTICAL_MEAL:
                 return "_Artifact recharge after eating_\nEating grants _"+(1+2*rank)+" turns of Artifact Recharging_. Each uncursed artifact recharges at its own rate, up to full. If it wouldn't last longer, your current effect stays. A new effect granted by eating from the Horn can't recharge that Horn.\nRecharge duration = 1 + 2 × talent rank.";
             case INVIGORATING_MEAL:
@@ -154,7 +154,7 @@ public final class TalentExplanation {
                 float costFactor=com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility.heroicEnergyFactor(rank);
                 return "_Armor-ability charge cost_\nAt this rank, armor abilities cost "+ObfuscationExplanation.number(costFactor)+"x their base charge, or "+ObfuscationExplanation.number(100*costFactor)+"%. It only lowers the charge each use spends. It multiplies the base cost before other cost changes. Each ability's own panel shows its final cost.";
             case DEATHLESS_FURY:
-                return "_Emergency berserk and level-progress recovery_\nAt 0 HP, berserk can start on its own only while rage is at least 100% and its state is ready, with this talent present. Base recovery afterward is "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.baseLevelRecovery(rank))+" levels' worth of experience (4 − rank). Partial level progress reduces that amount. Rage over 100% also multiplies recovery by (2 − rage). This is a shield, not healing. The Berserker can still die if protection ends at 0 HP.";
+                return "_Emergency berserk and level-progress recovery_\nAt 0 HP, berserk can start on its own only while rage is at least 100% and you aren't still recovering from your last berserk. Base recovery afterward is "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.baseLevelRecovery(rank))+" levels' worth of experience (4 − rank). Partial level progress reduces that amount. Rage over 100% also multiplies recovery by (2 − rage). This is a shield, not healing. The Berserker can still die if protection ends at 0 HP.";
             case EVASIVE_ARMOR:
                 String evasion="_Added evasion while freerunning_\nWhile freerunning, you gain rank × your extra strength over your armor's requirement as evasion. At this rank that's "+rank+" points per excess strength point. This is added after the armor's missing-strength penalty. Augmentation can add its own points afterward. Freerunning's own bonus is round down(hero level / 2). This is evasion, not a dodge chance. With no armor on, you don't get this part. Speedy Stealth rank 3's speed boost doesn't count as freerunning.";
                 if(Dungeon.hero!=null){
@@ -226,7 +226,7 @@ public final class TalentExplanation {
             case SHIELD_BATTERY:
                 return "_Converting wand charges_\nZap yourself with a charged wand to use all its charges for Barrier. Each charge gives "
                     + (rank == 2 ? "6" : "4") + "% of maximum HP. Only the final total rounds to the nearest shield point. "
-                    + "Formula: round(maximum HP × 0.04 × charges consumed" + (rank == 2 ? " × 1.5" : "") + "). "
+                    + "Formula: round(maximum HP × 0.04 × charges used" + (rank == 2 ? " × 1.5" : "") + "). "
                     + "Rank 2 multiplies the shield by 1.5. Stronger Barrier you already have is kept. They don't add. This takes one turn and can't be used while magic is disabled or the wand has no charges.";
             case INSCRIBED_POWER:
                 return "_Empowered wand uses_\nA normal scroll gives " + (1 + rank)

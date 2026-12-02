@@ -412,7 +412,7 @@ public final class WndUimsdAsk {
 				if (result == SavedViews.Result.SAVED || result == SavedViews.Result.REPLACED)
 					views.store(SavedViews.fileIn(host.root()));
 			} catch (java.io.IOException failure){
-				show(new WndUimsdText("UIMSD", "The question couldn't be saved: " + failure.getMessage(), false));
+				show(new WndUimsdText("UIMSD", "Couldn't save the question: " + failure.getMessage(), false));
 				return;
 			}
 			String message = result == SavedViews.Result.SAVED ? "Question saved."

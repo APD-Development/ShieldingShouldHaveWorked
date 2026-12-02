@@ -62,7 +62,7 @@ public final class WndUimsdReport {
 					//made-up data must never pass for real history once the report is shared
 					r.synthetic = model != null && model.catalog() != null && model.catalog().synthetic;
 				} catch (Throwable e){
-					tell("The report couldn't be made: " + e);
+					tell("Couldn't make the report: " + e);
 					return;
 				}
 				ReportExport.Done done = new ReportExport.Done(){

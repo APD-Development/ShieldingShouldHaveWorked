@@ -177,7 +177,7 @@ public final class WndUimsdOptions {
 				try {
 					if (r == SavedViews.Result.SAVED || r == SavedViews.Result.REPLACED) v.store(SavedViews.fileIn(m.root()));
 				} catch (java.io.IOException e){
-					say("The view couldn't be saved: " + e.getMessage());
+					say("Couldn't save the view: " + e.getMessage());
 					return;
 				}
 				say(r == SavedViews.Result.SAVED ? "Saved." : r == SavedViews.Result.REPLACED ? "Saved, replacing the view with that name."
@@ -211,7 +211,7 @@ public final class WndUimsdOptions {
 				boolean gone = UimsdUnlock.deleteDemoData(realRoot);
 				DemoData.viewDemo(false);
 				if (gone) UimsdScene.reopen();
-				else say("The demo data couldn't be removed.");
+				else say("Couldn't remove the demo data.");
 			}
 		}.restoreWith(() -> deleteDemoData(realRoot)));
 	}
@@ -278,7 +278,7 @@ public final class WndUimsdOptions {
 				try {
 					v.store(SavedViews.fileIn(m.root()));
 				} catch (java.io.IOException e){
-					say("The view couldn't be deleted: " + e.getMessage());
+					say("Couldn't delete the view: " + e.getMessage());
 				}
 			}
 		}).restoreWith(() -> viewActions(m, view)));

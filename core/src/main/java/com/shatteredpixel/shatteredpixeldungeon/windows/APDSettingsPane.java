@@ -209,7 +209,7 @@ public class APDSettingsPane extends Component {
 						com.shatteredpixel.shatteredpixeldungeon.apd.age.AgeEligibility.current())){
 					checked(false);
 					ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-							"Adult humor is unavailable for players verified as under 18."));
+							"Adult humor isn't available for players verified as under 18."));
 					return;
 				}
 				super.onClick();
@@ -687,7 +687,7 @@ public class APDSettingsPane extends Component {
             btnSections.setRect(x,pos,width,20);pos=btnSections.bottom()+2*GAP;
             if(section==ApdSettingsSection.ADVANCED && !diagnosticsLoaded){
                 status.text(ApdRecorder.status().summary());
-                try{storage.text(HistoryTransfer.storage().summary());}catch(Throwable e){storage.text("History storage couldn't be measured: "+e.getMessage());}
+                try{storage.text(HistoryTransfer.storage().summary());}catch(Throwable e){storage.text("Couldn't measure history storage: "+e.getMessage());}
                 diagnosticsLoaded=true;
             }
             for(SettingRow r:rows){

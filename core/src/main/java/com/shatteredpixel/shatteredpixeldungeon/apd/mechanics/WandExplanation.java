@@ -38,7 +38,7 @@ public final class WandExplanation {
             + levels[0] + (levels[0] == levels[1] ? "" : "-" + levels[1])
             + ". Charges: " + wand.curCharges + "/" + wand.maxCharges
             + ". Temporary bonuses can strengthen this cast without upgrading the wand. "
-            + "Upgrading adds one permanent level, uses up one resin bonus if present, and may remove a curse.";
+            + "Upgrading adds one permanent level, uses up one resin bonus if it has one, and may remove a curse.";
         if (levels[0] != levels[1]) result += "\nWild Magic gives two equally likely level bonuses. Its cap and any stronger Magic Charge are already included in this range.";
         if(Dungeon.hero!=null&&Dungeon.hero.subClass==com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass.WARLOCK){
             result+="\n\n_Warlock Soul Mark_\nEach time it hits something other than you, mark chance = clamp(1 − (0.92^(wand level × charges used + 1) − 0.07), 0, 1). It rolls once per creature hit. Wild Magic can spend a different number of charges than this counts.";

@@ -123,7 +123,7 @@ public final class UimsdGuide {
 				"A filter keeps only the lines that match a rule, for example \"Class is Mage\" or \"Deepest is at least 5\".\n\n"
 						+ "Tap Filter and follow three steps: choose what to filter on, choose how to compare (is, is not, is at least, is between, is one of...), "
 						+ "then choose a value. Where the possible values are known, you pick them from a list: the classes you've played, Won or Died, the difficulty levels. "
-						+ "Numbers, dates and free text are typed.\n\n"
+						+ "You type numbers, dates and free text.\n\n"
 						+ "Each filter appears as a button above the table. Tap it to change or remove it.", "filter"));
 		t.add(new Topic("stacked", find, "Several filters at once",
 				"Filters stack: a line has to pass ALL of them to stay. Add a second filter and the table gets smaller again. Remove a filter to widen the table.\n\n"
