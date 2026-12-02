@@ -78,7 +78,7 @@ public final class UimsdGuide {
 						+ "When you divide by what you did, every floor, run, turn or hour counts, including the quiet ones where nothing happened, so averages are fair.\n\n"
 						+ "# Going further\n"
 						+ "Open as a table gives the same question in the table tools, with every filter, sort and column, for anyone who wants to keep digging. "
-						+ "Things you couldn't have known during a run (what an unidentified item really was) are shown only once the run is over and only if you switch hidden "
+						+ "Things you couldn't have known during a run (what an unidentified item really was) only show once the run is over, and only if you switch hidden "
 						+ "details on.", ""));
 		t.add(new Topic("datasets", read, "Tables",
 				"UIMSD keeps four kinds of record: Runs, Items, Enemies and Deaths. A table is one way of looking at a record: Weapons and Armor are tables of Items, "

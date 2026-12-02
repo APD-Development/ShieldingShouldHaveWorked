@@ -287,8 +287,8 @@ public class CommunityControllerTest {
 		byte[] exact = java.util.Arrays.copyOf(big, CommunityApi.IMAGE_MAX_BYTES);
 		assertNull(CommunityController.pictureProblem(CommunityController.readPicture(new java.io.ByteArrayInputStream(exact))));
 		assertEquals("That picture is over 1 MB. Try a smaller one.", CommunityController.pictureProblem(null));
-		assertEquals("Only JPG and PNG pictures can be added.", CommunityController.pictureProblem("GIF89a".getBytes()));
-		assertEquals("Only JPG and PNG pictures can be added.", CommunityController.pictureProblem(new byte[0]));
+		assertEquals("You can only add JPG and PNG pictures.", CommunityController.pictureProblem("GIF89a".getBytes()));
+		assertEquals("You can only add JPG and PNG pictures.", CommunityController.pictureProblem(new byte[0]));
 	}
 
 	@Test public void pictureLabel_saysTypeAndWhoCanSeeIt(){
@@ -751,7 +751,7 @@ public class CommunityControllerTest {
 		tap("Pat: Rogue");
 		tap("Take this run");
 		tap("Start the run");
-		assertTrue(has(last(), "can't be played on this version"));
+		assertTrue(has(last(), "You can't play this run on this version"));
 		assertTrue(played.isEmpty());
 	}
 
@@ -945,7 +945,7 @@ public class CommunityControllerTest {
 			reply("GET /v1/mods/a1", 200, "{\"id\":\"a1\",\"modId\":\"chris.battle-mage\",\"name\":\"Battle Mage\",\"author\":{\"id\":\"bb02\"},\"json\":\"not json\",\"sprite\":\"" + png + "\"}");
 			controller().start();
 			tap("Hero mods workshop"); tap("Battle Mage"); tap("Reinstall");
-			assertTrue(has(last(), "can't be installed"));
+			assertTrue(has(last(), "Can't install this mod"));
 			assertEquals(json, new String(java.nio.file.Files.readAllBytes(new java.io.File(mods, "chris.battle-mage/hero.json").toPath()), StandardCharsets.UTF_8));
 
 			// Upload sends the exact installed hero.json and sprite; server refusals in plain words.

@@ -262,7 +262,7 @@ public class APDSettingsPane extends Component {
         chkStairNavigation=new SettingCheckBox("Stair navigation shortcut"){
             @Override protected void onClick(){super.onClick();SPDSettings.stairNavigationShortcut(checked());
                 if(checked()) ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-                    "Tap the staircase icon beside the hotbar, above the side controls, and choose Stairs Up or Stairs Down. Only discovered stairs are available. Turn on Auto-enter Stairs below to also take them when you arrive."));
+                    "Tap the staircase icon beside the hotbar, above the side controls, and choose Stairs Up or Stairs Down. Only stairs you've found work. Turn on Auto-enter Stairs below to also take them when you arrive."));
             }
         };
         chkStairNavigation.checked(SPDSettings.stairNavigationShortcut());add(chkStairNavigation);

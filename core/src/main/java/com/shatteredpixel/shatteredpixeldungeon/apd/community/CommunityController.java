@@ -386,17 +386,17 @@ public final class CommunityController {
 	/** The plain message for a picture refused before upload, or null when it can be sent. */
 	static String pictureProblem(byte[] image){
 		if (image == null) return "That picture is over 1 MB. Try a smaller one.";
-		if (image.length == 0 || CommunityApi.imageType(image) == null) return "Only JPG and PNG pictures can be added.";
+		if (image.length == 0 || CommunityApi.imageType(image) == null) return "You can only add JPG and PNG pictures.";
 		return null;
 	}
 
 	private void addPicture(String id){
 		com.shatteredpixel.shatteredpixeldungeon.apd.archive.ApdFiles.Provider files = com.shatteredpixel.shatteredpixeldungeon.apd.archive.ApdFiles.provider;
-		if (files == null){ done("Pictures can't be chosen on this device.", () -> detail(id)); return; }
+		if (files == null){ done("You can't choose pictures on this device.", () -> detail(id)); return; }
 		files.chooseImport("image/*", new com.shatteredpixel.shatteredpixeldungeon.apd.archive.ApdFiles.ImportSource(){
 			@Override public void onStream(java.io.InputStream in, String name){
 				byte[] image;
-				try { image = readPicture(in); } catch (java.io.IOException e){ later("That file couldn't be read.", id); return; }
+				try { image = readPicture(in); } catch (java.io.IOException e){ later("Couldn't read that file.", id); return; }
 				String why = pictureProblem(image);
 				if (why != null){ later(why, id); return; }
 				call(() -> api.imageUpload(id, image), r -> {
@@ -405,7 +405,7 @@ public final class CommunityController {
 				});
 			}
 			@Override public void onCancelled(){ later(null, id); }
-			@Override public void onFailed(String why){ later("The picture couldn't be opened.", id); }
+			@Override public void onFailed(String why){ later("Couldn't open the picture.", id); }
 		});
 	}
 
@@ -1215,7 +1215,7 @@ public final class CommunityController {
 					final String rules = rulesLine(w.get("ruleset"));
 					if (setup != null && WeeklySeedSetup.prefs != null) s.item("Play this week's seed", "Sets your next run to this seed and these rules",
 							() -> confirmWeeklySeed(setup, rules));
-					else if (setup == null) s.note("This week's seed can't be played on this version of the game.");
+					else if (setup == null) s.note("You can't play this week's seed on this version of the game.");
 					boardRows(s, r.body.get("runs"));
 				}
 			}
@@ -1436,7 +1436,7 @@ public final class CommunityController {
 			if (claim != null){ ui.playReview(claim); return; }
 			Screen s = new Screen(run.getString("player", "?") + "'s run", setupText(run.get("setup")));
 			s.back = this::reviews;
-			s.warning(r.ok() ? "This run can't be played on this version of the game." : message(r));
+			s.warning(r.ok() ? "You can't play this run on this version of the game." : message(r));
 			s.item("Back", null, this::reviews);
 			ui.show(s);
 		});
@@ -1637,7 +1637,7 @@ public final class CommunityController {
 					done("Installed. Pick it from Mods on the hero select screen.", () -> modDetail(id, fromSubscribed));
 				} catch (com.shatteredpixel.shatteredpixeldungeon.apd.mods.ModInstaller.Refused e){
 					Screen x = new Screen("Community", null);
-					x.warning("This mod can't be installed: " + e.getMessage() + ". Your installed mods weren't changed.");
+					x.warning("Can't install this mod: " + e.getMessage() + ". Your installed mods weren't changed.");
 					x.item("OK", null, () -> modDetail(id, fromSubscribed));
 					x.back = () -> modDetail(id, fromSubscribed);
 					ui.show(x);
@@ -1923,7 +1923,7 @@ public final class CommunityController {
 			case "bad_action": return "That isn't something you can do here.";
 			case "bad_target": return "Pick a different idea to combine into.";
 			case "wrong_login": return "That email and password don't match.";
-			case "log_not_complete": return "This run's log isn't complete, so it can't be submitted.";
+			case "log_not_complete": return "This run's log isn't complete, so you can't submit it.";
 			case "run_not_ranked": return "Only a ranked run can win.";
 			case "already_a_winner": return "That run is already a winner for that board.";
 			case "prize_already_claimed": return "That prize was already claimed.";
@@ -1960,13 +1960,13 @@ public final class CommunityController {
 			case "bad_parent": case "bad_id": return "That comment isn't there anymore.";
 			case "bad_type": return "Pick a type for your idea and try again.";
 			case "images_not_enabled": return "Pictures on ideas aren't switched on yet.";
-			case "bad_image_type": return "Only JPG and PNG pictures can be added.";
+			case "bad_image_type": return "You can only add JPG and PNG pictures.";
 			case "bad_image": return "That file isn't a working JPG or PNG picture.";
 			case "image_too_large": return "That picture is over 1 MB. Try a smaller one.";
 			case "not_author": return "Only the person who posted this idea can add pictures to it.";
 			case "too_many_images": return "An idea can have up to 8 pictures.";
-			case "image_filter_unavailable": return "Pictures can't be checked right now. Try again later.";
-			case "image_refused": return "That picture can't be posted here.";
+			case "image_filter_unavailable": return "Can't check pictures right now. Try again later.";
+			case "image_refused": return "You can't post that picture here.";
 			case "bad_decision": return "Choose approve or remove.";
 			case "not_a_qualifier": return "That idea isn't in the tournament.";
 			case "bye_no_vote": case "bad_matchup": case "not_in_matchup": return "That vote isn't open right now.";
@@ -1986,12 +1986,12 @@ public final class CommunityController {
 			case "sprite_too_large": return "That mod's sprite.png is larger than 64 KB.";
 			case "sprite_wrong_size": return "That mod's sprite.png must be 256x128, the same layout as the built-in hero sprites.";
 			case "json_too_large": return "That mod's hero.json is larger than 16 KB.";
-			case "bad_json_mod": return "That mod's hero.json can't be read.";
+			case "bad_json_mod": return "Couldn't read that mod's hero.json.";
 			case "bad_mod_id": return "That mod's id can only use a-z, 0-9, '.', '_' and '-' (up to 64 characters).";
 			case "too_many_mods": return "You've uploaded 5 mods or mod updates today. Try again tomorrow.";
 			case "mod_id_taken": return "Another player already uses that mod id. Change the id in hero.json.";
-			case "mod_removed": return "A moderator removed that mod, so it can't be uploaded again.";
-			case "already_claimed": return "You already took this run. It can only be played once.";
+			case "mod_removed": return "A moderator removed that mod, so you can't upload it again.";
+			case "already_claimed": return "You already took this run. You can only play it once.";
 			case "not_claimed": return "Take this run to review first.";
 			case "review_closed": return "This run already has its 5 reviews.";
 			case "bad_tone": return "Pick the tone of your comment before sending.";
