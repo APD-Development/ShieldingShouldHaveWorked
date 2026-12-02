@@ -86,7 +86,7 @@ public final class WndUimsdOptions {
 		if (s.finishedOnly){
 			entries.add(Entry.note("This view includes finished runs only."));
 		} else {
-			entries.add(Entry.item("Include runs still going", "Only what you could see during play is used for them, never their hidden information." + left(r.stats.unfinished))
+			entries.add(Entry.item("Include runs still going", "It only uses what you could see during play, never their hidden information." + left(r.stats.unfinished))
 					.checked(s.includeUnfinished));
 			actions.add(new Runnable(){ public void run(){ m.setScope(s.withUnfinished(!s.includeUnfinished)); show(m); } });
 		}
@@ -130,7 +130,7 @@ public final class WndUimsdOptions {
 		final java.io.File realRoot = ApdRecorder.historyRoot();
 		if (realRoot != null && DemoData.isSyntheticRoot(DemoData.demoRootFor(realRoot))){
 			entries.add(Entry.heading("Demo data"));
-			entries.add(Entry.item(DemoData.viewingDemo() ? "Showing: demo data (made up)" : "Showing: your own history", "Tap to switch. Demo data is made up and never mixed with your own history, ranked or sent anywhere."));
+			entries.add(Entry.item(DemoData.viewingDemo() ? "Showing: demo data (made up)" : "Showing: your own history", "Tap to switch. Demo data is made up. It never mixes with your own history, gets ranked or gets sent anywhere."));
 			actions.add(new Runnable(){ public void run(){ DemoData.viewDemo(!DemoData.viewingDemo()); UimsdScene.reopen(); } });
 			entries.add(Entry.item("Delete all demo data...", "Removes only the made-up runs. Your own history and saves aren't touched, and UIMSD stays unlocked."));
 			actions.add(new Runnable(){ public void run(){ deleteDemoData(realRoot); } });

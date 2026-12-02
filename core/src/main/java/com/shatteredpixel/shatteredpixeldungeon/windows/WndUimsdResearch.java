@@ -216,7 +216,7 @@ public final class WndUimsdResearch {
     private static void pin(UimsdModel m,boolean first){
         try{ResearchPins p=pins(m).with(first,m.query(),m.currentRuleset());
             if(m.root()!=null)p.store(ResearchPins.file(m.root()));else sessionPins.put(m.catalog(),p);
-            tell("Population "+(first?"A":"B"),"Saved the matching rows before grouping, with your current filters, rules and hidden-information setting. "+(m.root()==null?"This session has no history folder, so this pin only lasts until you close the game.":"The query is saved. Its numbers are worked out again from your history when you compare."));
+            tell("Population "+(first?"A":"B"),"Saved the matching rows before grouping, with your current filters, rules and hidden-information setting. "+(m.root()==null?"This session has no history folder, so this pin only lasts until you close the game.":"It saves the query and works out its numbers again from your history when you compare."));
         }catch(Exception e){tell("Couldn't save the group",e.getMessage());}
     }
     public static void studyMenu(UimsdModel m){
@@ -286,7 +286,7 @@ public final class WndUimsdResearch {
     private static void saveExperiment(UimsdModel m,ResearchPins p,String measure){
         try{experimentFile(m);}catch(IOException e){tell("Saved experiments",e.getMessage());return;}
         Catalog cat=m.catalog();Query query=m.query();
-        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Experiment question","Use a short question as its name (up to 60 characters). Both groups and this number are saved. Results are worked out again when you open it.","",SavedViews.MAX_NAME,false,"Save","Cancel",(positive,text)->{
+        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Experiment question","Use a short question as its name (up to 60 characters). It saves both groups and this number, and works out the results again when you open it.","",SavedViews.MAX_NAME,false,"Save","Cancel",(positive,text)->{
             if(!positive)return;
             if(m.catalog()!=cat || !m.query().equals(query)){tell("Saved experiments","Your history or hidden-information setting changed. Reopen the lab before saving.");return;}
             try{SavedExperiments.Experiment e=SavedExperiments.create(experimentFile(m),text,text,p.a,p.b,measure,m.currentRuleset(),System.currentTimeMillis());experimentMenu(m,e.id);}
@@ -299,7 +299,7 @@ public final class WndUimsdResearch {
             List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
             for(SavedExperiments.Experiment e:saved)add(entries,actions,e.name,e.a.dataset+" / "+e.measure,()->experimentMenu(m,e.id));
             if(saved.isEmpty())entries.add(WndUimsdList.Entry.warning("No saved experiments yet. Save groups A and B in Statistical investigation lab, then choose Save named experiment."));
-            menu(m,"Saved experiments","These are saved apart from your table views and history. Results recalculate each time, including new runs. Demo questions stay with the demo history.",entries,actions,()->savedExperiments(m));
+            menu(m,"Saved experiments","These stay separate from your table views and history. Results recalculate each time, including new runs. Demo questions stay with the demo history.",entries,actions,()->savedExperiments(m));
         }catch(IOException e){tell("Saved experiments",e.getMessage());}
     }
     private static SavedExperiments.Experiment experiment(UimsdModel m,String id)throws IOException{
@@ -328,7 +328,7 @@ public final class WndUimsdResearch {
     }
     private static void renameExperiment(UimsdModel m,SavedExperiments.Experiment e){
         Catalog cat=m.catalog();Query q=m.query();
-        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Rename experiment","The original question and both groups are kept.",e.name,SavedViews.MAX_NAME,false,"Rename","Cancel",(positive,text)->{
+        ShatteredPixelDungeon.scene().addToFront(new WndUimsdTextInput("Rename experiment","It keeps the original question and both groups.",e.name,SavedViews.MAX_NAME,false,"Rename","Cancel",(positive,text)->{
             if(!positive)return;if(m.catalog()!=cat || !m.query().equals(q)){tell("Saved experiments","Your history or hidden-information setting changed. Reopen the lab.");return;}
             try{SavedExperiments.rename(experimentFile(m),e.id,text);experimentMenu(m,e.id);}catch(IOException error){tell("Saved experiments",error.getMessage());}
         }));

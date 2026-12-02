@@ -136,7 +136,7 @@ public final class WndUimsdReport {
 		final Catalog cat = m.catalog();
 		if (cat == null) return;
 		final boolean hidden = m.query().showInternal;
-		show(m, "This run: its details, items, enemies and how it ended." + (hidden ? "\nHidden information is included (spoilers)." : ""), new Source(){
+		show(m, "This run: its details, items, enemies and how it ended." + (hidden ? "\nIncludes hidden information (spoilers)." : ""), new Source(){
 			@Override
 			public Report build(){
 				return ReportBuilder.run(cat, run, hidden, m.currentRuleset(), System.currentTimeMillis(), Game.version);

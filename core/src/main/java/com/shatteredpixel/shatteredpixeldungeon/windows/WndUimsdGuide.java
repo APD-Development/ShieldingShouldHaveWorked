@@ -58,7 +58,7 @@ public final class WndUimsdGuide {
 			}
 			entries.add(WndUimsdList.Entry.item(t.title));
 		}
-		keepGuide(WndUimsdList.menu("Guide", "Read a topic, or have it shown on the real screen.", entries, new WndUimsdList.Picker(){
+		keepGuide(WndUimsdList.menu("Guide", "Read a topic, or see it on the real screen.", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
 				if (i == 0){

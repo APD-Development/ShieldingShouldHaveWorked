@@ -116,7 +116,7 @@ public final class WndUimsdAsk {
 		entries.add(Entry.item("Only where: " + (q.filters.isEmpty() ? "no conditions" : q.filters.size() + (q.filters.size() == 1 ? " condition" : " conditions")),
 				"narrow it to some runs, items or floors")); ids.add(WHERE);
 		entries.add(Entry.item("Which runs: " + (q.scope.rules == Scope.Rules.ALL ? "every run" : "your current rules"),
-				"runs played under other rules, unfinished runs and older recordings can be included")); ids.add(RUNS);
+				"you can include runs played under other rules, unfinished runs and older recordings")); ids.add(RUNS);
 		entries.add(Entry.item("Hidden details: " + (q.showInternal ? "included for finished runs" : "left out"),
 				"what you couldn't have known during a run shows only once the run is over")); ids.add(HIDDEN);
 		entries.add(Entry.heading("Then"));
@@ -261,7 +261,7 @@ public final class WndUimsdAsk {
 		for (PerUnit.Unit u : units){
 			entries.add(Entry.item(u.singular.substring(0, 1).toUpperCase() + u.singular.substring(1), "divided by the " + u.plural + " you played").current(u == q.per));
 		}
-		show(WndUimsdList.menu("Per", "Divide the answer by how much you played, so runs of different lengths can be compared. Quiet floors and short runs count too.", entries,
+		show(WndUimsdList.menu("Per", "Divide the answer by how much you played, so you can compare runs of different lengths. Quiet floors and short runs count too.", entries,
 				new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){

@@ -162,12 +162,12 @@ public final class UimsdGuide {
 						+ "Find it under Options (Share a report of this table), on Home (Report), and in the window of a run or a group. Share it as text, or save it as Markdown, "
 						+ "a web page (open it in a browser and print it to PDF) or CSV for a spreadsheet.\n\n"
 						+ "Reports keep the marks and a legend, and say which data is canonical. They never include hidden information from a run you're still playing. "
-						+ "Hidden information from finished runs is included only if you switched it on, and then the report says so.", "reports"));
+						+ "They only include hidden information from finished runs if you switched it on, and then the report says so.", "reports"));
 		t.add(new Topic("seedfloors", share, "Seed floors and canonical data",
 				"Every dungeon grows from a seed. For a finished run, open its window and choose Seed floors to see what every floor of its seed holds, including floors the run never reached.\n\n"
 						+ "Floors the run played show what the run recorded: that's history. All other floors are CANONICAL: they're what the seed gives when its floors are built in order "
 						+ "under fixed rules. That isn't what the run would have met, because play changes later floors (items used, loot taken, monsters killed). "
-						+ "Canonical lines carry the ~ mark and a Basis column, and are never mixed up with recorded ones.\n\n"
+						+ "Canonical lines carry the ~ mark and a Basis column, and never get mixed up with recorded ones.\n\n"
 						+ "Seed floors need a finished run and aren't available while a game is open.", ""));
 		t.add(new Topic("glossary", words, "Words used in UIMSD",
 				"# Run\nOne game, from the first floor to its end.\n"

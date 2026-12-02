@@ -175,7 +175,7 @@ public final class CommunityController {
 
 	private Screen askBirth(){
 		Screen s = new Screen("Community", "Community is for players 16 and older.");
-		s.note("What month and year were you born? Your answer only checks if you're 16 or older. The date itself is never saved, and you only get one try.");
+		s.note("What month and year were you born? Your answer only checks if you're 16 or older. We never save the date itself, and you only get one try.");
 		s.item("Enter birth month and year", null, this::askMonth);
 		s.item("Not now", null, ui::leave);
 		s.back = ui::leave;
@@ -1998,7 +1998,7 @@ public final class CommunityController {
 			case "too_many_reviewRequests": return "You've sent a lot of runs for review today. Try again tomorrow.";
 			default:
 				if (e.startsWith("too_long_")) return "That's too long.";
-				if (e.startsWith("missing_")) return "Something was left empty.";
+				if (e.startsWith("missing_")) return "You left something empty.";
 				return "Something went wrong (" + e + "). Try again.";
 		}
 	}

@@ -279,7 +279,7 @@ public class APDSettingsPane extends Component {
         };chkAutoEatWaiting.checked(SPDSettings.autoEatWhileWaiting());add(chkAutoEatWaiting);
         btnAutoEatTrigger=new SettingButton("Auto-Eat trigger: "+(SPDSettings.autoEatWhenHungry()?"Hungry":"Starving")){
             @Override protected void onClick(){
-                ShatteredPixelDungeon.scene().addToFront(new WndOptions("Auto-Eat trigger","Only while you keep waiting. Eats rations or cooked meat and takes the normal eating time. Special food is left for you.","Hungry","Starving"){
+                ShatteredPixelDungeon.scene().addToFront(new WndOptions("Auto-Eat trigger","Only while you keep waiting. Eats rations or cooked meat and takes the normal eating time. It leaves special food for you.","Hungry","Starving"){
                     @Override protected void onSelect(int index){SPDSettings.autoEatWhenHungry(index==0);btnAutoEatTrigger.text("Auto-Eat trigger: "+(SPDSettings.autoEatWhenHungry()?"Hungry":"Starving"));}
                 });
             }
@@ -415,7 +415,7 @@ public class APDSettingsPane extends Component {
                 if (!checked()) {
                     SPDSettings.apdExtendedBugLogging(false);
                     ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-                            "Extended logging is off. Your saved action log was deleted. "
+                            "Extended logging is off, and your saved action log is gone. "
                             +"Standard bug reports still work."));
                     return;
                 }
@@ -561,7 +561,7 @@ public class APDSettingsPane extends Component {
         btnHotbarLayout=new SettingButton("Hotbar: "+com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[SPDSettings.apdHotbarMode()]){ @Override protected void onClick(){
             java.util.List<WndUimsdList.Entry> choices=new java.util.ArrayList<>();
             for(int i=0;i<com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES.length;i++)choices.add(WndUimsdList.Entry.item(com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[i]).current(i==SPDSettings.apdHotbarMode()));
-            ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Hotbar layout","Takes effect right away. Classic item spots and saved custom layouts are kept when you switch modes.",choices,(index,checked)->{
+            ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Hotbar layout","Takes effect right away. Switching modes keeps Classic item spots and saved custom layouts.",choices,(index,checked)->{
                 SPDSettings.apdHotbarMode(index);btnHotbarLayout.text("Hotbar: "+com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[index]);com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.cancel();com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar.updateLayout();com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.refresh();
             }));
         }};add(btnHotbarLayout);
@@ -588,7 +588,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.RULES,btnCustomRules,"Set the 18 Custom Dungeon Rules for new runs. Runs you've already started keep theirs.");
         row(ApdSettingsSection.RULES,btnCurrentCustomRules,"Read only. Shows the rules saved with the current run.");
         row(ApdSettingsSection.HOTBAR,btnHotbarLayout,"Takes effect right away. Choose Classic SPD, category presets or Custom. Switching keeps your other layouts and Classic item spots.");
-        row(ApdSettingsSection.HOTBAR,btnHotbarCustom,"Takes effect right away. Put categories or known item types in six custom spots. Your Classic spots are kept.");
+        row(ApdSettingsSection.HOTBAR,btnHotbarCustom,"Takes effect right away. Put categories or known item types in six custom spots. It keeps your Classic spots.");
         row(ApdSettingsSection.HOTBAR,chkFoodInHealing,"Also shows food in a Healing category slot. Eating still takes normal time.");
         row(ApdSettingsSection.HOTBAR,btnWaterskinSlot,"New runs only. It never moves things in a run you're continuing or changes spots you set by hand.");
         row(ApdSettingsSection.HOTBAR,btnClericQuickCasts,"Set up Cleric quick-cast buttons. Spell costs stay the same.");
@@ -603,7 +603,7 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.HISTORY,chkLeaderboardSubmit,"Off by default. On: after a run, you can choose Submit to leaderboard. Nothing is sent unless you tap it, and it needs a Community account.");
         row(ApdSettingsSection.SUPPORT,btnSupport,"A one-time purchase through your store. It unlocks nothing and changes nothing in the game, the leaderboards or prizes.");
         row(ApdSettingsSection.SUPPORT,btnDiscord,"Opens the game's Discord server.");
-        row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. Your history is kept either way.");
+        row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. You keep your history either way.");
         row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of your run history with your phone's file picker.");
         row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");
         row(ApdSettingsSection.HISTORY,btnImport,"Import your APD rankings. Details that were never recorded show as unknown.");
