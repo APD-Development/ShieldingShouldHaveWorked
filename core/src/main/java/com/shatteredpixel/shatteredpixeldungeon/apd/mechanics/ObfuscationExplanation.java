@@ -62,6 +62,6 @@ public final class ObfuscationExplanation {
             result+="Each Arcana level multiplies it by 1.175. Several Arcana bonuses add up first, then the game applies that power. Curses and temporary ring bonuses can change the result.\n";
             if(aura(hero)>0)result+="Your current protective aura adds "+number(aura(hero))+" to the ring bonus before it multiplies the armor score: "+number(value)+" × ("+number(power)+" + "+number(aura(hero))+") = "+number(value*(power+aura(hero)))+" points.\n";
         }else result+="The score with ring bonuses stays hidden because a bonus that adds to it isn't identified or available.\n";
-        return result+"Decimals shown here are rounded. The game uses the exact numbers.\n\n"+rules;
+        return result+"This rounds the decimals it shows, but the game uses the exact numbers.\n\n"+rules;
     }
 }

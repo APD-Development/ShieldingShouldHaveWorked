@@ -103,11 +103,11 @@ public final class StrikeExplanation {
             case "Displacing":effect="Each target has a _"+chance(.5f*power)+" chance_ to teleport elsewhere on this floor. It needs somewhere to go. A monster that was hunting you goes back to wandering.";break;
             case "Dazzling":effect="Each target has a _"+chance(.5f*power)+" chance_ to become blind for _6 turns_.";break;
             case "Explosive":effect="Has a _"+chance(.5f*power)+" chance_ to explode at one random target. There's one chance for the whole cone, not one per target. The blast can hurt you and allies.";break;
-            case "Friendly":effect="Each target has a _"+chance(.5f*power)+" chance_ to be charmed toward you for _6 turns_.";break;
+            case "Friendly":effect="Each target has a _"+chance(.5f*power)+" chance_ to get charmed toward you for _6 turns_.";break;
             case "Polarized":effect="Each target has a _"+chance(.5f*power)+" chance_ to take a separate _24-36 base damage_ roll. Striking Force increases the chance, not that damage range. Defenses still apply.";break;
             case "Pressurized":effect="Each cone tile has a _"+chance(power/2)+" chance_ to become water where the ground allows. Pushes targets up to _"+Math.round(2*power)+" tiles_. Obstacles and some targets can stop it short. It doesn't push the main target twice.";break;
             case "Sacrificial":effect="Makes you and targets bleed. Fresh bleeding starts at _"+Math.round(5*power)+"-"+Math.round(10*power)+" base damage_ for you and _"+Math.round(6*power)+"-"+Math.round(12*power)+"_ for targets, before protection. It gets weaker by a random amount each turn after that, and stronger bleeding already on the target stays. Your bleeding goes on before the strike.";break;
-            case "Wayward":effect="Each target has a _"+chance(.5f*power)+" chance_ to be hexed for _6 turns_.";break;
+            case "Wayward":effect="Each target has a _"+chance(.5f*power)+" chance_ to get hexed for _6 turns_.";break;
             case "Wondrous":effect="Each target has a _"+chance(power/2)+" chance_ to get a random cursed wand effect. Wondrous Resin can limit it to helpful effects. Each effect works as it normally does.";break;
             default:return result+"\nThere are no cone details for this enchantment.";
         }

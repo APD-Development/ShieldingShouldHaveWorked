@@ -1734,7 +1734,7 @@ public class MechanicsExplanationTest {
    String before=savedDescriptionHero(),text=MechanicsDetails.talent(Talent.PROTECTIVE_SHADOWS,rank,"");assertTrue(text,text.contains((1+2*rank)+" shield points"));assertTrue(text,text.contains(rank==1?"every two turns":"every turn"));assertEquals(before,savedDescriptionHero());
    hero.buff(Barrier.class).setShield(20);hero.buff(Barrier.class).act();assertTrue(hero.buff(Barrier.class).shielding()<20);hero.buff(Barrier.class).setShield(20);tracker.act();assertEquals(20,hero.buff(Barrier.class).shielding());assertEquals(0,hero.buff(Barrier.class).decayProgress(),0);
   }
-  assertTrue(MechanicsDetails.talent(Talent.PROTECTIVE_SHADOWS,0,"").contains("No effect until learned"));
+  assertTrue(MechanicsDetails.talent(Talent.PROTECTIVE_SHADOWS,0,"").contains("No effect until you learn it"));
  }
  @Test public void talentDetailsRefreshRankAndDistinguishTemporaryFromActualUpgrades(){String first=MechanicsDetails.talent(Talent.ENHANCED_RINGS,1,"");String next=MechanicsDetails.talent(Talent.ENHANCED_RINGS,3,"");assertTrue(first.contains("for 3 turns"));assertTrue(next.contains("for 9 turns"));assertTrue(next.contains("doesn't raise Might"));assertTrue(MechanicsDetails.talent(Talent.HOLD_FAST,3,"").contains("are paused"));assertTrue(MechanicsDetails.talent(Talent.PROTECTIVE_SHADOWS,2,"").contains("5 shield points"));}
  @Test public void passiveGlyphPreviewUsesInactiveSentinelForAllNegativeArmorLevels(){

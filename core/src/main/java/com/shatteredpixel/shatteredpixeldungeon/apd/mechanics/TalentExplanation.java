@@ -52,10 +52,10 @@ public final class TalentExplanation {
             case LIGHT_READING:
                 boolean cloak=talent==Talent.LIGHT_CLOAK;
                 boolean nativeClass= Dungeon.hero==null || Dungeon.hero.heroClass==(cloak?com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.ROGUE:com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC);
-                if(alternateDescription || !nativeClass)return "_Alternate charging bonus_\nYour "+(cloak?"artifact":"wand")+" charging speed is multiplied by 1 + 0.2 × rank / 3 = "+ObfuscationExplanation.number(1+.2f*rank/3f)+". Capacity and the item's other charging rules stay the same.";
+                if(alternateDescription || !nativeClass)return "_Alternate charging bonus_\nIt multiplies your "+(cloak?"artifact":"wand")+" charging speed by 1 + 0.2 × rank / 3 = "+ObfuscationExplanation.number(1+.2f*rank/3f)+". Capacity and the item's other charging rules stay the same.";
                 return "_Using the "+(cloak?"Cloak":"Holy Tome")+" from the backpack_\nYou can use it from your backpack without equipping it. From the backpack, it recharges at 0.75 × rank / 3 = "+ObfuscationExplanation.number(.75f*rank/3f)+" times its equipped speed, or "+ObfuscationExplanation.number(25f*rank)+"%. It changes recharge speed only, not charge costs, ability strength or time. Curses and lost inventory still apply.";
             case SHARED_UPGRADES:
-                return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6. Added duration = count turns. The mark keeps the bonus recorded when it was created. The chosen bow shot applies its own damage rules afterward. Identify the equipment involved to see its exact recorded bonus.";
+                return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6. Added duration = count turns. The mark keeps the bonus it saved when you made it. The chosen bow shot applies its own damage rules afterward. Identify the equipment involved to see its exact recorded bonus.";
             case BARKSKIN:
                 if(Dungeon.hero!=null&&Dungeon.hero.lvl*rank/3==0)return "_Barkskin protection_\nNo extra protection at your current level and talent rank.";
                 return "_Barkskin protection_\n"+(Dungeon.hero==null?"The maximum block is round down(your level × talent rank ÷ 3). ":"At your current level, this grants _0-"+(Dungeon.hero.lvl*rank/3)+" damage protection_. ")+"The maximum drops by 1 each turn. Each hit rolls from zero to the current maximum. If you already have stronger Barkskin, you keep it.";
@@ -92,7 +92,7 @@ public final class TalentExplanation {
                 return "_Grass created by stepping_\nEntering normal grass or embers while it's ready grows high grass and starts a "+(15-5*rank)+"-turn cooldown (15 − 5 × rank). Each time adds "+(3-rank)+" to the furrow counter. Once that counter is at least 200, or natural regeneration is unavailable, the created terrain is furrowed grass instead.";
             case WAND_PRESERVATION:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.MAGE))
-                    return "_Extra resin from a wand_\nConverting a wand to resin adds "+rank+" resin to the normal yield of 2 × (wand level excluding resin bonuses + 1). It's a flat amount, not a percentage. The wand is still used up, and the usual rules on which wands can convert still apply.";
+                    return "_Extra resin from a wand_\nConverting a wand to resin adds "+rank+" resin to the normal yield of 2 × (wand level excluding resin bonuses + 1). It's a flat amount, not a percentage. It still uses up the wand, and the usual rules on which wands can convert still apply.";
                 return "_Preserving the staff's previous wand_\nWhen imbuing an already imbued staff, you get the old wand back at +0 if you haven't used this yet. It goes into your backpack, or drops at your feet if it can't. At rank 2, leveling up lets you use it again. Rank 1 doesn't refresh. Imbuing removes resin bonuses from the new wand as usual.";
             case MYSTICAL_CHARGE:
                 return "_Artifact recharge from staff hits_\nA staff hit gives "+ObfuscationExplanation.number(rank/2f)+" artifact recharge power (rank ÷ 2). Each equipped artifact charges at its own rate. Artifact-specific details show how each item uses recharge power.";
@@ -143,7 +143,7 @@ public final class TalentExplanation {
                 return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next spell cast, keeping stronger shielding. The benefit lasts until you use it. Eating several meals doesn't stack it. A linked powered ally can get the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
             case FARSIGHT:
                 float visionFactor=1+.25f*rank;
-                return "_Sight range_\nAt this rank, your sight range is multiplied by 1 + 0.25 × rank = "+ObfuscationExplanation.number(visionFactor)+". It doesn't let you see through walls. Other vision effects apply, then the range rounds to the nearest tile, capped at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what you can see."
+                return "_Sight range_\nAt this rank, it multiplies your sight range by 1 + 0.25 × rank = "+ObfuscationExplanation.number(visionFactor)+". It doesn't let you see through walls. Other vision effects apply, then the range rounds to the nearest tile, capped at "+com.shatteredpixel.shatteredpixeldungeon.mechanics.ShadowCaster.MAX_DISTANCE+" tiles. Terrain, visibility and floor boundaries still limit what you can see."
                     +(Dungeon.hero==null?"":" Current base sight range: "+Dungeon.hero.viewDistance+" tiles. After this talent alone: "+ObfuscationExplanation.number(Dungeon.hero.viewDistance*visionFactor)+" tiles before other modifiers, rounding and the cap.")
                     +" Blindness or shadowmeld turns it off. Mind Vision and mapping don't add to this range.";
             case ENHANCED_COMBO:
@@ -258,9 +258,9 @@ public final class TalentExplanation {
                 return "_Wild Magic's temporary level bonus_\nBefore the cap, Wild Magic adds " + ((4+rank)/2)
                     + " or " + ((5+rank)/2) + " wand levels, 50/50. "
                     + "If the wand's level is below " + (3+rank) + ", add the selected bonus but stop at " + (3+rank)
-                    + ". Wands already above that aren't lowered. It checks for a stronger Magic Charge after that.";
+                    + ". It doesn't lower wands already above that. It checks for a stronger Magic Charge after that.";
             case POINT_BLANK:
-                return "_Thrown-attack accuracy by range_\nAt adjacent range, the bow or thrown weapon's accuracy is multiplied by "
+                return "_Thrown-attack accuracy by range_\nAt adjacent range, it multiplies the bow or thrown weapon's accuracy by "
                     + ObfuscationExplanation.number(.5f+.25f*rank) + ". Without the talent it's 0.5. At longer range it stays 1.5. "
                     + "Formula at adjacent range: 0.5 + 0.25 × rank. These multiply accuracy. They aren't hit chances. Target evasion, other accuracy effects and special hit rules still matter.";
             case PROJECTILE_MOMENTUM:
@@ -281,7 +281,7 @@ public final class TalentExplanation {
                     + "At rank 3 it always borrows, but the enchantment still has to trigger. Magic immunity prevents the borrowed on-hit effect. The thrown weapon's own enchantment can trigger too.";
             case PROVOKED_ANGER:
                 return "_Added attack damage_\nWhen it's ready, it adds " + (1 + 2 * rank)
-                    + " damage points to your next attack, then is used up. Formula: 1 + 2 × rank. It's a flat amount, not a percentage. It stays ready for five turns after damage breaks a shielding buff. Later defenses, shielding and attack effects can still change final HP loss.";
+                    + " damage points to your next attack, then it's used up. Formula: 1 + 2 × rank. It's a flat amount, not a percentage. It stays ready for five turns after damage breaks a shielding buff. Later defenses, shielding and attack effects can still change final HP loss.";
             case LINGERING_MAGIC:
             case PATIENT_STRIKE:
             case SUCKER_PUNCH:
