@@ -58,7 +58,7 @@ public final class FoodExplanation {
     }
     public static String details(Food food){
         String unavailable=unavailable(food);if(!unavailable.isEmpty())return unavailable;
-        return "_Food and eating_\nThis meal refills "+n(nutritionBeforeHorn(food))+" hunger, including On Diet if active. You're Hungry at "+n(Hunger.HUNGRY)+" hunger and Starving at "+n(Hunger.STARVING)+". Anything past full is wasted. On Diet cuts food to a third. A cursed Horn of Plenty cuts another 33%.\nEating normally takes "+n(Food.TIME_TO_EAT)+" turns. Meal talents can shorten this. Berries and Supply Rations already take one turn without them. The eating time above includes your meal talents."+specialEffect(food,Dungeon.hero);
+        return "_Food and eating_\nThis meal refills "+n(nutritionBeforeHorn(food))+" hunger, including On Diet if active. You're Hungry at "+n(Hunger.HUNGRY)+" hunger and Starving at "+n(Hunger.STARVING)+". Anything past full goes to waste. On Diet cuts food to a third. A cursed Horn of Plenty cuts another 33%.\nEating normally takes "+n(Food.TIME_TO_EAT)+" turns. Meal talents can shorten this. Berries and Supply Rations already take one turn without them. The eating time above includes your meal talents."+specialEffect(food,Dungeon.hero);
 
     }
     private static String n(float value){return ObfuscationExplanation.number(value);}

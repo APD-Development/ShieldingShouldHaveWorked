@@ -56,7 +56,7 @@ public final class PotionExplanation {
             case "PotionOfExperience":text="Gives enough XP for a full level. "+(hero==null?"":"Current amount: "+hero.maxExp()+" XP. ")+"Your saved progress, the max-level rules and XP effects still apply.";break;
             case "PotionOfInvisibility":text=timed("Invisibility",Invisibility.DURATION)+" Attacking still ends invisibility. Some enemies can still sense you, and you can still take damage.";break;
             case "PotionOfHaste":text=timed("Haste",Haste.DURATION)+" Haste makes you move 3 times as fast.";break;
-            case "PotionOfStamina":text=timed("Stamina",Stamina.DURATION)+" Stamina makes you move 1.5x faster. Attacks aren't affected.";break;
+            case "PotionOfStamina":text=timed("Stamina",Stamina.DURATION)+" Stamina makes you move 1.5x faster. It doesn't speed up attacks.";break;
             case "PotionOfLevitation":text=timed("Levitation",Levitation.DURATION)+" Ground hazards treat you as flying. Throwing it releases a strength-1000 cloud of Confusion Gas instead. The gas spreads and thins out.";break;
             case "PotionOfMindVision":text=timed("Mind Vision",MindVision.DURATION)+" It shows the same creatures Mind Vision does. It doesn't find secrets or let you shoot through walls.";break;
             case "PotionOfMagicalSight":text=timed("Magical Sight",MagicalSight.DURATION)+" Magical sensing has its own rules for what it shows. Seeing a target doesn't mean you can shoot it.";break;

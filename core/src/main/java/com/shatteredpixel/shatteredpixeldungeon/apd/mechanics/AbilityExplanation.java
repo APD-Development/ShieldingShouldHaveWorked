@@ -140,7 +140,7 @@ public final class AbilityExplanation {
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.DeathMark){
             int durability=hero.pointsInTalent(Talent.DEATHLY_DURABILITY);
             String result="\n\n_Death Mark_\nInstantly mark a visible enemy for _"+n(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.DeathMark.DeathMarkTracker.DURATION)+" turns_, spending armor charge. A marked enemy takes _25% more incoming damage_ before other protection and stays alive at 0 HP until the mark ends.";
-            if(durability>0)result+="\nDeathly Durability grants shielding equal to _"+n(12.5f*durability)+"%_ of the target's HP when marked, rounded, if it dies while marked. If you already have a stronger shield, you keep it. Refreshing the mark keeps the greater starting HP.\nShield = round(starting HP × 0.125 × talent rank).";
+            if(durability>0)result+="\nDeathly Durability grants shielding equal to _"+n(12.5f*durability)+"%_ of the target's HP when you marked it, rounded, if it dies while marked. If you already have a stronger shield, you keep it. Refreshing the mark keeps the greater starting HP.\nShield = round(starting HP × 0.125 × talent rank).";
             return result;
         }
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone){

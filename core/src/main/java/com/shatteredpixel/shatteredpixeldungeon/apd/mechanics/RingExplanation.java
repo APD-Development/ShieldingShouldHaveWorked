@@ -33,8 +33,8 @@ public final class RingExplanation {
         else if(ring instanceof RingOfEvasion)effect="Evasion score × 1.125^bonus = × "+n(RingOfEvasion.evasionMultiplier(b))+". This multiplies evasion. It isn't a dodge chance. The enemy's accuracy still matters.";
         else if(ring instanceof RingOfElements)effect="Damage or duration from the elements it covers × 0.825^bonus = × "+n(RingOfElements.elementalMultiplier(b))+". Below 1 means less than normal. It doesn't protect from every kind of damage or every debuff.";
         else if(ring instanceof RingOfEnergy)effect="Wand, artifact and armor-ability recharge rate × 1.175^bonus = × "+n(RingOfEnergy.ringChargeMultiplier(b))+". This divides recharge time. It speeds up recharging. It doesn't add charges.";
-        else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". This divides attack time. Damage and movement aren't affected.";
-        else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". This divides movement time. Attacks aren't affected.";
+        else if(ring instanceof RingOfFuror)effect="Attack rate × 1.09051^bonus = × "+n(RingOfFuror.attackSpeedMultiplier(b))+". This divides attack time. It doesn't change damage or movement.";
+        else if(ring instanceof RingOfHaste)effect="Movement rate × 1.15^bonus = × "+n(RingOfHaste.speedMultiplier(b))+". This divides movement time. It doesn't change attacks.";
         else if(ring instanceof RingOfMight)effect="Adds "+plain+" strength points. It multiplies maximum HP by 1.035^bonus = × "+n(RingOfMight.HTMultiplier(b))+" before rounding. Strength uses the ring's normal bonus. Temporary ring boosts can change HP too.";
         else if(ring instanceof RingOfSharpshooting)effect="Adds "+b+" upgrade levels to thrown-weapon damage. It multiplies durability by 1.2^normal bonus = × "+n(RingOfSharpshooting.durabilityMultiplier(plain))+". It changes how fast thrown weapons wear out, not damage.";
         else if(ring instanceof RingOfTenacity){
