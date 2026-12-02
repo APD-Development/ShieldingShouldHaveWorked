@@ -31,7 +31,7 @@ public final class TalentExplanation {
             case BOUNTY_HUNTER:
                 return "_Loot from prepared kills_\nAt your rank, preparation levels 1-4 add "+(2*rank)+"%, "+(4*rank)+"%, "+(8*rank)+"%, or "+(16*rank)+"% of the enemy's normal item-drop chance. It stacks with Wealth. Enemies that never drop loot still don't.\nExtra drop chance = normal drop chance × 2% × 2^(preparation level − 1) × talent rank.";
             case SHIELDING_DEW:
-                return "_Shielding Dew_\nDew healing you don't need becomes shielding, up to _"+(20*rank)+"% of maximum HP_ in total. "+(Dungeon.hero==null?"":"Current cap: _"+Math.round(Dungeon.hero.HT*.2f*rank)+" shield points_. ")+"A stronger shield you already have is kept. Healing modifiers and Vial of Blood can change how much healing you receive.\nBase dew benefit = round(maximum HP × 5% × drops). Shielding cap = round(maximum HP × 20% × talent rank).";
+                return "_Shielding Dew_\nDew healing you don't need becomes shielding, up to _"+(20*rank)+"% of maximum HP_ in total. "+(Dungeon.hero==null?"":"Current cap: _"+Math.round(Dungeon.hero.HT*.2f*rank)+" shield points_. ")+"If you already have a stronger shield, you keep it. Healing modifiers and Vial of Blood can change how much healing you receive.\nBase dew benefit = round(maximum HP × 5% × drops). Shielding cap = round(maximum HP × 20% × talent rank).";
             case SEARING_LIGHT:
                 return "_Searing Light_\nA hit that uses up an enemy's Illumination adds _"+(1+2*rank)+" damage_ before later damage bonuses and protection (1 + 2 × talent rank). It applies once per Illumination, not on every hit. On other classes, wand and artifact effects can light up enemies instead, with a 20-turn cooldown. The Priest's own Illumination damage is extra.";
             case AGGRESSIVE_BARRIER:
@@ -47,7 +47,7 @@ public final class TalentExplanation {
             case TWIN_UPGRADES:
                 return "_Twin Upgrades_\nAn equipped melee weapon can borrow your other equipped melee weapon's higher level if that weapon is at least _"+(3-rank)+" tiers higher_. At rank 3, weapons of the same tier can share. This temporarily improves the weaker weapon without upgrading or identifying either item. It never lowers a weapon's level.";
             case COMBINED_LETHALITY:
-                return "_Execution after switching weapons_\nImmediately after a weapon ability, hit with a different melee weapon to execute an enemy left at or below _"+(rank==3?"40":("about "+ObfuscationExplanation.number(100*.4f*rank/3f)))+"% health_. Bosses and minibosses can't be executed. Two weapons of the same type work. The next hit uses it up even if the enemy has too much health to execute.\nThreshold = 40% × talent rank ÷ 3. Normal hit, invulnerability and timing rules still apply.";
+                return "_Execution after switching weapons_\nImmediately after a weapon ability, hit with a different melee weapon to execute an enemy left at or below _"+(rank==3?"40":("about "+ObfuscationExplanation.number(100*.4f*rank/3f)))+"% health_. It can't execute bosses or minibosses. Two weapons of the same type work. The next hit uses it up even if the enemy has too much health to execute.\nThreshold = 40% × talent rank ÷ 3. Normal hit, invulnerability and timing rules still apply.";
             case LIGHT_CLOAK:
             case LIGHT_READING:
                 boolean cloak=talent==Talent.LIGHT_CLOAK;
@@ -58,7 +58,7 @@ public final class TalentExplanation {
                 return "_Shared Upgrades_\nEach counted upgrade adds _1 turn_ to Sniper's Mark and _about "+com.shatteredpixel.shatteredpixeldungeon.messages.Messages.decimalFormat("0.##",100f/6f)+"% damage_ to its special bow shot. Counts up to _"+(2*rank)+" upgrades_.\n\nCount = min(thrown weapon's effective level, "+(2*rank)+"). Damage bonus = count ÷ 6. Added duration = count turns. The mark keeps the bonus recorded when it was created. The chosen bow shot applies its own damage rules afterward. Identify the equipment involved to see its exact recorded bonus.";
             case BARKSKIN:
                 if(Dungeon.hero!=null&&Dungeon.hero.lvl*rank/3==0)return "_Barkskin protection_\nNo extra protection at your current level and talent rank.";
-                return "_Barkskin protection_\n"+(Dungeon.hero==null?"The maximum block is round down(your level × talent rank ÷ 3). ":"At your current level, this grants _0-"+(Dungeon.hero.lvl*rank/3)+" damage protection_. ")+"The maximum drops by 1 each turn. Each hit rolls from zero to the current maximum. Stronger Barkskin you already have is kept.";
+                return "_Barkskin protection_\n"+(Dungeon.hero==null?"The maximum block is round down(your level × talent rank ÷ 3). ":"At your current level, this grants _0-"+(Dungeon.hero.lvl*rank/3)+" damage protection_. ")+"The maximum drops by 1 each turn. Each hit rolls from zero to the current maximum. If you already have stronger Barkskin, you keep it.";
             case CACHED_RATIONS:
                 return "_Cached Rations_\nUp to _"+(1+rank)+" supply rations_ across the run, including rations already placed. Chests only appear on floors generated after you learn this, when there's room for one.\n\nRations fill you up and add 1 charge to a Cloak of Shadows you're carrying, up to full. They heal up to 5 HP, less with some healing rules, and none when healing is off.";
             case ROGUES_FORESIGHT:
@@ -66,13 +66,13 @@ public final class TalentExplanation {
             case NATURES_BOUNTY:
                 return "_Berries from high grass_\nYou can get "+(2+2*rank)+" berries per run (2 + 2 × rank), minus berries that already dropped. Trampling high grass can drop a berry until you hit the limit. If T berries have dropped so far, the next target floor is T + 2 when T is below 5, otherwise T + 3. The drop chance is 1 in 90 before that floor, 1 in 30 on it and 1 in 10 afterward.";
             case NATURES_AID:
-                return "_Barkskin from a visible plant_\nActivating a plant within sight grants _0-2 damage protection_. The maximum drops by 1 every _"+(1+2*rank)+" turns_. Each hit rolls a fresh amount from zero to the current maximum. Stronger Barkskin you already have is kept.";
+                return "_Barkskin from a visible plant_\nActivating a plant within sight grants _0-2 damage protection_. The maximum drops by 1 every _"+(1+2*rank)+" turns_. Each hit rolls a fresh amount from zero to the current maximum. If you already have stronger Barkskin, you keep it.";
             case HEIGHTENED_SENSES:
                 return "_Sensing nearby creatures_\nYou sense creatures within "+(1+rank)+" tiles (1 + rank). Monsters you can't see in that range show up, along with the tiles around them. Neutral stealthy mimics and object-like characters don't show up. Other sensing effects don't add to this range. The bigger one wins. It doesn't find secret doors or let you shoot through walls.";
             case DURABLE_PROJECTILES:
                 return "_Longer thrown-weapon durability_\nThrown weapons last 1.25 + 0.25 × rank = "+ObfuscationExplanation.number(1.25f+.25f*rank)+"x as long. Upgrades, the holster, augmentation and Sharpshooting still apply.";
             case DURABLE_TIPS:
-                return "_Slower dart-tip wear_\nTipped darts last "+(1+rank)+"x as long (1 + rank). Then the lotus slows wear further, and the expected uses are rounded to a whole number. A result of at least 100 uses has no durability wear. Otherwise final wear is 100 divided by the rounded uses, plus 0.001. Charged Shot can add its own uses before that limit. It only changes how fast tipped darts wear out. Different tip types keep their own base durability.";
+                return "_Slower dart-tip wear_\nTipped darts last "+(1+rank)+"x as long (1 + rank). Then the lotus slows wear further, and the game rounds the expected uses to a whole number. A result of at least 100 uses has no durability wear. Otherwise final wear is 100 divided by the rounded uses, plus 0.001. Charged Shot can add its own uses before that limit. It only changes how fast tipped darts wear out. Different tip types keep their own base durability.";
             case SEER_SHOT:
                 return "_Seeing where a shot lands_\nFor Huntress, a bow shot into an empty tile reveals the area for "+(5*rank)+" turns (5 × rank), then starts a 20-turn cooldown. For other classes, a thrown weapon landing on an empty tile does this instead. It reveals the area where it lands. Hitting a creature doesn't count as an empty-tile shot.";
             case ENHANCED_LETHALITY:
@@ -124,7 +124,7 @@ public final class TalentExplanation {
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
                 return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When you activate berserk above 100%, the shield is multiplied by stored rage (1 at 100%), and the recovery counters are multiplied by (2 − that number), with their normal rounding.";
             case ENRAGED_CATALYST:
-                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana is applied. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
+                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
             case CLEAVE:
                 return "_Combo time after a kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula: 15 + 15 × rank. This sets the timer. It doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay.";
             case LETHAL_DEFENSE:
@@ -139,7 +139,7 @@ public final class TalentExplanation {
             case SATIATED_SPELLS:
                 int mealShieldPoints=1+2*rank;
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
-                    return "_Shielding after eating_\nEating sets your Barrier to _"+mealShieldPoints+" shield points_ if it has that many or fewer, then delays decay for at least _10 turns_. A larger Barrier stays as it is, decay timing included. A longer delay you already have is kept. Shields don't add together.\nShield = 1 + 2 × talent rank.";
+                    return "_Shielding after eating_\nEating sets your Barrier to _"+mealShieldPoints+" shield points_ if it has that many or fewer, then delays decay for at least _10 turns_. A larger Barrier stays as it is, decay timing included. If you already have a longer delay, you keep it. Shields don't add together.\nShield = 1 + 2 × talent rank.";
                 return "_Shielding after a spell_\nEating readies _"+mealShieldPoints+" shield points_ for your next spell cast, keeping stronger shielding. The benefit lasts until you use it. Eating several meals doesn't stack it. A linked powered ally can get the same shield. Clearing a current light wall leaves the benefit ready.\nShield = 1 + 2 × talent rank.";
             case FARSIGHT:
                 float visionFactor=1+.25f*rank;
@@ -173,7 +173,7 @@ public final class TalentExplanation {
                     +(monk==null?"You have no Monk energy right now.":"Your energy ratio now: "+Float.toString(monk.energy/monk.energyCap())+". Empowered now: "+(monk.abilitiesEmpowered(Dungeon.hero)?"yes":"no")+".")
                     +" Each ability gets its own upgrade, and the upgrade doesn't cost a second energy charge. Flurry can trigger enchantments, Focus takes no setup time, Dash gets 4 more tiles of range, Kick's damage multiplier goes from 6 to 9 and it pushes nearby enemies, and Meditate heals and resists attacks.";
             case COMBINED_ENERGY:
-                return "_Pairing ability types for one energy refund_\nA Monk ability must cost at least "+(5-rank)+" energy (5 − rank). Use it within 5 turns of a weapon ability, in either order. The first one is remembered. Using the other type then restores 1 energy and clears it. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity. Extra energy is lost, and it doesn't refund weapon-ability charges or time.";
+                return "_Pairing ability types for one energy refund_\nA Monk ability must cost at least "+(5-rank)+" energy (5 − rank). Use it within 5 turns of a weapon ability, in either order. It remembers the first one. Using the other type then restores 1 energy and clears it. Using the same type twice only restarts the window. Cheaper Monk abilities don't count. The refund stops at the current Monk energy capacity. Extra energy is lost, and it doesn't refund weapon-ability charges or time.";
             case LETHAL_HASTE:
                 return "_Movement after an ability kill_\nKilling an enemy with a weapon ability gives you "+(2+2*rank)+" Greater Haste moves (2 + 2 × rank). This resets what's left. It doesn't add to it. Each step uses one and takes no time. Each turn also uses one. Attacks still take normal time.";
 
@@ -222,12 +222,12 @@ public final class TalentExplanation {
                 return "_Potion shielding_\nA normal potion gives a Barrier equal to "
                     + ObfuscationExplanation.number(100 * fraction) + "% of maximum HP, rounded to the nearest shield point. "
                     + (hp > 0 ? "At your current " + hp + " maximum HP: " + Math.round(hp * fraction) + " shield points. " : "")
-                    + "Formula: round(maximum HP × (0.030 + 0.035 × rank) × the item's talent strength). A normal potion has strength 1. Some potion-based items are stronger or weaker. It replaces weaker Barrier. Stronger Barrier you already have is kept. It's a shield, not healing.";
+                    + "Formula: round(maximum HP × (0.030 + 0.035 × rank) × the item's talent strength). A normal potion has strength 1. Some potion-based items are stronger or weaker. It replaces weaker Barrier. If you already have stronger Barrier, you keep it. It's a shield, not healing.";
             case SHIELD_BATTERY:
                 return "_Converting wand charges_\nZap yourself with a charged wand to use all its charges for Barrier. Each charge gives "
                     + (rank == 2 ? "6" : "4") + "% of maximum HP. Only the final total rounds to the nearest shield point. "
                     + "Formula: round(maximum HP × 0.04 × charges used" + (rank == 2 ? " × 1.5" : "") + "). "
-                    + "Rank 2 multiplies the shield by 1.5. Stronger Barrier you already have is kept. They don't add. This takes one turn and can't be used while magic is disabled or the wand has no charges.";
+                    + "Rank 2 multiplies the shield by 1.5. If you already have stronger Barrier, you keep it. They don't add. This takes one turn. You can't use it while magic is disabled or the wand has no charges.";
             case INSCRIBED_POWER:
                 return "_Empowered wand uses_\nA normal scroll gives " + (1 + rank)
                     + " empowered wand uses. Each use gets +2 wand levels. "

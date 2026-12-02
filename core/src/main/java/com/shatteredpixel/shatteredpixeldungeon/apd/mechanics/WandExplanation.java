@@ -80,10 +80,10 @@ public final class WandExplanation {
                 + ". It's compared to the target's corruption resistance. "
                 + "Resistance uses a monster-specific base, multiplied by 1 + 4 × (current HP / maximum HP)². Each major negative effect halves that resistance. A minor one multiplies it by 0.75. These multiply together. "
                 + "An enemy's resistance is 1 + its XP value, more when ascended. Mimics and statues instead use 1 + floor depth. Piranhas and bees use 1 + floor depth / 2. Wraiths use (1 + scaling depth / 4) / 5. Swarms use a special XP value. "
-                + "If strength is higher than the adjusted resistance, it tries to corrupt. Targets immune to corruption get Doom instead. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Targets already corrupted or doomed have their own limits. The ratio is checked against a random number from 0 to 1, so a ratio of 0 or less never passes and 1 or more always does. "
+                + "If strength is higher than the adjusted resistance, it tries to corrupt. Targets immune to corruption get Doom instead. Otherwise, strength / resistance is the chance of a major effect instead of a minor one. If an effect can't apply, it moves up a step, so this isn't the full corruption chance. Targets already corrupted or doomed have their own limits. It checks the ratio against a random number from 0 to 1, so a ratio of 0 or less never passes and 1 or more always does. "
                 + "The negative effect lasts 6 + 3 × wand level turns."
                 + "\nEffects in the half-resistance group: "+corruptionGroup(true,false)+". Effects in the quarter-reduction group: "+corruptionGroup(false,false)+". Other negative effects also use the quarter reduction."
-                + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". Effects the target already has or is immune to are skipped. Of the rest, weight 2 is twice as likely as weight 1. Some other effects also lower resistance.";
+                + "\nPossible major effects and their relative selection weights: "+corruptionGroup(true,true)+". Minor effects and weights: "+corruptionGroup(false,true)+". It skips effects the target already has or is immune to. Of the rest, weight 2 is twice as likely as weight 1. Some other effects also lower resistance.";
         }
         if (wand instanceof WandOfWarding) {
             result += "\n\n_Ward capacity_\nThis wand supports " + (2+wand.previewBaseLevel())
@@ -96,11 +96,11 @@ public final class WandExplanation {
             WandOfRegrowth growth=(WandOfRegrowth)wand;int cost=wand.previewChargeCost();int limit=growth.previewChargeLimit(Dungeon.hero.lvl);
             result += "\n\n_Growth and exhaustion_\nThe next cast uses "+cost+(cost==1?" charge":" charges")+" and tries to grow tall grass on "
                 + Math.round((3.67f+levels[0]/3f)*cost) + (levels[0]==levels[1]?"":"-"+Math.round((3.67f+levels[1]/3f)*cost))
-                + " tiles: round((3.67 + casting level / 3) × charges). Terrain, plants and creatures can leave less room. Creatures on suitable tiles are rooted for up to "+(4*cost)+" turns (4 × charges), before resistance. "
+                + " tiles: round((3.67 + casting level / 3) × charges). Terrain, plants and creatures can leave less room. It roots creatures on suitable tiles for up to "+(4*cost)+" turns (4 × charges), before resistance. "
                 + "If there's room, it can grow a seedpod or dewcatcher (charges / 6 chance) and a random plant (charges / 3 chance). Exhaustion can prevent either. "
                 + "\n\n"+(wand.previewBaseLevel()>=10 ? "At wand level +10 or higher, exhaustion effectively never happens. " : "The wand becomes exhausted after "+limit+" charges of growth. "+growth.usedGrowthCharges()+" used so far. ")+""
                 + (wand.previewBaseLevel()>=10 ? "" : "Limit = round(20 + hero level × (2 + wand level) × round down(1 + wand level ÷ (50 − 5 × wand level))). Resin and curse infusion count toward wand level. Temporary bonuses don't. ")
-                + "Once exhausted, grass can be furrowed instead of tall and give no dew or seeds. Chance per grass tile: min(100%, (charges beyond the limit + 1) × 20%), currently "+ObfuscationExplanation.number(100*growth.previewFurrowedChance(Dungeon.hero.lvl))+"%.";
+                + "Once it's exhausted, grass can come up furrowed instead of tall and give no dew or seeds. Chance per grass tile: min(100%, (charges beyond the limit + 1) × 20%), currently "+ObfuscationExplanation.number(100*growth.previewFurrowedChance(Dungeon.hero.lvl))+"%.";
 
         }
         return result;
