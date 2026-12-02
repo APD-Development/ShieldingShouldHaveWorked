@@ -109,7 +109,7 @@ public class MechanicsExplanationTest {
   }
   String normal=Talent.COMBINED_LETHALITY.desc();
   assertTrue(normal,normal.contains("at or below"));
-  assertTrue(normal,normal.contains("Bosses and minibosses"));
+  assertTrue(normal,normal.contains("bosses or minibosses"));
   assertTrue(normal,normal.contains("about 13.33%"));
   assertTrue(normal,normal.contains("about 26.67%"));
   assertTrue(normal,normal.contains("40%"));
@@ -191,7 +191,7 @@ public class MechanicsExplanationTest {
   DescriptionTransmutation scroll=new DescriptionTransmutation();scroll.anonymize();assertFalse(scroll.eligible(new MailArmor()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfMight()));assertFalse(scroll.eligible(new com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows()));
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword original=new com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sword();original.level(4);original.levelKnown=original.cursedKnown=false;original.augment=com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Augment.SPEED;original.enchant(new com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Elastic());assertTrue(scroll.eligible(original));
   com.watabou.utils.Bundle generator=new com.watabou.utils.Bundle();com.shatteredpixel.shatteredpixeldungeon.items.Generator.storeInBundle(generator);Random.pushGenerator(33018);
-  try{com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon changed=(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon)com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation.changeItem(original);assertNotEquals(original.getClass(),changed.getClass());assertEquals(original.tier,changed.tier);assertEquals(4,changed.trueLevel());assertSame(original.enchantment,changed.enchantment);assertEquals(original.augment,changed.augment);assertFalse(changed.levelKnown);assertFalse(changed.cursedKnown);assertTrue(scroll.info(),scroll.info().contains("Armor, plain darts, brews, elixirs and unique artifacts can't be changed"));assertFalse(scroll.info().contains("glyphs"));}finally{Random.popGenerator();com.shatteredpixel.shatteredpixeldungeon.items.Generator.restoreFromBundle(generator);}
+  try{com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon changed=(com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon)com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation.changeItem(original);assertNotEquals(original.getClass(),changed.getClass());assertEquals(original.tier,changed.tier);assertEquals(4,changed.trueLevel());assertSame(original.enchantment,changed.enchantment);assertEquals(original.augment,changed.augment);assertFalse(changed.levelKnown);assertFalse(changed.cursedKnown);assertTrue(scroll.info(),scroll.info().contains("It can't change armor, plain darts, brews, elixirs or unique artifacts"));assertFalse(scroll.info().contains("glyphs"));}finally{Random.popGenerator();com.shatteredpixel.shatteredpixeldungeon.items.Generator.restoreFromBundle(generator);}
  }
  @Test public void aquaBrewDescriptionMatchesActualFloodTrapRemovalAndFireClear(){
   descriptionSightArena();int center=hero.pos+3,trapCell=center+1,wall=center-1;
@@ -229,7 +229,7 @@ public class MechanicsExplanationTest {
    if(item instanceof com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon)hero.belongings.weapon=(com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon)item;
    else if(item instanceof Armor)hero.belongings.armor=(Armor)item;
    else{((Ring)item).anonymize();hero.belongings.ring=(Ring)item;}
-   assertTrue(item.info(),item.info().contains("Magic immunity temporarily lets you take it off"));float time=hero.cooldown();assertFalse(item.doUnequip(hero,false,false));assertEquals(time,hero.cooldown(),0);assertTrue(item.isEquipped(hero));
+   assertTrue(item.info(),item.info().contains("magic immunity temporarily lets you"));float time=hero.cooldown();assertFalse(item.doUnequip(hero,false,false));assertEquals(time,hero.cooldown(),0);assertTrue(item.isEquipped(hero));
    Buff.affect(hero,MagicImmune.class);assertTrue(item.doUnequip(hero,false,false));assertFalse(item.isEquipped(hero));assertTrue("Suppression permits removal without curing the curse",item.cursed);Buff.detach(hero,MagicImmune.class);
   }
  }
@@ -2424,7 +2424,7 @@ public class MechanicsExplanationTest {
  @Test public void wardStaffDescriptionDistinguishesAttackRepairFromSentryHealing()throws Exception{
   hero.subClass=HeroSubClass.BATTLEMAGE;com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding wand=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding();
   com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff staff=describedStaff(wand,3);
-  assertTrue(staff.info(),staff.info().contains("restore spent attacks"));assertTrue(staff.info().contains("Basic wards can't be repaired"));
+  assertTrue(staff.info(),staff.info().contains("restore spent attacks"));assertTrue(staff.info().contains("They can't repair basic wards"));
   for(int tier=1;tier<=6;tier++){
    com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding.Ward ward=new com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding.Ward();ward.tier=tier;ward.totalZaps=4;ward.HP=5;ward.HT=100;
    Random.pushGenerator(789);try{ward.wandHeal(3,1);}finally{Random.popGenerator();}

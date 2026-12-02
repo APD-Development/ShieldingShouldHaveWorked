@@ -120,7 +120,7 @@ public class WndUimsdRow extends Window {
 						switch (q.result){
 							case QUEUED: msg = "Queued on this device. Nothing was sent: there's no server yet."; break;
 							case ALREADY_QUEUED: msg = "This run is already queued."; break;
-							case REFUSED: msg = "This run can't be queued: " + q.detail + "."; break;
+							case REFUSED: msg = "You can't queue this run: " + q.detail + "."; break;
 							default: msg = q.detail;
 						}
 						ShatteredPixelDungeon.scene().addToFront(new WndUimsdText("UIMSD", msg, false));

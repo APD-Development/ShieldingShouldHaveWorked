@@ -127,7 +127,7 @@ public final class WndUimsdSort {
 				entries.add(WndUimsdList.Entry.item(h.label));
 			}
 		}
-		keep(WndUimsdList.menu("Sort by", "Only columns shown in the table can be sorted.", entries, new WndUimsdList.Picker(){
+		keep(WndUimsdList.menu("Sort by", "You can only sort by columns shown in the table.", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
 				pickDirection(m, sorts, options.get(i).id, options.get(i).label);
