@@ -424,13 +424,13 @@ public class APDSettingsPane extends Component {
                 java.util.List<WndUimsdList.Entry> disclosures=new java.util.ArrayList<>();
                 disclosures.add(WndUimsdList.Entry.warning("OFF BY DEFAULT. Turning this on saves your APD activity on this phone until you turn it off."));
                 disclosures.add(WndUimsdList.Entry.heading("Player input"));
-                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key presses and releases and Back navigation. Typed text, passwords and keyboard contents are left out."));
+                disclosures.add(WndUimsdList.Entry.note("Time and order of touches, taps, swipes, touch positions, pointer IDs, non-text key presses and releases and Back navigation. It leaves out typed text, passwords and keyboard contents."));
                 disclosures.add(WndUimsdList.Entry.heading("In-game actions"));
-                disclosures.add(WndUimsdList.Entry.note("Game controls you tap, hero movement, attacks, interactions, and settings you change with their number or on/off values. Text settings are left out."));
+                disclosures.add(WndUimsdList.Entry.note("Game controls you tap, hero movement, attacks, interactions, and settings you change with their number or on/off values. It leaves out text settings."));
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
                 disclosures.add(WndUimsdList.Entry.note("Screens you opened, errors, memory use, load times, and when you leave and come back to APD. It never records what other app you used."));
                 disclosures.add(WndUimsdList.Entry.heading("Retention and sharing"));
-                disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MB (oldest actions are dropped first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. Your saves are never read for this."));
+                disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MB (it drops the oldest actions first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. It never reads your saves for this."));
                 disclosures.add(WndUimsdList.Entry.action("Enable Extended logging (I understand)"));
                 disclosures.add(WndUimsdList.Entry.action("Keep logging OFF"));
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(

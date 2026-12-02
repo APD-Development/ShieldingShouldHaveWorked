@@ -119,7 +119,7 @@ public class ArcanaInfoDisplayTest {
         assertTrue(ArcanaInfoDisplay.weapon(sword).contains("current HP"));
         armor.inscribe(new Stone()); assertTrue(ArcanaInfoDisplay.armor(armor).contains("Arcana raises the evasion"));
         armor.inscribe(new Brimstone()); assertTrue(ArcanaInfoDisplay.armor(armor).contains("already immune to fire"));
-        armor.inscribe(new Viscosity()); assertTrue(ArcanaInfoDisplay.armor(armor).contains("part of it is prevented"));
+        armor.inscribe(new Viscosity()); assertTrue(ArcanaInfoDisplay.armor(armor).contains("prevents part of it"));
         assertTrue(ArcanaInfoDisplay.armor(armor).length()<250);
     }
     @Test public void everyBuiltInEnchantmentGlyphAndCurseHasResolvableText() throws Exception {

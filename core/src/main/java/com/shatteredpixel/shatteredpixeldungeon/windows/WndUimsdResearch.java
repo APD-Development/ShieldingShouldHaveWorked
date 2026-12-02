@@ -79,7 +79,7 @@ public final class WndUimsdResearch {
                 add(entries,actions,ResearchData.label(r,row,"equip.item")+" / turn "+ResearchData.label(r,row,"equip.start"),"Occurrence "+row.id,()->equipmentWindow(m,r,row));
             }
             if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded equipment matches. Older runs may not have recorded equipping."));
-            menu(m,"Choose when you equipped it","The first 80 matches, in the current sort order. Narrow the table filters to find another. Only real equips are listed.",entries,actions,()->equipmentWindows(m));
+            menu(m,"Choose when you equipped it","The first 80 matches, in the current sort order. Narrow the table filters to find another. It only lists real equips.",entries,actions,()->equipmentWindows(m));
         });
     }
     public static void equipmentWindow(UimsdModel m,QueryResult anchors,Row anchor){
@@ -109,7 +109,7 @@ public final class WndUimsdResearch {
                 add(entries,actions,ResearchData.label(r,row,"damage.source")+" / turn "+ResearchData.label(r,row,"damage.turn"),"Occurrence "+row.id,()->damageRecoveryWindow(m,r,row));
             }
             if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded hits on you match. Older runs may not have recorded damage."));
-            menu(m,"Choose a hit you took","The first 80 matches, in the current sort order. Narrow the Damage filters to find another. Only real hits are listed.",entries,actions,()->damageRecoveryWindows(m));
+            menu(m,"Choose a hit you took","The first 80 matches, in the current sort order. Narrow the Damage filters to find another. It only lists real hits.",entries,actions,()->damageRecoveryWindows(m));
         });
     }
     public static void damageRecoveryWindow(UimsdModel m,QueryResult anchors,Row anchor){
@@ -223,7 +223,7 @@ public final class WndUimsdResearch {
         List<WndUimsdList.Entry> entries=new ArrayList<>();List<Runnable> actions=new ArrayList<>();
         add(entries,actions,"Save these results as group A","Saves this table, its filters, rules and hidden-information setting, before any grouping or pages.",()->pin(m,true));
         add(entries,actions,"Save these results as group B","Change the table filters first to set up the second group.",()->pin(m,false));
-        add(entries,actions,"Compare groups A and B","Pick a number or the win rate. Missing and uncertain values are left out.",()->pickMeasure(m));
+        add(entries,actions,"Compare groups A and B","Pick a number or the win rate. It leaves out missing and uncertain values.",()->pickMeasure(m));
         add(entries,actions,"Save named experiment","Save a question, both groups and a number. New runs that match get added when history reloads.",()->pickMeasure(m,true));
         add(entries,actions,"Saved experiments","Reopen results, look at the groups, rename or delete one.",()->savedExperiments(m));
         add(entries,actions,"Open group A","Reopen the exact results you saved.",()->openPin(m,true));
@@ -317,7 +317,7 @@ public final class WndUimsdResearch {
             add(entries,actions,"Open group A","All of its saved filters.",()->openExperimentPopulation(m,e.a));
             add(entries,actions,"Open group B","All of its saved filters.",()->openExperimentPopulation(m,e.b));
             add(entries,actions,"Rename experiment","Changes the name only.",()->renameExperiment(m,e));
-            add(entries,actions,"Delete experiment","Asks first. Only this experiment is removed.",()->deleteExperiment(m,e));
+            add(entries,actions,"Delete experiment","Asks first. It removes only this experiment.",()->deleteExperiment(m,e));
             menu(m,e.name,"Question: "+e.question+"\nMetric: "+e.measure+"\nCreated: "+new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date(e.createdAtMillis))+"\nNew matching runs join when history reloads. Results show a link, not a proven cause.",entries,actions,()->experimentMenu(m,id));
         }catch(IOException e){tell("Saved experiments",e.getMessage());}
     }

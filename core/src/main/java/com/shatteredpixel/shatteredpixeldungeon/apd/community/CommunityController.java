@@ -648,7 +648,7 @@ public final class CommunityController {
 				final String into = v.getString("id", ""), title = v.getString("title", "");
 				if (into.equals(fromId)) continue;
 				s.item(title, "by " + (v.get("author") == null ? "?" : v.get("author").getString("displayName", "?")), () -> {
-					Screen c = new Screen("Combine into \"" + title + "\"?", "\"" + fromTitle + "\" stops showing. It can't be split apart again.");
+					Screen c = new Screen("Combine into \"" + title + "\"?", "\"" + fromTitle + "\" stops showing. You can't split it apart again.");
 					c.back = () -> mergeIdea(fromId, fromTitle);
 					c.item("Combine", null, () -> call(() -> api.adminMergeIdea(fromId, into), x -> {
 						if (x.ok()){ uncache("submissions", "results"); done("Combined.", () -> detail(into)); } else problem(x, () -> detail(fromId));
@@ -855,7 +855,7 @@ public final class CommunityController {
 		s.item("Blocked players", "See and unblock players you blocked", this::blockedList);
 		s.item("Sign out", null, () -> call(api::logout, r -> { forget(); ui.show(signedOut(null)); }));
 		s.item("Delete my account", "Removes your account, ideas, comments and votes for good", () ->
-				ui.ask("Delete account", "Type DELETE to remove your account and everything you posted. This can't be undone.", "", 10, false, t -> {
+				ui.ask("Delete account", "Type DELETE to remove your account and everything you posted. You can't undo this.", "", 10, false, t -> {
 					if (t == null || !t.trim().equals("DELETE")){ account(); return; }
 					call(api::deleteAccount, r -> { if (r.ok()){ forget(); done("Your account and everything you posted are gone.", () -> ui.show(signedOut(null))); } else problem(r, this::account); });
 				}));
@@ -996,7 +996,7 @@ public final class CommunityController {
 	}
 
 	private void leaderboards(){
-		Screen s = new Screen("Leaderboards", "Scores are adjusted for each run's rules. Every run shows the rules it was played with.");
+		Screen s = new Screen("Leaderboards", "Scores adjust for each run's rules. Every run shows the rules it was played with.");
 		s.back = this::hub;
 		s.item("This week", null, () -> board("week", "This week"));
 		s.item("This month", null, () -> board("month", "This month"));
@@ -1233,7 +1233,7 @@ public final class CommunityController {
 		Screen s = new Screen("Play this week's seed", "Your next run will use seed " + setup.seedCode + " and these rules: " + rules + ". "
 				+ "You pick the class. Change any of them and the run won't count on this week's seed board.");
 		s.back = this::weeklySeedBoard;
-		s.note("Your current seed, challenges, difficulty and sliders are kept. \"Put my usual settings back\" on this week's seed screen restores them.");
+		s.note("Your current seed, challenges, difficulty and sliders stay as they are. \"Put my usual settings back\" on this week's seed screen restores them.");
 		s.item("Set it up and pick a class", null, () -> {
 			WeeklySeedSetup.apply(WeeklySeedSetup.prefs, setup);
 			ui.pickHero();
@@ -1943,7 +1943,7 @@ public final class CommunityController {
 			case "code_expired": return "That code expired or had too many wrong tries. Ask for a new one.";
 			case "email_not_verified": return "Verify your email first.";
 			case "email_not_set_up": return "Sign-up emails aren't working yet. Try again later.";
-			case "banned": return "This account has been banned from Community.";
+			case "banned": return "This account is banned from Community.";
 			case "age_gate": return "Community is for players 16 and older.";
 			case "not_allowed_words": return "That contains words that aren't allowed in Community.";
 			case "submissions_closed": return "Submissions are closed for this season.";

@@ -92,7 +92,7 @@ public final class UimsdGuide {
                 "Open Research lab from Home, from a table, or from Options. Run DNA sums up a run as a set of rates, and can compare two runs. Tap a number to see the run and the events behind it.\n\n"
                         + "Luck laboratory compares what a run's dungeon gave you with your other finished random-seed runs. It needs hidden information turned on and never shows anything from a run you're still playing. The ranks compare you to your own history, not to the game's real odds.\n\n"
                         + "Automatic discoveries looks for big win-rate differences between classes and subclasses, once each has at least 20 finished runs under the same rules and version. With too few runs it shows nothing. A difference doesn't prove one thing causes the other, so look at both groups.\n\n"
-                        + "To compare two groups yourself, set filters and save them as group A, change the filters and save group B, then pick a number or the win rate. Pinned questions are saved apart from your saved views and recalculate each time. Grouping and pages don't change who's in a group. Unknown values are left out, and if the groups overlap or don't match, no result is shown. You can export any analysis with everything it used.", ""));
+                        + "To compare two groups yourself, set filters and save them as group A, change the filters and save group B, then pick a number or the win rate. Pinned questions stay separate from your saved views and recalculate each time. Grouping and pages don't change who's in a group. It leaves out unknown values, and shows no result if the groups overlap or don't match. You can export any analysis with everything it used.", ""));
         t.add(new Topic("charts", read, "Charts",
                 "In a grouped table, open Options > Charts. Choose the count or one of the table's totals or averages. "
                         + "Bars share a zero baseline, including negative values. Unknown values have no bar. The same filters, rules, group order and uncertainty marks apply.\n\n"
@@ -127,7 +127,7 @@ public final class UimsdGuide {
 						+ "Each filter appears as a button above the table. Tap it to change or remove it.", "filter"));
 		t.add(new Topic("stacked", find, "Several filters at once",
 				"Filters stack: a line has to pass ALL of them to stay. Add a second filter and the table gets smaller again. Remove a filter to widen the table.\n\n"
-						+ "Lines where a filter's column was never recorded are left out, not counted as a mismatch. The Notes button says how many each filter left out.", "filter2"));
+						+ "A filter leaves out lines where its column was never recorded, instead of counting them as a mismatch. The Notes button says how many each filter left out.", "filter2"));
 		t.add(new Topic("options", find, "Options",
 				"Options holds everything that isn't a filter:\n"
 						+ "- Show hidden information, for finished runs.\n"
@@ -145,7 +145,7 @@ public final class UimsdGuide {
 						+ "[legacy] Blue   comes from an imported ranking record.", "marks"));
 		t.add(new Topic("sample", trust, "Small samples",
 				"A number based on very few values can be misleading: a 100% win rate from 2 runs means little. Numbers resting on fewer than 5 values show dimmed. "
-						+ "Small groups are left out of grouped tables unless you ask for them in Options.", "sample"));
+						+ "Grouped tables leave out small groups unless you ask for them in Options.", "sample"));
 		t.add(new Topic("coverage", trust, "How much is known",
 				"Runs recorded by older versions of APD lack some details, so some cells show ?. Under each column heading a small count such as 17/28 says how many of the lines have a recorded value.\n\n"
 						+ "The Notes button says what you're looking at, which runs are included, what was left out and why. Lines marked as tappable include what was left out. "

@@ -77,7 +77,7 @@ public class WeaponAccuracyDisplayTest {
             sword.levelKnown = true;
             Dungeon.hero.STR = 5;
             assertNotEquals(before, sword.description());
-            assertFalse(sword.description().contains("until upgrades are identified"));
+            assertFalse(sword.description().contains("until you identify its upgrades"));
             assertTrue("compact explanation", sword.description().length() < 200);
         } finally { Dungeon.hero = previous; }
     }

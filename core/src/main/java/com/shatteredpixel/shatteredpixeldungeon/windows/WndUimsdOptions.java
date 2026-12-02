@@ -81,7 +81,7 @@ public final class WndUimsdOptions {
 		entries.add(Entry.heading("Which runs count"));
 		String rules = s.rules == Scope.Rules.ALL ? "All rules (mixed)" : s.rules == Scope.Rules.SPECIFIC ? "One set of rules" : "Your current rules";
 		entries.add(Entry.item("Rules: " + rules,
-				"Rules = difficulty, challenges and exotic-item setting. This changes which rules count, not whether a run is finished. Use Include runs still going below for unfinished runs. Runs played under different rules are only counted together if you choose all rules." + left(r.stats.otherRulesets)));
+				"Rules = difficulty, challenges and exotic-item setting. This changes which rules count, not whether a run is finished. Use Include runs still going below for unfinished runs. It only counts runs with different rules together if you choose all rules." + left(r.stats.otherRulesets)));
 		actions.add(new Runnable(){ public void run(){ pickRuleset(m); } });
 		if (s.finishedOnly){
 			entries.add(Entry.note("This view includes finished runs only."));
@@ -324,7 +324,7 @@ public final class WndUimsdOptions {
 			entries.add(Entry.item(n == 0 ? "Show every group" : n + " or more", n == 0 ? "even a group of one" : "hide groups with fewer than " + n).current(n == now || (n == 0 && now <= 1)));
 		}
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Smallest group shown",
-				"A group is a set of entries with the same value. Hidden groups are counted in the notes, not lost.", entries, new WndUimsdList.Picker(){
+				"A group is a set of entries with the same value. The notes still count hidden groups.", entries, new WndUimsdList.Picker(){
 			@Override
 			public void onPick( int i, boolean checked ){
 				m.setMinSample(sizes[i]);
@@ -349,7 +349,7 @@ public final class WndUimsdOptions {
 			entries.add(Entry.item(c.label, "").current(on));
 		}
 		ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu("Group by",
-				"Entries with the same value are counted together, with their totals and averages.", entries,
+				"It counts entries with the same value together, with their totals and averages.", entries,
 				new WndUimsdList.Picker(){
 					@Override
 					public void onPick( int i, boolean checked ){

@@ -103,7 +103,7 @@ public final class WndUimsdFilter {
 			entries.add(Entry.item(c.label, detail));
 		}
 		show(WndUimsdList.menu("Add a filter",
-				"Step 1 of 3: what do you want to filter on? Entries where this was never recorded are left out, unless you choose \"is unknown\".",
+				"Step 1 of 3: what do you want to filter on? It leaves out entries where this was never recorded, unless you choose \"is unknown\".",
 				entries, new WndUimsdList.Picker(){
 					@Override
 					public void onPick( int index, boolean checked ){

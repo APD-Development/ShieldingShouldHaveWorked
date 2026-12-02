@@ -1362,7 +1362,7 @@ public class MechanicsExplanationTest {
   com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield shield=new com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal.WarriorShield();shield.target=hero;
   String ready=shield.desc();assertTrue(ready,ready.startsWith("Ready."));assertFalse(ready,ready.contains("recharging"));
   com.watabou.utils.Bundle saved=new com.watabou.utils.Bundle();shield.storeInBundle(saved);saved.put("cooldown",37);shield.restoreFromBundle(saved);String waiting=shield.desc();assertTrue(waiting,waiting.contains("37 turns"));assertTrue(waiting,waiting.contains("Recharging"));
-  saved.put("cooldown",-37);shield.restoreFromBundle(saved);String credit=shield.desc();assertTrue(credit,credit.contains("37 turns"));assertTrue(credit,credit.contains("next recharge is shortened"));
+  saved.put("cooldown",-37);shield.restoreFromBundle(saved);String credit=shield.desc();assertTrue(credit,credit.contains("37 turns"));assertTrue(credit,credit.contains("next recharge is _37 turns_ shorter"));
   saved.put("cooldown",37);shield.restoreFromBundle(saved);shield.incShield(2);String active=shield.desc();assertTrue(active,active.contains("Shield remaining: 2"));assertTrue(active,active.contains("Recharge time left: 37 turns"));assertFalse(active,active.contains("max of 50"));
  }
  @Test public void sealShieldActivationExplanationMatchesOddHpThresholdAndHungerExclusion() throws Exception {
@@ -1998,8 +1998,8 @@ public class MechanicsExplanationTest {
    for(String jargon:new String[]{"passive effect is equipped","base action time","no universal cursed-artifact"})assertFalse(name+" "+text,text.contains(jargon));
    if(name.equals("LloydsBeacon")){assertTrue(text.contains("teleport actions still work"));assertTrue(item.actions(hero).contains("ZAP"));assertTrue(item.actions(hero).contains("SET"));}
    if(name.equals("CapeOfThorns"))assertTrue(text.contains("deflection effects still work"));
-   if(name.equals("CloakOfShadows")){assertTrue(text.contains("Can't activate"));assertFalse(item.actions(hero).contains("STEALTH"));}
-   if(name.equals("HolyTome")){assertTrue(text.contains("Can't cast spells"));assertFalse(item.actions(hero).contains("CAST"));}
+   if(name.equals("CloakOfShadows")){assertTrue(text.contains("can't activate its invisibility"));assertFalse(item.actions(hero).contains("STEALTH"));}
+   if(name.equals("HolyTome")){assertTrue(text.contains("can't cast spells through the tome"));assertFalse(item.actions(hero).contains("CAST"));}
   }
   }finally{com.watabou.noosa.Game.instance=previousGame;}
  }
