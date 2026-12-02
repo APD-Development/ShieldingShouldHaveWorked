@@ -30,6 +30,7 @@ import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
@@ -72,9 +73,13 @@ final class GoogleCommunitySignIn implements CommunityController.GoogleSource {
 								catch (RuntimeException e){ once.accept(null); }
 							} else once.accept(null);
 						}
-						@Override public void onError(GetCredentialException e){ once.accept(null); }
+						@Override public void onError(GetCredentialException e){
+							if (!(e instanceof GetCredentialCancellationException)) CommunityController.googleError = e.getClass().getSimpleName();
+							once.accept(null);
+						}
 					});
 		} catch (RuntimeException | LinkageError e){
+			CommunityController.googleError = e.getClass().getSimpleName();
 			once.accept(null);
 		}
 	}

@@ -482,6 +482,24 @@ public class CommunityControllerTest {
 		CommunityController.google = null;
 	}
 
+	@Test public void googleSignInFailureSaysSoButCancelStaysQuiet(){
+		store.age = "pass";
+		signedInWorld(false);
+		CommunityController.google = done -> { CommunityController.googleError = "GetCredentialUnknownException"; done.accept(null); };
+		controller().start();
+		tap("Sign in with Google");
+		assertTrue(has(last(), "Google sign-in didn't work. Try again in a few minutes. (GetCredentialUnknownException)"));
+		assertTrue(has(last(), "Sign in with Google"));
+		assertNull("the error is shown once", CommunityController.googleError);
+		assertTrue("a failure sends nothing", requests.isEmpty());
+		screens.clear();
+		CommunityController.google = done -> done.accept(null);
+		controller().start();
+		tap("Sign in with Google");
+		assertFalse(has(last(), "didn't work"));
+		CommunityController.google = null;
+	}
+
 	@Test public void unblockFromTheAccountScreen(){
 		store.age = "pass"; store.token = "tok";
 		signedInWorld(false);

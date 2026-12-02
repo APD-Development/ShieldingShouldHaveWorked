@@ -74,6 +74,9 @@ public final class CommunityController {
 	}
 
 	public static volatile GoogleSource google = null;
+	// Set by the platform when Google sign-in fails for a reason other than the player canceling, so the sign-in
+	// screen can say so instead of silently going back. Cleared after it's shown.
+	public static volatile String googleError = null;
 	// Launch is Google sign-in only (Chris, Nov 18). The email screens stay for a possible Steam build; off = hidden.
 	public static volatile boolean emailSignIn = false;
 	// Where downloaded hero mods go (<files>/mods, the folder hero select scans). Null = no workshop downloads/uploads.
@@ -258,7 +261,11 @@ public final class CommunityController {
 	private void signInGoogle(){
 		ui.busy("Waiting for Google...");
 		google.request(idToken -> CommunityAgeGate.deliver.accept(() -> {
-			if (idToken == null){ ui.show(signedOut(null)); return; }
+			if (idToken == null){
+				String err = googleError; googleError = null;
+				ui.show(signedOut(err == null ? null : "Google sign-in didn't work. Try again in a few minutes. (" + err + ")"));
+				return;
+			}
 			call(() -> api.google(idToken), r -> {
 				if (r.ok()){ remember(); signedInOrOut(); }
 				else ui.show(signedOut(message(r)));
