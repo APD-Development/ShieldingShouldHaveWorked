@@ -2607,7 +2607,7 @@ public class MechanicsExplanationTest {
  }
  @Test public void ironStomachExplanationMatchesRealDamageProtection(){
   Buff.affect(hero,Talent.WarriorFoodImmunity.class);hero.damageInterrupt=false;hero.HT=hero.HP=100;
-  for(int rank=1;rank<=2;rank++){hero.talents.get(1).put(Talent.IRON_STOMACH,rank);hero.HP=100;hero.damage(20,new Object());assertEquals(rank==1?95:100,hero.HP);assertTrue(MechanicsDetails.talent(Talent.IRON_STOMACH,rank,"").contains(rank==1?"divided by four":"set to zero"));}
+  for(int rank=1;rank<=2;rank++){hero.talents.get(1).put(Talent.IRON_STOMACH,rank);hero.HP=100;hero.damage(20,new Object());assertEquals(rank==1?95:100,hero.HP);assertTrue(MechanicsDetails.talent(Talent.IRON_STOMACH,rank,"").contains(rank==1?"divides the damage you take by four":"cancels the damage you take"));}
  }
  @Test public void holdFastDescriptionMatchesArmorRollAndActualDecayWithoutQuerySideEffects(){
   HoldFast hold=Buff.affect(hero,HoldFast.class);hold.pos=hero.pos;

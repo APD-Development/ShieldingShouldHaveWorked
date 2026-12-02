@@ -75,7 +75,7 @@ public final class WeaponAbilityExplanation {
             case "Cudgel":case "HandAxe":case "Mace":case "BattleAxe":case "WarHammer":
                 effect="Heavy Blow only adds its bonus against a surprised enemy. If the target survives, it's Dazed. The attack always hits and takes normal attack time.";break;
             case "Spear":case "Glaive":
-                effect="Spike needs a visible target in reach that isn't next to you. It adds its bonus and always hits. If the target survives, it gets pushed back 1 tile. Collisions and immovable targets can stop it short. Attack time and defenses work as normal.";break;
+                effect="Spike needs a visible target in reach that isn't next to you. It adds its bonus and always hits. If the target survives, the spike pushes it back 1 tile. Collisions and immovable targets can stop it short. Attack time and defenses work as normal.";break;
             case "Rapier":case "Katana":case "Tanto":case "Wakizashi":case "Tachi":case "Nodachi":
                 effect="Lunge needs you free of Roots, a target at least two tiles away and an open tile to land on within its reach. It moves toward the target before its attack, adding its damage bonus with normal defenses and attack time. If you move but don't attack, it still costs one charge and a step's time. It doesn't count as a finished weapon ability and doesn't give a free hit through an obstacle.";break;
             case "Gloves":case "Sai":case "Gauntlet":

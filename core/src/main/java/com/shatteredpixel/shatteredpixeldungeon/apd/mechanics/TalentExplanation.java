@@ -214,8 +214,8 @@ public final class TalentExplanation {
                 return "_Healing from eating_\nEating while under 33.4% of your max HP heals " + (2+2*rank)
                     + " HP, before any healing modifiers. This is a flat amount, not a percentage of maximum HP. Above that, it doesn't heal. You can't heal past your max HP. Extra healing doesn't become shielding.";
             case IRON_STOMACH:
-                return "_Protection while eating_\nThe protection only lasts while you're still eating. At this rank, damage you take is "
-                    + (rank == 2 ? "set to zero" : "divided by four, leaving 25% before rounding")
+                return "_Protection while eating_\nThe protection only lasts while you're still eating. At this rank, it "
+                    + (rank == 2 ? "cancels the damage you take" : "divides the damage you take by four, leaving 25% before rounding")
                     + ". It isn't armor or a shield. Damage rounds to whole points afterward, and later damage rules still apply.";
             case LIQUID_WILLPOWER:
                 float fraction = .030f + .035f * rank;

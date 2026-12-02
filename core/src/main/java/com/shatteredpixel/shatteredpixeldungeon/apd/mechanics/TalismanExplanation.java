@@ -37,7 +37,7 @@ public final class TalismanExplanation {
             +"\n\n_Range and charge_\nLong-cast range = min(5 + 2 × upgrade level, (whole charge − 3) / 1.08). Current limit: "
             +(item.currentCharges()<5?"unavailable below 5% charge.":"_"+ObfuscationExplanation.number(range(item))+" tiles_.")
             +" Adjacent targets extend to two tiles. Very short casts have their own minimum range. At distance d, the cone is round(200 × 0.92^d) degrees wide, so farther casts are narrower. Charge cost = 3 + 1.08 × d percent. It spends charge in whole points, and the leftover part carries over to the next cast."
-            +"\n\n_Upgrading_\nYou earn 1 point per new tile mapped, 10 per hidden trap, 100 per secret door, 10 per creature you can't see and 10 per item pile you haven't seen. "+(level>=item.maximumUpgradeSteps()?"Maximum upgrade +10 reached.":"The next upgrade needs _"+(100+50*level)+" progress points_ (100 + 50 × upgrade level). One cast gives at most one upgrade. Leftover points carry over.")+" Points and charge are separate."
+            +"\n\n_Upgrading_\nYou earn 1 point per new tile mapped, 10 per hidden trap, 100 per secret door, 10 per creature you can't see and 10 per item pile you haven't seen. "+(level>=item.maximumUpgradeSteps()?"It's fully upgraded at +10.":"The next upgrade needs _"+(100+50*level)+" progress points_ (100 + 50 × upgrade level). One cast gives at most one upgrade. Leftover points carry over.")+" Points and charge are separate."
             +"\n\n_Passive warning_\nWarns about searchable hidden traps in your field of view within three tiles horizontally and vertically. It doesn't find hidden doors.";
 
     }
