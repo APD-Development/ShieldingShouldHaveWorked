@@ -1980,7 +1980,7 @@ public final class CommunityController {
 			case "signed_out": return "You were signed out. Please sign in again.";
 			case "server_error": return "The Community server had a problem. Try again in a moment.";
 			case "slow_down": return "Too many tries. Wait a few minutes and try again.";
-			case "bad_google_token": return "Google sign-in didn't work. Try again or use email.";
+			case "bad_google_token": return "Google sign-in didn't work. Try again in a few minutes.";
 			case "search_too_short": return "Type at least 2 letters.";
 			case "cannot_ban_self": return "You can't ban yourself.";
 			case "season_overlaps": return "A season is already running in that time. Wait for it to finish first.";

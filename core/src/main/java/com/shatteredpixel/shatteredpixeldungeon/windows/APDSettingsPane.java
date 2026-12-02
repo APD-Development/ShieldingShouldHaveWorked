@@ -648,7 +648,7 @@ public class APDSettingsPane extends Component {
 				try {
 					int runs = DemoGenerator.generate( demoRoot(), Ruleset.forNewRun(), System.currentTimeMillis() );
 					DemoData.viewDemo( true );
-					result = runs + " made-up runs written. UIMSD now shows DEMO data. The button below switches back to your real data. It didn't touch your real history.";
+					result = "APD wrote " + runs + " made-up runs. UIMSD now shows DEMO data. The button below switches back to your real data. It didn't touch your real history.";
 				} catch (Throwable e) {
 					result = "Demo data failed: " + e;
 				}

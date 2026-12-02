@@ -78,7 +78,7 @@ public final class WndUimsdResearch {
                 if(n++>=80)break;
                 add(entries,actions,ResearchData.label(r,row,"equip.item")+" / turn "+ResearchData.label(r,row,"equip.start"),"Occurrence "+row.id,()->equipmentWindow(m,r,row));
             }
-            if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded equipment matches. Older runs may not have recorded equipping."));
+            if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded equipment matches. Older runs didn't always record equipping."));
             menu(m,"Choose when you equipped it","The first 80 matches, in the current sort order. Narrow the table filters to find another. It only lists real equips.",entries,actions,()->equipmentWindows(m));
         });
     }
@@ -108,7 +108,7 @@ public final class WndUimsdResearch {
                 if(n++>=80)break;
                 add(entries,actions,ResearchData.label(r,row,"damage.source")+" / turn "+ResearchData.label(r,row,"damage.turn"),"Occurrence "+row.id,()->damageRecoveryWindow(m,r,row));
             }
-            if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded hits on you match. Older runs may not have recorded damage."));
+            if(entries.isEmpty())entries.add(WndUimsdList.Entry.warning("No recorded hits on you match. Older runs didn't always record damage."));
             menu(m,"Choose a hit you took","The first 80 matches, in the current sort order. Narrow the Damage filters to find another. It only lists real hits.",entries,actions,()->damageRecoveryWindows(m));
         });
     }
@@ -194,7 +194,7 @@ public final class WndUimsdResearch {
                 for(String id:new String[]{EventDatasets.ATTACKS,EventDatasets.DAMAGE,EventDatasets.HEALS,EventDatasets.FLOORS,EventDatasets.EQUIPMENT}){
                     Dataset dataset=m.catalog().dataset(id);if(dataset==null || m.catalog().view(id)==null || row.runId.isEmpty())continue;
                     String key=EventDatasets.prefixOf(id)+".run";if(dataset.def.column(key)==null)continue;
-                    add(entries,actions,"Recorded "+dataset.def.title,"Browse what happened in this run around this number. Some rows may cover more than the number counts.",()->
+                    add(entries,actions,"Recorded "+dataset.def.title,"Browse what happened in this run around this number. Some rows can cover more than the number counts.",()->
                             UimsdScene.showResearchEvidence(m,Query.of(id).withScope(e.source.query.scope).withShowInternal(e.source.query.showInternal).addFilter(Filter.text(key,Op.GROUP_TEXT,row.runId))));
                 }
             }
