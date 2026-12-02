@@ -849,12 +849,7 @@ public class HeroSelectScene extends PixelScene {
 						return;
 					}
 
-					for (GamesInProgress.Info game : GamesInProgress.checkAll()){
-						if (game.daily){
-							ShatteredPixelDungeon.scene().addToFront(new WndMessage(Messages.get(HeroSelectScene.class, "daily_existing")));
-							return;
-						}
-					}
+					//APD (Chris, Dec 2 2026): more than one daily run can be active at once
 
 					Image icon = Icons.get(Icons.CALENDAR);
 					if (diff <= 0)  icon.hardlight(0.5f, 1f, 2f);
