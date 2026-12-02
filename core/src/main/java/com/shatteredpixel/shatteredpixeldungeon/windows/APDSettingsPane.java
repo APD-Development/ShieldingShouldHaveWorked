@@ -430,7 +430,7 @@ public class APDSettingsPane extends Component {
                 disclosures.add(WndUimsdList.Entry.heading("Game and device observations"));
                 disclosures.add(WndUimsdList.Entry.note("Screens you opened, errors, memory use, load times, and when you leave and come back to APD. It never records what other app you used."));
                 disclosures.add(WndUimsdList.Entry.heading("Retention and sharing"));
-                disclosures.add(WndUimsdList.Entry.note("Stored only on your phone, and keeps the newest 8 MB (it drops the oldest actions first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing is sent anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. It never reads your saves for this."));
+                disclosures.add(WndUimsdList.Entry.note("It stays on your phone and keeps the newest 8 MB (it drops the oldest actions first). Extended bug reports include everything since your last extended report. Standard reports work like before. Nothing goes anywhere, so look the report over before you share it. Turning this off stops recording and deletes the action history. It never reads your saves for this."));
                 disclosures.add(WndUimsdList.Entry.action("Enable Extended logging (I understand)"));
                 disclosures.add(WndUimsdList.Entry.action("Keep logging OFF"));
                 ShatteredPixelDungeon.scene().addToFront(WndUimsdList.menu(
@@ -483,7 +483,7 @@ public class APDSettingsPane extends Component {
         };
         add(diagnosticReport);btnDiagnosticReport=diagnosticReport;
         row(ApdSettingsSection.ADVANCED,diagnosticReport,
-                "Standard is the normal bug report. Extended also adds your recent actions, taps and time away. Nothing is uploaded, so look it over before sharing.");
+                "Standard is the normal bug report. Extended also adds your recent actions, taps and time away. APD doesn't upload anything, so look it over before sharing.");
 
 		btnImport = new SettingButton( "Import APD rankings" ) {
 			@Override
@@ -544,7 +544,7 @@ public class APDSettingsPane extends Component {
 					btnDemoView.text( demoViewText() );
 					ShatteredPixelDungeon.scene().addToFront( new WndMessage( gone
 							? "All demo data removed. Your real history wasn't touched. UIMSD shows real data."
-							: "Nothing was removed: that folder isn't demo data." ) );
+							: "APD didn't remove anything. That folder isn't demo data." ) );
 				}
 			};
 			add( btnDemoRemove );
@@ -600,19 +600,19 @@ public class APDSettingsPane extends Component {
         row(ApdSettingsSection.VISIBILITY,chkAutoEnterStairs,"Takes the stairs automatically when stair navigation gets you there.");
         row(ApdSettingsSection.HISTORY,btnUimsd,"Open your recorded stats, questions and research tools.");
         row(ApdSettingsSection.HISTORY,chkUimsdTour,"On: UIMSD's welcome card shows Take the tour again. It turns itself off once you take the tour. The Guide can always replay it.");
-        row(ApdSettingsSection.HISTORY,chkLeaderboardSubmit,"Off by default. On: after a run, you can choose Submit to leaderboard. Nothing is sent unless you tap it, and it needs a Community account.");
+        row(ApdSettingsSection.HISTORY,chkLeaderboardSubmit,"Off by default. On: after a run, you can choose Submit to leaderboard. Nothing goes anywhere unless you tap it, and it needs a Community account.");
         row(ApdSettingsSection.SUPPORT,btnSupport,"A one-time purchase through your store. It unlocks nothing and changes nothing in the game, the leaderboards or prizes.");
         row(ApdSettingsSection.SUPPORT,btnDiscord,"Opens the game's Discord server.");
         row(ApdSettingsSection.HISTORY,chkRecord,"Turn run recording on or off. Takes effect after restarting APD. You keep your history either way.");
         row(ApdSettingsSection.HISTORY,btnExportHistory,"Save a ZIP backup of your run history with your phone's file picker.");
-        row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. Your current records aren't overwritten.");
+        row(ApdSettingsSection.HISTORY,btnImportHistory,"Import a history ZIP. It doesn't overwrite your current records.");
         row(ApdSettingsSection.HISTORY,btnImport,"Import your APD rankings. Details that were never recorded show as unknown.");
         row(ApdSettingsSection.ADVANCED,status,"Recording details: version, log ID and event counts. This is just information, not settings.");
         row(ApdSettingsSection.ADVANCED,storage,"Storage used by recorded history and caches.");
-        row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. Your saves aren't touched.");
+        row(ApdSettingsSection.ADVANCED,btnTest,"Run the stats and history self-tests. It doesn't touch your saves.");
         row(ApdSettingsSection.ADVANCED,btnGrudge,"Open the Cleric lore and developer info settings.");
-        row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Creates made-up demo history, kept apart from real records.");
-        row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Removes demo history only. Real run history isn't deleted.");
+        row(ApdSettingsSection.ADVANCED,btnDemoGenerate,"Developer tool. Creates made-up demo history and keeps it apart from real records.");
+        row(ApdSettingsSection.ADVANCED,btnDemoRemove,"Developer tool. Removes demo history only. It doesn't delete real run history.");
         row(ApdSettingsSection.ADVANCED,btnDemoView,"Developer tool. Choose whether UIMSD shows real history or clearly marked demo data.");
         sectionInfo=PixelScene.renderTextBlock("",6);sectionInfo.hardlight(0xBBBBBB);add(sectionInfo);
         btnSections=new SettingButton("< All APD settings"){@Override protected void onClick(){showSection(null);}};add(btnSections);

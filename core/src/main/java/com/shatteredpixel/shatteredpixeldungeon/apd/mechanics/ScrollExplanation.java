@@ -64,7 +64,7 @@ public final class ScrollExplanation {
             case "ScrollOfUpgrade":text="Upgrades the item you pick by 1. Each item turns that into its own damage, protection, charge or ring effect. The Strength requirement doesn't always drop by exactly 1. Curses, losing a glyph or enchantment, and hardening work as usual.";break;
             case "ScrollOfEnchantment":text="Gives you three enchantments or glyphs to pick from for a weapon or armor. The first uses the common pool, the second the uncommon pool and the third the general pool, leaving out the earlier choices. The third isn't always rare.";break;
             case "ScrollOfRemoveCurse":text="Removes curses from the item you pick. It doesn't identify the item. Some item and challenge effects still apply.";break;
-            case "ScrollOfTransmutation":text="Turns the item you pick into another of the same kind. What you get and what carries over depends on the kind of item.";break;
+            case "ScrollOfTransmutation":text="Turns the item you pick into another of the same kind. What you get and what carries over depend on the kind of item.";break;
             case "ScrollOfMetamorphosis":text="Swaps the talent you pick for one from another class. Your points move over. The new talent can work differently than it does for its own class, and its own details explain how.";break;
             case "ScrollOfTeleportation":text="Teleports you somewhere on the floor. It can't take you through walls or into locked rooms.";break;
             case "ScrollOfPassage":text="Takes you to floor max(1, current floor − 1 − ((current floor − 2) mod 5))."+(hero==null?"":" On this floor that's floor "+Math.max(1,Dungeon.depth-1-(Dungeon.depth-2)%5)+".");break;

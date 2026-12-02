@@ -92,7 +92,7 @@ public final class WndUimsdOptions {
 		}
 		entries.add(Entry.item("Include runs with unknown rules", "Older runs that never recorded their rules." + left(r.stats.unknownRuleset)).checked(s.includeUnknownRuleset));
 		actions.add(new Runnable(){ public void run(){ m.setScope(s.withUnknownRuleset(!s.includeUnknownRuleset)); show(m); } });
-		entries.add(Entry.item("Include runs whose rules changed", "Runs where a setting was changed while playing." + left(r.stats.mixedRuleset)).checked(s.includeMixedRuleset));
+		entries.add(Entry.item("Include runs whose rules changed", "Runs where you changed a setting while playing." + left(r.stats.mixedRuleset)).checked(s.includeMixedRuleset));
 		actions.add(new Runnable(){ public void run(){ m.setScope(s.withMixedRuleset(!s.includeMixedRuleset)); show(m); } });
 		entries.add(Entry.item("Include repeated ranking records", "Imported ranking records of a run that's also recorded. It normally counts once." + left(r.stats.duplicates)).checked(s.includeDuplicates));
 		actions.add(new Runnable(){ public void run(){ m.setScope(s.withDuplicates(!s.includeDuplicates)); show(m); } });
@@ -132,7 +132,7 @@ public final class WndUimsdOptions {
 			entries.add(Entry.heading("Demo data"));
 			entries.add(Entry.item(DemoData.viewingDemo() ? "Showing: demo data (made up)" : "Showing: your own history", "Tap to switch. Demo data is made up. It never mixes with your own history, gets ranked or gets sent anywhere."));
 			actions.add(new Runnable(){ public void run(){ DemoData.viewDemo(!DemoData.viewingDemo()); UimsdScene.reopen(); } });
-			entries.add(Entry.item("Delete all demo data...", "Removes only the made-up runs. Your own history and saves aren't touched, and UIMSD stays unlocked."));
+			entries.add(Entry.item("Delete all demo data...", "Removes only the made-up runs. It doesn't touch your own history or saves, and UIMSD stays unlocked."));
 			actions.add(new Runnable(){ public void run(){ deleteDemoData(realRoot); } });
 		}
 
@@ -204,7 +204,7 @@ public final class WndUimsdOptions {
 	}
 
 	private static void deleteDemoData( final java.io.File realRoot ){
-		ShatteredPixelDungeon.scene().addToFront(new WndUimsdChoices("Delete all demo data?", "This removes the made-up demo runs. Your own history and your saves aren't touched, and UIMSD stays unlocked.", "Delete the demo data", "Keep it"){
+		ShatteredPixelDungeon.scene().addToFront(new WndUimsdChoices("Delete all demo data?", "This removes the made-up demo runs. It doesn't touch your own history or your saves, and UIMSD stays unlocked.", "Delete the demo data", "Keep it"){
 			@Override
 			protected void onSelect( int index ){
 				if (index != 0) return;
@@ -244,7 +244,7 @@ public final class WndUimsdOptions {
 		if (view.question() != null)
 			entries.add(Entry.item("Open question", "Brings back your exact choices and asks the question again with your history now."));
 		entries.add(Entry.item(view.question() == null ? "Open" : "Open as table", "Shows this view now."));
-		entries.add(Entry.item("Delete", "Removes this saved view. Your history isn't touched."));
+		entries.add(Entry.item("Delete", "Removes this saved view. It doesn't touch your history."));
 		showViewActions(view.name, entries, m, view);
 	}
 
@@ -399,7 +399,7 @@ public final class WndUimsdOptions {
 						+ "[lower] >=12   at least 12: the real number may be higher, because the log has gaps or an older recording couldn't count everything.\n"
 						+ "[inferred] ~6   worked out, not recorded exactly: for example healing taken from changes in your health between turns, or a floor rebuilt from the seed.\n"
 						+ "[unknown] ?   unknown: it was never recorded. This isn't the same as zero.\n"
-						+ "[hidden] hidden   not available: the run is not finished yet, or hidden information is off.\n"
+						+ "[hidden] hidden   not available: the run isn't finished yet, or hidden information is off.\n"
 						+ "[legacy] Blue   comes from an imported ranking record.\n"
 						+ "# Totals and averages\n"
 						+ "They only use values that are known, and say how many that was. A total that includes an \"at least\" value is itself an \"at least\"."));

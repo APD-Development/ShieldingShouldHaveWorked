@@ -103,7 +103,7 @@ public final class WeaponExplanation {
         String result = "_Weapon damage, accuracy and time_\nThe damage range is the roll, before the target's defenses. The item's description shows its upgrade and augmentation effects. Excess strength, talents, rings, enchantments, abilities and the target's defenses can change the result.\n"
                 + "Each missing strength point divides the weapon's accuracy by 1.5 and multiplies its attack time by 1.2. Upgrades reduce strength requirements at +1, +3, +6, +10 and so on. Negative levels count as zero for this reduction. Mastery reduces the requirement by 2. Temporary level boosts don't always change it the same way upgrades do.\n"
                 + "Speed augmentation multiplies rolled damage by 0.7 and base attack time by 2/3. Damage augmentation multiplies rolled damage by 1.5 and base attack time by 5/3. Damage rounds to whole points.\n"
-                + "Normal attack time = augmented base time × 1.2^missing strength / attack speed. Furor multiplies it by 1.09051^ring bonus. Sword Dance adds 0.6 to attack speed before the division. It doesn't multiply the final time by 0.6.\n";
+                + "Normal attack time = augmented base time × 1.2^missing strength / attack speed. Furor multiplies attack speed by 1.09051^ring bonus. Sword Dance adds 0.6 to attack speed before the division. It doesn't multiply the final time by 0.6.\n";
         String block=blockDetails(weapon,hero);if(!block.isEmpty())result=block+"\n\n"+result;
         if (weapon instanceof SpiritBow || weapon instanceof SpiritBow.SpiritArrow)
             return result + "Spirit Bow shots also have Sniper shot timing and Nature's Power bonuses, which this doesn't show.";

@@ -61,6 +61,6 @@ public final class RingExplanation {
         }
         else return "";
         String state= Dungeon.hero!=null&&Dungeon.hero.buff(MagicImmune.class)!=null?"Magic immunity turns ring effects off. These are what your identified gear would give, not what's working right now.\n\n":"";
-        return state+"_What this ring gives_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1. Each upgrade adds 1. Curses and temporary effects can change that value. Results shown are rounded.";
+        return state+"_What this ring gives_\n"+effect+"\n\nRing value used in these formulas: "+b+". The calculations show this ring by itself. For two rings of the same type, add their ring values before applying the formula. An uncursed +0 ring has a value of 1. Each upgrade adds 1. Curses and temporary effects can change that value. It shows rounded results.";
     }
 }

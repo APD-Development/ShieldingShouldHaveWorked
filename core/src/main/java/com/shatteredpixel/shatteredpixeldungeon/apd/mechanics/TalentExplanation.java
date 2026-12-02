@@ -124,7 +124,7 @@ public final class TalentExplanation {
                 float cap=com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk.maximumRage(rank);
                 return "_Rage above its normal limit_\nMaximum stored rage: "+ObfuscationExplanation.number(100*cap)+"%. Formula: 100 × (1 + 0.1667 × rank). Rage damage still tops out at 1.5x at 100% rage. Going over 100% doesn't raise that cap. When you activate berserk above 100%, stored rage multiplies the shield (1 at 100%), and (2 − that number) multiplies the recovery counters, with their normal rounding.";
             case ENRAGED_CATALYST:
-                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It's added after Arcana. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
+                return "_Rage strengthens weapon enchantment power_\nAt 100% rage it adds "+ObfuscationExplanation.number(.15f*rank)+" to enchantment power. At lower rage: min(1, rage) × 0.15 × rank, where 100% rage = 1. It applies after Arcana. Rage above 100% adds no more Catalyst power. Each enchantment or curse uses the resulting power under its own chance, strength and cap rules. It doesn't add weapon damage.";
             case CLEAVE:
                 return "_Combo time after a kill_\nA combo hit on a dead enemy, or a fully healed corrupted enemy, sets the combo timer to "+ObfuscationExplanation.number(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo.killComboTime(rank))+" turns. Formula: 15 + 15 × rank. This sets the timer. It doesn't add to it. A normal hit only refreshes it to 5 turns. Hold Fast can separately slow combo decay.";
             case LETHAL_DEFENSE:
@@ -240,7 +240,7 @@ public final class TalentExplanation {
                     + " damage points against its selected enemy. This is extra armor against that enemy, not Barrier. The spell costs one Tome charge and takes no time to cast. It lasts 4 turns (the counter shows 5).";
             case BLESS:
                 if(alternateDescription || (Dungeon.hero!=null&&Dungeon.hero.heroClass!=com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass.CLERIC))
-                    return "_Alternate allied accuracy and evasion_\nYou and your allies get accuracy and evasion multiplied by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
+                    return "_Alternate allied accuracy and evasion_\nIt multiplies your and your allies' accuracy and evasion by 1.01 + 0.02 × rank = " + ObfuscationExplanation.number(1.01f+.02f*rank)
                         + ". These are multipliers, not added percentage points of hit or dodge chance. Each side's bonuses and special rules still matter. It's separate from the Bless buff.";
                 return "_Bless spell amounts_\nYou get " + (2+4*rank) + " turns of Bless and " + (5+5*rank)
                     + " Barrier points. Another creature gets " + (5+5*rank) + " turns of Bless and up to " + (5+5*rank)

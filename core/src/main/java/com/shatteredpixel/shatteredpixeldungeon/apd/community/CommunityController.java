@@ -607,7 +607,7 @@ public final class CommunityController {
 			}
 			if (rolled != null && rolled.size > 0){
 				s.heading("Rolled over");
-				s.note("Not cleared before submissions closed, and not on the ballot. Each one shows up when next season's submissions open.");
+				s.note("A moderator didn't clear these before submissions closed, so they aren't on the ballot. Each one shows up when next season's submissions open.");
 				for (JsonValue v = rolled.child; v != null; v = v.next) s.note("\"" + v.getString("title", "") + "\" by " + v.get("author").getString("displayName", "?"));
 			}
 			s.item("Back", null, this::moderation);
@@ -1929,7 +1929,7 @@ public final class CommunityController {
 			case "prize_already_claimed": return "Someone already claimed that prize.";
 			case "bad_board": return "That isn't a board a prize can be for.";
 			case "bad_prize": return "Say what the prize is, in 60 characters or fewer.";
-			case "log_has_device": return "This run's log still had your phone model in it, so it wasn't sent. Update the game and try again.";
+			case "log_has_device": return "This run's log still had your phone model in it, so APD didn't send it. Update the game and try again.";
 			case "bad_log": return "The server couldn't read this run's log.";
 			case "log_too_large": return "This run's log is too big to send.";
 			case "too_many_leaderboardRuns": return "You've submitted a lot of runs today. Try again tomorrow.";

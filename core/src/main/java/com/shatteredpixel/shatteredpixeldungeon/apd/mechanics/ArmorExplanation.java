@@ -33,7 +33,7 @@ public final class ArmorExplanation {
 
     public static String details(Armor armor, Hero hero) {
         String rules = "_Armor, strength and augmentation_\nProtection is a roll between this armor's minimum and maximum, usually near the middle. Then subtract 2 × max(0, requirement − strength), down to 0. Armor-piercing, magic and special attacks can work differently.\n"
-                + "For each missing strength point, your evasion is divided by 1.5 and your movement speed by 1.2, so each step takes 1.2^missing times as long. Momentum can add evasion after that, then the armor's augment adds its evasion points. The Stone glyph replaces normal dodging. Evasion is a score, not a dodge chance.\n"
+                + "Each missing strength point divides your evasion by 1.5 and your movement speed by 1.2, so each step takes 1.2^missing times as long. Momentum can add evasion after that, then the armor's augment adds its evasion points. The Stone glyph replaces normal dodging. Evasion is a score, not a dodge chance.\n"
                 + "The armor's strength requirement goes down at upgrade levels +1, +3, +6, +10 and so on. Negative levels count as 0 here. A Potion of Mastery reduces the requirement by another 2. Temporary level boosts change protection, but the strength requirement uses the armor's real level.\n";
         if (!armor.levelKnown) return rules + "Numbers that depend on upgrades stay hidden until you identify the armor.";
         int level = armor.buffedLvl();
@@ -47,7 +47,7 @@ public final class ArmorExplanation {
         int missing = Math.max(0, armor.STRReq() - strength);
         return result + "Known strength: " + strength + ". Missing strength: " + missing + ". Protection roll penalty: " + 2 * missing
                 + " points. Armor after that penalty: " + Math.max(0, armor.DRMin() - 2 * missing) + "-" + Math.max(0, armor.DRMax() - 2 * missing)
-                + " points. Evasion is multiplied by this before other effects: " + ObfuscationExplanation.number((float)Math.pow(1.5, -missing))
-                + ". Walking time is multiplied by this before other movement effects: " + ObfuscationExplanation.number((float)Math.pow(1.2, missing)) + ".";
+                + " points. This multiplies your evasion before other effects: " + ObfuscationExplanation.number((float)Math.pow(1.5, -missing))
+                + ". This multiplies walking time before other movement effects: " + ObfuscationExplanation.number((float)Math.pow(1.2, missing)) + ".";
     }
 }

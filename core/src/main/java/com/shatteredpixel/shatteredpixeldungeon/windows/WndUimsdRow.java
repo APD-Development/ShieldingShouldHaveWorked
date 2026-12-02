@@ -118,7 +118,7 @@ public class WndUimsdRow extends Window {
 						SubmissionQueue.Queued q = SubmissionQueue.enqueueRun(m.root(), row.runId, com.watabou.noosa.Game.version, System.currentTimeMillis());
 						String msg;
 						switch (q.result){
-							case QUEUED: msg = "Queued on this device. Nothing was sent: there's no server yet."; break;
+							case QUEUED: msg = "Queued on this device. Nothing went out, because there's no server yet."; break;
 							case ALREADY_QUEUED: msg = "This run is already queued."; break;
 							case REFUSED: msg = "You can't queue this run: " + q.detail + "."; break;
 							default: msg = q.detail;

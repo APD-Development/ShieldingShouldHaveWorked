@@ -61,7 +61,7 @@ public final class PotionExplanation {
             case "PotionOfMindVision":text=timed("Mind Vision",MindVision.DURATION)+" It shows the same creatures Mind Vision does. It doesn't find secrets or let you shoot through walls.";break;
             case "PotionOfMagicalSight":text=timed("Magical Sight",MagicalSight.DURATION)+" Magical sensing has its own rules for what it shows. Seeing a target doesn't mean you can shoot it.";break;
             case "PotionOfPurity":text=timed("gas and environmental-cloud immunity",BlobImmunity.DURATION)+" Throwing it clears those clouds in the area it reaches.";break;
-            case "PotionOfToxicGas":case "PotionOfParalyticGas":text="Throwing it releases a strength-1000 cloud of its gas. That's how much gas, not damage. How it spreads and how much it hurts follows that gas's normal rules. It can hit you and your allies too.";break;
+            case "PotionOfToxicGas":case "PotionOfParalyticGas":text="Throwing it releases a strength-1000 cloud of its gas. That's how much gas, not damage. That gas's normal rules decide how it spreads and how much it hurts. It can hit you and your allies too.";break;
             case "PotionOfLiquidFlame":text="Shattering it starts fire on the 3 × 3 tiles around where it lands. Fire spreads and burns as normal. It can hit nearby allies.";break;
             case "PotionOfFrost":text="Shattering it freezes the 3 × 3 tiles around where it lands. Freezing works as normal.";break;
             case "PotionOfSnapFreeze":text="It hits the impact tile and the eight tiles around it, skipping walls. It freezes right away and gives Roots for "+n(Roots.DURATION*2)+" turns before resistance. Roots stop you moving but not attacking.";break;

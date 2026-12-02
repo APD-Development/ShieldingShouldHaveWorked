@@ -151,7 +151,7 @@ public final class UimsdGuide {
 						+ "The Notes button says what you're looking at, which runs are included, what was left out and why. Lines marked as tappable include what was left out. "
 						+ "Options > How much is known lists every column.", "coverage"));
 		t.add(new Topic("difficulty", trust, "Rules and difficulty",
-				"The rules of a run are its difficulty (1 to 5, 3 is the normal game), its challenges and its exotic-item setting. Runs played under different rules are kept apart, "
+				"The rules of a run are its difficulty (1 to 5, 3 is the normal game), its challenges and its exotic-item setting. UIMSD keeps runs played under different rules apart, "
 						+ "so you never compare an easy run with a hard one by accident.\n\n"
 						+ "Tables show your own rules by default and the notes say how many runs used other rules. If you choose all rules, the table says MIXED RULES and the numbers "
 						+ "aren't directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
@@ -179,8 +179,8 @@ public final class UimsdGuide {
 						+ "# Canonical\nRebuilt from a seed under fixed rules. It shows what the seed holds, not what you met. Always marked ~.\n"
 						+ "# Unknown (?)\nNever recorded. Not the same as zero.\n"
 						+ "# At least (>=)\nA lower bound: the real value may be higher.\n"
-						+ "# Hidden\nNot available: the run is not finished, or hidden information is off.\n"
-						+ "# Rules\nDifficulty, challenges and exotic-item setting. Runs with different rules are kept apart.\n"
+						+ "# Hidden\nNot available: the run isn't finished, or hidden information is off.\n"
+						+ "# Rules\nDifficulty, challenges and exotic-item setting. UIMSD keeps runs with different rules apart.\n"
 						+ "# Known (coverage)\nHow many of the values a number rests on were recorded.\n"
 						+ "# Group\nLines with the same value counted together, like runs per class.", ""));
 		TOPICS = Collections.unmodifiableList(t);
