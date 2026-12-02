@@ -49,7 +49,7 @@ public final class BlastExplanation {
         else if(type==WandOfFrost.class)effect="Puts out fires and freezes survivors for _"+n(power*Frost.DURATION)+" turns_.";
         else if(type==WandOfPrismaticLight.class)effect="Maps nearby terrain and reveals secrets, blinds creatures for _"+n(power*Blindness.DURATION/2)+" turns_, and grants _"+n(power*(Dungeon.isChallenged(Challenges.DARKNESS)?10:50))+" turns_ of Light.";
         else if(type==WandOfWarding.class)effect="Gives upgraded wards back spent zaps and heals sentries. Basic wards get nothing. This blast goes through walls.";
-        else if(type==WandOfTransfusion.class)effect="Heals allies and charmed creatures by _"+Math.round(10*power)+" HP_, and extra healing becomes a shield. It charms other creatures for _"+n(power*Charm.DURATION/2)+" turns_, or take _"+Math.round(15*power)+"-"+Math.round(25*power)+" base damage_ if undead.";
+        else if(type==WandOfTransfusion.class)effect="Heals allies and charmed creatures by _"+Math.round(10*power)+" HP_, and extra healing becomes a shield. It charms other creatures for _"+n(power*Charm.DURATION/2)+" turns_. Undead take _"+Math.round(15*power)+"-"+Math.round(25*power)+" base damage_ instead.";
         else if(type==WandOfCorruption.class)effect="Inflicts _"+n(power*5)+" turns_ of amok, making creatures attack each other.";
         else if(type==WandOfRegrowth.class)effect="Roots creatures for _"+n(power*Roots.DURATION)+" turns_. Each suitable plant-free tile has a _"+n(Math.min(100,33*power))+"%_ chance to grow tall grass.";
         else return "";

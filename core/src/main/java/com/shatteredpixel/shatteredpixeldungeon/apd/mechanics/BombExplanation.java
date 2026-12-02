@@ -38,7 +38,7 @@ public final class BombExplanation {
         if(bomb instanceof ShrapnelBomb)text+="\n_Shrapnel_\nIt hits everything you can see within 8 tiles, not just the small bomb area. Each target rolls damage separately, and armor reduces it. ";
         if(bomb instanceof RegrowthBomb)text+="\n_Regrowth_\nTiles in the blast grow grass. It usually grows 2 plants, sometimes 3, plus one special plant if there's room. Odds for the special plant: Dewcatcher 6, Seedpod 3, Starflower 1 (out of 10). Walls and blocked tiles can mean fewer plants.";
         if(bomb instanceof WoollyBomb)text+="\n_Sheep_\nAfter the blast, sheep appear on open tiles nearby. Sheep last 20 turns on boss floors or 200 elsewhere. The blast still hurts you.";
-        if(bomb instanceof Noisemaker)text+="\n_Noisemaker fuse_\nInstead of exploding, it starts making noise and goes off when something comes near. Once it's triggered you can't pick it up.";
+        if(bomb instanceof Noisemaker)text+="\n_Noisemaker fuse_\nInstead of exploding, it starts making noise and goes off when something comes near. Once it triggers, you can't pick it up.";
         return text+"";
     }
 }
