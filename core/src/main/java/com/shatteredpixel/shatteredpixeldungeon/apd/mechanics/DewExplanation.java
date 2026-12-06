@@ -34,6 +34,6 @@ public final class DewExplanation {
             int current=hero.buff(Barrier.class)==null?0:hero.buff(Barrier.class).shielding();
             text+="\n\n_Your current values_\nMaximum HP: "+hero.HT+" HP. One drop: "+Dewdrop.baseDewEffect(hero,1)+" HP. Five drops together: "+Dewdrop.baseDewEffect(hero,5)+" HP, before those limits. Shielding Dew cap: "+Dewdrop.shieldingDewCap(hero)+" Barrier points. Current Barrier: "+BuffExplanation.points(current)+". Other effects can change how much you actually heal. ";
         }else text+="Your own HP and shield numbers only show during a run. ";
-        return text+="\n\n_Calculation and exceptions_\nBase value = round(max HP × 0.05 × drops used). Shielding Dew cap = round(maximum HP × 0.2 × trained talent rank). The Waterskin uses as many drops as you need to heal up, rounded up, up to what it holds. Vial of Blood can use fewer drops and heal over time. The Healing rule changes how much you actually get. Auto-collecting still follows your enemy-in-view and capacity settings.";
+        return text+="\n\n_Calculation and exceptions_\nBase value = round(max HP × 0.05 × drops used). Shielding Dew cap = round(maximum HP × 0.2 × trained talent rank). The Waterskin uses as many drops as it takes to heal you fully, rounded up, but no more than it holds. Vial of Blood can use fewer drops and heal over time. The Healing rule changes how much you actually get. Auto-collecting still follows your enemy-in-view and capacity settings.";
     }
 }
