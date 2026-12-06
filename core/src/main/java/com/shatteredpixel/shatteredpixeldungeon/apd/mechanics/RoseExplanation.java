@@ -38,7 +38,7 @@ public final class RoseExplanation {
             +(hero==null?" Your own numbers only show during a run.":" Current base scores: _"+(hero.lvl+9)+" accuracy_ and _"+(hero.lvl+4)+" evasion_.")
             +" Gear and effects change these scores. They aren't hit or dodge chances."
             +"\n\n_Equipment_\nGive him known-uncursed melee weapons or armor that his Strength supports. Gear with unknown upgrades has to meet the Strength requirement at +0. You can't give him unique items or armor with a seal attached. This gives the ghost your real gear."
-            +"\n\n_Petals and upkeep_\n"+(level>=rose.maximumUpgradeSteps()?"The Rose is fully upgraded. ":"Each upgrade adds 10 max HP the next time his stats refresh. It also heals him up to 8 HP, up to his max at that point. ")
+            +"\n\n_Petals and upkeep_\n"+(level>=rose.maximumUpgradeSteps()?"The Rose is fully upgraded. ":"Each upgrade adds 10 max HP the next time his stats refresh. It also heals him by up to 8 HP, but not past his current max. ")
             +"With a living ghost, recharge heals him instead of refilling the summoning meter. If you take the Rose off or you're magic-immune, he takes _1 damage before each action_.";
 
     }
