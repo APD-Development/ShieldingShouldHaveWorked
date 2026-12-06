@@ -104,7 +104,7 @@ public final class WndUimsdOptions {
 		entries.add(Entry.item("Arrange the columns...", "Choose the order of the columns you show. Pick which columns show in Columns."));
 		actions.add(new Runnable(){ public void run(){ WndUimsdColumns.arrange(m); } });
 		entries.add(Entry.item("Smallest group shown: " + (q.minSample <= 1 ? "any size" : q.minSample + " or more"),
-				"Small groups give shaky averages, so you can hide them. It still counts them. It doesn't drop them."));
+				"Small groups give shaky averages, so you can hide them. They still count, they just don't show."));
 		actions.add(new Runnable(){ public void run(){ pickMinSample(m); } });
 
 		entries.add(Entry.heading("Understanding this table"));
