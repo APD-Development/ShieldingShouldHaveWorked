@@ -79,7 +79,7 @@ public final class WeaponAbilityExplanation {
             case "Rapier":case "Katana":case "Tanto":case "Wakizashi":case "Tachi":case "Nodachi":
                 effect="Lunge needs you free of Roots, a target at least two tiles away and an open tile to land on within its reach. It moves toward the target before its attack, adding its damage bonus with normal defenses and attack time. If you move but don't attack, it still costs one charge and a step's time. It doesn't count as a finished weapon ability and doesn't give a free hit through an obstacle.";break;
             case "Gloves":case "Sai":case "Gauntlet":
-                effect="Combo Strike multiplies its bonus by your recent hit count. It uses up those recent hits and takes normal attack time. Always hitting doesn't get past special dodges, immunity or shields.";break;
+                effect="Combo Strike multiplies its bonus by your recent hit count. It uses up those recent hits and takes normal attack time. Its sure hit still doesn't get past special dodges, immunity or shields.";break;
             case "Greataxe":
                 effect="Retribution only works below 50% HP. Exactly half doesn't count. It adds its bonus and always hits. A kill takes no time. Otherwise it takes normal attack time. Charges, targets and defenses work as normal.";break;
             case "Flail":
