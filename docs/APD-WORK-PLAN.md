@@ -745,3 +745,4 @@ Server changes deploy by pushing to deploy/community-server; app changes reach p
 - 2026-12-07 8 AM ET: skipped, no game changes since Play 962 (73eef80cf).
 - 2026-12-07 4 PM ET: Play 963 uploaded (built locally, slop merged through feb092875; tests 4084/0).
 - 2026-12-08 12 AM ET: skipped, no game changes since Play 963 (250ae1413).
+- 2026-12-08 8 AM ET: skipped, no game changes since Play 963 (250ae1413).
