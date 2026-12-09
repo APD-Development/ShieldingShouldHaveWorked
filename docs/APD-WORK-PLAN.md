@@ -748,3 +748,4 @@ Server changes deploy by pushing to deploy/community-server; app changes reach p
 - 2026-12-08 8 AM ET: skipped, no game changes since Play 963 (250ae1413).
 - 2026-12-08 4 PM ET: slop already merged (feb092875); skipped, no game changes since Play 963.
 - 2026-12-09 12 AM ET: skipped, no game changes since Play 963.
+- 2026-12-09 8 AM ET: skipped, no game changes since Play 963.
