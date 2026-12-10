@@ -296,7 +296,7 @@ public class MeleeWeapon extends Weapon {
         return other instanceof MeleeWeapon&&!other.levelKnown
                 &&tier+(3-owner.pointsInTalent(Talent.TWIN_UPGRADES))<=((MeleeWeapon)other).tier;
     }
-    public static String unknownTwinUpgradeNote(){return "Any Twin Upgrades bonus from your unidentified weapon is not shown.";}
+    public static String unknownTwinUpgradeNote(){return "Any Twin Upgrades bonus from your unidentified weapon isn't shown.";}
 
 	@Override
 	public int buffedLvl() {

@@ -53,9 +53,9 @@ public class DifficultyBar extends Component {
 	}
 
 	public static String describe(){
-		return "Difficulty sets how tough the dungeon is for the run you are about to start. 3 is the normal game. Lower levels: weaker enemies "
-				+ "and more loot. Higher levels: tougher enemies and less loot.\n\nThe difficulty is fixed when the run begins: changing it later never "
-				+ "changes a run that is already going, and the run is recorded with the difficulty it was started on.";
+		return "Difficulty sets how tough the dungeon is for the run you're about to start. 3 is the normal game. Lower levels: weaker enemies "
+				+ "and more loot. Higher levels: tougher enemies and less loot.\n\nThe difficulty locks in when the run begins. Changing it later never "
+				+ "changes a run that's already going, and the run keeps the difficulty it started on.";
 	}
 
 	@Override

@@ -1703,7 +1703,7 @@ public class GameScene extends PixelScene {
 								text = com.shatteredpixel.shatteredpixeldungeon.apd.query.Postmortem.of(
 										new com.shatteredpixel.shatteredpixeldungeon.apd.query.DatasetStore(history).loadRun(endedRun), endedRun).text();
 							} catch (Throwable unreadable){
-								text = "The record of this run could not be read.";
+								text = "This run's record couldn't be read.";
 							}
 							final String shown = text;
 							Game.runOnRenderThread(new com.watabou.utils.Callback(){

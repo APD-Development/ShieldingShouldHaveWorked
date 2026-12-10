@@ -25,8 +25,8 @@ public class DifficultyBarTest {
 	public void theExplanationSaysThatARunKeepsItsDifficulty(){
 		String d = DifficultyBar.describe();
 		assertTrue(d.contains("3 is the normal game"));
-		assertTrue(d.contains("fixed when the run begins"));
-		assertTrue(d.contains("never changes a run that is already going"));
+		assertTrue(d.contains("locks in when the run begins"));
+		assertTrue(d.contains("never changes a run that's already going"));
 	}
 
 	@Test

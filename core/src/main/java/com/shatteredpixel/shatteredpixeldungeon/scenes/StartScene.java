@@ -155,7 +155,7 @@ public class StartScene extends PixelScene {
                         ShatteredPixelDungeon.scene().addToFront(new WndGameInProgress(slot));
                     } else if (GamesInProgress.gameExists(slot)) {
                         ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-                                "This save is unreadable or from an incompatible version. It has not been deleted or replaced."));
+                                "This save can't be read or is from a version that doesn't work with this one. It hasn't been deleted or replaced."));
                     } else if (GamesInProgress.isAvailableNewSlot(cls, slot)) {
                         GamesInProgress.selectedClass = cls;
                         GamesInProgress.curSlot = slot;

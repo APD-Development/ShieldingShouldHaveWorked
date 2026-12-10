@@ -19,7 +19,7 @@ public class ScrollOfGathering extends Scroll {
         return "Gathers loose ground items on this floor into one pile beside the downstairs. "
                 + "Only moves loot you have seen. Leaves loot on traps and in locked rooms. "
                 + "Leaves unopened containers, shop stock, keys, quest items and lost backpacks untouched. "
-                + "If there is no safe destination, the scroll is not consumed.";
+                + "If there's no safe spot, the scroll isn't used up.";
     }
     protected boolean sendsAhead() { return false; }
     @Override public void doRead() {
