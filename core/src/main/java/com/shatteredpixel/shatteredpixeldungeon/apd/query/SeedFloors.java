@@ -113,7 +113,7 @@ public final class SeedFloors {
 
 	static DatasetDef mobsDef(){
 		DatasetDef d = new DatasetDef(MOBS, "Seed floors: creatures",
-				"Creatures placed on the canonical floors (rebuilt from the seed, marked ~). Floors the run played are not listed here: their creatures are in the run's own history.");
+				"Creatures placed on the canonical floors (rebuilt from the seed, marked ~). Floors the run played aren't listed here. Their creatures are in the run's own history.");
 		d.countLabel = "Creatures";
 		d.add(ColumnDef.text("sm.run", "Run").group("Where it comes from"));
 		d.add(ColumnDef.num("sm.floor", "Floor").shown().group("Where"));
@@ -129,7 +129,7 @@ public final class SeedFloors {
 	static DatasetDef compareDef(){
 		DatasetDef d = new DatasetDef(COMPARE, "Seed floors: recorded vs canonical",
 				"For every floor the run played: how many items its own log has, how many a canonical rebuild of the seed gives, and how many are the same. "
-						+ "Items whose state when generated was not recorded are matched by kind only. It shows how far play moved the floors away from the seed's starting point.");
+						+ "Items with no recorded starting state are matched by kind only. It shows how far play moved the floors away from the seed's starting point.");
 		d.countLabel = "Floors";
 		d.add(ColumnDef.text("sc.run", "Run").group("Where it comes from"));
 		d.add(ColumnDef.num("sc.floor", "Floor").shown().group("Where"));
@@ -151,7 +151,7 @@ public final class SeedFloors {
 				Query.of(ITEMS).withScope(all).withSorts(Arrays.asList(new Sort("sf.floor", false)))).group("Seed floors (canonical, not recorded history)"));
 		v.add(new ViewDef(MOBS, "Seed floors: creatures", "Creatures on the canonical floors, rebuilt from the seed (marked ~).",
 				Query.of(MOBS).withScope(all).withSorts(Arrays.asList(new Sort("sm.floor", false)))).group("Seed floors (canonical, not recorded history)"));
-		v.add(new ViewDef(COMPARE, "Seed floors: compare", "The run's own recorded floors set against a canonical rebuild, floor by floor.",
+		v.add(new ViewDef(COMPARE, "Seed floors: compare", "The run's own recorded floors next to a canonical rebuild, floor by floor.",
 				Query.of(COMPARE).withScope(all).withSorts(Arrays.asList(new Sort("sc.floor", false)))).group("Seed floors (canonical, not recorded history)"));
 		return v;
 	}
@@ -170,13 +170,13 @@ public final class SeedFloors {
 		Dataset runs = cat == null ? null : cat.dataset(Datasets.RUNS);
 		if (runs == null || run == null) throw new NotAvailable("No run to replay.");
 		DatasetDef d = runs.def;
-		if (!run.finished) throw new NotAvailable("This run is not finished. Seed floors are only shown for runs that are over.");
-		if (val(run, d, FactKeys.SEED) == null) throw new NotAvailable("This run's seed was not recorded, so its floors cannot be rebuilt.");
-		if (val(run, d, FactKeys.HERO_CLASS) == null) throw new NotAvailable("This run's hero class was not recorded, so its floors cannot be rebuilt.");
-		if (Row.RULESET_MIXED.equals(run.ruleset)) throw new NotAvailable("This run's rules changed while it was being played, so there is no single set of rules to rebuild its floors with.");
-		if (run.imported) throw new NotAvailable("This is an imported ranking record, not a recorded run, so its floors cannot be rebuilt.");
-		if (val(run, d, FactKeys.CHALLENGES) == null) throw new NotAvailable("This run's challenge settings were not recorded, so its floors cannot be rebuilt reliably.");
-		if (val(run, d, FactKeys.EXOTIC_CHANCE) == null) throw new NotAvailable("This run's exotic-item setting was not recorded, so its floors cannot be rebuilt reliably.");
+		if (!run.finished) throw new NotAvailable("This run isn't finished. Seed floors only show for runs that are over.");
+		if (val(run, d, FactKeys.SEED) == null) throw new NotAvailable("This run's seed wasn't recorded, so its floors can't be rebuilt.");
+		if (val(run, d, FactKeys.HERO_CLASS) == null) throw new NotAvailable("This run's hero class wasn't recorded, so its floors can't be rebuilt.");
+		if (Row.RULESET_MIXED.equals(run.ruleset)) throw new NotAvailable("This run's rules changed mid-run, so there's no single set of rules to rebuild its floors with.");
+		if (run.imported) throw new NotAvailable("This is an imported ranking record, not a recorded run, so its floors can't be rebuilt.");
+		if (val(run, d, FactKeys.CHALLENGES) == null) throw new NotAvailable("This run's challenge settings weren't recorded, so its floors can't be rebuilt reliably.");
+		if (val(run, d, FactKeys.EXOTIC_CHANCE) == null) throw new NotAvailable("This run's exotic-item setting wasn't recorded, so its floors can't be rebuilt reliably.");
 		Spec s = new Spec();
 		s.runId = run.runId;
 		s.seed = run.num(d.indexOf(FactKeys.SEED));

@@ -27,8 +27,8 @@ public class UimsdCombinedScopeAuditTest {
 		UimsdHome home = UimsdHome.build(new Catalog().add(ds), "current", true);
 		assertTrue(home.isEmpty());
 		assertTrue(home.scopeNote, home.scopeNote.contains("unknown or changed rules"));
-		assertTrue(home.scopeNote, home.scopeNote.contains("repeated imported copies"));
-		assertTrue(home.scopeNote, home.scopeNote.contains("table Options"));
+		assertTrue(home.scopeNote, home.scopeNote.contains("repeat imported copies"));
+		assertTrue(home.scopeNote, home.scopeNote.contains("Table Options"));
 		assertEquals(3, QueryEngine.run(ds, QuerySupport.allScopes(Query.of(Datasets.RUNS)), "current").rows.size());
 		assertEquals(3, rows.size());
 	}

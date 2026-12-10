@@ -202,7 +202,7 @@ public final class RunTurnBrowser {
         StringBuilder out=new StringBuilder("Turn ").append(current).append(" / ").append(lastTurn)
           .append("\nStep: ").append(turns(step)).append("\n");
         List<String> items=events();
-        if(items.isEmpty()) return out.append("\nNo recorded event for this turn.\nOlder runs may have missing details.").toString();
+        if(items.isEmpty()) return out.append("\nNothing was recorded this turn.\nOlder runs may be missing details.").toString();
         for(String item:items) out.append("\n- ").append(item);
         return out.toString();
     }

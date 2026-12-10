@@ -32,7 +32,7 @@ public final class DamageRecoveryWindow {
     public static ResearchDocument answer(Catalog catalog, QueryResult anchors, Row anchor, int turns, String rules) {
         ResearchDocument d=new ResearchDocument("Healing after damage");
         if(anchors!=null && !anchors.problems.isEmpty()){
-            d.notes.add("Cannot interpret this damage query: "+String.join("; ",anchors.problems));
+            d.notes.add("Can't read this damage question: "+String.join("; ",anchors.problems));
             return d;
         }
         if(anchors==null || anchors.isGrouped() || !EventDatasets.DAMAGE.equals(anchors.def.id)
@@ -46,7 +46,7 @@ public final class DamageRecoveryWindow {
         Long start=ResearchData.number(anchors,anchor,"damage.turn");
         Long targetKind=ResearchData.number(anchors,anchor,"damage.targetKind");
         if(targetKind==null || targetKind!=CombatEvents.KIND_HERO){
-            d.notes.add("This question starts only from damage recorded against the hero.");
+            d.notes.add("This question only starts from damage the hero took.");
             return d;
         }
         RunTurnWindow window;
@@ -54,10 +54,10 @@ public final class DamageRecoveryWindow {
             if(start==null || turns>1000)throw new IllegalArgumentException();
             window=RunTurnWindow.strictlyFollowing(anchor.runId,start,turns);
         }catch(IllegalArgumentException bad){
-            d.notes.add("The turn window is invalid or exceeds the recorded clock range.");
+            d.notes.add("The turn range is invalid or goes past what was recorded.");
             return d;
         }
-        d.notes.add("Interpreted question: total observed HP healing in "+window.describeStrictlyFollowing("hero-damage")
+        d.notes.add("Question: total HP healed in "+window.describeStrictlyFollowing("hero-damage")
                 +". Damage source: "+ResearchData.label(anchors,anchor,"damage.source")+". The turn of the damage itself isn't counted, since the order within a turn isn't known.");
         d.notes.add("Healing here means HP you got back. Shields and max HP gains don't count, and it doesn't mean the damage caused the heal. The real total could be higher, since anything that wasn't recorded is left out. Damage filters only apply to damage.");
 
@@ -66,7 +66,7 @@ public final class DamageRecoveryWindow {
         if(data!=null)for(Dataset.RunInfo info:data.runs)
             if(anchor.runId.equals(info.runId) && info.covered && !info.duplicate)covered=true;
         if(!covered){
-            d.notes.add("Healing recording coverage for this run is unavailable. The total is unknown, not zero.");
+            d.notes.add("This run has no healing records to check. The total is unknown, not zero.");
             return d;
         }
 
@@ -99,7 +99,7 @@ public final class DamageRecoveryWindow {
                 +"; matched uncertain/invalid amounts or clocks excluded="+excluded
                 +"; filter evaluations excluded for unknown/uncertain/hidden fields="+undecidable
                 +". Zero means no healing was recorded, not that none happened."
-                +(overflow ? " The sum exceeds the integer range; no numeric total is reported.":"");
+                +(overflow ? " The total is too large to show.":"");
         d.cards.add(new ResearchDocument.Card("Observed healing, next "+turns+(turns==1?" turn":" turns"),shown,
                 overflow ? CellText.UNKNOWN:CellText.LOWER,detail,
                 new ResearchDocument.Evidence("Anchor hero damage",anchors,Collections.singletonList(anchor)),

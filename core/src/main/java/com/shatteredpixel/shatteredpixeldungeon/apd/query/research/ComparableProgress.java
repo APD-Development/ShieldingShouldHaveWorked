@@ -73,15 +73,15 @@ public final class ComparableProgress {
         PopulationStudy.Sample earlier = PopulationStudy.sample(earlierRows, measure);
         PopulationStudy.Sample recent = PopulationStudy.sample(recentRows, measure);
         if (earlier == null || recent == null)
-            return failed("The selected metric is unavailable for one of these run cohorts.");
+            return failed("The chosen number isn't available for one of these groups.");
         if (earlier.n == 0 || recent.n == 0)
             return failed("Each group needs at least one run with this number recorded.");
 
         PopulationStudy.Comparison comparison = PopulationStudy.compare(recent, earlier);
         if (comparison == null)
-            return failed("The two cohorts do not use the same run dataset and metric.");
+            return failed("The two groups don't use the same table and number.");
         if (comparison.overlappingRuns != 0)
-            return failed("Earlier and recent cohorts must not contain the same run.");
+            return failed("The earlier and recent groups can't share a run.");
 
         Map<String, String> conditions = new LinkedHashMap<>();
         String rules = sharedRules(earlier.contributors, recent.contributors);
@@ -108,11 +108,11 @@ public final class ComparableProgress {
     }
 
     private static String inputProblem(QueryResult earlier, QueryResult recent) {
-        if (earlier == null || recent == null) return "Both run cohorts must be available.";
+        if (earlier == null || recent == null) return "Both groups have to be available.";
         if (earlier.isGrouped() || recent.isGrouped() || !earlier.problems.isEmpty() || !recent.problems.isEmpty())
-            return "Progress cohorts must be ungrouped exact queries with no ignored conditions.";
+            return "Both groups have to be exact, ungrouped questions with no skipped conditions.";
         if (!Datasets.RUNS.equals(earlier.def.id) || !Datasets.RUNS.equals(recent.def.id))
-            return "Comparable progress currently accepts only the Runs dataset.";
+            return "Progress only works with the Runs table for now.";
         return "";
     }
 

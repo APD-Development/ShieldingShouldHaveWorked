@@ -260,7 +260,7 @@ public class SeedFloorsTest {
 			SeedFloors.spec(cat, finished);
 			fail("unfinished run accepted");
 		} catch (SeedFloors.NotAvailable expected){
-			assertTrue(expected.getMessage().contains("not finished"));
+			assertTrue(expected.getMessage().contains("isn't finished"));
 		} finally {
 			finished.finished = true;
 		}

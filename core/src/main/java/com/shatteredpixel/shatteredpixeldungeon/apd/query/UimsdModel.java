@@ -150,7 +150,7 @@ public final class UimsdModel {
 
     private static String loadFailureMessage(Throwable error){
         return error instanceof OutOfMemoryError
-                ? "Not enough memory to open statistics. Your saved games and recorded history have not been deleted. Close statistics and try again."
+                ? "Not enough memory to open statistics. Your saved games and recorded history are safe. Close statistics and try again."
                 : String.valueOf(error);
     }
 
@@ -610,7 +610,7 @@ public final class UimsdModel {
     public synchronized boolean openResearchQuery(Query q){
         if(catalog==null || q==null || catalog.view(q.dataset)==null || catalog.dataset(q.dataset)==null)return false;
         QueryResult check=QueryEngine.run(catalog.dataset(q.dataset),q,currentRuleset);
-        if(!check.problems.isEmpty()){notice="This evidence query no longer matches the available schema.";fire();return false;}
+        if(!check.problems.isEmpty()){notice="This query doesn't match the current tables anymore.";fire();return false;}
         pushPlace();viewId=q.dataset;query=q;page=0;result=check;fire();restoreHiddenAfterSeed();return true;
     }
 
@@ -671,7 +671,7 @@ public final class UimsdModel {
 		try {
 			columnLayouts.store(new File(root, COLUMN_LAYOUTS_FILE));
 		} catch (java.io.IOException failure){
-			notice = "Column layout changed for this session, but could not be saved.";
+			notice = "Column layout changed for this session, but couldn't be saved.";
 			fire();
 		}
 	}
@@ -826,7 +826,7 @@ public final class UimsdModel {
 			//the sample of a group stands for its rows only where the key is shown: the "hidden" bucket holds rows of runs that are not over, and
 			//their real value must not become a filter the player can read
 			if (!QueryEngine.open(query, g.sample, c)){
-				notice = "That group is hidden information of runs that are not over, so its rows cannot be listed.";
+				notice = "That group is hidden information from runs that aren't over, so its rows can't be listed.";
 				fire();
 				return;
 			}

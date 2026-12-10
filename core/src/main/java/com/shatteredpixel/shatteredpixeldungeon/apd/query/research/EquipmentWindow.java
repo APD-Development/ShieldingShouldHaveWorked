@@ -32,7 +32,7 @@ public final class EquipmentWindow {
     public static ResearchDocument answer(Catalog catalog,QueryResult anchors,Row anchor,int turns,String rules){
         ResearchDocument d=new ResearchDocument("Damage after equipping");
         if(anchors!=null && !anchors.problems.isEmpty()){
-            d.notes.add("Cannot interpret this equipment query: "+String.join("; ",anchors.problems));return d;
+            d.notes.add("Can't read this equipment question: "+String.join("; ",anchors.problems));return d;
         }
         if(anchors==null || !anchors.problems.isEmpty() || anchors.isGrouped() || !EventDatasets.EQUIPMENT.equals(anchors.def.id)
                 || !anchors.rows.contains(anchor) || anchor.imported || anchor.duplicate
@@ -45,13 +45,13 @@ public final class EquipmentWindow {
             if(start==null || turns>1000)throw new IllegalArgumentException();
             window=RunTurnWindow.strictlyFollowing(anchor.runId,start,turns);
         }catch(IllegalArgumentException bad){
-            d.notes.add("The turn window is invalid or exceeds the recorded clock range.");return d;
+            d.notes.add("The turn range is invalid or goes past what was recorded.");return d;
         }
-        d.notes.add("Interpreted question: total observed hero-target damage in "+window.describeStrictlyFollowing("equipment")+". Equipment: "+ResearchData.label(anchors,anchor,"equip.item")+". The turn you equipped it isn't counted, since the order within a turn isn't known. Swapping gear later doesn't end the window.");
+        d.notes.add("Question: total damage the hero took in "+window.describeStrictlyFollowing("equipment")+". Equipment: "+ResearchData.label(anchors,anchor,"equip.item")+". The turn you equipped it isn't counted, since the order within a turn isn't known. Swapping gear later doesn't end the window.");
         d.notes.add("Damage is the number shown when you got hit, including what shields soaked up. The real total could be higher, since anything that wasn't recorded is left out, and it doesn't show whether the gear helped. Equipment filters only apply to equipment.");
         Dataset data=catalog==null ? null:catalog.dataset(EventDatasets.DAMAGE);boolean covered=false;
         if(data!=null)for(Dataset.RunInfo info:data.runs)if(anchor.runId.equals(info.runId) && info.covered && !info.duplicate)covered=true;
-        if(!covered){d.notes.add("Damage recording coverage for this run is unavailable. Older logs may record equipment without recording damage. The total is unknown, not zero.");return d;}
+        if(!covered){d.notes.add("This run has no damage records to check. Older logs may have equipment but no damage. The total is unknown, not zero.");return d;}
         Query q=window.apply(Query.of(EventDatasets.DAMAGE).withScope(anchors.query.scope).withShowInternal(anchors.query.showInternal),
                         "damage.run","damage.turn")
                 .addFilter(Filter.num("damage.targetKind",Op.EQ,CombatEvents.KIND_HERO));
@@ -70,7 +70,7 @@ public final class EquipmentWindow {
         String detail="Exact damage records counted="+contributing.size()+"; matched uncertain/invalid amounts or clocks excluded="+excluded
                 +"; filter evaluations excluded for unknown/uncertain/hidden fields="+undecidable
                 +". Zero means no damage was recorded, not that none happened."
-                +(overflow ? " The sum exceeds the integer range; no numeric total is reported.":"");
+                +(overflow ? " The total is too large to show.":"");
         d.cards.add(new ResearchDocument.Card("Observed damage, next "+turns+(turns==1?" turn":" turns"),shown,overflow ? CellText.UNKNOWN:CellText.LOWER,detail,
                 new ResearchDocument.Evidence("Anchor equipment",anchors,Collections.singletonList(anchor)),
                 new ResearchDocument.Evidence("Damage records counted",damage,contributing)));

@@ -87,7 +87,7 @@ public class UimsdHomeTourTest {
 		UimsdHome all = UimsdHome.build(cat, RULES.id, true);
 		assertTrue(all.mixedRulesets);
 		assertTrue(all.scopeNote, all.scopeNote.startsWith("MIXED RULES"));
-		assertTrue(all.scopeNote.contains("not directly comparable"));
+		assertTrue(all.scopeNote.contains("can't compare these numbers directly"));
 		assertTrue(all.card("records").title, all.card("records").title.endsWith("(mixed rules)"));
 		assertTrue(all.text().contains("MIXED RULES"));
 		String report = com.shatteredpixel.shatteredpixeldungeon.apd.report.ReportRenderer.markdown(
@@ -172,7 +172,7 @@ public class UimsdHomeTourTest {
 		assertTrue(current.isEmpty());
 		assertEquals(1, current.runsElsewhere);
 		assertTrue(current.emptyMessage(), current.emptyMessage().contains("1 finished run played under other rules"));
-		assertTrue(current.emptyMessage(), current.emptyMessage().contains("Runs still going are available"));
+		assertTrue(current.emptyMessage(), current.emptyMessage().contains("To see runs still going, use Tables"));
 		assertFalse("all-rules Home contains the finished run", UimsdHome.build(new DatasetStore(root).load(), RULES.id, true).isEmpty());
 	}
 
