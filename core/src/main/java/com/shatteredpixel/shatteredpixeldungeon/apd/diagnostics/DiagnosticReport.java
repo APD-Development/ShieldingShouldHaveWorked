@@ -24,10 +24,10 @@ public final class DiagnosticReport {
             launcher.launch(job);
         }catch(OutOfMemoryError exhausted){
             try{stream.close();}catch(IOException ignored){}
-            once.finished("The diagnostic report could not start because memory was exhausted.");
+            once.finished("The diagnostic report couldn't start because the phone ran out of memory.");
         }catch(RuntimeException failure){
             try{stream.close();}catch(IOException ignored){}
-            once.finished("The diagnostic report could not start: "+failure.getClass().getSimpleName());
+            once.finished("The diagnostic report couldn't start: "+failure.getClass().getSimpleName());
         }
     }
     /** Standard is byte-for-byte the original support report; Extended adds the on-device action journal. */
@@ -51,7 +51,7 @@ public final class DiagnosticReport {
             public void onStream(OutputStream stream,String displayName){
                 streamAccepted.set(true);
                 launchExportWorker(stream, once, ()->{
-                    String result="The diagnostic report could not be saved.";
+                    String result="The diagnostic report couldn't be saved.";
                     SupportActionJournal.Checkpoint checkpoint=null;
                     boolean failed=false;
                     try(OutputStream out=stream){
@@ -89,10 +89,10 @@ public final class DiagnosticReport {
                         }
                     }catch(IOException|RuntimeException error){
                         failed=true;
-                        result="The diagnostic report could not be saved: "+error.getClass().getSimpleName();
+                        result="The diagnostic report couldn't be saved: "+error.getClass().getSimpleName();
                     }catch(OutOfMemoryError exhausted){
                         failed=true;
-                        result="The diagnostic report could not be saved because memory was exhausted during export.";
+                        result="The diagnostic report couldn't be saved because the phone ran out of memory.";
                     }
                     if(!failed){
                         result=(extended?"Compressed Extended bug report saved.":"Diagnostic report saved.")+" You can attach this file to your bug report.\n\n"+displayName;
@@ -111,13 +111,13 @@ public final class DiagnosticReport {
                     worker.start();
                 });
             }
-            public void onCancelled(){once.finished("Diagnostic report cancelled. No report was saved.");}
-            public void onFailed(String why){once.finished("The diagnostic report could not be opened for saving: "+why);}
+            public void onCancelled(){once.finished("Diagnostic report canceled. Nothing was saved.");}
+            public void onFailed(String why){once.finished("The diagnostic report couldn't be opened for saving: "+why);}
         });
         } catch(RuntimeException pickerFailure){
             // A provider can throw before it opens the picker. If it already handed
             // off a stream, the worker still owns the real save result.
-            if (!streamAccepted.get()) once.finished("The diagnostic report could not be opened for saving: "
+            if (!streamAccepted.get()) once.finished("The diagnostic report couldn't be opened for saving: "
                     +pickerFailure.getClass().getSimpleName());
         }
     }

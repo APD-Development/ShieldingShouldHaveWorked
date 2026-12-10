@@ -25,25 +25,25 @@ package com.shatteredpixel.shatteredpixeldungeon.apd.community;
 // Informational local preview only. No account, queue, transport, or gameplay access.
 public final class CommunityPreview {
     private CommunityPreview() {}
-    public static final String COMMENTS = "Every submission will have its own threaded comment section. Players can comment, reply to other comments, suggest improvements and ask the original author questions. The author can reply. Discussions continue during voting. Comments are not votes; comment activity never increases the voting score.";
-    public static final String COMMENT_PLACEHOLDER = "Comment threads will appear here under each submission. No submissions or comments are loaded in this offline preview. Posting and replying are planned for a future update.";
+    public static final String COMMENTS = "Every submission gets its own comment thread. Players can comment, reply, suggest improvements and ask the author questions, and the author can reply. Talk keeps going during voting. Comments aren't votes and never raise the score.";
+    public static final String COMMENT_PLACEHOLDER = "Comment threads will show up here under each submission. This offline preview doesn't load any submissions or comments. Posting and replying come in a later update.";
     public enum Page {
         SUBMISSIONS("Community submissions", "Month 1: propose ideas and discuss them",
-                "Month 1 is for your own ideas and discussion. Players can read submissions, ask authors questions and suggest improvements. Authors can join the conversation. Ambitious ideas are welcome; difficulty or development time alone does not disqualify them."),
+                "Month 1 is for posting your ideas and talking about them. Players can read submissions, ask authors questions and suggest improvements, and authors can join in. Big ideas are welcome. Being hard or slow to build doesn't rule one out."),
         QUALIFICATION("Qualification voting", "Month 2: vote to select the top 16",
-                "Month 2 lets players upvote the submissions they want, as many as they like, but never their own. The top 16 advance to Month 3, and anything tied with 16th place advances too. Discussion continues during voting. Comments are not votes and do not increase a submission's voting score. Android and Steam share one community."),
+                "In Month 2, players upvote as many submissions as they like, but never their own. The top 16 go to Month 3, plus anything tied with 16th. Talk keeps going during voting. Comments aren't votes and don't raise a score. Android and Steam share one community."),
         TOURNAMENT("Tournament brackets", "Month 3: weekly head-to-head elimination",
-                "Month 3 is a 16-seed bracket over four weeks, like March Madness: 1 vs 16, 2 vs 15, 3 vs 14 and so on, then each round the highest seed left plays the lowest, 8 to 4 to 2 to 1. One vote per player per matchup each week, until one idea wins. A tie goes to the higher seed. Eventually different categories and submission groups can progress through overlapping cycles."),
+                "Month 3 is a 16-seed bracket over four weeks, like March Madness: 1 vs 16, 2 vs 15, 3 vs 14 and so on. Each round, the highest seed left plays the lowest, 8 to 4 to 2 to 1. Each player gets one vote per matchup each week until one idea wins. A tie goes to the higher seed. Later on, different categories may run in overlapping cycles."),
         WINNERS("Community selected content", "Follow selected ideas into development",
                 "Winning ideas get built. I aim for about two months, but a winner won't be dropped if it takes longer."),
         REVIEWS("Run reviews and challenges", "Peer-review runs and attempt disputed situations",
-                "Players will submit dungeon runs for peer review and discuss good or bad decisions. A reviewer calling a decision bad must attempt the same situation themselves. The required replay scope is undecided. Reviews are by players, not AI-generated judgments."),
+                "Players will send in runs for other players to review and talk through the good and bad calls. A reviewer who calls a decision bad has to try the same spot themselves. How much of the run they replay isn't decided yet. Players write the reviews, not AI."),
         MODS("Mods and competitions", "Future compatible mods and character competitions",
-                "Community mods you can download on your phone are planned. A monthly modded-character contest, with player voting, can pick characters to add to APD. The rules aren't set yet."),
+                "Community mods you can download on your phone are planned. A monthly modded-character contest, with player voting, could pick characters to add to APD. The rules aren't set yet."),
         EVENTS("Community events", "Future shared community activities",
-                "Community events are planned for the shared Android and Steam community. Players will eventually be able to participate in community activities. Event formats and participation rules remain undecided."),
+                "Events are planned for the shared Android and Steam community. How they work and who can join isn't decided yet."),
         DEVELOPMENT("Development and testing", "Follow and test winning content in progress",
-                "Players will eventually follow development of winning submissions and test content while it is being built. No live progress feed or community testing service is connected in this preview.");
+                "Later, players will be able to follow winning ideas as they're built and test them along the way. This preview has no live progress feed or testing hookup.");
         public final String title;
         public final String summary;
         public final String explanation;
@@ -64,7 +64,7 @@ public final class CommunityPreview {
                 case EVENTS: planned = "explore and participate in community events"; break;
                 default: planned = "follow winning ideas and test content during development"; break;
             }
-            return "Available now: read this offline preview. Planned: interactive community features in future updates. No submission, vote, review or download is sent here.\n\nFuture actions: " + planned + ".";
+            return "Right now you can read this offline preview. Interactive features come in later updates. Nothing you do here sends a submission, vote, review or download.\n\nComing later: " + planned + ".";
         }
     }
 }

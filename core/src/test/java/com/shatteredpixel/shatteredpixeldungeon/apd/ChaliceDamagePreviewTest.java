@@ -122,7 +122,7 @@ public class ChaliceDamagePreviewTest {
     }
     @Test public void lifeLinkExplicitlyAvoidsFalseSurvivalGuarantee(){
         Buff.affect(hero,LifeLink.class);ChaliceDamagePreview p=ChaliceDamagePreview.calculate(hero,0);
-        assertTrue(p.linked);assertTrue(p.couldBeFatal());assertTrue(p.description().contains("cannot be reliably predicted"));
+        assertTrue(p.linked);assertTrue(p.couldBeFatal());assertTrue(p.description().contains("can't be predicted"));
         assertFalse(p.description().contains("HP loss after shields:"));
     }
     @Test public void readingPreviewDoesNotConsumeRngOrTemporaryBuffs(){

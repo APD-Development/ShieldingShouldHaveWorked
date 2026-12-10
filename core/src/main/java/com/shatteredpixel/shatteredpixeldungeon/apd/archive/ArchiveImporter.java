@@ -224,7 +224,7 @@ public final class ArchiveImporter {
 							report.details.add("not in the manifest or repeated, ignored: " + safe(name));
 							ignoredDetails++;
 						} else if (ignoredDetails == MAX_IGNORED_ENTRY_DETAILS){
-							report.details.add("Additional unlisted or repeated archive entries were ignored (details omitted).");
+							report.details.add("Some extra or repeated files in the ZIP were skipped.");
 							ignoredDetails++;
 						}
 						// getNextEntry otherwise drains this payload without our size limit.
@@ -242,7 +242,7 @@ public final class ArchiveImporter {
 					if (st == null){
 						problems++;
 						if (invalidDetails++ == MAX_INVALID_ENTRY_DETAILS){
-							report.details.add("Additional invalid manifest-listed archive files were rejected (details omitted).");
+							report.details.add("Some other files in the ZIP were broken and got skipped.");
 						}
 					} else staged.add(st);
 				}
@@ -254,7 +254,7 @@ public final class ArchiveImporter {
 							report.details.add("listed but missing from the archive: " + e.path);
 							missingDetails++;
 						} else if (missingDetails == MAX_MISSING_ENTRY_DETAILS){
-							report.details.add("Additional manifest-listed files were missing (details omitted).");
+							report.details.add("Some other files the ZIP should have were missing.");
 							missingDetails++;
 						}
 					}

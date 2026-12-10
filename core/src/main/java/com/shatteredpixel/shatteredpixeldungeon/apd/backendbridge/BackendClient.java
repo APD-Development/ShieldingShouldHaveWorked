@@ -41,7 +41,7 @@ public final class BackendClient {
 
 	public static String status( boolean sendingOn, String address ){
 		if (!sendingOn) return "Off. Nothing leaves this device.";
-		if (Gateways.cleanBaseUrl(address) == null) return "On, but there is no usable server address (it must start with https://).";
+		if (Gateways.cleanBaseUrl(address) == null) return "On, but there's no usable server address (it has to start with https://).";
 		return "On, server: " + Gateways.cleanBaseUrl(address);
 	}
 

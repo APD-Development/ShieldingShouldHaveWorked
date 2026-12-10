@@ -30,7 +30,7 @@ public class DiagnosticReportWorkerStartTest {
         assertTrue("accepted stream must be released after launch failure", stream.closed);
         assertFalse("failed worker must not execute", ran[0]);
         assertEquals("only one terminal result", 1, completions[0]);
-        assertTrue(message[0], message[0].contains("could not start: IllegalStateException"));
+        assertTrue(message[0], message[0].contains("couldn't start: IllegalStateException"));
         assertFalse(message[0], message[0].contains("saved"));
     }
 
@@ -46,7 +46,7 @@ public class DiagnosticReportWorkerStartTest {
         });
         assertTrue(stream.closed);
         assertEquals(1, completions[0]);
-        assertTrue(message[0], message[0].contains("memory was exhausted"));
+        assertTrue(message[0], message[0].contains("ran out of memory"));
         assertFalse(message[0], message[0].contains("saved"));
     }
 

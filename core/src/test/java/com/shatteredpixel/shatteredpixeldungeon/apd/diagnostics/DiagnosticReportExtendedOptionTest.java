@@ -123,7 +123,7 @@ public class DiagnosticReportExtendedOptionTest {
                 @Override public void chooseExport(String n,String mime,ApdFiles.ExportTarget t){t.onStream(failed,n);}
             };
             DiagnosticReport.export(m->{
-                assertTrue(m.contains("could not be saved"));
+                assertTrue(m.contains("couldn't be saved"));
                 failDone.countDown();
             },true);
             assertTrue(failDone.await(5,TimeUnit.SECONDS));

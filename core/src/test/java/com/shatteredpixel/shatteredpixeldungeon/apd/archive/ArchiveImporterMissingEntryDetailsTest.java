@@ -85,7 +85,7 @@ public class ArchiveImporterMissingEntryDetailsTest {
         assertEquals(101, report.details.size());
         assertEquals("listed but missing from the archive: runs/absent-0.apdlog", report.details.get(0));
         assertEquals("listed but missing from the archive: runs/absent-99.apdlog", report.details.get(99));
-        assertEquals("Additional manifest-listed files were missing (details omitted).", report.details.get(100));
+        assertEquals("Some other files the ZIP should have were missing.", report.details.get(100));
         assertFalse(report.summary().contains("runs/absent-249.apdlog"));
         assertArrayEquals(originalBytes, Files.readAllBytes(original.toPath()));
         assertFalse(new File(runs, "present.apdlog").exists());

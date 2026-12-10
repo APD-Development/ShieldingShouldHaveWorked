@@ -2160,7 +2160,7 @@ public class Hero extends Char {
         Game.runOnRenderThread(()->{
             if(Dungeon.hero==this && Game.scene() instanceof GameScene && !decision.decided())
                 GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndActionConfirmation("Step onto a known trap?",
-                        "You are about to step onto an armed "+trap.name()+". Proceed?",decision));
+                        "You're about to step onto an armed "+trap.name()+". Proceed?",decision));
         });
     }
     private boolean confirmTrapStep(final int step){

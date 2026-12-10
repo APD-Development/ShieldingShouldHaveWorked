@@ -198,7 +198,7 @@ public final class ArchiveExporter {
 			if (report.redactedRunLogs == 0){
 				for (Plan p : included) if (p.redact) report.redactedRunLogs++;
 			}
-			manifest.notes.add("Raw evidence only. The index and the derived caches are rebuilt by the app that imports this.");
+			manifest.notes.add("Recorded history only. The app that imports this rebuilds its index and caches.");
 			if (report.skippedDamagedTails > 0) manifest.notes.add(report.skippedDamagedTails + (report.skippedDamagedTails == 1 ? " saved damaged tail was not exported." : " saved damaged tails were not exported."));
 
 			//second pass: write
