@@ -106,8 +106,8 @@ public class DeathContextTest {
         assertFalse(context.available());
         assertEquals(0, context.deathTurn);
         assertTrue(context.entries().isEmpty());
-        assertTrue(context.summary().contains("does not contain a death turn"));
-        assertTrue(context.summary().contains("No timeline was pieced together"));
+        assertTrue(context.summary().contains("doesn't have a death turn"));
+        assertTrue(context.summary().contains("no timeline was built"));
     }
 
     @Test
@@ -143,8 +143,8 @@ public class DeathContextTest {
         assertEquals(DeathContext.Outcome.NON_FINAL, context.outcome);
         assertEquals(1, context.observedRecords());
         assertTrue(context.entries().get(0).death);
-        assertTrue(context.summary().contains("Recorded as not the final death"));
-        assertTrue(context.summary().contains("this record doesn't show a revival"));
+        assertTrue(context.summary().contains("This wasn't the final death"));
+        assertTrue(context.summary().contains("the record doesn't show a revival"));
     }
 
     @Test

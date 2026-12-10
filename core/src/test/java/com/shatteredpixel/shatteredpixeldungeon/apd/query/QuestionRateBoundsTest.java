@@ -17,7 +17,7 @@ public class QuestionRateBoundsTest {
   Questions.Answer result=Questions.answer(catalog,question,"r1-test");assertEquals(1,result.lines.size());return result.lines.get(0);
  }
  @Test public void twoIncompleteTotalsCannotEstablishARateBound(){
-  Questions.Line line=answer(12,true,3,true);assertEquals(CellFormatter.UNKNOWN_TEXT,line.value);assertTrue(Double.isNaN(line.number));assertFalse(line.lowerBound);assertTrue(line.detail.contains("Both totals are lower bounds"));
+  Questions.Line line=answer(12,true,3,true);assertEquals(CellFormatter.UNKNOWN_TEXT,line.value);assertTrue(Double.isNaN(line.number));assertFalse(line.lowerBound);assertTrue(line.detail.contains("Both totals may be higher than shown"));
  }
  @Test public void individualBoundsAndExactValuesRemainCorrect(){
   Questions.Line exact=answer(12,false,3,false);assertEquals("4.00",exact.value);assertEquals(4,exact.number,0);assertFalse(exact.lowerBound);

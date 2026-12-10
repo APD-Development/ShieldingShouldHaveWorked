@@ -160,7 +160,7 @@ public final class Datasets {
 		for (int h = 0; h < healLabels.length; h++){
 			d.add(ColumnDef.num(FactKeys.healedFrom(com.shatteredpixel.shatteredpixeldungeon.apd.stats.CombatEvents.HEAL_CATEGORIES[h]),
 					"Healed by " + healLabels[h]).internal().merge(Merge.SUM).since(1, 6).group("Hidden")
-					.describe("HP healed by this kind of source (exact, for runs recorded with recording version 1.6 or later). Which source healed can be hidden information, so this is shown only for finished runs."));
+					.describe("HP healed from this kind of source (exact for runs recorded on version 1.6 or later). The source can be hidden information, so this only shows for finished runs."));
 		}
 		d.add(ColumnDef.num(FactKeys.SEED, "Seed").internal().group("Hidden"));
 		d.add(ColumnDef.text(FactKeys.CUSTOM_SEED, "Custom seed").internal().group("Hidden"));
@@ -223,14 +223,14 @@ public final class Datasets {
 		d.minTelemetry = new com.shatteredpixel.shatteredpixeldungeon.apd.stats.TelemetryVersion(1, 2);
 		d.add(ColumnDef.text("item.run", "Run").group("Item").describe("The run the item belongs to."));
 		d.add(ColumnDef.text("item.name", "Item").shown().merge(Merge.LAST).group("Item")
-				.describe("What the game called it the last time the player looked: unidentified items keep their unidentified name."));
+				.describe("What the game called it the last time you looked. Unidentified items keep their unidentified name."));
 		ColumnDef cat = ColumnDef.enumeration("item.category", "Kind").shown().merge(Merge.LAST).group("Item");
 		for (Map.Entry<Long, String> e : categories().entrySet()) cat.label(e.getKey(), e.getValue());
 		d.add(cat);
 		d.add(ColumnDef.text("item.type", "Type").shown().merge(Merge.LAST).format(ColumnDef.Format.CLASS_NAME).group("Item")
-				.describe("The kind of item, as the game defines it, once the player knows it: every glaive is a Glaive whatever its enchantment, "
-						+ "and a ring or potion is its real kind once its kind is known. Until then (and for runs recorded before the kind was "
-						+ "recorded) it is the name the player saw, which is all that's known."));
+				.describe("The kind of item, once you know it. Every glaive is a Glaive whatever its enchantment, "
+						+ "and a ring or potion shows its real kind once you know it. Until then (and for runs older than this column) "
+						+ "it's the name you saw, which is all that's known."));
 		d.add(ColumnDef.enumeration("item.fate", "What happened").shown().merge(Merge.MAX).group("Journey")
 				.label(FATE_NEVER_SEEN, "Never seen").label(FATE_LEFT_BEHIND, "Seen, left behind")
 				.label(FATE_NEVER_EQUIPPED, "Acquired, never equipped").label(FATE_EQUIPPED, "Equipped"));
@@ -246,16 +246,16 @@ public final class Datasets {
 				.describe("How it first came into your hands: picked up, bought, starting kit, crafted, transmuted or other."));
 		d.add(ColumnDef.num("item.equipCount", "Times equipped").shown().merge(Merge.SUM).group("Equipment"));
 		d.add(ColumnDef.num("item.turnsEquipped", "Turns equipped").shown().merge(Merge.SUM).group("Equipment")
-				.describe("Time spent equipped. If the run was still going, only up to the last recorded moment (a lower bound)."));
+				.describe("Time spent equipped. For a run still going, this only counts up to the last record, so the real time may be higher."));
 		d.add(ColumnDef.num("item.floorsEquipped", "Floors equipped on").merge(Merge.LOWER).group("Equipment"));
 		d.add(yesNo(ColumnDef.enumeration("item.seen", "Ever seen")).merge(Merge.ANY).group("Journey"));
 		d.add(yesNo(ColumnDef.enumeration("item.acquired", "Ever acquired")).merge(Merge.ANY).group("Journey"));
 		d.add(yesNo(ColumnDef.enumeration("item.equipped", "Ever equipped")).merge(Merge.ANY).group("Equipment"));
 		d.add(yesNo(ColumnDef.enumeration("item.heldAtEnd", "Still held at the end")).merge(Merge.LAST).group("Journey")
-				.describe("Whether you still had it when the run ended (or, for a run still going, at the last record): acquired, and not "
-						+ "since used up, dropped, thrown, sold, or (once the run has ended) merged into another or turned into something else."));
+				.describe("Whether you still had it when the run ended (or at the last record, if the run is still going). That means you got it and "
+						+ "didn't use it up, drop, throw or sell it, or (once the run ended) merge it or turn it into something else."));
 		d.add(ColumnDef.num("item.visibleLevel", "Level (as you knew it)").merge(Merge.LAST).group("Item")
-				.describe("Only when the player knew the item's level. Never revealed afterwards."));
+				.describe("Only if you knew the item's level. It's never revealed later."));
 		d.add(yesNo(ColumnDef.enumeration("item.identified", "Identified")).merge(Merge.LAST).group("Item"));
 		//hidden truth
 		d.add(ColumnDef.text("item.trueClass", "True kind").internal().group("Hidden"));
@@ -290,7 +290,7 @@ public final class Datasets {
 
 	static void addRunFacts( DatasetDef d, String prefix ){
 		d.add(ColumnDef.enumeration(prefix + ".runOutcome", "Run outcome").label(0, "Died").label(1, "Won").label(2, "Abandoned").group("Run")
-				.describe("How the run this row belongs to ended. Unknown while the run is not over."));
+				.describe("How this row's run ended. Unknown while the run is still going."));
 		d.add(ColumnDef.text(prefix + ".runClass", "Run class").group("Run"));
 		d.add(ColumnDef.num(prefix + ".runDeepest", "Run deepest floor").group("Run"));
 		d.add(ColumnDef.num(prefix + ".runChallenges", "Run challenges").group("Run"));
@@ -383,31 +383,31 @@ public final class Datasets {
 
 	private static void itemSheet( DatasetDef d ){
 		d.stat(StatLine.section("How many"));
-		d.stat(StatLine.of("Items", Aggregate.count(), "Every individual one of them that the player met, in all runs shown."));
+		d.stat(StatLine.of("Items", Aggregate.count(), "Every single one you met, across all runs shown."));
 		d.stat(StatLine.of("Runs containing it", Aggregate.distinct(IRUN), "In how many different runs at least one turned up."));
-		d.stat(StatLine.section("What the player did with them"));
-		d.stat(StatLine.of("Acquired", Aggregate.rate("item.acquired", 1).where("item.seen", 1), "Of the items seen, how many were picked up."));
-		d.stat(StatLine.of("Equipped", Aggregate.rate("item.equipped", 1).where("item.acquired", 1), "Of the items acquired, how many were ever equipped."));
-		d.stat(StatLine.of("Equipped, of those seen", Aggregate.rate("item.equipped", 1).where("item.seen", 1), "Of the items seen (not only acquired), how many were ever equipped."));
-		d.stat(StatLine.of("Identified", Aggregate.rate("item.identified", 1), "Of the items, how many the player had identified when last looked at."));
+		d.stat(StatLine.section("What you did with them"));
+		d.stat(StatLine.of("Acquired", Aggregate.rate("item.acquired", 1).where("item.seen", 1), "How many of the items seen were picked up."));
+		d.stat(StatLine.of("Equipped", Aggregate.rate("item.equipped", 1).where("item.acquired", 1), "How many of the items picked up were ever equipped."));
+		d.stat(StatLine.of("Equipped, of those seen", Aggregate.rate("item.equipped", 1).where("item.seen", 1), "How many of the items seen (not just picked up) were ever equipped."));
+		d.stat(StatLine.of("Identified", Aggregate.rate("item.identified", 1), "How many items you had identified the last time you looked."));
 		d.stat(StatLine.section("How the runs went (each run counted once)"));
 		d.stat(StatLine.of("Runs won", perRun(Aggregate.count().where("item.runOutcome", 1), IRUN), "Runs containing it that were won."));
 		d.stat(StatLine.of("Runs died in", perRun(Aggregate.count().where("item.runOutcome", 0), IRUN), "Runs containing it that ended in death."));
-		d.stat(StatLine.of("Win rate, runs containing it", perRun(Aggregate.rate("item.runOutcome", 1), IRUN), "Of the runs where one turned up, how many were won."));
-		d.stat(StatLine.of("Win rate, runs that acquired it", perRun(Aggregate.rate("item.runOutcome", 1).where("item.acquired", 1), IRUN), "Of the runs that picked one up, how many were won."));
-		d.stat(StatLine.of("Win rate, runs that equipped it", perRun(Aggregate.rate("item.runOutcome", 1).where("item.equipped", 1), IRUN), "Of the runs that equipped one, how many were won."));
+		d.stat(StatLine.of("Win rate, runs containing it", perRun(Aggregate.rate("item.runOutcome", 1), IRUN), "How many runs where one turned up were won."));
+		d.stat(StatLine.of("Win rate, runs that acquired it", perRun(Aggregate.rate("item.runOutcome", 1).where("item.acquired", 1), IRUN), "How many runs that picked one up were won."));
+		d.stat(StatLine.of("Win rate, runs that equipped it", perRun(Aggregate.rate("item.runOutcome", 1).where("item.equipped", 1), IRUN), "How many runs that equipped one were won."));
 		d.stat(StatLine.section("Where"));
 		d.stat(StatLine.of("Floor first seen, average", Aggregate.of(Aggregate.Fn.AVG, "item.firstSeenDepth"), ""));
 		d.stat(StatLine.of("Floor first seen, median", Aggregate.of(Aggregate.Fn.MEDIAN, "item.firstSeenDepth"), ""));
 		d.stat(StatLine.of("Floor acquired, average", Aggregate.of(Aggregate.Fn.AVG, "item.acquiredDepth"), "Items that were never acquired have none."));
 		d.stat(StatLine.of("Floor acquired, median", Aggregate.of(Aggregate.Fn.MEDIAN, "item.acquiredDepth"), ""));
 		d.stat(StatLine.section("Time equipped (only items that were equipped)"));
-		d.stat(StatLine.of("Turns equipped, average", Aggregate.of(Aggregate.Fn.AVG, "item.turnsEquipped").where("item.equipped", 1), "A run that was still going counts only up to its last recorded moment."));
+		d.stat(StatLine.of("Turns equipped, average", Aggregate.of(Aggregate.Fn.AVG, "item.turnsEquipped").where("item.equipped", 1), "A run still going only counts up to its last record."));
 		d.stat(StatLine.of("Turns equipped, median", Aggregate.of(Aggregate.Fn.MEDIAN, "item.turnsEquipped").where("item.equipped", 1), ""));
 		d.stat(StatLine.of("Times equipped, average", Aggregate.of(Aggregate.Fn.AVG, "item.equipCount").where("item.equipped", 1), ""));
 		d.stat(StatLine.of("Floors equipped on, average", Aggregate.of(Aggregate.Fn.AVG, "item.floorsEquipped").where("item.equipped", 1), ""));
-		d.stat(StatLine.section("Upgrades (only where the player knew the level)"));
-		d.stat(StatLine.of("Level, average", Aggregate.of(Aggregate.Fn.AVG, "item.visibleLevel"), "Levels the player never learned are not counted, and never counted as zero."));
+		d.stat(StatLine.section("Upgrades (only where you knew the level)"));
+		d.stat(StatLine.of("Level, average", Aggregate.of(Aggregate.Fn.AVG, "item.visibleLevel"), "Levels you never learned are left out, not counted as zero."));
 		d.stat(StatLine.of("Level, median", Aggregate.of(Aggregate.Fn.MEDIAN, "item.visibleLevel"), ""));
 		d.stat(StatLine.of("Level, highest", Aggregate.of(Aggregate.Fn.MAX, "item.visibleLevel"), ""));
 		d.stat(StatLine.of("Items with a known level", Aggregate.of(Aggregate.Fn.COUNT_KNOWN, "item.visibleLevel"), ""));
@@ -498,7 +498,7 @@ public final class Datasets {
 						.withSorts(Arrays.asList(new Sort("count", true)))));
 		//difficulty is part of the ruleset identity, so each group of a non-baseline level is its own ruleset; level 3 shares its ruleset with
 		//runs recorded before difficulty existed (same balance), which show as the unknown group
-		v.add(new ViewDef("difficulty", "Difficulty", "Runs grouped by difficulty, whatever other rules they used. The unknown group is runs recorded before difficulty existed.",
+		v.add(new ViewDef("difficulty", "Difficulty", "Runs grouped by difficulty, whatever other rules they used. The unknown group is runs from before difficulty settings existed.",
 				Query.of(RUNS).withScope(Scope.DEFAULT.withRules(Scope.Rules.ALL, ""))
 						.withGroup(runStats(FactKeys.DIFFICULTY, FactKeys.DIFFICULTY_BALANCE)).withMinSample(DEFAULT_MIN_SAMPLE)
 						.withSorts(Arrays.asList(new Sort("count", true)))));

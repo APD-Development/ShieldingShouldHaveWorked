@@ -69,7 +69,7 @@ public final class QueryEngine {
 		for (String id : wanted){
 			ColumnDef c = def.column(id);
 			if (c == null){
-				problems.add("Column " + id + " does not exist and was left out.");
+				problems.add("Column " + id + " doesn't exist, so it was left out.");
 			} else if (c.isInternal() && !q.showInternal){
 				//hidden information is off: the column is simply not offered
 			} else if (!columns.contains(c)){
@@ -252,7 +252,7 @@ public final class QueryEngine {
 		boolean ok = c.type == ColumnDef.Type.TEXT ? f.op == Op.GROUP_TEXT || f.op == Op.IDENTIFIER_IN
                 : f.op == Op.GROUP_VALUE || f.op == Op.GROUP_BOUND;
 		for (Op o : Op.ops(c.type)) if (o == f.op) ok = true;
-		if (!ok) return "\"" + f.op.word + "\" does not apply to " + c.label + ".";
+		if (!ok) return "\"" + f.op.word + "\" doesn't apply to " + c.label + ".";
 		if (f.op.takesValue()){
 			int have = c.type == ColumnDef.Type.TEXT ? f.texts.length : f.nums.length;
 			int need = f.op == Op.BETWEEN ? 2 : 1;

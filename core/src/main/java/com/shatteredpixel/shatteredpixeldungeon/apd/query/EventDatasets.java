@@ -95,7 +95,7 @@ public final class EventDatasets {
 	//who the run was and how it went, on every row, so any row can be asked "in runs like ..."
 	private static void context( DatasetDef d, String p ){
 		Datasets.addRunFacts(d, p);
-		d.add(ColumnDef.num(p + ".runDifficulty", "Run difficulty").group("Run").describe("The difficulty (1-5) the run this row belongs to was played on."));
+		d.add(ColumnDef.num(p + ".runDifficulty", "Run difficulty").group("Run").describe("The difficulty (1-5) this row's run was played on."));
 	}
 
 	private static void when( DatasetDef d, String p, boolean turn ){
@@ -108,7 +108,7 @@ public final class EventDatasets {
 	//---- definitions ----
 
 	static DatasetDef floors(){
-		DatasetDef d = new DatasetDef(FLOORS, "Floors", "Every visit to a floor: how long, what happened there.");
+		DatasetDef d = new DatasetDef(FLOORS, "Floors", "Every visit to a floor: how long you stayed and what happened.");
 		d.minTelemetry = V11;
 		d.countLabel = "Floor visits";
 		d.add(ColumnDef.text("floor.run", "Run").group("Visit"));
@@ -123,7 +123,7 @@ public final class EventDatasets {
 		d.add(ColumnDef.num("floor.turns", "Turns spent").shown().group("Visit"));
 		d.add(ColumnDef.enumeration("floor.exit", "How it ended").group("Visit").label(0, "Left the floor").label(1, "The run ended here").label(2, "Still there"));
 		d.add(ColumnDef.num("floor.activeMillis", "Time played here (ms)").since(1, 8).group("Visit")
-				.describe("Real time spent playing while on this floor. Older recordings do not have it."));
+				.describe("Real time spent playing on this floor. Older recordings don't have it."));
 		ColumnDef[] sums = {
 				ColumnDef.num("floor.attacksByHero", "Hero attacks").group("Fighting"),
 				ColumnDef.num("floor.hitsByHero", "Hero hits").group("Fighting"),
@@ -142,7 +142,7 @@ public final class EventDatasets {
 		for (ColumnDef c : sums) d.add(c);
 		//one count per registered kind of fact: how many times it happened during the visit
 		for (FactKind k : FactKinds.all()){
-			ColumnDef c = ColumnDef.num(factCountColumn(k), k.plural).group(k.area).describe("How many times this was recorded during the visit.");
+			ColumnDef c = ColumnDef.num(factCountColumn(k), k.plural).group(k.area).describe("How many times this happened during the visit.");
 			c.since(k.since.major, k.since.minor);
 			if (k.isInternal()) c.internal();
 			d.add(c);
@@ -253,14 +253,14 @@ public final class EventDatasets {
 				.label(com.shatteredpixel.shatteredpixeldungeon.apd.stats.ItemEvents.SLOT_ARMOR, "Armor").label(com.shatteredpixel.shatteredpixeldungeon.apd.stats.ItemEvents.SLOT_ARTIFACT, "Artifact")
 				.label(com.shatteredpixel.shatteredpixeldungeon.apd.stats.ItemEvents.SLOT_MISC, "Misc").label(com.shatteredpixel.shatteredpixeldungeon.apd.stats.ItemEvents.SLOT_RING, "Ring")
 				.label(com.shatteredpixel.shatteredpixeldungeon.apd.stats.ItemEvents.SLOT_SECOND_WEAPON, "Second weapon"));
-		d.add(ColumnDef.num("equip.level", "Level you could see").group("Item").describe("Only when the level was known at the time."));
+		d.add(ColumnDef.num("equip.level", "Level you could see").group("Item").describe("Only if you knew the level at the time."));
 		d.add(yesNo(ColumnDef.enumeration("equip.cursedKnown", "Curse known")).group("Item"));
 		d.add(yesNo(ColumnDef.enumeration("equip.identified", "Identified")).group("Item"));
 		d.add(ColumnDef.text("equip.uid", "Item id").group("Item").describe("Joins this row to the item's whole history."));
 		d.add(ColumnDef.num("equip.depth", "Floor put on").shown().group("When"));
 		d.add(ColumnDef.num("equip.start", "Put on at turn").shown().group("When"));
 		d.add(ColumnDef.num("equip.end", "Taken off at turn").group("When"));
-		d.add(ColumnDef.num("equip.turns", "Turns worn").shown().group("When").describe("A lower bound while it is still worn."));
+		d.add(ColumnDef.num("equip.turns", "Turns worn").shown().group("When").describe("While it's still worn, the real time may be higher."));
 		d.add(yesNo(ColumnDef.enumeration("equip.stillWorn", "Still worn")).group("When"));
 		context(d, "equip");
 		d.link(new LinkDef("The run", Datasets.RUNS, "equip.run", com.shatteredpixel.shatteredpixeldungeon.apd.stats.FactKeys.RUN_ID));

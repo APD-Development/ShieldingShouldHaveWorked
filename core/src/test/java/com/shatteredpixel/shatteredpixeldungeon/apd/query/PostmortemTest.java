@@ -100,7 +100,7 @@ public class PostmortemTest {
 		assertTrue(p.found);
 		assertFalse(p.finalDeath);
 		assertTrue("the pack at the run's end is not the pack at this death", p.held.isEmpty());
-		assertTrue(p.text(), p.text().contains("Still in your pack: not recorded for a death you came back from."));
+		assertTrue(p.text(), p.text().contains("Still in your pack: isn't recorded for a death you came back from."));
 	}
 
 	@Test

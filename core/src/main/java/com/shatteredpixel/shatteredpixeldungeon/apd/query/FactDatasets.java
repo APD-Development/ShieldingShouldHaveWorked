@@ -123,7 +123,7 @@ public final class FactDatasets {
 			d.add(c);
 		}
 		Datasets.addRunFacts(d, "fact");
-		d.add(ColumnDef.num(RUN_DIFFICULTY, "Run difficulty").group("Run").describe("The difficulty (1-5) the run this row belongs to was played on."));
+		d.add(ColumnDef.num(RUN_DIFFICULTY, "Run difficulty").group("Run").describe("The difficulty (1-5) this row's run was played on."));
 		d.link(new LinkDef("The run", Datasets.RUNS, RUN, FactKeys.RUN_ID));
 		return d;
 	}

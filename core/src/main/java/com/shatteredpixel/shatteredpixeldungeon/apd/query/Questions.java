@@ -203,7 +203,7 @@ public final class Questions {
 				}
 				String detail = at.text + " in " + (denominatorLower ? "at least " : "")
 						+ twoDecimals(per.denominators[i]).replaceAll("\\.00$", "") + " " + effective.per.plural;
-				if (ambiguous) detail += ". Both totals are lower bounds; the rate is unknown.";
+				if (ambiguous) detail += ". Both totals may be higher than shown, so the rate is unknown.";
 				lines.add(new Line(label.toString(), text, Double.isNaN(per.denominators[i]) ? per.note : detail, r, lower));
 			}
 		}

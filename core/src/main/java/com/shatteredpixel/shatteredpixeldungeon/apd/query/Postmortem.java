@@ -351,7 +351,7 @@ public final class Postmortem {
 		b.append("\nHunger: ").append(hungerLabel(hunger)).append('.');
 
 		b.append("\n\nStill in your pack: ");
-		if (!finalDeath) b.append("not recorded for a death you came back from.");
+		if (!finalDeath) b.append("isn't recorded for a death you came back from.");
 		else if (!heldRecorded) b.append("not recorded.");
 		else b.append(held.isEmpty() ? "no consumables." : join(held) + ".");
 		return b.toString();
