@@ -155,18 +155,18 @@ public final class DeathContext {
 
     public String summary() {
         if (!available) {
-            return "Death context unavailable: this record does not contain a death turn.\n"
-                    + "Older runs may be missing details. No timeline was pieced together.";
+            return "No death details: this record doesn't have a death turn.\n"
+                    + "Older runs may be missing details, so no timeline was built.";
         }
 
         StringBuilder out = new StringBuilder("Death at turn ").append(deathTurn)
                 .append(" (window ").append(startTurn).append("-").append(endTurn).append(")\n")
                 .append("Killed by: ").append(cause.isEmpty() ? "not recorded" : cause).append("\n")
                 .append("Outcome: ").append(outcomeText()).append("\n")
-                .append("Observed records only: ").append(observedRecords())
+                .append("Only what was recorded: ").append(observedRecords())
                 .append(observedRecords() == 1 ? " record on " : " records on ")
                 .append(recordedTurns).append(recordedTurns == 1 ? " turn. " : " turns. ")
-                .append("Empty turns may be unrecorded; ")
+                .append("Empty turns may just be unrecorded, ")
                 .append("so this doesn't prove nothing else happened.");
         for (Entry entry : entries) {
             out.append("\n- Turn ").append(entry.turn).append(": ").append(entry.text);
@@ -181,9 +181,9 @@ public final class DeathContext {
             case FINAL:
                 return "This death ended the run.";
             case NON_FINAL:
-                return "Recorded as not the final death, but this record doesn't show a revival.";
+                return "This wasn't the final death, but the record doesn't show a revival.";
             default:
-                return "What happened after this death was not recorded.";
+                return "What happened after this death wasn't recorded.";
         }
     }
 }

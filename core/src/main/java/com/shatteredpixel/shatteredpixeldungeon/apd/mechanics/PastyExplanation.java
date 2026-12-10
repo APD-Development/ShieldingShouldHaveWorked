@@ -57,7 +57,7 @@ public final class PastyExplanation {
             case SHATTEREDPD_BIRTHDAY: case PD_BIRTHDAY:
                 return text+" The XP bonus is one tenth of your current level's full requirement, rounded down, with a minimum of 2 XP. It doesn't matter how close you are to the next level.";
             case HALLOWEEN:
-                return text+" Normally heals 5% of your maximum HP, rounded down, with a minimum of 3 HP. Your healing setting changes the amount restored, and healing stops at full health.";
+                return text+" Normally heals 5% of your maximum HP, rounded down, with a minimum of 3 HP. Your healing setting changes how much it heals, and healing stops at full health.";
             case WINTER_HOLIDAYS:
                 return text+" Each wand you carry gets 0.5 charge. Partial charge carries over until it makes a full one. Anything past full is lost. ";
             case NEW_YEARS:

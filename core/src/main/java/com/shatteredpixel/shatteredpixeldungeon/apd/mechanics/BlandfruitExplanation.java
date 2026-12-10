@@ -73,7 +73,7 @@ public final class BlandfruitExplanation {
         if(harmfulMeal(fruit))text+="\n_Eating it is dangerous:_ the effect above goes off on your own tile.";
         else text+="\nYou get the effect as part of the meal. It only takes the eating time shown.";
         if(releasesEffectWhenThrown(fruit)){
-            text+="\nThrown on the ground, it shatters where it lands and leaves _1 portion of fruit chunks_ you can eat. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. Throwing it doesn't feed you. Eat the chunks after. Thrown into a well or pit, it falls in.";
+            text+="\nThrown on the ground, it shatters where it lands and leaves _1 portion of fruit chunks_ you can eat. Chunks refill "+n(FoodExplanation.nutritionBeforeHorn(Hunger.STARVING))+" hunger before an active Horn curse. Throwing it doesn't feed you, but you can eat the chunks. Thrown into a well or pit, it falls in.";
         }else text+="\nThrowing it just drops the _whole fruit_. That doesn't trigger its eating effect or leave chunks. Thrown into a well or pit, it falls in.";
         return text;
     }

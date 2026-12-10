@@ -88,13 +88,13 @@ public class ReportSaveProviderFailureTest {
     @Test
     public void uncheckedWriteFailureStillClosesAndReportsFailure() throws Exception {
         verify(true, false,
-                "The report could not be saved: java.lang.IllegalStateException: provider write rejected");
+                "The report couldn't be saved: java.lang.IllegalStateException: provider write rejected");
     }
 
     @Test
     public void uncheckedCloseFailureOverridesPrematureSuccessMessage() throws Exception {
         verify(false, true,
-                "The report could not be saved: java.lang.IllegalStateException: provider close rejected");
+                "The report couldn't be saved: java.lang.IllegalStateException: provider close rejected");
     }
 
     @Test

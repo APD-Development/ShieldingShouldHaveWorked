@@ -132,10 +132,10 @@ public final class UimsdHome {
 		this.allRules = allRules;
 		this.mixedRulesets = allRules && rulesets > 1;
 		this.scopeNote = (allRules ? (mixedRulesets
-				? "MIXED RULES: all finished runs, played under " + rulesets + " different sets of rules (difficulty, challenges, exotic-item setting). The numbers below are not directly comparable: tap Rules to see only your own, or open the Difficulty table to compare like with like."
+				? "MIXED RULES: all finished runs, played under " + rulesets + " different sets of rules (difficulty, challenges, exotic-item setting). You can't compare these numbers directly. Tap Rules to see only your own, or open the Difficulty table to compare like with like."
 				: "All finished runs, whatever rules they were played under.") : "Finished runs played under your current rules.")
 				+ (!allRules && runsElsewhere > 0 ? " " + runsElsewhere + (runsElsewhere == 1 ? " run was" : " runs were") + " played under other rules (another difficulty, challenges or exotic setting): tap Rules to include them." : "")
-				+ " Runs still going, runs with unknown or changed rules, and repeated imported copies are left out; table Options can include them.";
+				+ " Runs still going, runs with unknown or changed rules, and repeat imported copies are left out. Table Options can add them back.";
 	}
 
 	public boolean isEmpty(){
@@ -148,9 +148,9 @@ public final class UimsdHome {
 		if (!allRules && runsElsewhere > 0){
 			return "No finished runs under your current rules. Tap Rules to include " + runsElsewhere
 					+ (runsElsewhere == 1 ? " finished run" : " finished runs")
-					+ " played under other rules. Runs still going are available in Tables > Options > Include runs still going.";
+					+ " played under other rules. To see runs still going, use Tables > Options > Include runs still going.";
 		}
-		return "No finished runs yet. Runs still going are available in Tables > Options > Include runs still going. Home statistics appear when a recorded run ends.";
+		return "No finished runs yet. To see runs still going, use Tables > Options > Include runs still going. Home statistics show up when a recorded run ends.";
 	}
 
 	public Card card( String id ){

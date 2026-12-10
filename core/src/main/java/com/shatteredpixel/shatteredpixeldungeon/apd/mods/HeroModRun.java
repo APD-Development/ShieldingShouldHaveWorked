@@ -186,7 +186,7 @@ public final class HeroModRun {
 	/** Shown once when a saved game is continued: a clear message for an unreadable mod record, otherwise null. */
 	public static String loadMessage(){
 		if (!damaged) return null;
-		return "This save's hero mod could not be read. The run continues with its base class, stays a Mod run"
+		return "This save's hero mod couldn't be read. The run goes on as its base class and stays a Mod run"
 				+ " (local only, no normal badges), and the saved mod is left as it was.";
 	}
 

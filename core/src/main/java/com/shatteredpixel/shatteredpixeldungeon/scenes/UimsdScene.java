@@ -439,7 +439,7 @@ public class UimsdScene extends PixelScene {
 						});
 						return;
 					}
-					UimsdScene.this.addToFront(new WndUimsdText("Fictional statistics", "These records are made-up test data. They are stored separately from your real run history and never count toward the ten-run unlock.", false));
+					UimsdScene.this.addToFront(new WndUimsdText("Fictional statistics", "These runs are made up for testing. They're kept apart from your real history and never count toward the ten-run unlock.", false));
 				}
 			};
 			dataIndicator.icon(com.shatteredpixel.shatteredpixeldungeon.ui.Icons.INFO.get());
@@ -453,7 +453,7 @@ public class UimsdScene extends PixelScene {
 			return;
 		}
 		if (model == null){
-			RenderedTextBlock t = text(showingDemo ? "No demo data yet. Generate it in APD Settings." : "History recording is not set up, so there is nothing to show yet.", 7, 0xFFFFFF, contentW);
+			RenderedTextBlock t = text(showingDemo ? "No demo data yet. Generate it in APD Settings." : "History recording isn't set up, so there's nothing to show yet.", 7, 0xFFFFFF, contentW);
 			t.setPos(x0, y);
 			return;
 		}
@@ -464,7 +464,7 @@ public class UimsdScene extends PixelScene {
 			return;
 		}
 		if (state == UimsdModel.State.FAILED){
-			RenderedTextBlock t = text("UIMSD could not read your history, and nothing was changed.\n" + model.failure(), 7, 0xFF8888, contentW);
+			RenderedTextBlock t = text("UIMSD couldn't read your history, and nothing was changed.\n" + model.failure(), 7, 0xFF8888, contentW);
 			t.setPos(x0, y + 20);
 			return;
 		}
@@ -876,7 +876,7 @@ public class UimsdScene extends PixelScene {
 		reg("table.firstRow", x0, y + com.shatteredpixel.shatteredpixeldungeon.apd.query.TableGeometry.HEADER_HEIGHT, contentW,
 				com.shatteredpixel.shatteredpixeldungeon.apd.query.TableGeometry.ROW_HEIGHT);
 		if (table.lines.isEmpty()){
-			RenderedTextBlock none = text("Nothing matches. Open Notes to see what is being left out, or Options to widen what counts.", 7, UimsdStyle.MUTED, contentW);
+			RenderedTextBlock none = text("Nothing matches. Open Notes to see what's left out, or Options to widen what counts.", 7, UimsdStyle.MUTED, contentW);
 			none.setPos(x0, y + TableGeometryHeader() + 6);
 		}
 		return barTop;
@@ -1045,7 +1045,7 @@ public class UimsdScene extends PixelScene {
 
 	private void startTour( final int stepIndex ){
 		if (!com.shatteredpixel.shatteredpixeldungeon.windows.UimsdGate.tourAvailable()){
-			UimsdScene.this.addToFront(new WndUimsdText("UIMSD", "The guided tour opens after you finish 10 runs of your own. Demo runs do not count toward it.", false));
+			UimsdScene.this.addToFront(new WndUimsdText("UIMSD", "The guided tour opens after you finish 10 runs of your own. Demo runs don't count toward it.", false));
 			return;
 		}
 		if (mainModel == null || ApdRecorder.historyRoot() == null && mainRoot == null) return;
@@ -1096,7 +1096,7 @@ public class UimsdScene extends PixelScene {
                     tm.load(root);
                     tm.awaitLoad(30000);
                     if (tm.state() != UimsdModel.State.READY)
-                        throw new IllegalStateException("the tour's data could not be read");
+                        throw new IllegalStateException("the tour's data couldn't be read");
                     UimsdTutorial.prepare(tm, stepIndex);
                     UimsdTutorial prepared = new UimsdTutorial(tm, stepIndex);
                     synchronized(TOUR_LOCK){

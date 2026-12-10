@@ -41,7 +41,7 @@ public final class WndDeathContext {
 
     public static void show(final UimsdModel model, final Row death) {
         if (model == null || model.catalog() == null || death == null) {
-            tell("Recorded history is not ready.");
+            tell("Recorded history isn't ready.");
             return;
         }
 
@@ -50,7 +50,7 @@ public final class WndDeathContext {
         for (int turns : PRESETS) {
             entries.add(WndUimsdList.Entry.item(
                     "Last " + turns + " turns",
-                    "Ends on the recorded death turn. Shows recorded public observations only."));
+                    "Ends on the death turn. Only shows what you could see."));
         }
         entries.add(WndUimsdList.Entry.item(
                 "Custom final-turn window...",
@@ -62,7 +62,7 @@ public final class WndDeathContext {
                 entries,
                 (index, checked) -> {
                     if (model.catalog() != catalog) {
-                        tell("History changed. Reopen the death row for current evidence.");
+                        tell("History changed. Reopen the death row to see the latest.");
                     } else if (index >= 0 && index < PRESETS.length) {
                         present(model, catalog, death, PRESETS[index]);
                     } else if (index == PRESETS.length) {
@@ -71,14 +71,14 @@ public final class WndDeathContext {
                 });
         ShatteredPixelDungeon.scene().addToFront(menu.restoreWith(() -> {
             if (model.catalog() == catalog) show(model, death);
-            else tell("History changed. Reopen the death row for current evidence.");
+            else tell("History changed. Reopen the death row to see the latest.");
         }));
     }
 
     private static void custom(final UimsdModel model, final Catalog catalog, final Row death) {
         ShatteredPixelDungeon.scene().addToFront(new WndTextInput(
                 "Death context window",
-                "Positive whole number from 1 to " + DeathContext.MAX_WINDOW_TURNS + ". The window ends on the recorded death.",
+                "A whole number from 1 to " + DeathContext.MAX_WINDOW_TURNS + ". The window ends on the recorded death.",
                 "25", 4, false, "Open", "Cancel") {
             @Override
             public void onSelect(boolean confirmed, String value) {
@@ -98,14 +98,14 @@ public final class WndDeathContext {
 
     private static void present(UimsdModel model, Catalog catalog, Row death, int turns) {
         if (model.catalog() != catalog) {
-            tell("History changed. Reopen the death row for current evidence.");
+            tell("History changed. Reopen the death row to see the latest.");
             return;
         }
         final DeathContext context;
         try {
             context = new DeathContext(catalog, death, turns);
         } catch (IllegalArgumentException invalid) {
-            tell("This death record cannot be opened.");
+            tell("This death record can't be opened.");
             return;
         }
         ShatteredPixelDungeon.scene().addToFront(

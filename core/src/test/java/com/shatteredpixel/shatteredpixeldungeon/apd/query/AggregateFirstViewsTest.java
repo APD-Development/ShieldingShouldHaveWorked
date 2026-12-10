@@ -395,7 +395,7 @@ public class AggregateFirstViewsTest {
 			SeedFloors.spec(c, old);
 			org.junit.Assert.fail("a run without a recorded exotic setting cannot be replayed with a guess");
 		} catch (SeedFloors.NotAvailable expected){
-			assertTrue(expected.getMessage().contains("not recorded"));
+			assertTrue(expected.getMessage().contains("wasn't recorded"));
 		}
 	}
 

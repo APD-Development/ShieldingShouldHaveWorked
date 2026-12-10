@@ -45,7 +45,7 @@ public final class ResearchDocument {
         return d;
     }
     public static ResearchDocument dnaComparison(QueryResult source,RunDna.Profile a,RunDna.Profile b){
-        ResearchDocument d=new ResearchDocument("Compare Run DNA");d.notes.add("A minus B uses exact measurements only. This is a descriptive fingerprint, not a causal explanation of either outcome.");
+        ResearchDocument d=new ResearchDocument("Compare Run DNA");d.notes.add("A minus B only uses exact numbers. It shows how the runs differ, not why either one ended the way it did.");
         for(int i=0;i<a.metrics.size();i++){
             RunDna.Metric x=a.metrics.get(i),y=b.metrics.get(i);boolean exact=x.state==CellText.EXACT && y.state==CellText.EXACT;
             d.cards.add(new Card(x.label,exact ? ResearchData.value(x.value-y.value):"?",exact ? CellText.EXACT:CellText.UNKNOWN,
@@ -82,7 +82,7 @@ public final class ResearchDocument {
     /** Connected evidence/export presentation for the fail-closed personal-progress model. */
     public static ResearchDocument progress(QueryResult earlierRows,QueryResult recentRows,ComparableProgress.Result result){
         ResearchDocument d=new ResearchDocument("Comparable personal progress");
-        if(result==null){d.notes.add("The comparison is unavailable. No answer was invented.");return d;}
+        if(result==null){d.notes.add("This comparison isn't available, so no answer was made up.");return d;}
         d.notes.add(result.interpretation());
         if(!result.available())return d;
         d.notes.add("Only runs with exact values set the dates and conditions. Every matching run stays in the group, so you can still look at the ones left out for unknown values.");
@@ -127,7 +127,7 @@ public final class ResearchDocument {
         return d;
     }
     public Report report(long time,String version,boolean synthetic){
-        Report report=new Report(title,time,version);report.synthetic=synthetic;report.about.add("A read-only snapshot of the selected recorded history.");
+        Report report=new Report(title,time,version);report.synthetic=synthetic;report.about.add("A read-only snapshot of the chosen history.");
         Report.Facts facts=new Report.Facts(Report.Provenance.RECORDED);
         for(String note:notes)facts.add("Method and limits",new Report.Cell(note,CellText.EXACT),"");
         for(Card c:cards){facts.add(c.label,new Report.Cell(c.value,c.state),c.detail);}

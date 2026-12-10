@@ -84,7 +84,7 @@ public class WndCustomDungeonRules extends Window {
         Component pr=tabs[TAB_PRESETS];
         y=0;
         if(currentRun||draft==null){
-            RenderedTextBlock locked=PixelScene.renderTextBlock(draft==null?"This run's custom settings were not recorded."
+            RenderedTextBlock locked=PixelScene.renderTextBlock(draft==null?"This run's custom settings weren't recorded."
                     :"Presets change next-run settings. This run's rules are locked.",6);
             locked.hardlight(0x999999);locked.maxWidth(width);locked.setPos(0,y);pr.add(locked);y=locked.bottom()+4;
         } else {
@@ -110,7 +110,7 @@ public class WndCustomDungeonRules extends Window {
         RenderedTextBlock warn=PixelScene.renderTextBlock("Experimental: these values may change. Details in the Scoring tab.",6);
         warn.hardlight(0xFF9933);warn.maxWidth(width);warn.setPos(0,y);ru.add(warn);y=warn.bottom()+4;
         if(draft==null) {
-            RenderedTextBlock unknown=PixelScene.renderTextBlock("This run's custom settings were not recorded.",6);
+            RenderedTextBlock unknown=PixelScene.renderTextBlock("This run's custom settings weren't recorded.",6);
             unknown.maxWidth(width);unknown.setPos(0,y);ru.add(unknown);y=unknown.bottom()+4;
         } else {
             String group=null;
@@ -198,7 +198,7 @@ public class WndCustomDungeonRules extends Window {
         String[] options=new String[presets.length];
         for(int i=0;i<presets.length;i++)options[i]=presets[i].label;
         com.watabou.noosa.Game.scene().addToFront(new WndUimsdChoices(
-                "Apply preset","Apply to the next-run draft. Individual sliders can still be adjusted.",options){
+                "Apply preset","Applies to your next run. You can still move each slider.",options){
             @Override protected void onSelect(int index){
                 if(index>=0&&index<presets.length)applyDraft(CustomRulePresets.apply(presets[index]));
             }

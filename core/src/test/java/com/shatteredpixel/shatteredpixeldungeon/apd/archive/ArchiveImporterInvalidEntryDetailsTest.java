@@ -99,7 +99,7 @@ public class ArchiveImporterInvalidEntryDetailsTest {
                 report.details.get(0));
         assertEquals("runs/invalid-99.apdlog: does not match the manifest (size or checksum).",
                 report.details.get(99));
-        assertEquals("Additional invalid manifest-listed archive files were rejected (details omitted).",
+        assertEquals("Some other files in the ZIP were broken and got skipped.",
                 report.details.get(100));
         assertFalse(report.summary().contains("runs/invalid-249.apdlog"));
         assertArrayEquals(original, Files.readAllBytes(existing.toPath()));

@@ -79,9 +79,9 @@ public class SupportDiagnosticsTest {
         HeadlessTestSupport.start();ApdFiles.Provider original=ApdFiles.provider;String[] message={null};CountDownLatch failed=new CountDownLatch(1);
         try{
             ApdFiles.provider=new Provider(){@Override public void chooseExport(String n,String m,ApdFiles.ExportTarget t){t.onCancelled();}};
-            DiagnosticReport.export(s->message[0]=s);assertTrue(message[0].contains("No report was saved"));
+            DiagnosticReport.export(s->message[0]=s);assertTrue(message[0].contains("Nothing was saved"));
             ApdFiles.provider=new Provider(){@Override public void chooseExport(String n,String m,ApdFiles.ExportTarget t){t.onStream(new OutputStream(){public void write(int b)throws IOException{throw new IOException("controlled failure");}},n);}};
-            DiagnosticReport.export(s->{message[0]=s;failed.countDown();});assertTrue(failed.await(5,TimeUnit.SECONDS));assertTrue(message[0].contains("could not be saved"));
+            DiagnosticReport.export(s->{message[0]=s;failed.countDown();});assertTrue(failed.await(5,TimeUnit.SECONDS));assertTrue(message[0].contains("couldn't be saved"));
         }finally{ApdFiles.provider=original;}
     }
     @Test public void phaseHeapSamplesHaveTimestampsUnitsAndSurviveExport()throws Exception{
@@ -256,7 +256,7 @@ public class SupportDiagnosticsTest {
             }};
             DiagnosticReport.export(result->{message[0]=result;callbacks.incrementAndGet();});
             assertEquals(1,callbacks.get());
-            assertEquals("The diagnostic report could not be opened for saving: IllegalStateException",message[0]);
+            assertEquals("The diagnostic report couldn't be opened for saving: IllegalStateException",message[0]);
         }finally{ApdFiles.provider=original;}
     }
 
@@ -271,7 +271,7 @@ public class SupportDiagnosticsTest {
             }};
             DiagnosticReport.export(result->{message[0]=result;callbacks.incrementAndGet();});
             assertEquals(1,callbacks.get());
-            assertEquals("The diagnostic report could not be opened for saving: permission denied",message[0]);
+            assertEquals("The diagnostic report couldn't be opened for saving: permission denied",message[0]);
         }finally{ApdFiles.provider=original;}
     }
 

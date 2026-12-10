@@ -21,7 +21,7 @@ public class ScrollOfForwarding extends ExoticScroll {
                 + "If the shop is closed or blocked, the items wait for a safe delivery spot. "
                 + "Only moves loot you have seen. Leaves loot on traps and in locked rooms. "
                 + "Leaves unopened containers, shop stock, carried items, keys, quest items and Lost Backpacks in place. "
-                + "An armed bomb among the loot prevents casting without consuming the scroll.";
+                + "If an armed bomb is in the loot, the scroll won't work and isn't used up.";
     }
     @Override public void doRead() {
         if (curUser == null || (!anonymous && !curUser.belongings.backpack.contains(this)) || quantity() < 1) return;
@@ -31,6 +31,6 @@ public class ScrollOfForwarding extends ExoticScroll {
             readAnimation();
         });
         if (failure != null) GLog.w(failure);
-        else GLog.i("Your loose loot has been forwarded to the destination shop.");
+        else GLog.i("Your loose loot is on its way to the shop.");
     }
 }

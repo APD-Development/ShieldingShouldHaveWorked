@@ -66,7 +66,7 @@ public final class FoodExplanation {
         if(food instanceof MysteryMeat.PlaceHolder)return "";
         String health=hero==null?"one quarter of your maximum health, rounded down":(hero.HT/4)+" HP";
         boolean noHealing=hero!=null&&com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled();
-        String healing=noHealing?"a healing effect disabled by your current rules":"healing for "+health+" before healing modifiers";
+        String healing=noHealing?"a healing effect your current rules turn off":"healing for "+health+" before healing modifiers";
         String bark=hero==null?"one quarter of your maximum health, rounded down":Integer.toString(hero.HT/4);
         String cure="cures poison, bleeding, blindness, weakness, vulnerability, cripple, drowsiness, slowing and vertigo";
         if(food instanceof FrozenCarpaccio)return "\n_Frozen meat_\nEach meal has five equally likely outcomes (20% each): invisibility for "+n(Invisibility.DURATION)+" turns; Barkskin that can block up to "+bark+" extra physical damage; a cure for the ailments listed below; "+healing+"; or no extra benefit. Barkskin weakens by 1 each turn. The cleansing outcome "+cure+".";

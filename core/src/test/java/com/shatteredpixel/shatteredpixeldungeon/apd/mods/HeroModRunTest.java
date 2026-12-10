@@ -214,7 +214,7 @@ public class HeroModRunTest {
 		b.put("apd_mod_hero", "{not json");
 		HeroModRun.restore(b);
 		assertNotNull(HeroModRun.loadMessage());
-		assertTrue(HeroModRun.loadMessage().contains("could not be read"));
+		assertTrue(HeroModRun.loadMessage().contains("couldn't be read"));
 		HeroModRun.restore(new Bundle());
 		assertNull(HeroModRun.loadMessage());
 	}

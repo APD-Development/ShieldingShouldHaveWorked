@@ -37,7 +37,7 @@ public final class ChaliceDamagePreview {
     private static String range(int min,int max){return min==max ? Integer.toString(min) : min+"-"+max;}
     public String description(){
         String text="_Next prick_\nBase damage: "+range(baseMin,baseMax)+"\n";
-        if(linked) text+="Life Link: damage and HP loss cannot be reliably predicted because linked characters can return damage.\n";
+        if(linked) text+="Life Link: linked characters can send damage back, so damage and HP loss can't be predicted.\n";
         else text+="After reductions: "+range(damageMin,damageMax)+"\nHP loss after shields: "+range(hpMin,hpMax)+"\n";
         text+="Current HP: "+hp+"; shielding: "+shield;
         if(couldBeFatal()) text+="\n_WARNING: This prick could kill you!_";

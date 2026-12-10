@@ -82,7 +82,7 @@ public class HistoryTransferTest {
 			public void chooseImport( ApdFiles.ImportSource s ){ s.onFailed("no such file"); }
 			public String where(){ return "nowhere"; }
 		};
-		assertTrue(await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.export(l); } }).contains("cancelled"));
+		assertTrue(await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.export(l); } }).contains("canceled"));
 		String failed = await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.importHistory(l); } });
 		assertTrue(failed, failed.contains("no such file"));
 		java.util.Map<String, byte[]> after = files(root);
@@ -92,8 +92,8 @@ public class HistoryTransferTest {
 	@Test
 	public void withNoHistorySetUpNothingIsAttemptedAndNothingThrows() throws Exception {
 		ApdRecorder.configure(null, false);
-		assertTrue(await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.export(l); } }).contains("not set up"));
-		assertTrue(await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.importHistory(l); } }).contains("not set up"));
+		assertTrue(await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.export(l); } }).contains("isn't set up"));
+		assertTrue(await(new Runner(){ public void run( HistoryTransfer.Listener l ){ HistoryTransfer.importHistory(l); } }).contains("isn't set up"));
 		assertFalse(HistoryTransfer.storage().warnings.size() > 0);
 	}
 }

@@ -208,7 +208,7 @@ public class CommunityScene extends PixelScene {
         String message;
         if (selected == null) {
             title = fromLive ? "What's coming next" : "Community";
-            message = fromLive ? "What's live now and what's planned for Community." : "Offline alpha preview: explore APD's planned community hub. Online features are not available here yet.";
+            message = fromLive ? "What's live now and what's planned for Community." : "Offline alpha preview: explore APD's planned community hub. Online features aren't here yet.";
             for (CommunityPreview.Page page : CommunityPreview.Page.values())
                 entries.add(WndUimsdList.Entry.item(page.title, page.summary));
             //Developer build only: point Community at a test server without a new build

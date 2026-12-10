@@ -85,8 +85,8 @@ public final class RatKingQuickSearch {
     private static boolean active(Hero hero,Class<? extends Buff> type,float after){Buff b=hero.buff(type);return b!=null&&(!(b instanceof FlavourBuff)||b.cooldown()>after);}
     public static String unavailable(Hero hero){
         if(hero==null||!hero.isAlive()||!hero.ready)return "Wait until you can act.";
-        if(hero.visibleEnemies()>0)return "An enemy is visible. Quick Search has not started.";
-        if(hero.rooted||hero.paralysed>0||Dungeon.level.locked)return "You cannot perform Quick Search right now.";
+        if(hero.visibleEnemies()>0)return "An enemy is in sight. Quick Search didn't start.";
+        if(hero.rooted||hero.paralysed>0||Dungeon.level.locked)return "You can't Quick Search right now.";
         // Never invent a minimum for non-FIFO speed changes, movement-only clocks, or shifting ring/vision effects.
         if(hero.buff(Cripple.class)!=null||hero.buff(Slow.class)!=null||hero.buff(Chill.class)!=null||hero.buff(GreaterHaste.class)!=null
                 ||hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass.timeFreeze.class)!=null
@@ -97,7 +97,7 @@ public final class RatKingQuickSearch {
                 ||hero.buff(MagicImmune.class)!=null||hero.buff(Dread.class)!=null||hero.buff(Blindness.class)!=null
                 ||hero.buff(Shadows.class)!=null||hero.buff(AscensionChallenge.class)!=null
                 ||hero.buff(Momentum.class)!=null&&hero.buff(Momentum.class).speedMultiplier()!=1)
-            return "Quick Search cannot price your temporary movement effect reliably. Wait for it to end, or switch Quick Search off to search normally.";
+            return "Quick Search can't work out the cost while your movement effect is active. Wait for it to end, or turn Quick Search off and search normally.";
         return null;
     }
     private static float speed(Hero hero,Level level,int cell,float after){
@@ -157,7 +157,7 @@ public final class RatKingQuickSearch {
         Payment saved=hero.ratSearch;
         if(saved==null||saved.anchor!=hero.pos||!saved.matches(Dungeon.level,door)){
             Quote price=plan(hero,Dungeon.level,door);float cost=price.total;
-            if(!Float.isFinite(cost)){GLog.w("No legitimate walking-and-search route reaches the Rat King's entrance.");return true;}
+            if(!Float.isFinite(cost)){GLog.w("There's no path you could walk and search to reach the Rat King's entrance.");return true;}
             saved=new Payment(door,cost,hero.pos,Dungeon.level.width(),Dungeon.level.height(),price.search);hero.ratSearch=saved;
         }
         hero.beginRatQuickSearch(saved);return true;

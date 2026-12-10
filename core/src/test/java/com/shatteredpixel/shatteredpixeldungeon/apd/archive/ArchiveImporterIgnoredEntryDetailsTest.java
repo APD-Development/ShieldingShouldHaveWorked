@@ -83,7 +83,7 @@ public class ArchiveImporterIgnoredEntryDetailsTest {
                 result.details.get(0));
         assertEquals("not in the manifest or repeated, ignored: unlisted/extra-99.txt",
                 result.details.get(99));
-        assertEquals("Additional unlisted or repeated archive entries were ignored (details omitted).",
+        assertEquals("Some extra or repeated files in the ZIP were skipped.",
                 result.details.get(100));
         assertFalse(result.summary().contains("unlisted/extra-249.txt"));
         assertArrayEquals(log, Files.readAllBytes(new File(history, "runs/a.apdlog").toPath()));

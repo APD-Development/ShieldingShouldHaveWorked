@@ -323,7 +323,7 @@ public final class TalentExplanation {
                     com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility ability=Dungeon.hero.armorAbility;
                     for(Talent associated:ability.talents())if(associated==talent){
                         String current=AbilityExplanation.effects(ability,Dungeon.hero);
-                        if(!current.isEmpty())return "_Current armor-ability rules and results_\nThese use your current ranks and known equipment. They update when you train the talent.\n\n"+current;
+                        if(!current.isEmpty())return "_Current armor-ability rules and results_\nThese use your current ranks and known equipment. They change when you put more points into the talent.\n\n"+current;
                     }
                 }
                 return "";

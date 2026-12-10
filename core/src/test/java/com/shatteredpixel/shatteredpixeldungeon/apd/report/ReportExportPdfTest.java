@@ -67,6 +67,6 @@ public class ReportExportPdfTest {
 		Fake p = new Fake(false);
 		String msg = saveWith(p, new Report("Lifetime", 0, "test"));
 		assertNull(p.mime);
-		assertTrue(msg, msg.startsWith("PDF is not available here"));
+		assertTrue(msg, msg.startsWith("PDF isn't available here"));
 	}
 }

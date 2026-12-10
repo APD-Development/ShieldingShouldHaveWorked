@@ -130,17 +130,17 @@ public final class LootTransfers {
     /** Validate before consuming anything. completion performs normal scroll read effects once. */
     public static String cast(boolean exotic, Runnable completion) {
         Level level = Dungeon.level;
-        if (level == null || Dungeon.hero == null) return "There is no dungeon floor to gather from.";
+        if (level == null || Dungeon.hero == null) return "There's no dungeon floor to gather from.";
         int cell = exotic ? -1 : LootPlacement.besideDownstairs(level);
-        if (!exotic && cell < 0) return "There is no safe space beside the downstairs. The scroll is not consumed.";
+        if (!exotic && cell < 0) return "There's no safe space beside the downstairs. The scroll wasn't used up.";
         int destination = LootScrollRules.destinationDepth(Dungeon.depth);
-        if (exotic && destination < 0) return "There is no shop destination. The scroll is not consumed.";
+        if (exotic && destination < 0) return "There's no shop to send it to. The scroll wasn't used up.";
         final boolean[] reach = reachableWithoutKeys(level, Dungeon.hero.pos);
         GroundLootPlan plan = GroundLootPlan.capture(level, LootTransfers::eligible, c -> cellAllowed(level, c) && (reach == null || reach[c]));
         if (plan.stacks() == 0) return "There's no loose loot to gather. The scroll wasn't used up.";
         if (exotic) for (GroundLootPlan.Source source : plan.sources) for (Item item : source.items)
             if (item instanceof Bomb && ((Bomb)item).fuse != null)
-                return "An armed bomb cannot be sent between floors. Let its fuse finish first. The scroll is not consumed.";
+                return "You can't send an armed bomb to another floor. Let its fuse run out first. The scroll wasn't used up.";
         try {
             // A pre-cast committed checkpoint makes failures before journal preparation safe too.
             checkpoint();
@@ -157,7 +157,7 @@ public final class LootTransfers {
             return null;
         } catch (IOException | RuntimeException failure) {
             failClosed(failure);
-            return "The transfer was interrupted while saving. Continue the saved run to recover it.";
+            return "The transfer got cut off while saving. Continue the saved run to get it back.";
         }
     }
 
@@ -185,12 +185,12 @@ public final class LootTransfers {
         requireClear(GamesInProgress.curSlot);
         List<Heap> before = Dungeon.level == null ? Collections.emptyList() : new ArrayList<>(Dungeon.level.heaps.valueList());
         try { if (deliverInMemory()) { checkpoint(); refreshVisuals(before); } }
-        catch (IOException | RuntimeException e) { failClosed(e); throw new IOException("Loot delivery requires reload", e); }
+        catch (IOException | RuntimeException e) { failClosed(e); throw new IOException("Reload to finish the loot delivery", e); }
     }
 
     /** Called on the render thread before starting/waking the actor thread. */
     public static boolean tick() {
-        if (reloadRequired) { failClosed(new IOException("Loot transfer requires Continue to recover")); return false; }
+        if (reloadRequired) { failClosed(new IOException("Tap Continue to recover the loot transfer")); return false; }
         if (state.pending().isEmpty() || Dungeon.hero == null || !Dungeon.hero.ready || Actor.processing()) return true;
         if (lastProbeLevel == Dungeon.level && lastProbeDuration == Statistics.duration) return true;
         lastProbeLevel = Dungeon.level; lastProbeDuration = Statistics.duration;

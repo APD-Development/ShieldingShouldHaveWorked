@@ -82,9 +82,9 @@ public final class StrikeExplanation {
         String name=enchantment==null?"None":enchantment.getClass().getSimpleName();String effect;
         switch(name){
             case "None":effect="Deals _"+Math.round(6*power)+"-"+Math.round(12*power)+" base damage_ to each enemy in the cone. Each target rolls separately. Formula: round(random 6-12 × "+n(power)+"). Damage modifiers and defenses still apply.";break;
-            case "Blazing":effect="Spreads fire through the cone. It can spread further and burn creatures and flammable terrain.";break;
+            case "Blazing":effect="Sends fire through the cone. It can spread further and burn creatures and flammable terrain.";break;
             case "Chilling":effect="Spreads freezing air that chills and can freeze creatures. It can also affect items on the ground.";break;
-            case "Shocking":effect="Spreads electricity through the cone. It can spread through water, damage creatures and paralyze vulnerable targets.";break;
+            case "Shocking":effect="Sends electricity through the cone. It can spread through water, damage creatures and paralyze vulnerable targets.";break;
             case "Kinetic":effect="Deals _"+n(40*power)+"% of the previously stored Kinetic damage_ to other targets, rounded per target. It uses what was stored before the strike. With no main target, it uses up the stored damage anyway.";break;
             case "Venomous":effect="Adds _"+n(10*power)+" turns of Poison_ to other targets. Fresh Poison starts after _3 turns_. Poison weakens over time. Longer Poison isn't extra damage right away.";break;
             case "Blocking":effect="Before striking, grants _"+n(6*power)+" shield points per enemy_ in the cone, rounding the total. Formula: round(6 × enemy count × "+n(power)+"). A stronger Barrier stays.";break;

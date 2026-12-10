@@ -280,7 +280,7 @@ public final class WndUimsdResearch {
     }
 
     private static File experimentFile(UimsdModel m)throws IOException{
-        if(m.root()==null)throw new IOException("No local history folder is available. Open your recorded history before saving experiments. APD doesn't save a temporary session.");
+        if(m.root()==null)throw new IOException("No local history folder is available. Open your recorded history before saving experiments. Without one, APD has nowhere to keep them.");
         return SavedExperiments.file(m.root());
     }
     private static void saveExperiment(UimsdModel m,ResearchPins p,String measure){

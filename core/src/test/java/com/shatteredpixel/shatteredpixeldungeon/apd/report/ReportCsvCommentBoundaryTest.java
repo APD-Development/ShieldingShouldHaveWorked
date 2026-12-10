@@ -50,6 +50,6 @@ public class ReportCsvCommentBoundaryTest {
         String csv = ReportRenderer.csv(report);
         assertTrue(csv, csv.startsWith("# Items [RECORDED]\r\nItem\r\n"));
         assertTrue(csv, csv.contains("\"line one\nline two\"\r\n"));
-        assertTrue(csv, csv.endsWith("Figures are what this device recorded; they are not verified and not a ranking.\r\n"));
+        assertTrue(csv, csv.endsWith("These numbers are what this phone recorded. They aren't verified and aren't a ranking.\r\n"));
     }
 }

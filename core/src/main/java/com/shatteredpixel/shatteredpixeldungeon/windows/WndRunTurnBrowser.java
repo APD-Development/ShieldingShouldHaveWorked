@@ -70,7 +70,7 @@ public final class WndRunTurnBrowser extends Window {
     private void chooseTurn(){numberPrompt(false);}
     private void numberPrompt(boolean forStep){
         ShatteredPixelDungeon.scene().addToFront(new WndTextInput(forStep?"Custom step":"Go to turn",
-                "Positive whole number",forStep?Long.toString(model.step()):Long.toString(model.turn()),19,false,"OK","Cancel"){
+                "A whole number above 0",forStep?Long.toString(model.step()):Long.toString(model.turn()),19,false,"OK","Cancel"){
             @Override public void onSelect(boolean confirmed,String value){
                 if(!confirmed)return;
                 try {
@@ -79,7 +79,7 @@ public final class WndRunTurnBrowser extends Window {
                     if(forStep)model.step(n);else model.go(n);
                     reopen();
                 } catch (NumberFormatException invalid){
-                    ShatteredPixelDungeon.scene().addToFront(new WndMessage("Enter a positive whole number."));
+                    ShatteredPixelDungeon.scene().addToFront(new WndMessage("Enter a whole number above 0."));
                 }
             }
         });

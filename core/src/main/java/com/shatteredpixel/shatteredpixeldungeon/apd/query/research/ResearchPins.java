@@ -61,7 +61,7 @@ public final class ResearchPins {
     public void store(File file)throws IOException{
         Properties p=new Properties();p.setProperty("version","1");if(a!=null){p.setProperty("a",QueryCodec.encode(a));p.setProperty("a.sha256",hash(QueryCodec.encode(a)));}if(b!=null){p.setProperty("b",QueryCodec.encode(b));p.setProperty("b.sha256",hash(QueryCodec.encode(b)));}
         if(p.toString().length()>400000)throw new IOException("The groups are too big to save safely");
-        File parent=file.getAbsoluteFile().getParentFile();if(!parent.exists()&&!parent.mkdirs())throw new IOException("Cannot create population folder");
+        File parent=file.getAbsoluteFile().getParentFile();if(!parent.exists()&&!parent.mkdirs())throw new IOException("Can't create the groups folder");
         File tmp=File.createTempFile("research-", ".tmp",parent);
         try{try(FileOutputStream out=new FileOutputStream(tmp)){p.store(out,"UIMSD research query snapshots");out.getFD().sync();}
             try{Files.move(tmp.toPath(),file.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}

@@ -52,7 +52,7 @@ public final class ReportRenderer {
 	static String[][] legend( boolean[] used ){
 		String[][] all = {
 				{ "", "recorded exactly" },
-				{ ">=", "at least this much: the log has gaps or an older recording could not count all of it" },
+				{ ">=", "at least this much: the log has gaps, or an older recording couldn't count all of it" },
 				{ "~", "inferred or canonical: worked out, not recorded exactly" },
 				{ "legacy", "taken from an imported ranking record" },
 				{ "?", "unknown: never recorded (not zero)" },
@@ -67,7 +67,7 @@ public final class ReportRenderer {
 
 	private static String footer( Report r ){
 		return "Made by " + com.shatteredpixel.shatteredpixeldungeon.apd.ApdBrand.name() + " UIMSD" + (r.appVersion.isEmpty() ? "" : " " + r.appVersion) + " on " + when(r.generatedAt)
-				+ ". Figures are what this device recorded; they are not verified and not a ranking.";
+				+ ". These numbers are what this phone recorded. They aren't verified and aren't a ranking.";
 	}
 
 	// A row may also omit trailing positions. The export still needs a field for each named column.
@@ -147,7 +147,7 @@ public final class ReportRenderer {
 					}
 					sb.append("\n");
 				}
-				if (t.omitted > 0) sb.append("\n_").append(t.omitted).append(" more entries are not listed._\n");
+				if (t.omitted > 0) sb.append("\n_").append(t.omitted).append(" more entries aren't listed._\n");
 				StringBuilder cov = new StringBuilder();
 				// Orphan coverage values have no column label; avoid failing the whole export.
 				for (int i = 0; i < t.coverage.size() && i < t.headers.size(); i++){
@@ -211,7 +211,7 @@ public final class ReportRenderer {
 					}
 					sb.append("\n");
 				}
-				if (t.omitted > 0) sb.append("  (").append(t.omitted).append(" more entries are not listed)\n");
+				if (t.omitted > 0) sb.append("  (").append(t.omitted).append(" more entries aren't listed)\n");
 			}
 		}
 		appendLegend(sb, r, "\nMARKS\n", "  ", " = ", "\n");
@@ -303,7 +303,7 @@ public final class ReportRenderer {
 					sb.append("</tr>\n");
 				}
 				sb.append("</table>\n");
-				if (t.omitted > 0) sb.append("<p class=\"prov\">").append(t.omitted).append(" more entries are not listed.</p>\n");
+				if (t.omitted > 0) sb.append("<p class=\"prov\">").append(t.omitted).append(" more entries aren't listed.</p>\n");
 			}
 		}
 		String[][] legend = legend(r.statesUsed());
@@ -381,7 +381,7 @@ public final class ReportRenderer {
 				for (int i = 0; i < Math.max(row.length, t.headers.size()); i++) sb.append(i > 0 ? "," : "").append(csv(displayText(i < row.length ? row[i] : null)));
 				sb.append("\r\n");
 			}
-			if (t.omitted > 0) sb.append("# ").append(t.omitted).append(" more entries are not listed.\r\n");
+			if (t.omitted > 0) sb.append("# ").append(t.omitted).append(" more entries aren't listed.\r\n");
 		}
 		if (!any) sb.append("# ").append(csvComment(r.title)).append(" has no table\r\n");
 		sb.append("# marks: ? unknown, >=N at least N, ~N inferred or canonical, hidden = hidden information. ").append(csvComment(footer(r))).append("\r\n");

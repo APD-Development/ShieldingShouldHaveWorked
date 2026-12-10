@@ -98,7 +98,7 @@ public final class StatusText {
 
 		if (s.rulesetsInScope > 1){
 			out.add(new Line("MIXED RULES: these " + many + " were played under " + s.rulesetsInScope + " different sets of rules (difficulty, challenges, exotic-item setting), "
-					+ "so they are not directly comparable. Narrow the rules in Options, or group or filter by Difficulty, to compare like with like.", WARN, ACT_NONE));
+					+ "so you can't compare them directly. Narrow the rules in Options, or group or filter by Difficulty, to compare like with like.", WARN, ACT_NONE));
 		}
 		if (s.otherRulesets > 0){
 			out.add(new Line(plural(s.otherRulesets, one + " was", many + " were") + " played under other rules (another difficulty, challenges or exotic-item setting) and "
@@ -152,9 +152,9 @@ public final class StatusText {
 					+ " " + many + " (" + s.hiddenSmallGroupRows + " in all). Tap to show all groups.", NOTE, ACT_SMALL_GROUPS));
 		}
 		if (s.runsInScope > 0 && s.runsCovered < s.runsInScope){
-			out.add(new Line("This table has " + many + " from " + s.runsCovered + " of " + plural(s.runsInScope, "run", "runs") + " in scope; the others were recorded before this kind of detail existed.", WARN, ACT_NONE));
+			out.add(new Line("This table has " + many + " from " + s.runsCovered + " of " + plural(s.runsInScope, "run", "runs") + " in scope. The others are older than this kind of detail.", WARN, ACT_NONE));
 		}
-		if (q.showInternal) out.add(new Line("Hidden information is on. It is shown for finished runs only, never for a run that is still going.", INFO, ACT_NONE));
+		if (q.showInternal) out.add(new Line("Hidden information is on. It only shows for finished runs, never for a run still going.", INFO, ACT_NONE));
 		for (String p : r.problems) out.add(new Line(p, WARN, ACT_NONE));
 		return out;
 	}
@@ -195,7 +195,7 @@ public final class StatusText {
 		}
 		if (!inferred && !lower && !unknown) return null;
 		StringBuilder b = new StringBuilder();
-		if (inferred) b.append("~ worked out, not recorded exactly");
+		if (inferred) b.append("~ worked out, not exact");
 		if (lower) b.append(b.length() > 0 ? "   " : "").append(">= at least");
 		if (unknown) b.append(b.length() > 0 ? "   " : "").append("? never recorded");
 		return b.toString();

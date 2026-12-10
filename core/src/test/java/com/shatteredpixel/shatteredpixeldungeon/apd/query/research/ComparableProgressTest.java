@@ -45,7 +45,7 @@ public class ComparableProgressTest {
         complete(f, f.add("b", "warrior", 0, 20), 2_000);
         ComparableProgress.Result overlap = ComparableProgress.compare(f.result(), f.result(), "result.score");
         assertFalse(overlap.available());
-        assertTrue(overlap.problem.contains("same run"));
+        assertTrue(overlap.problem.contains("share a run"));
 
         QueryResult first = f.result(f.query().addFilter(Filter.num(FactKeys.START_MILLIS, Op.EQ, 2_000)));
         QueryResult second = f.result(f.query().addFilter(Filter.num(FactKeys.START_MILLIS, Op.EQ, 1_000)));
@@ -196,7 +196,7 @@ public class ComparableProgressTest {
                 Query.of("items").withScope(Scope.DEFAULT.withRules(Scope.Rules.SPECIFIC, "rules")));
         ComparableProgressEntry.Opened wrong = ComparableProgressEntry.open(
                 f.catalog(), other, "rules", false, "result.score");
-        assertTrue(wrong.document().notes.get(0).contains("Runs dataset"));
+        assertTrue(wrong.document().notes.get(0).contains("Runs table"));
         assertNull(wrong.earlier);
         assertNull(wrong.recent);
     }

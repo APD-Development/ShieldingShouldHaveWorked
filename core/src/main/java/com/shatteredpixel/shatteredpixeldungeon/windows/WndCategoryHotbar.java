@@ -38,7 +38,7 @@ public final class WndCategoryHotbar {
         List<WndUimsdList.Entry> entries = new ArrayList<>();
         for (int i=0; i<CategoryHotbar.SLOTS; i++)
             entries.add(WndUimsdList.Entry.item("Slot " + (i+1) + ": " + CategoryHotbar.label(i)));
-        show(WndUimsdList.menu("Custom hotbar", "Arrange each position independently. Repeated categories are allowed. Long-press a hotbar position to change it.",
+        show(WndUimsdList.menu("Custom hotbar", "Set each spot on its own. You can repeat categories. Long-press a hotbar position to change it.",
                 entries, (slot, checked) -> configure(slot)).restoreWith(WndCategoryHotbar::slots));
     }
     public static void configure(int slot) {
@@ -46,7 +46,7 @@ public final class WndCategoryHotbar {
         for (CategoryHotbar.Category category : CategoryHotbar.Category.values())
             entries.add(WndUimsdList.Entry.item(category.label));
         entries.add(WndUimsdList.Entry.item("Specific item type"));
-        show(WndUimsdList.menu("Hotbar slot " + (slot+1), "Choose a category or a carried item. Selecting a layout or item never uses it.",
+        show(WndUimsdList.menu("Hotbar slot " + (slot+1), "Choose a category or a carried item. Picking one here never uses it.",
                 entries, (choice, checked) -> {
                     if (choice==CategoryHotbar.Category.values().length) pickItem(slot);
                     else { CategoryHotbar.chooseCategory(slot, CategoryHotbar.Category.values()[choice]); refresh(); slots(); }
@@ -63,9 +63,9 @@ public final class WndCategoryHotbar {
                 items.add(item); entries.add(WndUimsdList.Entry.item(item.name()));
             }
         }
-        if (items.isEmpty()) { show(new WndUimsdText("Hotbar", "No known item types are available.", false)); return; }
+        if (items.isEmpty()) { show(new WndUimsdText("Hotbar", "There are no known item types yet.", false)); return; }
         show(WndUimsdList.menu("Choose an item type",
-                "This type stays saved between runs. Unknown potions, scrolls and rings remain available through their normal inventory or category until identified.",
+                "This type stays saved between runs. Until you identify them, unknown potions, scrolls and rings stay in your inventory and their normal category.",
                 entries, (index, checked) -> {
                     Item item=items.get(index);
                     if (Dungeon.hero!=null && Dungeon.hero.belongings.contains(item) && CategoryHotbar.chooseItem(slot,item)) {
@@ -125,7 +125,7 @@ public final class WndCategoryHotbar {
         HolyTome tome=Dungeon.hero.belongings.getItem(HolyTome.class);
         if (armor) entries.add(WndUimsdList.Entry.item("Hero armor ability"));
         if (tome!=null) entries.add(WndUimsdList.Entry.item("Cleric spells"));
-        show(WndUimsdList.menu("Abilities", "Passive abilities are information. Active abilities keep their normal costs and targeting.",
+        show(WndUimsdList.menu("Abilities", "Passive abilities are just info. Active abilities keep their normal costs and targeting.",
                 entries, (index, checked) -> {
                     if (Dungeon.hero==null || !Dungeon.hero.isAlive() || !Dungeon.hero.ready) return;
                     if (index==0) show(new WndHero());

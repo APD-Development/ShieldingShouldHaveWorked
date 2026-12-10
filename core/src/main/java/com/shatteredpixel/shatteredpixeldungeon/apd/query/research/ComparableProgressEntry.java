@@ -38,11 +38,11 @@ public final class ComparableProgressEntry {
 
     public static Opened open(Catalog catalog, ResearchPins pins, String currentRules,
                               boolean allowInternal, String measure) {
-        if (catalog == null) return failed("Recorded history is unavailable.");
+        if (catalog == null) return failed("Recorded history isn't available.");
         if (pins == null || pins.a == null || pins.b == null)
             return failed("Save both groups first: A is the earlier runs, B the recent ones.");
         if (!Datasets.RUNS.equals(pins.a.dataset) || !Datasets.RUNS.equals(pins.b.dataset))
-            return failed("Both stored cohorts must use the Runs dataset. No other-table condition was ignored.");
+            return failed("Both saved groups have to use the Runs table. No condition from another table was skipped.");
         if (measure == null || measure.isEmpty())
             return failed("Choose a recorded numeric metric or win rate.");
         if ((pins.a.showInternal || pins.b.showInternal) && !allowInternal)
@@ -51,7 +51,7 @@ public final class ComparableProgressEntry {
         QueryResult earlier = ResearchData.select(catalog, pins.a, currentRules);
         QueryResult recent = ResearchData.select(catalog, pins.b, currentRules);
         if (earlier == null || recent == null)
-            return failed("A stored dataset, condition or rules identity is unavailable in this build. No condition was ignored and no answer was invented.");
+            return failed("A saved table, condition or rule set isn't available in this version. Nothing was skipped and no answer was made up.");
         return new Opened(earlier, recent, ComparableProgress.compare(earlier, recent, measure), "");
     }
 

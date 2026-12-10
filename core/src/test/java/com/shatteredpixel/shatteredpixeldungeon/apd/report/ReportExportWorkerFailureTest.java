@@ -46,7 +46,7 @@ public class ReportExportWorkerFailureTest {
         assertTrue(stream.closed);
         assertFalse(ran[0]);
         assertEquals(1, completions.get());
-        assertTrue(message[0], message[0].contains("could not start saving: IllegalStateException"));
+        assertTrue(message[0], message[0].contains("couldn't start saving: IllegalStateException"));
         assertFalse(message[0], message[0].startsWith("Saved"));
     }
 
@@ -62,7 +62,7 @@ public class ReportExportWorkerFailureTest {
         });
         assertTrue(stream.closed);
         assertEquals(1, completions.get());
-        assertTrue(message[0], message[0].contains("memory was exhausted"));
+        assertTrue(message[0], message[0].contains("ran out of memory"));
     }
 
     @Test public void acceptedReportWorkerRetainsStreamOwnershipUntilExecution() {
@@ -136,7 +136,7 @@ public class ReportExportWorkerFailureTest {
             assertTrue(complete.await(5, TimeUnit.SECONDS));
             assertTrue(closed[0]);
             assertEquals(1, completions.get());
-            assertTrue(result[0], result[0].contains("memory was exhausted during export"));
+            assertTrue(result[0], result[0].contains("the phone ran out of memory"));
         } finally { ApdFiles.provider = previous; }
     }
 
