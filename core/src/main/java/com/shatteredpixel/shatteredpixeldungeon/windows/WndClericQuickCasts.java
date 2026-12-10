@@ -22,7 +22,7 @@ public final class WndClericQuickCasts {
             entries.add(WndUimsdList.Entry.item(i + (i==1 ? " spell button" : " spell buttons")
                     + (SPDSettings.apdClericQuickSlots()==i ? " (selected)" : "")));
         show(WndUimsdList.menu("Cleric quick-cast buttons",
-                "Saved spell buttons stack upward above the inventory, starting with spell 1 at the bottom. Long-press a spell to choose its position. Long-press a saved button to replace or remove it. Reducing the count keeps hidden preferences for later runs.",
+                "Saved spell buttons stack upward above the inventory, starting with spell 1 at the bottom. Long-press a spell to choose its position. Long-press a saved button to replace or remove it. If you lower the count, the hidden buttons are kept for later runs.",
                 entries, (index, checked) -> { SPDSettings.apdClericQuickSlots(index+1); GameScene.updateTags=true; })
                 .restoreWith(WndClericQuickCasts::settings));
     }
@@ -56,7 +56,7 @@ public final class WndClericQuickCasts {
                 spells.add(spell); entries.add(WndUimsdList.Entry.item(spell.name()));
             }
         }
-        show(WndUimsdList.menu("Spell " + (slot+1), "Choose a replacement or remove this preference. No spell is cast.",
+        show(WndUimsdList.menu("Spell " + (slot+1), "Choose a replacement or remove this button. No spell is cast.",
                 entries, (choice, checked) -> {
                     if(currentTome()!=tome) return;
                     ClericSpell spell=choice==0 ? null : spells.get(choice-1);

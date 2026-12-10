@@ -68,7 +68,7 @@ public class WndRunReplay extends Window {
 	public static void show( RunReplay r ){
 		if (r == null || !r.available || r.floors.isEmpty()){
 			com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.scene().addToFront(new WndMessage(
-					"No replay for this run: it is still going, or it was recorded before floor maps were kept."));
+					"No replay for this run. It's still going, or it's older than floor maps."));
 			return;
 		}
 		com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon.scene().addToFront(new WndRunReplay(r));

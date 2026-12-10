@@ -87,7 +87,7 @@ public class WndGame extends Window {
 							if (com.shatteredpixel.shatteredpixeldungeon.apd.diagnostics.BugNotes.add(text)) {
 								com.shatteredpixel.shatteredpixeldungeon.utils.GLog.p("Bug note saved.");
 							} else if (text != null && !text.trim().isEmpty()) {
-								com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("The bug note could not be saved.");
+								com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w("The bug note couldn't be saved.");
 							}
 						}
 					});

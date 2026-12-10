@@ -27,7 +27,7 @@ public class WndWaitingSettings extends Window {
         int width=Math.max(92,Math.min(170,(int)PixelScene.uiCamera.width-16));
         RenderedTextBlock title=PixelScene.renderTextBlock("Waiting interruptions",9);title.hardlight(TITLE_COLOR);title.maxWidth(width);add(title);
         com.watabou.noosa.ui.Component content=new com.watabou.noosa.ui.Component();ScrollPane scroll=new ScrollPane(content);add(scroll);
-        RenderedTextBlock description=PixelScene.renderTextBlock("Choose when continuous waiting stops. Enemy sightings, other damage and manual cancellation still work normally.",6);description.maxWidth(width);content.add(description);
+        RenderedTextBlock description=PixelScene.renderTextBlock("Choose when long waits stop. Seeing an enemy, other damage and canceling by hand still stop it as normal.",6);description.maxWidth(width);content.add(description);
         CheckBox full=new CheckBox("Stop at full health"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopFullHealth(checked());}};
         CheckBox starving=new CheckBox("Stop on becoming starving"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopStarving(checked());}};
         CheckBox critical=new CheckBox("Stop at critical health"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopCritical(checked());}};
@@ -37,7 +37,7 @@ public class WndWaitingSettings extends Window {
         RedButton threshold=new RedButton("Critical HP: "+SPDSettings.waitCriticalPercent()+"%"){
             @Override protected void onClick(){
                 final RedButton button=this;
-                com.watabou.noosa.Game.scene().addToFront(new WndOptions("Critical health","Stops continuous waiting at or below this HP percentage when enabled.","10%","20%","30%","40%","50%"){
+                com.watabou.noosa.Game.scene().addToFront(new WndOptions("Critical health","When on, long waits stop at or below this HP percentage.","10%","20%","30%","40%","50%"){
                     @Override protected void onSelect(int index){SPDSettings.waitCriticalPercent((index+1)*10);button.text("Critical HP: "+SPDSettings.waitCriticalPercent()+"%");}
                 });
             }
@@ -47,7 +47,7 @@ public class WndWaitingSettings extends Window {
             @Override protected void onClick(){SPDSettings.waitStopFullHealth(false);SPDSettings.waitStopStarving(false);SPDSettings.waitStopCritical(false);full.checked(false);starving.checked(false);critical.checked(false);}
         };
         none.setRect(0,y,width,20);content.add(none);y=none.bottom()+3;
-        RenderedTextBlock caution=PixelScene.renderTextBlock("With these stops disabled, waiting can continue through starvation and dangerously low HP. Auto-Eat is configured separately.",6);caution.maxWidth(width);caution.setPos(0,y);content.add(caution);content.setSize(width,caution.bottom());
+        RenderedTextBlock caution=PixelScene.renderTextBlock("With these stops off, waiting can go on through starving and very low HP. Auto-Eat has its own setting.",6);caution.maxWidth(width);caution.setPos(0,y);content.add(caution);content.setSize(width,caution.bottom());
         float top=title.bottom()+4;float max=Math.max(36,com.shatteredpixel.shatteredpixeldungeon.apd.query.WindowGeometry.maxPane(PixelScene.uiCamera.height,0,0)-top);
         float height=com.shatteredpixel.shatteredpixeldungeon.apd.query.WindowGeometry.paneHeight(content.height(),max);
         resize(width,(int)Math.ceil(top+height));scroll.setRect(0,top,width,height);scroll.allowDragFromButtons();

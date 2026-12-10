@@ -105,14 +105,14 @@ public class WndScoreBreakdown extends Window {
                     +". Current deepest floor: "+reuse.currentDepth+".",pos);
             if (reuse.known && reuse.priorAttempts > 0) {
                 pos=addInfo(content,reuse.individualDepthsKnown
-                        ? "Replay scoring: verified individual earlier depths."
+                        ? "Replay scoring: each earlier depth was checked."
                         : "Replay scoring: earlier depths weren't recorded one by one, so the safe lower score is used.",pos);
             }
         } else if (recordedGameData != null && recordedGameData.contains("custom_seed")
                 && !recordedGameData.getString("custom_seed").isEmpty()) {
             // Only historical seeded records lack an earlier reuse-scoring snapshot.
             // Ordinary and daily games never used a custom seed and need no disclaimer.
-            pos=addInfo(content,"This seeded run predates recorded seed-reuse scoring.",pos);
+            pos=addInfo(content,"This seeded run is older than seed-reuse scoring.",pos);
         }
 
 		if (Dungeon.initialVersion <= ShatteredPixelDungeon.v1_2_3){

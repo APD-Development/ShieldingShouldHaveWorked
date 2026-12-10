@@ -157,7 +157,7 @@ public class WndClericGrudge extends Window {
 			@Override
 			protected void onClick(){
 				ShatteredPixelDungeon.scene().addToFront( new WndOptions( "FORGET EVERYTHING?",
-						"This clears the list of messages you have heard, so they can all come back. It cannot be undone.",
+						"This clears the list of messages you have heard, so they can all come back. You can't undo it.",
 						"Forget it", "Keep it" ){
 					@Override
 					protected void onSelect( int index ){

@@ -27,14 +27,14 @@ public final class StairNavigationTag extends Tag {
         if(returning){
             title="Quest Exit";
             hint=SPDSettings.autoEnterStairs()
-                    ? "Walk to the discovered quest exit and return to the main dungeon automatically. Stops for enemies, damage or danger."
-                    : "Walk to the discovered quest exit. Stops for enemies, damage or danger. Enable Auto-enter Stairs in APD Settings to return to the main dungeon on arrival.";
+                    ? "Walk to the quest exit you found and go back to the main dungeon on your own. Stops for enemies, damage or danger."
+                    : "Walk to the discovered quest exit. Stops for enemies, damage or danger. Turn on Auto-enter Stairs in APD Settings to go back to the main dungeon when you get there.";
             options=new String[]{"Return to Main Dungeon"};
         } else {
             title="Stairs";
             hint=SPDSettings.autoEnterStairs()
                     ? "Walk to discovered stairs and take them automatically. Stops for enemies, damage or danger."
-                    : "Walk to discovered stairs. Stops for enemies, damage or danger. Enable Auto-enter Stairs in APD Settings to change floors on arrival.";
+                    : "Walk to discovered stairs. Stops for enemies, damage or danger. Turn on Auto-enter Stairs in APD Settings to change floors when you get there.";
             options=new String[]{"Stairs Up","Stairs Down"};
         }
         GameScene.show(new WndOptions(Icons.get(Icons.STAIRS),title,hint,options){
