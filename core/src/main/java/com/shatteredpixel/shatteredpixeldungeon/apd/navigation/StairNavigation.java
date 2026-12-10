@@ -182,19 +182,19 @@ public final class StairNavigation {
         if (hero==null || !hero.isAlive() || !hero.ready || level==null) return "Wait until you can move.";
         int target=discoveredTarget(level,route);
         if (target<0) return route == Route.RETURN_TO_MAIN_DUNGEON
-                ? "The return to the main dungeon has not been discovered."
-                : "Those stairs have not been discovered.";
+                ? "You haven't found the way back to the main dungeon yet."
+                : "You haven't found those stairs yet.";
         boolean enterOnArrival = SPDSettings.autoEnterStairs();
         if (hero.pos==target && !enterOnArrival) return route == Route.RETURN_TO_MAIN_DUNGEON
-                ? "You are already at the return to the main dungeon."
-                : "You are already at the stairs.";
-        if (hero.rooted || level.locked) return "You cannot navigate to those stairs right now.";
-        if (!safeStep(level,hero,target)) return "No safe discovered route reaches those stairs.";
+                ? "You're already at the way back to the main dungeon."
+                : "You're already at the stairs.";
+        if (hero.rooted || level.locked) return "You can't walk to those stairs right now.";
+        if (!safeStep(level,hero,target)) return "There's no safe known path to those stairs.";
         if (hero.pos==target) {
             if (enemyStops(hero,null)) return "An enemy is nearby. Stair navigation stopped.";
             LevelTransition transition=level.getTransition(target);
             if (transition==null || transition.cell()!=target || !matchesRoute(transition,route))
-                return "The requested stairs are no longer available.";
+                return "Those stairs aren't there anymore.";
             hero.interrupt();
             hero.lastAction=null;
             hero.curAction=new HeroAction.LvlTransition(target);
@@ -204,7 +204,7 @@ public final class StairNavigation {
         for(int i=0;i<passable.length;i++) passable[i]=safeStep(level,hero,i);
         passable[hero.pos]=true;
         PathFinder.Path path=Dungeon.findPath(hero,target,passable,hero.fieldOfView,true);
-        if(path==null || path.isEmpty()) return "No safe discovered route reaches those stairs.";
+        if(path==null || path.isEmpty()) return "There's no safe known path to those stairs.";
         if (enemyStops(hero,path)) return "An enemy is nearby. Stair navigation stopped.";
         hero.beginStairWalk(new Walk(target,level,route,enterOnArrival),path);
         return null;

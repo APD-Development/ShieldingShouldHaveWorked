@@ -92,14 +92,14 @@ public final class WallSearchSession {
         if(!DoorSearchEligibility.supportsDoors(l))return "This floor has no hidden doors. Normal Search still works.";
         if(SearchControlContext.noHiddenDoorRoom(l,anchor))return "The saved wall-search spot is in a room that can't hide a door. Normal Search still works.";
         if(target>=0&&!DoorSearchEligibility.couldHaveDoor(l,target))return "The saved tile can't be a doorway. Normal Search still works.";
-        if(hero.visibleEnemies()>0)return "An enemy is visible. Your search position is still remembered.";
-        if(hero.rooted||hero.paralysed>0||l.locked)return "You cannot return to the search position right now.";
-        if(!StairNavigation.safeStep(l,hero,anchor))return "The saved search position is blocked or unsafe.";
+        if(hero.visibleEnemies()>0)return "An enemy is in sight. Your search spot is still saved.";
+        if(hero.rooted||hero.paralysed>0||l.locked)return "You can't go back to the search spot right now.";
+        if(!StairNavigation.safeStep(l,hero,anchor))return "The saved search spot is blocked or unsafe.";
         if(hero.pos==anchor){hero.interrupt();hero.lastAction=null;hero.search(true);return null;}
         boolean[] passable=new boolean[l.length()];for(int p=0;p<passable.length;p++)passable[p]=StairNavigation.safeStep(l,hero,p);
         passable[hero.pos]=true;
         PathFinder.Path path=Dungeon.findPath(hero,anchor,passable,hero.fieldOfView,true);
-        if(path==null||path.isEmpty())return "There is no safe discovered route back to the search position.";
+        if(path==null||path.isEmpty())return "There's no safe known path back to the search spot.";
         hero.beginWallSearchWalk(new Walk(anchor,l),path);return null;
     }
     public static final class Walk extends HeroAction.Move {

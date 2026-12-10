@@ -111,7 +111,7 @@ public class StairNavigationTest {
   assertEquals(-1,StairNavigation.discoveredStair(level,true));
   assertEquals(-1,StairNavigation.discoveredStair(level,false));
   assertEquals(-1,StairNavigation.discoveredTarget(level,StairNavigation.Route.RETURN_TO_MAIN_DUNGEON));
-  assertEquals("Those stairs have not been discovered.",StairNavigation.begin(hero,false));
+  assertEquals("You haven't found those stairs yet.",StairNavigation.begin(hero,false));
   assertNull(hero.curAction);
   assertEquals(before,hero.cooldown(),0f);
  }
@@ -135,7 +135,7 @@ public class StairNavigationTest {
   hero.fieldOfView=new boolean[13]; // The remembered exit is at cell 13.
   float before=hero.cooldown();
   assertFalse(StairNavigation.safeStep(level,hero,13));
-  assertEquals("No safe discovered route reaches those stairs.",StairNavigation.begin(hero,false));
+  assertEquals("There's no safe known path to those stairs.",StairNavigation.begin(hero,false));
   assertNull(hero.curAction);
   assertEquals(before,hero.cooldown(),0f);
   hero.fieldOfView=new boolean[level.length()];
@@ -150,7 +150,7 @@ public class StairNavigationTest {
   float before=hero.cooldown();
   try {
    assertFalse(StairNavigation.safeStep(level,hero,13));
-   assertEquals("No safe discovered route reaches those stairs.",StairNavigation.begin(hero,false));
+   assertEquals("There's no safe known path to those stairs.",StairNavigation.begin(hero,false));
    assertNull(hero.curAction);
    assertEquals(before,hero.cooldown(),0f);
   } finally {level.traps=previous;}
@@ -168,7 +168,7 @@ public class StairNavigationTest {
   stairs();hero.fieldOfView[13]=true;
   ToxicGas gas=new ToxicGas();gas.cur=new int[25];gas.cur[13]=12;level.blobs.put(ToxicGas.class,gas);
   assertFalse(StairNavigation.safeStep(level,hero,13));
-  assertEquals("No safe discovered route reaches those stairs.",StairNavigation.begin(hero,false));
+  assertEquals("There's no safe known path to those stairs.",StairNavigation.begin(hero,false));
   Buff.affect(hero,BlobImmunity.class);
   assertTrue(StairNavigation.safeStep(level,hero,13));
   assertNull(StairNavigation.begin(hero,false));

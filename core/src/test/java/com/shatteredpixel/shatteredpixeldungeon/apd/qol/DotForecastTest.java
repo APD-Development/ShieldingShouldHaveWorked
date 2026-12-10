@@ -36,7 +36,7 @@ public class DotForecastTest {
         b.set(8f);
         DotForecast f=DotForecast.of(b);
         assertTrue(f.remaining.startsWith("~"));
-        assertTrue(f.duration.contains("random decay"));
+        assertTrue(f.duration.contains("fades by a random amount"));
     }
     @Test public void damageHistoryKeepsRawShieldAndHpSeparately(){
         Poison p=new Poison();

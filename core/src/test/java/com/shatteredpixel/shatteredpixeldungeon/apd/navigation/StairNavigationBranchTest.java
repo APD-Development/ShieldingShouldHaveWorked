@@ -164,7 +164,7 @@ public class StairNavigationBranchTest {
         assertArrayEquals(new StairNavigation.Route[]{StairNavigation.Route.RETURN_TO_MAIN_DUNGEON},
                 StairNavigation.availableRoutes(level));
         assertEquals(-1,StairNavigation.discoveredTarget(level,StairNavigation.Route.RETURN_TO_MAIN_DUNGEON));
-        assertEquals("The return to the main dungeon has not been discovered.",
+        assertEquals("You haven't found the way back to the main dungeon yet.",
                 StairNavigation.begin(hero,StairNavigation.Route.RETURN_TO_MAIN_DUNGEON));
         assertNull(hero.curAction);
     }

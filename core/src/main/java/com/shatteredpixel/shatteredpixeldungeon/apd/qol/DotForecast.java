@@ -20,7 +20,7 @@ public final class DotForecast {
     public static DotForecast of(Buff buff) {
         if (buff == null || !(buff instanceof Buff.DOTbuff))return null;
         String next="unknown",rem="not predictable",duration="variable";
-        String caveat="Other buffs, resists, immunities, shielding and changing conditions can alter HP loss.";
+        String caveat="Other buffs, resistances, immunities and shielding can change how much HP you lose.";
         if (buff instanceof Poison) {
             Poison p=(Poison)buff;
             duration=approx(p.apdRemaining());
@@ -29,7 +29,7 @@ public final class DotForecast {
         } else if (buff instanceof Corrosion) {
             Corrosion c=(Corrosion)buff;
             duration=approx(c.apdRemaining());
-            next=c.apdNextRaw()+" raw, increasing each tick";
+            next=c.apdNextRaw()+" raw, rising each turn";
             rem=c.totalIncomingDMG()+" before target defense (if unchanged)";
         } else if (buff instanceof Ooze) {
             Ooze o=(Ooze)buff;
@@ -45,19 +45,19 @@ public final class DotForecast {
             next=first>0 ? first+" raw (pre-rolled)" : "1-"+max+" raw (random)";
             double estimated=(first>0?first:(max+1)/2d)+Math.max(0,ticks-1)*(max+1)/2d;
             rem="~"+Math.round(estimated)+" raw expected over "+ticks+(ticks==1?" tick":" ticks");
-            caveat="Future ticks are random, and water or immunity can end it early. This is an estimate.";
+            caveat="Future turns are random, and water or immunity can end it early. This is a guess.";
         } else if (buff instanceof Bleeding) {
             Bleeding bleed=(Bleeding)buff;
             next=bleed.apdNextRaw()+" raw (current strength)";
             rem="~"+bleed.totalIncomingDMG()+" before target defense";
-            duration="random decay; no fixed end turn";
+            duration="fades by a random amount; no set end turn";
             caveat="Bleeding weakens by a random amount each turn, so the total and when it ends are estimates.";
         } else {
             rem="not recorded precisely";
         }
         Char target=buff.target;
         if (target != null && target.isImmune(buff.getClass())) {
-            caveat="Target currently immune. Future changes can alter the result.";
+            caveat="The target is immune right now. That can change.";
         }
         String spent="Applied so far: "+buff.apdDotRaw()+" input, "+
                 buff.apdDotShield()+" shielding consumed, "+buff.apdDotHp()+" HP lost";

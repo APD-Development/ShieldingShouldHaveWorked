@@ -64,7 +64,7 @@ public final class Datasets {
 				.merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.num(FactKeys.DEEPEST, "Deepest").shown().merge(Merge.MAX).group("Result"));
 		d.add(yesNo(ColumnDef.enumeration("run.ascended", "Ascended")).merge(Merge.LAST).group("Result")
-				.describe("Whether a winning run completed the ascent. ? means this result was not recorded."));
+				.describe("Whether a winning run finished the ascent. ? means it wasn't recorded."));
 		d.add(ColumnDef.num(FactKeys.HERO_LEVEL, "Level").shown().merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.num(FactKeys.SCORE, "Score").shown().merge(Merge.LAST).group("Result"));
 		d.add(ColumnDef.num(FactKeys.TURNS, "Turns").shown().merge(Merge.LAST).group("Result"));
@@ -73,13 +73,13 @@ public final class Datasets {
 		d.add(ColumnDef.enumeration("run.source", "Source").label(1, "Recorded").label(2, "Imported ranking").group("Run"));
 		d.add(ColumnDef.text(FactKeys.STATUS, "Status").merge(Merge.LAST).group("Run"));
 		d.add(ColumnDef.num("run.segments", "Recording parts").merge(Merge.SUM).group("Run")
-				.describe("A run recorded by several versions of APD is recorded in several parts. They are shown as one run."));
-		d.add(ColumnDef.num(FactKeys.CHALLENGES, "Challenges").group("Rules").describe("Which challenges were on. The number adds up the challenges chosen; 0 means none."));
-		d.add(ColumnDef.num(FactKeys.EXOTIC_CHANCE, "Exotic chance %").group("Rules").describe("The exotic potion and scroll chance that was set when the run began. ? means the run never recorded it."));
+				.describe("A run played on several versions of APD is saved in several parts. They show as one run."));
+		d.add(ColumnDef.num(FactKeys.CHALLENGES, "Challenges").group("Rules").describe("Which challenges were on. The number is the sum of the chosen challenges. 0 means none."));
+		d.add(ColumnDef.num(FactKeys.EXOTIC_CHANCE, "Exotic chance %").group("Rules").describe("The exotic potion and scroll chance set when the run began. ? means it wasn't recorded."));
 		//unknown (?) for a run recorded before telemetry 1.7: such a run was played at the baseline balance but its difficulty was never recorded
 		d.add(ColumnDef.enumeration(FactKeys.DIFFICULTY, "Difficulty").since(1, 7).group("Rules")
 				.label(1, "1 - Easiest").label(2, "2 - Easier").label(3, "3 - Standard").label(4, "4 - Harder").label(5, "5 - Hardest")
-				.describe("The difficulty the run was started with. ? means it was not recorded (a run from before difficulty existed)."));
+				.describe("The difficulty the run started on. ? means it wasn't recorded (the run is older than difficulty settings)."));
 		d.add(ColumnDef.num(FactKeys.DIFFICULTY_BALANCE, "Balance revision").since(1, 7).group("Rules")
 				.describe("Which version of the difficulty balance the run was played with: 0 = none (difficulty 3, the normal game), 1 and up = a balance version. Runs of different versions are never counted together unless you choose all rules."));
 		d.add(ColumnDef.text(FactKeys.RULESET, "Rules code").group("Rules").describe("A code for the exact rules the run was played under: difficulty, challenges and exotic-item chance. Runs with the same code were played the same way."));
@@ -91,7 +91,7 @@ public final class Datasets {
             label=Character.toUpperCase(label.charAt(0))+label.substring(1);
             d.add(ColumnDef.num(com.shatteredpixel.shatteredpixeldungeon.apd.stats.CustomRuleFacts.key(slider),
                 label+(slider.equals("UPGRADE_SCROLLS") ? " count" : " %"))
-                .since(1,11).group("Custom Rules").describe("The exact setting locked when this run began. ? means not recorded."));
+                .since(1,11).group("Custom Rules").describe("The exact setting locked in when this run began. ? means it wasn't recorded."));
         }
         d.add(ColumnDef.num(com.shatteredpixel.shatteredpixeldungeon.apd.stats.CustomRuleFacts.SCROLL_PERCENT, "Upgrade scroll availability %")
             .format(ColumnDef.Format.HUNDREDTHS).since(1,11).group("Custom Rules"));
@@ -111,12 +111,12 @@ public final class Datasets {
 				.describe("How the run's levels were chosen: at random, a custom seed, or the daily. The seed itself is hidden information."));
 		d.add(yesNo(ColumnDef.enumeration(FactKeys.EXTERNAL_MODS, "Modded")).group("Rules").describe("Yes if an unofficial mod was present. No until APD has a mod system."));
 		d.add(ColumnDef.text(FactKeys.APD_VERSION, "APD version").group("Run"));
-		d.add(ColumnDef.text("run.telemetry", "Recording version").group("Run").describe("The version of APD's recording this run was recorded with. Older versions recorded less detail."));
+		d.add(ColumnDef.text("run.telemetry", "Recording version").group("Run").describe("The version of APD's recording used for this run. Older versions saved less detail."));
 		d.add(ColumnDef.num(FactKeys.INITIAL_VERSION, "Game build number").group("Run"));
 		d.add(ColumnDef.text(FactKeys.GAME_VERSION, "Game version").group("Run"));
 		d.add(yesNo(ColumnDef.enumeration(FactKeys.PARTIAL, "Started mid-run")).merge(Merge.ANY).group("Run"));
 		d.add(ColumnDef.num(FactKeys.ABANDONED_EVENTS, "Rolled-back events").internal().merge(Merge.SUM).group("Hidden")
-				.describe("How many recorded events were rolled back. It counts hidden events too."));
+				.describe("How many recorded events were rolled back, hidden ones included."));
 		d.add(ColumnDef.num(FactKeys.ROLLBACKS, "Rollbacks").merge(Merge.SUM).group("Run"));
 		d.add(yesNo(ColumnDef.enumeration(FactKeys.ASCENDING, "Ascended")).group("Result"));
 		//journey
