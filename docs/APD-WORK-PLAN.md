@@ -752,3 +752,4 @@ Server changes deploy by pushing to deploy/community-server; app changes reach p
 - 2026-12-09 4 PM ET: slop branch has nothing new (feb092875); skipped, no game changes since Play 963.
 - 2026-12-10 12 AM ET: skipped, no game changes since Play 963 (250ae1413).
 - 2026-12-10 8 AM ET: skipped, no game changes since Play 963 (250ae1413).
+- 2026-12-10 4 PM ET: merged text/slop-sweep (11ee002da, core tests 0 failures). Not uploaded: CI run 48647096837 sat queued 35+ min with no job assigned. Version stays 963.
