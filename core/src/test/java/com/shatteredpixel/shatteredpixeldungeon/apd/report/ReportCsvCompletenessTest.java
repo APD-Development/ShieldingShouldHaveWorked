@@ -37,7 +37,7 @@ public class ReportCsvCompletenessTest {
         Report.Table second=new Report.Table("Second",Report.Provenance.RECORDED);
         second.headers.add("Label");second.rows.add(new Report.Cell[]{new Report.Cell("kept",CellText.EXACT)});second.omitted=2;report.add(second);
         for(String out:new String[]{ReportRenderer.markdown(report),ReportRenderer.text(report),ReportRenderer.html(report),ReportRenderer.csv(report)}) {
-            assertTrue(out,out.contains("3 more entries are not listed"));assertTrue(out,out.contains("2 more entries are not listed"));
+            assertTrue(out,out.contains("3 more entries aren't listed"));assertTrue(out,out.contains("2 more entries aren't listed"));
         }
         assertEquals("Report generation does not truncate the source dataset",1003,dataset.rows.size());
     }

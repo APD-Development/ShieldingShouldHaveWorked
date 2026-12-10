@@ -38,7 +38,7 @@ public class ReportPlainTextFooterBoundaryTest {
         assertTrue(text, text.startsWith("HISTORY\nDETAIL\n"));
         assertTrue(text, text.contains(legacyLabel + ": >=7\nmore"));
         assertTrue(text, text.contains("Made by ADHD Pixel Dungeon UIMSD 1.0 on 1970-01-01 00:00 UTC."));
-        assertTrue(text, text.endsWith("Figures are what this device recorded; they are not verified and not a ranking.\n"));
+        assertTrue(text, text.endsWith("These numbers are what this phone recorded. They aren't verified and aren't a ranking.\n"));
         assertEquals(legacyLabel, facts.facts.get(0).label);
         assertEquals(">=7\nmore", facts.facts.get(0).value.text);
     }

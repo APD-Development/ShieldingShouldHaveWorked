@@ -26,9 +26,9 @@ public final class SavedExperiments {
             if((a.showInternal || b.showInternal) && !allowInternal)
                 return new Evaluation(null,null,null,"This experiment uses hidden information. Turn that on in table Options first. Runs still going stay hidden.");
             QueryResult ar=ResearchData.select(catalog,a,currentRules),br=ResearchData.select(catalog,b,currentRules);
-            if(ar==null || br==null)return new Evaluation(ar,br,null,"A saved dataset, condition or rule is unavailable in this build. No condition was ignored and no answer was invented.");
+            if(ar==null || br==null)return new Evaluation(ar,br,null,"A saved table, condition or rule isn't available in this version. Nothing was skipped and no answer was made up.");
             PopulationStudy.Comparison c=PopulationStudy.compare(PopulationStudy.sample(ar,measure),PopulationStudy.sample(br,measure));
-            return new Evaluation(ar,br,c,c==null?"The saved metric is unavailable or incompatible with these populations. No value was substituted.":"");
+            return new Evaluation(ar,br,c,c==null?"The saved number isn't available or doesn't fit these groups. Nothing was filled in instead.":"");
         }
     }
     public static final class Evaluation {
@@ -43,11 +43,11 @@ public final class SavedExperiments {
         synchronized(LOCK){
             String n=name(name);String text=question==null?"":question.trim();
             if(text.isEmpty() || text.length()>MAX_QUESTION || text.chars().anyMatch(Character::isISOControl))throw new IOException("Use a question of 1-240 characters on one line.");
-            if(a==null || b==null || !a.dataset.equals(b.dataset) || measure==null || measure.isEmpty())throw new IOException("Capture both populations from the same table and choose a metric first.");
+            if(a==null || b==null || !a.dataset.equals(b.dataset) || measure==null || measure.isEmpty())throw new IOException("Save both groups from the same table and pick a number first.");
             ResearchPins pins;
             try{pins=new ResearchPins(null,null).with(true,a,rules).with(false,b,rules);}catch(RuntimeException e){throw new IOException("The groups couldn't be saved safely.",e);}
             List<Experiment> all=read(file);unique(all,n,null);
-            if(all.size()>=MAX_EXPERIMENTS)throw new IOException("The limit is 50 saved experiments. Delete an unused definition first.");
+            if(all.size()>=MAX_EXPERIMENTS)throw new IOException("You can save up to 50 experiments. Delete one you don't use first.");
             Experiment e=new Experiment(UUID.randomUUID().toString(),n,text,pins.a,pins.b,measure,now);all.add(e);write(file,all);return e;
         }
     }
@@ -97,8 +97,8 @@ public final class SavedExperiments {
         Properties p=new Properties();p.setProperty("version","1");p.setProperty("count",Integer.toString(all.size()));
         for(int i=0;i<all.size();i++){Experiment e=all.get(i);String k=i+".";p.setProperty(k+"id",e.id);p.setProperty(k+"name",e.name);p.setProperty(k+"question",e.question);p.setProperty(k+"a",QueryCodec.encode(e.a));p.setProperty(k+"b",QueryCodec.encode(e.b));p.setProperty(k+"measure",e.measure);p.setProperty(k+"created",Long.toString(e.createdAtMillis));p.setProperty(k+"sha256",hash(payload(e)));}
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();p.store(bytes,"UIMSD saved experiments. Results are worked out again when opened");
-        if(bytes.size()>MAX_BYTES)throw new IOException("Experiment definitions are too large to save safely.");
-        File parent=file.getAbsoluteFile().getParentFile();if(!parent.isDirectory()&&!parent.mkdirs()&&!parent.isDirectory())throw new IOException("Cannot create the experiment folder.");
+        if(bytes.size()>MAX_BYTES)throw new IOException("The experiments are too big to save safely.");
+        File parent=file.getAbsoluteFile().getParentFile();if(!parent.isDirectory()&&!parent.mkdirs()&&!parent.isDirectory())throw new IOException("Can't create the experiment folder.");
         File temp=File.createTempFile("experiments-",".tmp",parent);
         try{try(FileOutputStream stream=new FileOutputStream(temp)){bytes.writeTo(stream);stream.getFD().sync();}
             try{Files.move(temp.toPath(),file.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}

@@ -117,7 +117,7 @@ public class ReportTest {
 			Report unfinished = ReportBuilder.run(cat, finished, true, RULES.id, NOW, "test");
 			String t = ReportRenderer.markdown(unfinished);
 			assertFalse(t.contains("- Seed:"));
-			assertTrue(t.contains("not finished"));
+			assertTrue(t.contains("isn't finished"));
 		} finally {
 			finished.finished = was;
 		}

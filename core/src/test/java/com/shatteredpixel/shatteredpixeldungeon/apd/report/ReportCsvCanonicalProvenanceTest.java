@@ -30,7 +30,7 @@ public class ReportCsvCanonicalProvenanceTest {
             assertEquals("exactly one canonical warning", csv.indexOf(warning), csv.lastIndexOf(warning));
             assertTrue(csv, csv.contains("\r\nBasis\r\nRecorded floor 1\r\n~Canonical floor 2\r\n"));
             assertTrue(csv, csv.contains("# Items ["));
-            assertTrue(csv, csv.endsWith("Figures are what this device recorded; they are not verified and not a ranking.\r\n"));
+            assertTrue(csv, csv.endsWith("These numbers are what this phone recorded. They aren't verified and aren't a ranking.\r\n"));
         }
     }
 
@@ -47,7 +47,7 @@ public class ReportCsvCanonicalProvenanceTest {
                 + "healing\r\n"
                 + "# marks: ? unknown, >=N at least N, ~N inferred or canonical, hidden = hidden information. "
                 + "Made by ADHD Pixel Dungeon UIMSD test on 1970-01-01 00:00 UTC. "
-                + "Figures are what this device recorded; they are not verified and not a ranking.\r\n",
+                + "These numbers are what this phone recorded. They aren't verified and aren't a ranking.\r\n",
                 ReportRenderer.csv(r));
     }
 

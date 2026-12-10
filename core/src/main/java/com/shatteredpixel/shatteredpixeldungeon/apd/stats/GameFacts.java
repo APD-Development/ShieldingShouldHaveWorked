@@ -41,7 +41,7 @@ public final class GameFacts {
 			.description("Every step the hero took.")
 			.value("cell", "Cell", "The cell the hero stepped onto (row times floor width plus column).", FactKind.PLAIN)
 			.value("width", "Floor width", "How many cells wide the floor is, to turn a cell into a row and column.", FactKind.PLAIN)
-			.value("travelling", "Walking", "1 for ordinary physical walking, 0 for an instantaneous relocation that also changed the hero's cell.", FactKind.PLAIN)
+			.value("travelling", "Walking", "1 for normal walking, 0 for an instant move to another cell.", FactKind.PLAIN)
 			.series().build());
 
 	//one observation per deliberate movement command; separate from the per-cell move.step series
@@ -58,7 +58,7 @@ public final class GameFacts {
 			.value("hp", "Health", "Hit points at the start of the turn.", FactKind.PLAIN)
 			.value("hpMax", "Max health", "Maximum hit points at the start of the turn.", FactKind.PLAIN)
 			.value("shield", "Shield", "Shielding at the start of the turn.", FactKind.PLAIN)
-			.value("hunger", "Hunger", "The hunger counter at the start of the turn. It goes up as time passes, and is reset by eating.", FactKind.PLAIN)
+			.value("hunger", "Hunger", "The hunger counter at the start of the turn. It goes up over time and resets when you eat.", FactKind.PLAIN)
 			.since(1, 9).series().build());
 
 	//a turn spent resting or waiting
@@ -129,19 +129,19 @@ public final class GameFacts {
 
 	//the hero successfully invoked an interaction with an NPC; only its player-visible name and current floor are recorded
 	public static final FactKind NPC_INTERACT = FactKinds.register(FactKind.builder("npc.interact", "NPC interaction").plural("NPC interactions").area("Exploration")
-			.description("Every time the hero interacted with a visible non-player character.").subject("Character")
+			.description("Every time the hero talked to or used a visible NPC.").subject("Character")
 			.value("depth", "Floor", "The floor the interaction happened on.", FactKind.PLAIN).since(1, 12).build());
 
 	//a player-owned allied creature was created by a character the player could see; names are only what the player saw
 	public static final FactKind ALLY_SUMMON = FactKinds.register(FactKind.builder("ally.summon", "Ally summoned").plural("Allies summoned").area("Abilities")
-			.description("Every player-owned allied creature created by the hero or another visible ally.").subject("Ally").actor()
+			.description("Every ally made by the hero or by another visible ally.").subject("Ally").actor()
 			.value("depth", "Floor", "The floor the ally appeared on.", FactKind.PLAIN).since(1, 13).build());
 
 	//a visible boss crossed one of its explicit combat phases; phase numbering is local to that boss
 	public static final FactKind BOSS_PHASE = FactKinds.register(FactKind.builder("boss.phase", "Boss phase").plural("Boss phases").area("Enemies")
-			.description("Every visible boss phase transition after combat began.").subject("Boss")
-			.value("phase", "Phase", "The boss-specific phase number after the transition.", FactKind.PLAIN)
-			.value("depth", "Floor", "The floor where the transition happened.", FactKind.PLAIN)
+			.description("Every visible boss phase change after the fight started.").subject("Boss")
+			.value("phase", "Phase", "The boss's phase number after the change.", FactKind.PLAIN)
+			.value("depth", "Floor", "The floor where the phase changed.", FactKind.PLAIN)
 			.tag("state", "State", "The visible kind of phase, such as enraged, arena, supercharged, shielded, fist or final.")
 			.since(1, 16).build());
 

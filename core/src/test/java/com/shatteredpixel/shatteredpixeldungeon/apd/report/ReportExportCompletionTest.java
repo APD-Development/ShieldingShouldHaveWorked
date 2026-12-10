@@ -30,11 +30,11 @@ public class ReportExportCompletionTest {
  }
  @Test public void closeFailureMustNotClaimSaved() throws Exception {
   Sink sink=new Sink(false,true);String result=save(sink);
-  assertTrue(result,result.startsWith("The report could not be saved:"));assertEquals(1,sink.closes);
+  assertTrue(result,result.startsWith("The report couldn't be saved:"));assertEquals(1,sink.closes);
  }
  @Test public void writeFailureClosesAndReportsFailure() throws Exception {
   Sink sink=new Sink(true,false);String result=save(sink);
-  assertTrue(result,result.startsWith("The report could not be saved:"));assertEquals(1,sink.closes);
+  assertTrue(result,result.startsWith("The report couldn't be saved:"));assertEquals(1,sink.closes);
  }
  @Test public void successfulExportClosesBeforeReportingSuccess() throws Exception {
   Sink sink=new Sink(false,false);String result=save(sink);

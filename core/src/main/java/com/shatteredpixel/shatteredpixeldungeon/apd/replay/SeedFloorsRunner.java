@@ -55,7 +55,7 @@ public final class SeedFloorsRunner implements SeedFloors.Provider {
 			try {
 				floors = FloorReplay.replay(spec.seed, spec.challenges, spec.exoticChance, spec.difficulty, spec.balance, cls, FloorReplay.LAST_FLOOR, null);
 			} catch (FloorReplay.Refused e){
-				throw new SeedFloors.NotAvailable("Seed floors cannot be built right now: " + e.getMessage() + ".");
+				throw new SeedFloors.NotAvailable("Seed floors can't be built right now: " + e.getMessage() + ".");
 			}
 			synchronized (SeedFloorsRunner.class){
 				CACHE.put(key, floors);

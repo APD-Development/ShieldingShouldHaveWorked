@@ -216,7 +216,7 @@ public final class ReportBuilder {
 		boolean hidden = includeHidden && run.finished;
 		Report r = start("Run report", now, version);
 		r.about.add(describe(runs, run, hidden));
-		r.about.add(run.finished ? "A finished run." : "A run that is not finished: its hidden information is left out of this report.");
+		r.about.add(run.finished ? "A finished run." : "A run that isn't finished. Its hidden information is left out of this report.");
 		if (hidden) r.add(new Report.Note(Report.NoteKind.WARN, "This report includes hidden information of the run (true identities and similar). Spoilers: share with care."));
 		Query q = Query.of(Datasets.RUNS).withShowInternal(hidden);
 		Report.Facts f = new Report.Facts(Report.Provenance.RECORDED);
@@ -296,7 +296,7 @@ public final class ReportBuilder {
 			}
 		}
 		if (cat.dataset(SeedFloors.ITEMS) == null){
-			r.add(new Report.Note(Report.NoteKind.NOTE, "The seed floors of this run have not been built yet. Open them from the run first."));
+			r.add(new Report.Note(Report.NoteKind.NOTE, "This run's seed floors haven't been built yet. Open them from the run first."));
 			return r;
 		}
 		//which floors are recorded and which are canonical, from the Basis column

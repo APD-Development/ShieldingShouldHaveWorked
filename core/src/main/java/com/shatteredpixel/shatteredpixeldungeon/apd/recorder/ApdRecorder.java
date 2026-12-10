@@ -765,7 +765,7 @@ public final class ApdRecorder {
 	public static String importApdRankings(){
 		try {
 			File base = historyRoot();
-			if (base == null) return "History is not set up, nothing imported.";
+			if (base == null) return "History isn't set up, so nothing was imported.";
 			return LegacyImporter.importRankingsFile(base, System.currentTimeMillis()).summary();
 		} catch (Throwable t){
 			return "Import failed: " + t;
@@ -781,7 +781,7 @@ public final class ApdRecorder {
 	public static String historyOverview(){
 		try {
 			File base = historyRoot();
-			if (base == null) return "History is not set up.";
+			if (base == null) return "History isn't set up.";
 			DerivedStore derived = new DerivedStore(base);
 			FactTable t = derived.load();
 			java.util.List<RunFacts> rows = t.rows();
@@ -804,7 +804,7 @@ public final class ApdRecorder {
 			b.append("Facts ready in ").append(derived.lastMillis()).append(" ms (").append(derived.lastSource()).append(").");
 			return b.toString();
 		} catch (Throwable t){
-			return "Could not read the history: " + t;
+			return "Couldn't read the history: " + t;
 		}
 	}
 

@@ -88,10 +88,10 @@ public final class ReportExport {
             starter.start(job);
         } catch (OutOfMemoryError exhausted){
             closeFailedStream(stream);
-            once.finished("The report could not start saving because memory was exhausted.");
+            once.finished("The report couldn't start saving because the phone ran out of memory.");
         } catch (RuntimeException failure){
             closeFailedStream(stream);
-            once.finished("The report could not start saving: " + failure.getClass().getSimpleName());
+            once.finished("The report couldn't start saving: " + failure.getClass().getSimpleName());
         }
     }
 
@@ -106,12 +106,12 @@ public final class ReportExport {
         try {
             provider = ApdFiles.provider(fallbackBase);
             if (f == Format.PDF && !provider.canWritePdf()){
-                done.finished("PDF is not available here. Save the report as a web page and print it to PDF instead.");
+                done.finished("PDF isn't available here. Save the report as a web page and print it to PDF instead.");
                 return;
             }
             bytes = f == Format.PDF ? toPdf(provider, r) : render(r, f).getBytes(Charset.forName("UTF-8"));
         } catch (Throwable e){
-            done.finished("The report could not be made: " + e);
+            done.finished("The report couldn't be made: " + e);
             return;
         }
         final java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean();
@@ -131,9 +131,9 @@ public final class ReportExport {
                             target.flush();
                             message = "Saved " + f.label.split(" \\(")[0] + " report to " + shownName(displayName, fileName(r, f)) + " (" + bytes.length + " bytes).";
                         } catch (IOException | RuntimeException e){
-                            message = "The report could not be saved: " + e;
+                            message = "The report couldn't be saved: " + e;
                         } catch (OutOfMemoryError exhausted){
-                            message = "The report could not be saved because memory was exhausted during export.";
+                            message = "The report couldn't be saved because the phone ran out of memory.";
                         }
                         once.finished(message);
                     }, job -> {
@@ -145,17 +145,17 @@ public final class ReportExport {
 
                 @Override
                 public void onCancelled(){
-                    if (!streamAccepted.get()) once.finished("Cancelled. Nothing was saved.");
+                    if (!streamAccepted.get()) once.finished("Canceled. Nothing was saved.");
                 }
 
                 @Override
                 public void onFailed(String why){
-                    if (!streamAccepted.get()) once.finished("The report could not be saved: " + why);
+                    if (!streamAccepted.get()) once.finished("The report couldn't be saved: " + why);
                 }
             });
         } catch (Throwable e){
             // An exception after stream handoff does not supersede the real save result.
-            if (!streamAccepted.get()) once.finished("The report could not be saved: " + e);
+            if (!streamAccepted.get()) once.finished("The report couldn't be saved: " + e);
         }
     }
 
@@ -174,7 +174,7 @@ public final class ReportExport {
 		try {
 			text = ReportRenderer.text(r);
 		} catch (Throwable e){
-			done.finished("The report could not be made: " + e);
+			done.finished("The report couldn't be made: " + e);
 			return;
 		}
 		if (text.length() > SHARE_LIMIT){
@@ -187,7 +187,7 @@ public final class ReportExport {
 		} catch (Throwable e){
 			ok = false;
 		}
-		done.finished(ok ? "Choose where to send the report." : "Sharing is not available here. Save the report as a file instead.");
+		done.finished(ok ? "Choose where to send the report." : "Sharing isn't available here. Save the report as a file instead.");
 	}
 
     /** Trial juror 5 (Nov 26): some Android pickers name the saved file by an internal id ("Saved ... to 15").

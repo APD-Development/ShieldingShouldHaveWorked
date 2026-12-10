@@ -117,7 +117,7 @@ public class ReportExportBoundaryTest {
 						message[0] = value;
 					});
 			assertEquals(1, callbacks[0]);
-			assertEquals("Cancelled. Nothing was saved.", message[0]);
+			assertEquals("Canceled. Nothing was saved.", message[0]);
 
 			callbacks[0] = 0;
 			ApdFiles.provider = new Provider(){
@@ -132,7 +132,7 @@ public class ReportExportBoundaryTest {
 						message[0] = value;
 					});
 			assertEquals(1, callbacks[0]);
-			assertEquals("The report could not be saved: blocked", message[0]);
+			assertEquals("The report couldn't be saved: blocked", message[0]);
 		} finally {
 			ApdFiles.provider = old;
 		}

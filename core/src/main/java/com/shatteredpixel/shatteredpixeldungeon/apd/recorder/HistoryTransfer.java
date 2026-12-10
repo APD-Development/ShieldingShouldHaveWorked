@@ -60,7 +60,7 @@ public final class HistoryTransfer {
 	public static void export( final Listener listener ){
 		final File root = ApdRecorder.historyRoot();
 		if (root == null){
-			listener.finished("History is not set up, so there is nothing to export.");
+			listener.finished("History isn't set up, so there's nothing to export.");
 			return;
 		}
 		try {
@@ -91,7 +91,7 @@ public final class HistoryTransfer {
 
 				@Override
 				public void onCancelled(){
-					listener.finished("Export cancelled. Nothing was written.");
+					listener.finished("Export canceled. Nothing was written.");
 				}
 
 				@Override
@@ -111,7 +111,7 @@ public final class HistoryTransfer {
 			return;
 		}
 		if (root == null){
-			listener.finished("History is not set up, so nothing can be imported.");
+			listener.finished("History isn't set up, so nothing can be imported.");
 			return;
 		}
 		try {
@@ -139,7 +139,7 @@ public final class HistoryTransfer {
 
 				@Override
 				public void onCancelled(){
-					listener.finished("Import cancelled. Nothing was changed.");
+					listener.finished("Import canceled. Nothing was changed.");
 				}
 
 				@Override

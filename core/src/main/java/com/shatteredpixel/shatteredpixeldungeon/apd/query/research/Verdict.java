@@ -62,7 +62,7 @@ public final class Verdict {
         StringBuilder b=new StringBuilder("In short: ");
         for(int i=0;i<r.metrics.size();i++){RunLuck.Metric m=r.metrics.get(i);if(i>0)b.append("; ");
             String t=luckMetric(m.label,m.observed,m.n,m.percentile,m.below,m.tied);b.append(i==0 ? Character.toUpperCase(t.charAt(0))+t.substring(1):t);}
-        return b.append(". This compares your own history only; it is not a chance score.").toString();
+        return b.append(". This only compares your own history. It isn't a chance score.").toString();
     }
     /** One discovery in plain words: who won more often, by how much. Restates the counts only. */
     public static String discovery(Discoveries.Finding f){

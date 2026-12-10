@@ -10,7 +10,7 @@ public final class ExperimentReport {
         ResearchDocument d=new ResearchDocument(e.name);
         d.notes.add("Question: "+e.question);
         d.notes.add("The question is just a label. The result uses the stat and groups shown below, nothing else from the wording.");
-        d.notes.add("Saved definitions, recalculated from the currently loaded history each time you view results. Future matching records join automatically when history is reloaded. This is an observational comparison, not a randomized experiment or proof of causation.");
+        d.notes.add("These saved groups are worked out again from your loaded history every time you open the results. New matching runs join on their own when history reloads. This compares what happened. It isn't a controlled experiment and doesn't prove cause.");
         if(!result.problem.isEmpty()){d.notes.add(result.problem);return d;}
         ResearchDocument study=ResearchDocument.study(result.a,result.b,result.comparison);
         d.notes.addAll(study.notes);d.cards.addAll(study.cards);
