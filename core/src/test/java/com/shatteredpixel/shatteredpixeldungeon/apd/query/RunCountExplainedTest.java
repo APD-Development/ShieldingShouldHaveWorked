@@ -37,7 +37,7 @@ public class RunCountExplainedTest {
 		java.nio.file.Path p = java.nio.file.Paths.get(root == null ? "src/main/java" : root,
 				"scenes/UimsdScene.java");
 		String src = new String(java.nio.file.Files.readAllBytes(p), java.nio.charset.StandardCharsets.UTF_8);
-		assertTrue(!src.contains("works even before you have played"));
+		assertTrue(!src.contains("works even before you've played"));
 		int card = src.indexOf("private void buildFirstRun");
 		int gate = src.indexOf("UimsdGate.tourAvailable()", card);
 		int button = src.indexOf("\"Take the tour (2 minutes)\"", card);

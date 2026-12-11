@@ -72,7 +72,7 @@ public final class SelfTest {
 		try {
 			environment(r, workDir);
 			if (!dir.mkdirs()){
-				r.fail("cannot create " + dir);
+				r.fail("couldn't create " + dir);
 				return r;
 			}
 			writeAndReadBack(r, dir, eventCount);
@@ -104,7 +104,7 @@ public final class SelfTest {
 		RunLogWriter w = RunLogWriter.create(f, TelemetryVersion.CURRENT, "selftest", "selftest", 1,
 				new RunLogWriter.Options().queueCapacity(1 << 20));
 		if (w.isDisabled()){
-			r.fail("could not create a log: " + w.openStatus() + " " + w.failure());
+			r.fail("couldn't create a log: " + w.openStatus() + " " + w.failure());
 			return;
 		}
 		long t0 = System.nanoTime();

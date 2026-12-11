@@ -628,7 +628,7 @@ public class UimsdScene extends PixelScene {
 		what.setPos(x0, y);y = what.bottom() + 4;
 
 		//the tour hides after the first view (Chris, Nov 26); the Guide still replays it
-		//Trial jurors 3, 9 and 10 (Nov 27): the welcome card offered the tour "even before you have played", then the tap
+		//Trial jurors 3, 9 and 10 (Nov 27): the welcome card offered the tour "even before you've played", then the tap
 		//said it opens after 10 runs. Before 10 runs the card now says so instead of offering a button that refuses.
 		if (!com.shatteredpixel.shatteredpixeldungeon.windows.UimsdGate.tourAvailable()){
 			RenderedTextBlock locked = text("The guided tour opens after you finish 10 runs of your own.", UimsdStyle.SIZE_META, UimsdStyle.FAINT, contentW);

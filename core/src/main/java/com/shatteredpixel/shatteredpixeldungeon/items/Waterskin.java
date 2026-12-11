@@ -104,7 +104,7 @@ public class Waterskin extends Item {
     protected void requestDrinkConfirmation(com.shatteredpixel.shatteredpixeldungeon.apd.qol.ConfirmationDecision decision){
         drinkPrompt=new com.shatteredpixel.shatteredpixeldungeon.windows.WndActionConfirmation("Use Waterskin?",
                 (com.shatteredpixel.shatteredpixeldungeon.apd.difficulty.CustomHealingHooks.disabled()
-                        ? "Drink stored dew? Your current rules prevent healing. Dew used here can't be saved for blessing an Ankh."
+                        ? "Drink stored dew? Your current rules turn healing off. Dew used here can't be saved for blessing an Ankh."
                         : "Drink stored dew from your Waterskin to heal? Dew used here can't be saved for blessing an Ankh."),decision);
         com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene.show(drinkPrompt);
     }
