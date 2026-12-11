@@ -72,7 +72,7 @@ public final class LogRecovery {
 			data = RunLogReader.readFully(file);
 			r = RunLogReader.parse(data);
 		} catch (Throwable t){
-			return new RepairReport(file, ReadStatus.BAD_HEADER, 0, 0, null, false, "could not read: " + t);
+			return new RepairReport(file, ReadStatus.BAD_HEADER, 0, 0, null, false, "couldn't read: " + t);
 		}
 
 		if (expectedRunId != null && r.header != null && !expectedRunId.equals(r.header.runId)){

@@ -73,7 +73,7 @@ public final class ModLibrary {
 			} catch (HeroMod.Invalid e){
 				bad.add(new Refused(d.getName(), e.getMessage()));
 			} catch (IOException | RuntimeException e){
-				bad.add(new Refused(d.getName(), "could not be read"));
+				bad.add(new Refused(d.getName(), "couldn't be read"));
 			}
 		}
 		return new ModLibrary(ok, bad);
@@ -108,15 +108,15 @@ public final class ModLibrary {
 		try (InputStream in = new FileInputStream(png); DataInputStream d = new DataInputStream(in)){
 			byte[] sig = new byte[8];
 			d.readFully(sig);
-			if (!Arrays.equals(sig, new byte[]{(byte)0x89, 'P', 'N', 'G', 13, 10, 26, 10})) throw new HeroMod.Invalid("sprite.png is not a PNG");
+			if (!Arrays.equals(sig, new byte[]{(byte)0x89, 'P', 'N', 'G', 13, 10, 26, 10})) throw new HeroMod.Invalid("sprite.png isn't a PNG");
 			d.readInt(); // IHDR length
 			byte[] type = new byte[4]; d.readFully(type);
-			if (!new String(type, StandardCharsets.US_ASCII).equals("IHDR")) throw new HeroMod.Invalid("sprite.png is not a PNG");
+			if (!new String(type, StandardCharsets.US_ASCII).equals("IHDR")) throw new HeroMod.Invalid("sprite.png isn't a PNG");
 			int w = d.readInt(), h = d.readInt();
 			if (w != SPRITE_W || h != SPRITE_H)
 				throw new HeroMod.Invalid("sprite.png must be " + SPRITE_W + "x" + SPRITE_H + " (same layout as the built-in hero sprites), not " + w + "x" + h);
 		} catch (java.io.EOFException e){
-			throw new HeroMod.Invalid("sprite.png is not a PNG");
+			throw new HeroMod.Invalid("sprite.png isn't a PNG");
 		}
 	}
 }

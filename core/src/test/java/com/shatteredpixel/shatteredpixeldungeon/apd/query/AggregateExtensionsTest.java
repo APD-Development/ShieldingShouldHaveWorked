@@ -126,7 +126,7 @@ public class AggregateExtensionsTest {
 		AggValue v = only(run(ds, Aggregate.of(Aggregate.Fn.SUM, "score").where("kind", 1)), 0);
 		assertEquals(10.0, v.value, 0.0001);
 		assertTrue(v.isUnsure());
-		assertTrue(CellFormatter.aggregate(def, Aggregate.of(Aggregate.Fn.SUM, "score").where("kind", 1), v).detail.contains("could not be judged"));
+		assertTrue(CellFormatter.aggregate(def, Aggregate.of(Aggregate.Fn.SUM, "score").where("kind", 1), v).detail.contains("couldn't be judged"));
 	}
 
 	@Test
@@ -159,7 +159,7 @@ public class AggregateExtensionsTest {
 		AggValue value = only(run(ds, aggregate), 0);
 		assertEquals(3, (int) value.value);
 		assertTrue("unknown distinct keys must not make the result look exact", value.isUnsure());
-		assertTrue(CellFormatter.aggregate(def, aggregate, value).detail.contains("could not be judged"));
+		assertTrue(CellFormatter.aggregate(def, aggregate, value).detail.contains("couldn't be judged"));
 	}
 
 	@Test

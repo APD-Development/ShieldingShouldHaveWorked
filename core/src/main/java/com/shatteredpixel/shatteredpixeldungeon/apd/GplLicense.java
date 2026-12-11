@@ -34,7 +34,7 @@ public final class GplLicense {
             + "APD is not affiliated with or endorsed by Evan Debenham or Shattered Pixel.\n\n"
             + "The exact source of every Play build is published with that build at: " + SOURCE_URL
             + " (release play-<version>, the source zip beside the APK).\n\n"
-            + "GPL rights are not restricted to the tester group.";
+            + "GPL rights aren't limited to the tester group.";
 
     //the page with this build's exact source: its own release for a Play build, the release list for a developer test build
     public static String sourceUrlFor(int versionCode, boolean testBuild) {

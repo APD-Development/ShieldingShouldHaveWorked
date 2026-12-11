@@ -55,7 +55,7 @@ public class ModLibraryTest {
 		assertTrue(all, all.contains("b-no-json: hero.json is missing"));
 		assertTrue(all, all.contains("c-bad-json: hp must be between"));
 		assertTrue(all, all.contains("d-wrong-size: sprite.png must be 256x128"));
-		assertTrue(all, all.contains("e-not-png: sprite.png is not a PNG"));
+		assertTrue(all, all.contains("e-not-png: sprite.png isn't a PNG"));
 		assertTrue(all, all.contains("f-no-sprite: sprite.png is missing"));
 		assertTrue(all, all.contains("g-duplicate-id: another installed mod already uses the id"));
 		assertTrue(all, all.contains("h-huge: sprite.png is larger than 64 KB"));

@@ -129,7 +129,7 @@ public final class FloorReplay {
 
 	//balance: the balance revision the run was played with (0 = no modifiers). A revision this build does not know is refused, not guessed.
 	public static List<ReplayFloor> replay( long seed, int challenges, int exoticChance, int difficulty, int balance, HeroClass heroClass, int maxDepth, Observer observer ) throws Refused {
-		if (!Difficulty.supportsRevision(Difficulty.normalize(difficulty), balance)) throw new Refused("the run was played with a difficulty balance this version does not know");
+		if (!Difficulty.supportsRevision(Difficulty.normalize(difficulty), balance)) throw new Refused("the run was played with a difficulty balance this version doesn't know");
 		String why = refusal();
 		if (why != null) throw new Refused(why);
 		synchronized (LOCK){

@@ -64,7 +64,7 @@ public final class RunSubmissionFactory {
 		else if (outcome == LifecycleEvents.OUTCOME_ABANDONED) o = RunSubmission.Outcome.QUIT;
 		else return refuse(Refusal.NOT_FINISHED, "the run has no result yet");
 		String[] needNum = { FactKeys.DIFFICULTY, FactKeys.DIFFICULTY_BALANCE, FactKeys.CHALLENGES, FactKeys.DEPTH, FactKeys.TURNS, FactKeys.SCORE };
-		for (String k : needNum) if (!recorded(f, k, true)) return refuse(Refusal.VALUE_NOT_RECORDED, k + " was not recorded for this run");
+		for (String k : needNum) if (!recorded(f, k, true)) return refuse(Refusal.VALUE_NOT_RECORDED, k + " wasn't recorded for this run");
 		if (!recorded(f, FactKeys.HERO_CLASS, false) || !recorded(f, FactKeys.RULESET, false) || !recorded(f, FactKeys.RUN_ID, false)){
 			return refuse(Refusal.VALUE_NOT_RECORDED, "the run's class, rules or id were not recorded");
 		}

@@ -44,7 +44,7 @@ public final class SeedFloorsRunner implements SeedFloors.Provider {
 		try {
 			cls = HeroClass.valueOf(spec.heroClass);
 		} catch (IllegalArgumentException e){
-			throw new SeedFloors.NotAvailable("This run's hero class (" + spec.heroClass + ") is not known to this version.");
+			throw new SeedFloors.NotAvailable("This run's hero class (" + spec.heroClass + ") isn't known to this version.");
 		}
 		String key = spec.key() + "|" + FloorReplay.ENGINE_VERSION + "|" + FloorReplay.CONTEXT_ID;
 		List<ReplayFloor> floors;

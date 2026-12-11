@@ -42,7 +42,7 @@ public final class ModInstaller {
 		try { mod = HeroMod.parse(heroJson); } catch (HeroMod.Invalid e){ throw new Refused(e.getMessage()); }
 
 		if (Files.isSymbolicLink(modsDir.toPath())) throw new Refused("the mods folder is a link");
-		if (!modsDir.isDirectory() && !modsDir.mkdirs()) throw new Refused("could not create the mods folder");
+		if (!modsDir.isDirectory() && !modsDir.mkdirs()) throw new Refused("couldn't create the mods folder");
 		File target = new File(modsDir, mod.id);
 		if (Files.isSymbolicLink(target.toPath()) || (target.exists() && !Files.isDirectory(target.toPath(), LinkOption.NOFOLLOW_LINKS)))
 			throw new Refused("something that isn't a mod folder is already named " + mod.id);
@@ -59,7 +59,7 @@ public final class ModInstaller {
 		File stage = new File(modsDir, ".install-" + java.util.UUID.randomUUID());
 		File old = null;
 		try {
-			if (!stage.mkdir()) throw new Refused("could not write to the mods folder");
+			if (!stage.mkdir()) throw new Refused("couldn't write to the mods folder");
 			Files.write(new File(stage, "hero.json").toPath(), heroJson.getBytes(StandardCharsets.UTF_8));
 			File png = new File(stage, "sprite.png");
 			Files.write(png.toPath(), spritePng);
@@ -78,7 +78,7 @@ public final class ModInstaller {
 			}
 			return mod.id;
 		} catch (IOException e){
-			throw new Refused("could not write to the mods folder");
+			throw new Refused("couldn't write to the mods folder");
 		} finally {
 			deleteFlat(stage);
 			deleteFlat(old);
