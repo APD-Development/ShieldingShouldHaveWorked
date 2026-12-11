@@ -111,7 +111,7 @@ public final class SubmissionQueue {
 		try {
 			bytes = readAll(log);
 		} catch (IOException e){
-			return new Queued(Result.REFUSED, null, "the run's log cannot be read");
+			return new Queued(Result.REFUSED, null, "the run's log can't be read");
 		}
 		RunFacts facts = RunFactsBuilder.fromLog(RunLogReader.parse(bytes), runId);
 		if (facts.numOr(FactKeys.SEGMENT, 0) != 0) return new Queued(Result.REFUSED, RunSubmissionFactory.Refusal.HISTORY_STARTS_MID_RUN, "this run is spread over several log segments");
@@ -133,7 +133,7 @@ public final class SubmissionQueue {
 				OutboxStore.save(box, fileIn(historyRoot));
 				return new Queued(Result.QUEUED, null, "");
 			} catch (IOException e){
-				return new Queued(Result.FAILED, null, "the queue could not be saved: " + e.getMessage());
+				return new Queued(Result.FAILED, null, "the queue couldn't be saved: " + e.getMessage());
 			}
 		}
 	}

@@ -99,7 +99,7 @@ public final class DiagnosticReport {
                         if(extended){
                             try { SupportActionJournal.acknowledge(checkpoint); }
                             catch(IOException incomplete){
-                                result+="\\nThe action journal could not be reset; the next report may repeat earlier events.";
+                                result+="\\nThe action journal couldn't be reset, so the next report may repeat earlier events.";
                             }
                         }
                     }

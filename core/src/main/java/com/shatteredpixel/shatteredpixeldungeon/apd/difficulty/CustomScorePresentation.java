@@ -17,7 +17,7 @@ public final class CustomScorePresentation {
   catch(IllegalArgumentException invalid){return null;}
  }
  public static String notice(Bundle data){
-  try{CustomDungeonRules r=recorded(data);if(r==null)return "Custom settings were not recorded for this run.";CustomScoreSnapshot scoring=CustomScoreSnapshot.restore(data,r);return scoring==null?"This run didn't record its custom scoring details.":scoring.status==CustomScoreSnapshot.Status.EXPERIMENTAL?"Temporary values. Your original score is kept separately.":scoring.status==CustomScoreSnapshot.Status.NEUTRAL_IDENTITY?"":"This run is older than custom scoring. Original score kept.";}
+  try{CustomDungeonRules r=recorded(data);if(r==null)return "Custom settings weren't recorded for this run.";CustomScoreSnapshot scoring=CustomScoreSnapshot.restore(data,r);return scoring==null?"This run didn't record its custom scoring details.":scoring.status==CustomScoreSnapshot.Status.EXPERIMENTAL?"Temporary values. Your original score is kept separately.":scoring.status==CustomScoreSnapshot.Status.NEUTRAL_IDENTITY?"":"This run is older than custom scoring. Original score kept.";}
   catch(IllegalArgumentException invalid){return "Custom settings couldn't be read. Original score kept.";}
  }
 }
