@@ -74,7 +74,7 @@ public final class PopulationStudy {
                 double[] x=Discoveries.wilson(a.wins,a.n,2.241402727604947),y=Discoveries.wilson(b.wins,b.n,2.241402727604947);
                 low=100*(x[0]-y[1]);high=100*(x[1]-y[0]);
             }else{low=difference-margin;high=difference+margin;}
-            note=intervalKnown ? (WIN_RATE.equals(a.column) ? "Conservative approximate 95% Wilson difference interval; observational association, not causation.":"Approximate 95% Welch interval; observational association, not causation. Sampling assumptions may not fit self-selected runs."):
+            note=intervalKnown ? (WIN_RATE.equals(a.column) ? "A cautious rough 95% range for the difference (Wilson). It shows a link, not a cause.":"A rough 95% range for the difference (Welch). It shows a link, not a cause. The math assumes random samples, and runs you chose to play aren't random."):
                     "Descriptive comparison only. An interval requires at least 20 exact values per side, one observation per run, no overlapping runs and the same known version/rules. Unknown and uncertain values are excluded, not zero.";
         }
     }

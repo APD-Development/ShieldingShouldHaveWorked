@@ -99,7 +99,7 @@ public final class BackendClient {
 					if (problem != null) msg += " " + problem;
 					else if (gateway instanceof Mailbox){
 						int added = collectRequests(historyRoot, (Mailbox) gateway, System.currentTimeMillis());
-						if (added > 0) msg += " " + added + " new request" + (added == 1 ? "" : "s") + " for more information; see Evidence requests.";
+						if (added > 0) msg += " " + added + " new request" + (added == 1 ? "" : "s") + " for more information. See Evidence requests.";
 					}
 				} catch (Throwable e){
 					msg = "Sending failed. Nothing was removed from the queue.";

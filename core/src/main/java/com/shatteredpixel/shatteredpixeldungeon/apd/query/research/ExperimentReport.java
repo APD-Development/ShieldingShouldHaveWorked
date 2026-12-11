@@ -45,6 +45,6 @@ public final class ExperimentReport {
     private static String summary(Map<String,Integer> values){
         if(values.isEmpty())return "none recorded";
         List<String> out=new ArrayList<>();int i=0;for(Map.Entry<String,Integer> e:values.entrySet()){if(i++==6)break;out.add((e.getKey().isEmpty()?"(empty)":e.getKey())+"="+e.getValue());}
-        if(values.size()>6)out.add("+"+(values.size()-6)+" more values; inspect sources");return String.join(", ",out);
+        if(values.size()>6)out.add("+"+(values.size()-6)+" more values. Check the sources");return String.join(", ",out);
     }
 }
