@@ -32,7 +32,7 @@ public final class AbilityExplanation {
             return "Charge cost depends on the effect you choose. Each stored effect shows its own cost.";
         float cost=hero==null?ability.baseChargePoints():ability.chargeUse(hero);
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon&&hero!=null&&hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon.WarpBeaconTracker.class)==null)
-            return "Placing a beacon takes 1 turn and spends no armor charge, but you need "+n(cost)+" charge to do it. Returning costs "+n(cost)+" charge before any Longrange Warp change.";
+            return "Placing a beacon takes 1 turn and spends no armor charge, but you need at least "+n(cost)+" charge to do it. Returning costs "+n(cost)+" charge before any Longrange Warp change.";
         return (hero==null?"Base cost: ":"Current cost: ")+n(cost)+" charge points out of 100.";
     }
     public static String details(ArmorAbility ability, Hero hero) {
@@ -103,7 +103,7 @@ public final class AbilityExplanation {
         }
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WarpBeacon){
             int remote=hero.pointsInTalent(Talent.REMOTE_BEACON),longrange=hero.pointsInTalent(Talent.LONGRANGE_WARP),frag=hero.pointsInTalent(Talent.TELEFRAG);
-            String result="\n\n_Warp Beacon_\nPlacing a beacon takes _1 turn_ and spends no armor charge, but you still need the usual charge. The tile must be mapped or visited, reachable and allowed for a beacon. Pits don't count. Placement range: _"+(4*remote)+" tiles_ (4 × Remote Beacon rank). Without that talent, place it on your own tile.\nReturning on the same floor is instant. Returning to a different floor needs Longrange Warp and uses _"+n(100*(1.833f-.333f*longrange))+"%_ of the usual return charge (1.833 − 0.333 × rank). Normal floor-transition restrictions still apply. You can also clear the beacon without returning.";
+            String result="\n\n_Warp Beacon_\nPlacing a beacon takes _1 turn_. It spends no armor charge, but you need enough charge to use the ability. The tile must be mapped or visited, reachable and allowed for a beacon. Pits don't count. Placement range: _"+(4*remote)+" tiles_ (4 × Remote Beacon rank). Without that talent, place it on your own tile.\nReturning on the same floor is instant. Returning to a different floor needs Longrange Warp and uses _"+n(100*(1.833f-.333f*longrange))+"%_ of the usual return charge (1.833 − 0.333 × rank). The usual limits on changing floors still apply. You can also clear the beacon without returning.";
             if(frag>0)result+="\n\n_Telefrag_\nA creature standing on the destination (same floor) takes _"+(10*frag)+"-"+(15*frag)+" base damage_. You also take a base hit of _"+(5*frag)+"_, capped at your current HP plus shielding minus 1 before damage modifiers. Normal damage rules still apply. If it survives, it needs an open tile next to it to move into.";
             return result;
         }
@@ -146,7 +146,7 @@ public final class AbilityExplanation {
         if(ability instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone){
             int copy=hero.pointsInTalent(Talent.PERFECT_COPY),blade=hero.pointsInTalent(Talent.SHADOW_BLADE),cloned=hero.pointsInTalent(Talent.CLONED_ARMOR);
             String result="\n\n_New Shadow Clone_\nSummoning takes _1 turn_ and needs a free, walkable neighboring tile. At your current level, a new clone has _"+(80+Math.round(.1f*copy*(15+5*hero.lvl)))+" HP_, _10-20 base damage_, _"+(hero.lvl+9)+" accuracy_ and _"+(hero.lvl+4)+" evasion_. Accuracy and evasion are scores, not hit chances. Current clones keep their creation stats.\nHP = 80 + round(0.1 × Perfect Copy rank × (15 + 5 × hero level)).";
-            if(blade>0)result+="\n\n_Shadow Blade_\nAdds _"+(8*blade)+"%_ of your rolled damage after adjusting for attack time. Divide damage by attack time and round down, then multiply by 0.08 × rank and round. It only adds a positive bonus. Separately, each hit has a _"+(25*blade)+"% chance_ to borrow your equipped weapon's hit effects, which keep their own activation rules.";
+            if(blade>0)result+="\n\n_Shadow Blade_\nAdds _"+(8*blade)+"%_ of your rolled damage after adjusting for attack time. Divide damage by attack time and round down, then multiply by 0.08 × rank and round. It never lowers your damage. Separately, each hit has a _"+(25*blade)+"% chance_ to borrow your equipped weapon's hit effects, which keep their own activation rules.";
             if(cloned>0)result+="\n\n_Cloned Armor_\nAdds _"+(12*cloned)+"%_ of your rolled protection, rounded (0.12 × rank). Has a _"+(25*cloned)+"% chance_ to borrow your glyph's strength each time it checks and a separate _"+(25*cloned)+"% chance_ to trigger your armor's hit effects.";
             return result;
         }

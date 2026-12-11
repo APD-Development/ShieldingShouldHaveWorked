@@ -141,7 +141,7 @@ public final class BuffExplanation {
         }
         if(buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker){
             com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker power=(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker)buff;
-            return "_Nature's Power extensions_\nRemaining extension opportunities: "+power.extensionsLeft+". It only uses up a charge if it actually extends something."+(buff.target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero?AbilityExplanation.effects(new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower(),(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)buff.target):"");
+            return "_Nature's Power extensions_\nExtensions left: "+power.extensionsLeft+". It only uses up a charge if it actually extends something."+(buff.target instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero?AbilityExplanation.effects(new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower(),(com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero)buff.target):"");
         }
         if(buff instanceof com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm.AscendBuff){
             com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm.AscendBuff form=(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm.AscendBuff)buff;
@@ -216,7 +216,7 @@ public final class BuffExplanation {
             String result="_Champion bonuses_\nAttack damage: "+n(100*champion.meleeDamageFactor())+"% of normal. Accuracy and dodge rolls: "+n(100*champion.evasionAndAccuracyFactor())+"% of normal. Damage taken: "+n(100*champion.damageTakenFactor())+"% of normal, rounded up. These change rolls. They aren't hit or dodge chances. Other defenses and immunities still apply.";
             if(buff instanceof ChampionEnemy.Growing)result+="\nGrowth raises attack, accuracy and dodge rolls by 1 percentage point every four turns, without a cap. Damage taken falls as it grows: its percentage equals 10,000 divided by the attack-damage percentage above.";
             if(buff instanceof ChampionEnemy.Projecting)result+="\nReach attacks need a clear path of up to 4 tiles.";
-            if(buff instanceof ChampionEnemy.Giant)result+="\nReach attacks need a clear path of up to 2 tiles. Large-creature movement restrictions still apply.";
+            if(buff instanceof ChampionEnemy.Giant)result+="\nReach attacks need a clear path of up to 2 tiles. Its size still keeps it out of tight spaces.";
             if(buff instanceof ChampionEnemy.AntiMagic)result+="\nImmune to many spells and harmful effects, including Hex, Weakness, Charm and Magical Sleep. Some magical attacks can still hurt it.";
             return result;
         }
