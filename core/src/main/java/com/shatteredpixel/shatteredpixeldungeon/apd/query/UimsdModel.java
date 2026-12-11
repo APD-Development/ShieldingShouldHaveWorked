@@ -299,7 +299,7 @@ public final class UimsdModel {
 		ViewDef first = c.view(viewId) != null ? c.view(viewId) : c.views().isEmpty() ? null : c.views().get(0);
 		if (first == null){
 			state = State.FAILED;
-			failure = "There is nothing to show.";
+			failure = "There's nothing to show.";
 			return;
 		}
 		viewId = first.id;
