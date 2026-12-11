@@ -43,7 +43,7 @@ public class WndWaitingSettings extends Window {
             }
         };
         threshold.setRect(0,y,width,20);content.add(threshold);y=threshold.bottom()+3;
-        RedButton none=new RedButton("Disable these three stops"){
+        RedButton none=new RedButton("Turn off these three stops"){
             @Override protected void onClick(){SPDSettings.waitStopFullHealth(false);SPDSettings.waitStopStarving(false);SPDSettings.waitStopCritical(false);full.checked(false);starving.checked(false);critical.checked(false);}
         };
         none.setRect(0,y,width,20);content.add(none);y=none.bottom()+3;

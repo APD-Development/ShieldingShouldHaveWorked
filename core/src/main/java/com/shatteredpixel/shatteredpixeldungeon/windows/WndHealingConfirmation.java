@@ -65,7 +65,7 @@ public final class WndHealingConfirmation {
         private void refreshState() {
             final int width=140,current=SPDSettings.healingConfirmationThreshold();
             toggle.text(current<0?"Off":"On");
-            description.text("Identified Healing potions only. Tap Off to turn it On, or On to turn it Off. Current: "
+            description.text("Identified Healing potions only. Tap to switch it on or off. Current: "
                     +(current<0?"Off (one tap).":current==0?"On (every time).":"On at or above "+current+"% HP."),width);
             threshold.setRect(0,description.bottom()+4,width,18);
             toggle.setRect(0,threshold.bottom()+2,width,18);

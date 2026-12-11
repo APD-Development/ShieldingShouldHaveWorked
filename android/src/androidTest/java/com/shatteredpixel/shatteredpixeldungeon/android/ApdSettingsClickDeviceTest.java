@@ -663,7 +663,7 @@ public class ApdSettingsClickDeviceTest {
                 boolean[] prior={SPDSettings.waitStopFullHealth(),SPDSettings.waitStopStarving(),SPDSettings.waitStopCritical()};
                 for(int index=0;index<3;index++){assertEquals(prior[index],waitChecks.get(index).checked());tapWaitingControl(waitChecks.get(index));}
                 assertEquals(!prior[0],SPDSettings.waitStopFullHealth());assertEquals(!prior[1],SPDSettings.waitStopStarving());assertEquals(!prior[2],SPDSettings.waitStopCritical());
-                RedButton none=null;for(RedButton button:TopScoresDeviceTest.find(waiting,RedButton.class))if(button.text().equals("Disable these three stops"))none=button;
+                RedButton none=null;for(RedButton button:TopScoresDeviceTest.find(waiting,RedButton.class))if(button.text().equals("Turn off these three stops"))none=button;
                 assertNotNull(none);tapWaitingControl(none);assertFalse(SPDSettings.waitStopFullHealth());assertFalse(SPDSettings.waitStopStarving());assertFalse(SPDSettings.waitStopCritical());
                 assertEquals("preset does not alter Auto-Eat",!oldWaiting[3],SPDSettings.autoEatWhileWaiting());assertTrue(SPDSettings.autoEatWhenHungry());
                 TopScoresDeviceTest.screenshot("qol-waiting-independent-stops.png");
