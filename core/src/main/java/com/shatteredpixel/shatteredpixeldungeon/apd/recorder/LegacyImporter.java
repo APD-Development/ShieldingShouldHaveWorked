@@ -213,12 +213,12 @@ public final class LegacyImporter {
 					}
 				}
 				if (file == null){
-					report.problem = "could not choose an import file name";
+					report.problem = "couldn't choose an import file name";
 					return report;
 				}
 				RunLogWriter w = RunLogWriter.create(file, TelemetryVersion.CURRENT, id, "legacy-import", nowMillis);
 				if (w.isDisabled()){
-					report.problem = "could not open " + file.getName() + ": " + w.failure();
+					report.problem = "couldn't open " + file.getName() + ": " + w.failure();
 					return report;
 				}
 				long clock = 0;

@@ -56,7 +56,7 @@ public final class ReportRenderer {
 				{ "~", "inferred or canonical: worked out, not recorded exactly" },
 				{ "legacy", "taken from an imported ranking record" },
 				{ "?", "unknown: never recorded (not zero)" },
-				{ "hidden", "hidden information of a run that is still going" } };
+				{ "hidden", "hidden information of a run that's still going" } };
 		java.util.List<String[]> out = new java.util.ArrayList<>();
 		for (int s = 1; s < all.length; s++){
 			int state = s == 3 ? CellText.LEGACY : s == 4 ? CellText.UNKNOWN : s == 5 ? CellText.HIDDEN : s;

@@ -93,7 +93,7 @@ public class ReportTest {
 		assertTrue(md.contains("at least this much"));
 		assertTrue(md.contains("inferred or canonical"));
 		assertTrue(md.contains("unknown: never recorded"));
-		assertFalse("hidden was not used, so it is not in the legend", md.contains("hidden information of a run that is still going"));
+		assertFalse("hidden was not used, so it is not in the legend", md.contains("hidden information of a run that's still going"));
 		assertFalse(md.contains("taken from an imported ranking record"));
 	}
 
