@@ -171,7 +171,7 @@ public class APDSettingsPane extends Component {
 		add( optExotic );
 
 		info = PixelScene.renderTextBlock(
-				"The exact chance a Potion of Healing drop becomes Shielding, including drops changed by Exotic Crystals. 0% prevents this conversion. Other potions and scrolls keep their normal behavior.", 6 );
+				"The exact chance a Potion of Healing drop becomes Shielding, including drops changed by Exotic Crystals. At 0%, it never converts. Other potions and scrolls keep their normal behavior.", 6 );
 		add( info );
 
 		chkRecord = new SettingCheckBox( "Record run history" ) {

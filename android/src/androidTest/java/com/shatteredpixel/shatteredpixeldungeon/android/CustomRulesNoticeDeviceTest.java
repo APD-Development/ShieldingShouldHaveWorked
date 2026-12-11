@@ -434,7 +434,7 @@ public class CustomRulesNoticeDeviceTest {
                     assertTrue(info.text().contains("generated Potion of Healing"));
                     assertTrue(info.text().startsWith("Exact chance"));
                     assertTrue(info.text().contains("including drops affected by Exotic Crystals"));
-                    assertTrue(info.text().contains("0% prevents this conversion"));
+                    assertTrue(info.text().contains("At 0%, it never converts"));
                     assertFalse(info.text().contains("Minimum chance"));
                     assertTrue(info.text().contains("Other potions and scrolls keep their normal behavior"));
                     assertTrue(info.width()<=pane.width());
