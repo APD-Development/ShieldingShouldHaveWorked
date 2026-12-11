@@ -19,7 +19,7 @@ public class ArchiveExportSummaryPluralTest {
 	@Test
 	public void singleCountsAreSingular(){
 		String s = summary(1, 1);
-		assertTrue(s, s.contains("\n1 file was not readable as a log and was left out."));
+		assertTrue(s, s.contains("\n1 file couldn't be read as a log and was left out."));
 		assertTrue(s, s.contains("\n1 saved damaged tail stays on this device only."));
 		assertFalse(s, s.contains("(s)"));
 	}

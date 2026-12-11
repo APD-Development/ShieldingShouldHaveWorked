@@ -34,13 +34,13 @@ public final class CommunityPreview {
                 "In Month 2, players upvote as many submissions as they like, but never their own. The top 16 go to Month 3, plus anything tied with 16th. Talk keeps going during voting. Comments aren't votes and don't raise a score. Android and Steam share one community."),
         TOURNAMENT("Tournament brackets", "Month 3: weekly head-to-head elimination",
                 "Month 3 is a 16-seed bracket over four weeks, like March Madness: 1 vs 16, 2 vs 15, 3 vs 14 and so on. Each round, the highest seed left plays the lowest, 8 to 4 to 2 to 1. Each player gets one vote per matchup each week until one idea wins. A tie goes to the higher seed. Later on, different categories may run in overlapping cycles."),
-        WINNERS("Community selected content", "Follow selected ideas into development",
+        WINNERS("Ideas the community picked", "Follow selected ideas into development",
                 "Winning ideas get built. I aim for about two months, but a winner won't be dropped if it takes longer."),
-        REVIEWS("Run reviews and challenges", "Peer-review runs and attempt disputed situations",
+        REVIEWS("Run reviews and challenges", "Review each other's runs and replay the tough spots",
                 "Players will send in runs for other players to review and talk through the good and bad calls. A reviewer who calls a decision bad has to try the same spot themselves. How much of the run they replay isn't decided yet. Players write the reviews, not AI."),
-        MODS("Mods and competitions", "Future compatible mods and character competitions",
+        MODS("Mods and competitions", "Mods and character contests (coming later)",
                 "Community mods you can download on your phone are planned. A monthly modded-character contest, with player voting, could pick characters to add to APD. The rules aren't set yet."),
-        EVENTS("Community events", "Future shared community activities",
+        EVENTS("Community events", "Community events (coming later)",
                 "Events are planned for the shared Android and Steam community. How they work and who can join isn't decided yet."),
         DEVELOPMENT("Development and testing", "Follow and test winning content in progress",
                 "Later, players will be able to follow winning ideas as they're built and test them along the way. This preview has no live progress feed or testing hookup.");
@@ -55,13 +55,13 @@ public final class CommunityPreview {
         public String availability() {
             String planned;
             switch (this) {
-                case SUBMISSIONS: planned = "submit ideas, read player submissions and join threaded discussions"; break;
+                case SUBMISSIONS: planned = "post ideas, read other players' ideas and join the comment threads"; break;
                 case QUALIFICATION: planned = "vote on player submissions and see which 16 qualify"; break;
                 case TOURNAMENT: planned = "follow brackets and vote in weekly elimination rounds"; break;
-                case WINNERS: planned = "explore community selected additions as they enter development"; break;
-                case REVIEWS: planned = "submit runs, discuss decisions and attempt reviewed situations"; break;
-                case MODS: planned = "browse compatible mods and participate in character competitions"; break;
-                case EVENTS: planned = "explore and participate in community events"; break;
+                case WINNERS: planned = "see the ideas the community picked as they get built"; break;
+                case REVIEWS: planned = "send in runs, talk through decisions and replay the spots under review"; break;
+                case MODS: planned = "browse mods and join character contests"; break;
+                case EVENTS: planned = "join community events"; break;
                 default: planned = "follow winning ideas and test content during development"; break;
             }
             return "Right now you can read this offline preview. Interactive features come in later updates. Nothing you do here sends a submission, vote, review or download.\n\nComing later: " + planned + ".";

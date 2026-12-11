@@ -132,7 +132,7 @@ public final class SelfTest {
 				ok = e.clock == i && p.unsigned() == i % 40 && ("name-" + (i % 30)).equals(p.string()) && p.signed() == i % 17 - 8;
 			}
 			if (ok) r.pass("log read back exactly (" + f.length() + " bytes, " + (f.length() / Math.max(1, n)) + " B/event)");
-			else r.fail("log did not read back correctly: " + rd.status + " " + rd.problem);
+			else r.fail("log didn't read back correctly: " + rd.status + " " + rd.problem);
 			r.info("read " + ((t5 - t4) / 1_000_000) + " ms");
 		} catch (Throwable t){
 			r.fail("read back threw " + t);
@@ -159,7 +159,7 @@ public final class SelfTest {
 					&& LifecycleEvents.isPartial(rd.events.get(0))
 					&& LifecycleEvents.decodeSave(rd.events.get(1)).lastPlayedMillis == 99
 					&& LifecycleEvents.decodeRollback(rd.events.get(2)).matchedSaveIndex == 1;
-			if (ok) r.pass("lifecycle events round trip"); else r.fail("lifecycle events did not round trip");
+			if (ok) r.pass("lifecycle events round trip"); else r.fail("lifecycle events didn't round trip");
 		} catch (Throwable t){
 			r.fail("lifecycle round trip threw " + t);
 		}
@@ -195,7 +195,7 @@ public final class SelfTest {
 					&& "ruby ring".equals(then.name) && "Ring of Wealth".equals(now.name) && now.visibleLevel == 3
 					&& EventTypes.visibility(EventTypes.ITEM_REGISTERED) == EventTypes.Visibility.INTERNAL
 					&& EventTypes.visibility(EventTypes.ITEM_SEEN) == EventTypes.Visibility.PUBLIC;
-			if (ok) r.pass("item events round trip, seen state keeps what the player knew then"); else r.fail("item events did not round trip");
+			if (ok) r.pass("item events round trip, seen state keeps what the player knew then"); else r.fail("item events didn't round trip");
 		} catch (Throwable t){
 			r.fail("item events round trip threw " + t);
 		}
@@ -232,7 +232,7 @@ public final class SelfTest {
 					&& CombatEvents.decodeDamageDetail(rd.events.get(3), rd).hpBefore == 8
 					&& CombatEvents.decodeAttack(rd.events.get(0), rd).defender.name.equals("rat")
 					&& EventTypes.visibility(EventTypes.DAMAGE_DETAIL) == EventTypes.Visibility.INTERNAL;
-			if (ok) r.pass("combat events round trip (" + (f.length() / rounds) + " bytes per attack with its damage)"); else r.fail("combat events did not round trip");
+			if (ok) r.pass("combat events round trip (" + (f.length() / rounds) + " bytes per attack with its damage)"); else r.fail("combat events didn't round trip");
 			r.info("combat events: " + ((t1 - t0) / (rounds * 4L)) + " ns/event caller cost");
 		} catch (Throwable t){
 			r.fail("combat events round trip threw " + t);
@@ -262,7 +262,7 @@ public final class SelfTest {
 			boolean ok = rd.status == ReadStatus.SEALED && rd.events.size() == items
 					&& GenerationEvents.decodeItemGenerated(rd.events.get(items - 1), rd).uid.equals("uid" + (items - 1))
 					&& EventTypes.visibility(EventTypes.ITEM_GENERATED) == EventTypes.Visibility.INTERNAL;
-			if (ok) r.pass("generation events round trip (" + (f.length() / items) + " bytes per generated item)"); else r.fail("generation events did not round trip");
+			if (ok) r.pass("generation events round trip (" + (f.length() / items) + " bytes per generated item)"); else r.fail("generation events didn't round trip");
 			r.info("generation events: " + ((t1 - t0) / items) + " ns/event caller cost");
 		} catch (Throwable t){
 			r.fail("generation events round trip threw " + t);
@@ -301,7 +301,7 @@ public final class SelfTest {
 					&& !built.legacyRows.get(0).isKnown(FactKeys.DATE)
 					&& built.legacyRows.get(3).numOr(FactKeys.SCORE, -1) == 1003
 					&& !built.legacyRows.get(0).isKnown(FactKeys.HERO_ATTACKS);
-			if (ok) r.pass("legacy-record import and fact derivation round trip (synthetic records, not your rankings)"); else r.fail("legacy import or fact derivation did not round trip");
+			if (ok) r.pass("legacy-record import and fact derivation round trip (synthetic records, not your rankings)"); else r.fail("legacy import or fact derivation didn't round trip");
 			r.info("fact derivation: " + ((t1 - t0) / 1000L) + " us to rebuild " + records + " synthetic test records (made and deleted by the self-test)");
 			deleteTree(root);
 		} catch (Throwable t){

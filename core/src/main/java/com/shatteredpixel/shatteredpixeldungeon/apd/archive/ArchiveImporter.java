@@ -174,7 +174,7 @@ public final class ArchiveImporter {
 						return report;
 					}
 					if (e.size > MAX_FILE_BYTES){
-						report.problem = "the archive lists a file that is too large: " + e.path;
+						report.problem = "the archive lists a file that's too large: " + e.path;
 						return report;
 					}
 					if (e.logId().startsWith(DatasetStore.DEMO_LOG_PREFIX) || e.runId.startsWith(DatasetStore.DEMO_LOG_PREFIX)){
@@ -192,7 +192,7 @@ public final class ArchiveImporter {
 				// Staging may not follow a leftover symbolic link after cleanup.
 				// The history root itself is allowed to have a canonical parent.
 				if (!tmpDir.getCanonicalFile().equals(new File(root.getCanonicalFile(), "import-tmp"))){
-					report.problem = "the archive temporary folder is not inside history.";
+					report.problem = "the archive's temporary folder isn't inside history.";
 					return report;
 				}
 				if (!tmpDir.mkdirs() && !tmpDir.isDirectory()){
@@ -422,7 +422,7 @@ public final class ArchiveImporter {
 						kept++;
 						if (st.entry.redacted) redactedKept++;
 						if (kept <= MAX_DIFFERENT_EXISTING_DETAILS){
-							notes.add(st.entry.path + ": a different log with this name is already here, yours was kept.");
+							notes.add(st.entry.path + ": a different log with this name is already here. Yours was kept.");
 						} else if (kept == MAX_DIFFERENT_EXISTING_DETAILS + 1){
 							notes.add("More files in the ZIP didn't match your history. Your files were kept.");
 						}

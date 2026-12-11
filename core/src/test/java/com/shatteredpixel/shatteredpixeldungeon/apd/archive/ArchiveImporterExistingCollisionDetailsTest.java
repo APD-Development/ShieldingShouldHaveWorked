@@ -80,9 +80,9 @@ public class ArchiveImporterExistingCollisionDetailsTest {
         assertEquals(0, report.redactedDifferentExisting);
         assertEquals(0, report.rejected);
         assertEquals(2, report.details.size());
-        assertEquals("runs/collision-000.apdlog: a different log with this name is already here, yours was kept.",
+        assertEquals("runs/collision-000.apdlog: a different log with this name is already here. Yours was kept.",
                 report.details.get(0));
-        assertEquals("runs/collision-001.apdlog: a different log with this name is already here, yours was kept.",
+        assertEquals("runs/collision-001.apdlog: a different log with this name is already here. Yours was kept.",
                 report.details.get(1));
         assertHistoryPreserved(root, f);
     }
@@ -100,9 +100,9 @@ public class ArchiveImporterExistingCollisionDetailsTest {
         assertEquals(0, report.redactedDifferentExisting);
         assertEquals(0, report.rejected);
         assertEquals(101, report.details.size());
-        assertEquals("runs/collision-000.apdlog: a different log with this name is already here, yours was kept.",
+        assertEquals("runs/collision-000.apdlog: a different log with this name is already here. Yours was kept.",
                 report.details.get(0));
-        assertEquals("runs/collision-099.apdlog: a different log with this name is already here, yours was kept.",
+        assertEquals("runs/collision-099.apdlog: a different log with this name is already here. Yours was kept.",
                 report.details.get(99));
         assertEquals("More files in the ZIP didn't match your history. Your files were kept.",
                 report.details.get(100));

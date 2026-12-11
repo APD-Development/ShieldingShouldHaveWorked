@@ -59,10 +59,10 @@ public class CommunityPreviewTest {
             assertTrue("each destination explains its own planned actions", availability.add(page.availability()));
             assertTrue(page.availability().contains("Coming later: "));
         }
-        assertTrue(CommunityPreview.Page.SUBMISSIONS.availability().contains("threaded discussions"));
+        assertTrue(CommunityPreview.Page.SUBMISSIONS.availability().contains("comment threads"));
         assertTrue(CommunityPreview.Page.QUALIFICATION.availability().contains("16 qualify"));
         assertTrue(CommunityPreview.Page.TOURNAMENT.availability().contains("weekly elimination"));
-        assertTrue(CommunityPreview.Page.REVIEWS.availability().contains("attempt reviewed situations"));
+        assertTrue(CommunityPreview.Page.REVIEWS.availability().contains("replay the spots under review"));
     }
 
     @Test public void navigationHasNoUnlockQueueOrNetworkDependency() throws Exception {

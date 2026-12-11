@@ -85,7 +85,7 @@ public final class ModHeroSelection {
 	public static String details(ModLibrary.Installed i){
 		HeroMod m = i.mod;
 		return m.description + "\n\nBy " + m.author + ". Runs on the " + m.baseClass.title() + " class. Starts with "
-				+ m.hp + " HP and " + m.str + " strength.\n\nMod runs stay on this phone: they are marked Mod in"
+				+ m.hp + " HP and " + m.str + " strength.\n\nMod runs stay on this phone. They're marked Mod in"
 				+ " local rankings, never sent to Community and never unlock normal badges.";
 	}
 }

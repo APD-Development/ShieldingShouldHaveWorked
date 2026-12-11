@@ -81,9 +81,9 @@ public final class ArchiveExporter {
 					.append(importedFiles == 1 ? " imported-record file" : " imported-record files").append(" (").append(Size.text(bytes)).append(" in the archive).");
 			if (redactedRunLogs > 0){
 				b.append("\n").append(redactedRunLogs).append(redactedRunLogs == 1 ? " log belongs to a run" : " logs belong to runs").append(" that ")
-						.append(redactedRunLogs == 1 ? "is" : "are").append(" not finished: they are exported without their hidden information, which stays protected until the run is over.");
+						.append(redactedRunLogs == 1 ? "isn't finished. It's" : "aren't finished. They're").append(" exported without hidden information, which stays protected until the run is over.");
 			}
-			if (skippedUnreadable > 0) b.append("\n").append(skippedUnreadable).append(skippedUnreadable == 1 ? " file was not readable as a log and was left out." : " files couldn't be read as logs and were left out.");
+			if (skippedUnreadable > 0) b.append("\n").append(skippedUnreadable).append(skippedUnreadable == 1 ? " file couldn't be read as a log and was left out." : " files couldn't be read as logs and were left out.");
 			if (skippedDamagedTails > 0) b.append("\n").append(skippedDamagedTails).append(skippedDamagedTails == 1 ? " saved damaged tail stays on this device only." : " saved damaged tails stay on this device only.");
 			for (String n : notes) b.append("\n").append(n);
 			return b.toString();

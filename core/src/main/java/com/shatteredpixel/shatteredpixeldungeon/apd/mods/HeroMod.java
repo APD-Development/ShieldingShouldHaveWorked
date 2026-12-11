@@ -183,7 +183,7 @@ public final class HeroMod {
 			throw new Invalid(path + " isn't an item that can be given");
 		// generic base types (a raw "Potion" or "Ring" has no kind, picture or effect; potions/rings without a known
 		// kind can crash the identify tables). Only real items can be given (my call, revertable).
-		if (GENERIC_BASES.contains(path)) throw new Invalid(path + " is a general item type, name a specific item");
+		if (GENERIC_BASES.contains(path)) throw new Invalid(path + " is a general item type. Name a specific item");
 		int level = e.has("level") ? number(e, "level", 0, 20) : 0;
 		int qty = e.has("quantity") ? number(e, "quantity", 1, 99) : 1;
 		@SuppressWarnings("unchecked") Class<? extends Item> ic = (Class<? extends Item>) c;
