@@ -23,7 +23,7 @@ public class ArchiveInvalidPathDiagnosticTest {
     @Rule
     public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
-    private static final String PREFIX = "the archive lists a file it is not allowed to write: ";
+    private static final String PREFIX = "the archive lists a file it isn't allowed to write: ";
     private static final String OMITTED = "... (truncated)";
     private static final int MAX_EXCERPT = 160;
 

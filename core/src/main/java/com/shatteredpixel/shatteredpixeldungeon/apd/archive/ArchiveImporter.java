@@ -102,7 +102,7 @@ public final class ArchiveImporter {
 			if (skippedAlreadyHere > 0) b.append("\n").append(skippedAlreadyHere).append(" already here (identical), skipped.");
 			if (keptDifferentExisting > 0) b.append("\n").append(keptDifferentExisting).append(" differ from a log already here: yours was kept, nothing was replaced.");
 			if (redactedDifferentExisting > 0) b.append("\n").append(redactedDifferentExisting)
-					.append(" of those archived copies had hidden information removed because their runs were unfinished when exported. Such differences can be expected; the original logs are safe.");
+					.append(" of those archived copies had hidden information removed because the runs weren't finished when exported. That's expected. Your original logs are safe.");
 			if (redactedImported > 0) b.append("\n").append(redactedImported).append(" belong to runs that were not finished when exported (hidden information left out).");
 			if (newerThanThisBuild > 0) b.append("\n").append(newerThanThisBuild).append(" were recorded by a newer telemetry version: kept, but this version may not show all of it.");
 			if (rejected > 0) b.append("\n").append(rejected).append(" were not imported (damaged, not matching the manifest, or not allowed).");
@@ -117,7 +117,7 @@ public final class ArchiveImporter {
 	public static Report importArchive( File root, InputStream in ){
 		if (in == null){
 			Report report = new Report();
-			report.problem = "the archive source is not available.";
+			report.problem = "the archive isn't available.";
 			return report;
 		}
 		return importZip(root, new ZipInputStream(new ProgressGuardInputStream(new NonClosingInputStream(in))));
@@ -127,14 +127,14 @@ public final class ArchiveImporter {
 	static Report importZip( File root, ZipInputStream zip ){
 		Report report = new Report();
 		if (zip == null){
-			report.problem = "the archive ZIP stream is not available.";
+			report.problem = "the archive ZIP couldn't be opened.";
 			return report;
 		}
 		File tmpDir = null;
 		synchronized (LOCK){
 			try {
 				if (root == null){
-					report.problem = "history is not set up.";
+					report.problem = "history isn't set up.";
 					return report;
 				}
 				if (new File(root, DatasetStore.DEMO_MARKER_FILE).isFile()){
@@ -143,7 +143,7 @@ public final class ArchiveImporter {
 				}
 				ZipEntry first = zip.getNextEntry();
 				if (first == null || !ArchiveManifest.ENTRY_NAME.equals(first.getName())){
-					report.problem = "this is not an APD history archive (no manifest first).";
+					report.problem = "this isn't an APD history archive (its manifest isn't first).";
 					return report;
 				}
 				byte[] manifestBytes = readLimited(zip, ArchiveManifest.MAX_BYTES);
@@ -165,7 +165,7 @@ public final class ArchiveImporter {
 					// forbidden path. Do not duplicate it into the refusal report.
 					String excerpt = e.path.length() <= MAX_INVALID_PATH_DETAIL_CHARS ? e.path
 							: e.path.substring(0, MAX_INVALID_PATH_DETAIL_CHARS) + "... (truncated)";
-					report.problem = "the archive lists a file it is not allowed to write: " + excerpt;
+					report.problem = "the archive lists a file it isn't allowed to write: " + excerpt;
 						return report;
 					}
 					String expectedKind = e.path.startsWith("runs/") ? ArchiveManifest.KIND_RUN : ArchiveManifest.KIND_IMPORTED;
@@ -183,7 +183,7 @@ public final class ArchiveImporter {
 					}
 				}
 				if (root.getUsableSpace() > 0 && root.getUsableSpace() < manifest.totalBytes() + FREE_SPACE_MARGIN){
-					report.problem = "there is not enough free space (" + Size.text(manifest.totalBytes()) + " needed).";
+					report.problem = "there isn't enough free space (" + Size.text(manifest.totalBytes()) + " needed).";
 					return report;
 				}
 
@@ -196,7 +196,7 @@ public final class ArchiveImporter {
 					return report;
 				}
 				if (!tmpDir.mkdirs() && !tmpDir.isDirectory()){
-					report.problem = "cannot create a working folder.";
+					report.problem = "couldn't create a working folder.";
 					return report;
 				}
 				Map<String, ArchiveManifest.Entry> byPath = new HashMap<>();
@@ -340,7 +340,7 @@ public final class ArchiveImporter {
 		}
 		if (tooBig || size != e.size || !ArchiveManifest.hex(digest.digest()).equalsIgnoreCase(e.sha256)){
 			tmp.delete();
-			if (includeDetail) report.details.add(e.path + ": does not match the manifest (size or checksum).");
+			if (includeDetail) report.details.add(e.path + ": doesn't match the manifest (size or checksum).");
 			return null;
 		}
 		//it must be a readable APD log, of the run the manifest says, and never demo data
@@ -384,7 +384,7 @@ public final class ArchiveImporter {
 				|| (startedRun != null && startedRun.startsWith(DatasetStore.DEMO_LOG_PREFIX))
 				|| r.header.writerBuild.contains("SYNTHETIC-DEMO") || !runMatches || !headerMatchesFilename){
 			tmp.delete();
-			if (includeDetail) report.details.add(e.path + ": its header does not match the manifest, or it is demo data.");
+			if (includeDetail) report.details.add(e.path + ": its header doesn't match the manifest, or it's demo data.");
 			return null;
 		}
 		return new Staged(e, tmp, r.newerThanReader());

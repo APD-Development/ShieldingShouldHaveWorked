@@ -289,7 +289,7 @@ public class ArchiveRoundTripTest {
 		ArchiveExporter.Report report = ArchiveExporter.export(root, out, "test", 1);
 		assertTrue("controlled mutation ran after manifest planning", mutated[0]);
 		assertFalse("an archive missing a manifest-listed log must not be reported successful", report.ok);
-		assertTrue("failure explains retry", report.problem.contains("changed") && report.problem.contains("export again"));
+		assertTrue("failure explains retry", report.problem.contains("changed") && report.problem.contains("Export again"));
 	}
 
 	@Test

@@ -70,9 +70,9 @@ public class ArchiveImporterInvalidEntryDetailsTest {
         assertEquals(0, report.imported);
         assertEquals(2, report.rejected);
         assertEquals(2, report.details.size());
-        assertEquals("runs/invalid-0.apdlog: does not match the manifest (size or checksum).",
+        assertEquals("runs/invalid-0.apdlog: doesn't match the manifest (size or checksum).",
                 report.details.get(0));
-        assertEquals("runs/invalid-1.apdlog: does not match the manifest (size or checksum).",
+        assertEquals("runs/invalid-1.apdlog: doesn't match the manifest (size or checksum).",
                 report.details.get(1));
         assertFalse(new File(history, "runs/valid.apdlog").exists());
         assertFalse(new File(history, "import-tmp").exists());
@@ -95,9 +95,9 @@ public class ArchiveImporterInvalidEntryDetailsTest {
         assertEquals(250, report.rejected);
         assertTrue(report.problem, report.problem.contains("250 problems"));
         assertEquals(101, report.details.size());
-        assertEquals("runs/invalid-0.apdlog: does not match the manifest (size or checksum).",
+        assertEquals("runs/invalid-0.apdlog: doesn't match the manifest (size or checksum).",
                 report.details.get(0));
-        assertEquals("runs/invalid-99.apdlog: does not match the manifest (size or checksum).",
+        assertEquals("runs/invalid-99.apdlog: doesn't match the manifest (size or checksum).",
                 report.details.get(99));
         assertEquals("Some other files in the ZIP were broken and got skipped.",
                 report.details.get(100));

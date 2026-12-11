@@ -83,7 +83,7 @@ public final class ArchiveExporter {
 				b.append("\n").append(redactedRunLogs).append(redactedRunLogs == 1 ? " log belongs to a run" : " logs belong to runs").append(" that ")
 						.append(redactedRunLogs == 1 ? "is" : "are").append(" not finished: they are exported without their hidden information, which stays protected until the run is over.");
 			}
-			if (skippedUnreadable > 0) b.append("\n").append(skippedUnreadable).append(skippedUnreadable == 1 ? " file was not readable as a log and was left out." : " files were not readable as logs and were left out.");
+			if (skippedUnreadable > 0) b.append("\n").append(skippedUnreadable).append(skippedUnreadable == 1 ? " file was not readable as a log and was left out." : " files couldn't be read as logs and were left out.");
 			if (skippedDamagedTails > 0) b.append("\n").append(skippedDamagedTails).append(skippedDamagedTails == 1 ? " saved damaged tail stays on this device only." : " saved damaged tails stay on this device only.");
 			for (String n : notes) b.append("\n").append(n);
 			return b.toString();
@@ -199,7 +199,7 @@ public final class ArchiveExporter {
 				for (Plan p : included) if (p.redact) report.redactedRunLogs++;
 			}
 			manifest.notes.add("Recorded history only. The app that imports this rebuilds its index and caches.");
-			if (report.skippedDamagedTails > 0) manifest.notes.add(report.skippedDamagedTails + (report.skippedDamagedTails == 1 ? " saved damaged tail was not exported." : " saved damaged tails were not exported."));
+			if (report.skippedDamagedTails > 0) manifest.notes.add(report.skippedDamagedTails + (report.skippedDamagedTails == 1 ? " saved damaged tail wasn't exported." : " saved damaged tails weren't exported."));
 
 			//second pass: write
 			CountingOutputStream counted = new CountingOutputStream(new NonClosingOutputStream(out));
@@ -211,7 +211,7 @@ public final class ArchiveExporter {
 					byte[] bytes = content(p);
 					if (bytes == null || bytes.length != p.entry.size || !ArchiveManifest.sha256Hex(bytes).equals(p.entry.sha256)){
 						//The manifest already lists this file. Skipping it creates an archive import must reject.
-						throw new IOException(p.entry.path + " changed while exporting. The archive is incomplete; export again.");
+						throw new IOException(p.entry.path + " changed while exporting. The archive is incomplete. Export again.");
 					}
 					put(zip, p.entry.path, bytes, nowMillis);
 					// Report the number of ZIP bytes actually written, not this entry's uncompressed size.

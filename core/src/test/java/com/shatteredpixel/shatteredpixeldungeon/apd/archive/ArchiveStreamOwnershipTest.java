@@ -68,13 +68,13 @@ public class ArchiveStreamOwnershipTest {
 		ArchiveImporter.Report source = ArchiveImporter.importArchive(root, null);
 		assertFalse(source.summary(), source.ok);
 		assertEquals(0, source.imported);
-		assertTrue(source.summary(), source.problem.contains("source is not available"));
+		assertTrue(source.summary(), source.problem.contains("archive isn't available"));
 		assertEquals("refusing a missing source must not create files", 0, root.list().length);
 
 		ArchiveImporter.Report zip = ArchiveImporter.importZip(root, null);
 		assertFalse(zip.summary(), zip.ok);
 		assertEquals(0, zip.imported);
-		assertTrue(zip.summary(), zip.problem.contains("ZIP stream is not available"));
+		assertTrue(zip.summary(), zip.problem.contains("ZIP couldn't be opened"));
 		assertEquals("refusing a missing ZIP must not create files", 0, root.list().length);
 	}
 

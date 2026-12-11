@@ -27,7 +27,7 @@ public class ArchiveExportSummaryPluralTest {
 	@Test
 	public void largerCountsArePlural(){
 		String s = summary(3, 2);
-		assertTrue(s, s.contains("\n3 files were not readable as logs and were left out."));
+		assertTrue(s, s.contains("\n3 files couldn't be read as logs and were left out."));
 		assertTrue(s, s.contains("\n2 saved damaged tails stay on this device only."));
 		assertFalse(s, s.contains("(s)"));
 	}
