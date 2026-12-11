@@ -754,3 +754,4 @@ Server changes deploy by pushing to deploy/community-server; app changes reach p
 - 2026-12-10 8 AM ET: skipped, no game changes since Play 963 (250ae1413).
 - 2026-12-10 4 PM ET: merged text/slop-sweep (11ee002da, core tests 0 failures). Not uploaded: CI run 48647096837 sat queued 35+ min with no job assigned. Version stays 963.
 - 2026-12-11 12 AM ET: not uploaded. New CI run 48719311062 on 2bd2a6868 also sat queued 10+ min with no runner, like 48647096837. Version stays 963.
+- 2026-12-11 8 AM ET: not uploaded. CI runs 48719311062 and 48647096837 still queued with no runner. Version stays 963.
