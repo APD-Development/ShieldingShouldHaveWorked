@@ -29,7 +29,7 @@ public class WndWaitingSettings extends Window {
         com.watabou.noosa.ui.Component content=new com.watabou.noosa.ui.Component();ScrollPane scroll=new ScrollPane(content);add(scroll);
         RenderedTextBlock description=PixelScene.renderTextBlock("Choose when long waits stop. Seeing an enemy, other damage and canceling by hand still stop it as normal.",6);description.maxWidth(width);content.add(description);
         CheckBox full=new CheckBox("Stop at full health"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopFullHealth(checked());}};
-        CheckBox starving=new CheckBox("Stop on becoming starving"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopStarving(checked());}};
+        CheckBox starving=new CheckBox("Stop when you start starving"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopStarving(checked());}};
         CheckBox critical=new CheckBox("Stop at critical health"){@Override protected void onClick(){super.onClick();SPDSettings.waitStopCritical(checked());}};
         full.checked(SPDSettings.waitStopFullHealth());starving.checked(SPDSettings.waitStopStarving());critical.checked(SPDSettings.waitStopCritical());
         float y=description.bottom()+4;
