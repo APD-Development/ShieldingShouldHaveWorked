@@ -61,8 +61,8 @@ public final class UimsdGuide {
 						+ "You don't need to know anything about databases. Start on the Home page, which shows the numbers most players want, and tap the buttons on its cards to go deeper.\n\n"
 						+ "UIMSD only reads what was recorded. It never changes your game.", "welcome"));
 		t.add(new Topic("home", start, "The Home page",
-				"Home sums up your finished runs in a few cards: how many you played and won, how each character does, how each difficulty does, the gear you use, "
-						+ "what you meet and what ended your runs, your recent runs and your records.\n\n"
+				"Home sums up your finished runs in a few cards. They show how many you played and won, and how each character and difficulty does. "
+						+ "Others cover the gear you use, what you meet, what ended your runs, your recent runs and your records.\n\n"
 						+ "Each card has buttons that open the full table behind it. The Home button on the other screens brings you back here. "
 						+ "The Report button turns this page into something you can share.\n\n"
 						+ "Home shows runs played under your own rules by default. \"Rules: all (mixed)\" adds runs played under other rules, and says so, because "
@@ -157,8 +157,8 @@ public final class UimsdGuide {
 						+ "aren't directly comparable. Use the Difficulty and Challenges tables, or filter by Difficulty, to compare like with like.\n\n"
 						+ "Runs recorded before difficulty existed show a ? for it: they used the normal balance, but APD didn't record their difficulty.", ""));
 		t.add(new Topic("reports", share, "Sharing: reports",
-				"A report is a readable summary you can send to someone or keep: your overall numbers, the table you're looking at, one run, a group (a character, an item kind, an enemy), "
-						+ "two runs or two groups side by side, or the seed floors of a run.\n\n"
+				"A report is a readable summary you can send to someone or keep. It can cover your overall numbers, the table you're looking at, one run or one group (a character, an item kind, an enemy). "
+						+ "It can also put two runs or two groups side by side, or show the seed floors of a run.\n\n"
 						+ "Find it under Options (Share a report of this table), on Home (Report), and in the window of a run or a group. Share it as text, or save it as Markdown, "
 						+ "a web page (open it in a browser and print it to PDF) or CSV for a spreadsheet.\n\n"
 						+ "Reports keep the marks and a legend, and say which data is canonical. They never include hidden information from a run you're still playing. "
