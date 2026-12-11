@@ -66,7 +66,7 @@ public final class ApdFiles {
 		}
 		//Writes the text (one report line per line) as a PDF to out; does not close out. Only called when canWritePdf() is true.
 		default void writePdf( String title, String text, OutputStream out ) throws java.io.IOException {
-			throw new java.io.IOException("PDF is not available on this platform");
+			throw new java.io.IOException("PDF isn't available on this platform");
 		}
 		void chooseImport( ImportSource source );
 		//the same, but the picker shows only files of this type (e.g. "image/*"); a provider that cannot filter shows everything

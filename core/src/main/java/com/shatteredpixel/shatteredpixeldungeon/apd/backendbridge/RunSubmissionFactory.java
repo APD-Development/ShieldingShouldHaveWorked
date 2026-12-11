@@ -53,7 +53,7 @@ public final class RunSubmissionFactory {
 
 	//'evidenceDigestHex' is the SHA-256 of the run's local log (computed by the caller from the log file); 'appBuild' the running build's name
 	public static Outcome from( RunFacts f, String evidenceDigestHex, String appBuild ){
-		if (f.source != RunFacts.SOURCE_APD) return refuse(Refusal.NOT_AN_APD_RUN, "imported ranking records cannot be submitted");
+		if (f.source != RunFacts.SOURCE_APD) return refuse(Refusal.NOT_AN_APD_RUN, "imported ranking records can't be submitted");
 		if (!"sealed".equals(f.textOr(FactKeys.STATUS, ""))) return refuse(Refusal.LOG_NOT_COMPLETE, "the run log is " + f.textOr(FactKeys.STATUS, "unknown"));
 		if (f.isKnown(FactKeys.PARTIAL)) return refuse(Refusal.HISTORY_STARTS_MID_RUN, "earlier history of this run is missing");
 		if (!f.isKnown(FactKeys.OUTCOME)) return refuse(Refusal.NOT_FINISHED, "the run has no result yet");
@@ -69,7 +69,7 @@ public final class RunSubmissionFactory {
 			return refuse(Refusal.VALUE_NOT_RECORDED, "the run's class, rules or id were not recorded");
 		}
 		String ruleset = f.textOr(FactKeys.RULESET, "");
-		if (ruleset.isEmpty() || ruleset.startsWith("unknown")) return refuse(Refusal.RULESET_UNKNOWN, "the rules this run was played under are not recorded");
+		if (ruleset.isEmpty() || ruleset.startsWith("unknown")) return refuse(Refusal.RULESET_UNKNOWN, "the rules this run was played under weren't recorded");
 		int telMajor = 1, telMinor = 0;
 		String tel = f.textOr(FactKeys.TELEMETRY, "");
 		int dot = tel.indexOf('.');
@@ -88,7 +88,7 @@ public final class RunSubmissionFactory {
 					//play time is not part of the facts yet: 0 means "not recorded" (a submission never invents it)
 					0, f.numOr(FactKeys.SCORE, 0), appBuild, telMajor, telMinor, evidenceDigestHex);
 		} catch (IllegalArgumentException e){
-			return refuse(Refusal.VALUE_NOT_RECORDED, "the run id is not usable");
+			return refuse(Refusal.VALUE_NOT_RECORDED, "the run id isn't usable");
 		}
 		SubmissionPolicy.Verdict v = SubmissionPolicy.check(s, true);
 		if (v != SubmissionPolicy.Verdict.OK) return refuse(Refusal.POLICY, v.name());

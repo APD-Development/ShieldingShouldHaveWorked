@@ -153,7 +153,7 @@ public final class ArchiveManifest {
 		if (claimed.endsWith("\r\n")) claimed = claimed.substring(0, claimed.length() - 2);
 		else if (claimed.endsWith("\n")) claimed = claimed.substring(0, claimed.length() - 1);
 		if (!claimed.matches("[0-9a-fA-F]{64}")) throw new IllegalArgumentException("the manifest has a damaged checksum footer");
-		if (!sha256Hex(body.getBytes(utf8())).equalsIgnoreCase(claimed)) throw new IllegalArgumentException("the manifest does not match its checksum");
+		if (!sha256Hex(body.getBytes(utf8())).equalsIgnoreCase(claimed)) throw new IllegalArgumentException("the manifest doesn't match its checksum");
 		ArchiveManifest m = new ArchiveManifest();
 		boolean header = false, counted = false, containerSeen = false;
 		boolean createdSeen = false, appSeen = false, telemetrySeen = false;
@@ -239,7 +239,7 @@ public final class ArchiveManifest {
 				throw new IllegalArgumentException("the manifest has a damaged line: " + excerpt);
 			}
 		}
-		if (!header) throw new IllegalArgumentException("this is not an APD history archive");
+		if (!header) throw new IllegalArgumentException("this isn't an APD history archive");
 		// The format-1 container version is essential to identifying the raw log format.
 		// Unlike optional source descriptors, the writer always supplies this record.
 		if (!containerSeen) throw new IllegalArgumentException("the manifest has no container metadata");
@@ -249,7 +249,7 @@ public final class ArchiveManifest {
 			if (e.size > Long.MAX_VALUE - total) throw new IllegalArgumentException("the manifest's file sizes overflow");
 			total += e.size;
 		}
-		if (!counted || countFiles != m.files.size() || countBytes != total) throw new IllegalArgumentException("the manifest's totals do not match its file list");
+		if (!counted || countFiles != m.files.size() || countBytes != total) throw new IllegalArgumentException("the manifest's totals don't match its file list");
 		return m;
 	}
 

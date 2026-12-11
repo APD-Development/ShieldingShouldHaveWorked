@@ -12,6 +12,6 @@ public final class HotbarPersistence {
     public static boolean saveManualAssignment(){
         if(Dungeon.hero==null || !Dungeon.hero.isAlive() || !Dungeon.hero.ready || Dungeon.level==null || GamesInProgress.curSlot<1)return false;
         try{Dungeon.saveAll();return true;}
-        catch(IOException failure){ShatteredPixelDungeon.reportException(failure);GLog.w("The hotbar change could not be saved. Keep APD open and try saving again.");return false;}
+        catch(IOException failure){ShatteredPixelDungeon.reportException(failure);GLog.w("The hotbar change couldn't be saved. Keep APD open and try saving again.");return false;}
     }
 }

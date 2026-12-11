@@ -16,7 +16,7 @@ final class ProgressGuardInputStream extends FilterInputStream {
 	@Override
 	public int read( byte[] b, int off, int len ) throws IOException {
 		int n = in.read(b, off, len);
-		if (n == 0 && len > 0) throw new IOException("the source stopped answering (no data and no end), so the archive cannot be read");
+		if (n == 0 && len > 0) throw new IOException("the source stopped answering (no data and no end), so the archive can't be read");
 		return n;
 	}
 }

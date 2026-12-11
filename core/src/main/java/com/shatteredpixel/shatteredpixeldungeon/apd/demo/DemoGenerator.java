@@ -130,7 +130,7 @@ public final class DemoGenerator {
 			String[] kids = root.list();
 			if (kids != null && kids.length > 0) throw new IOException("refusing to write into a folder that is not demo data: " + root);
 		}
-		if (root.exists() && !DemoData.delete(root)) throw new IOException("could not clear the old demo data");
+		if (root.exists() && !DemoData.delete(root)) throw new IOException("couldn't clear the old demo data");
 		DemoData.writeMarker(root);
 		return new DemoGenerator(root, current, now, runs).run();
 	}
