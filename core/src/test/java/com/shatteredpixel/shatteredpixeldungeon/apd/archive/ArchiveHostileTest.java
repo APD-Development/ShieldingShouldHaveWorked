@@ -372,7 +372,7 @@ public class ArchiveHostileTest {
 		ArchiveImporter.Report result = run(archive);
 		assertFalse(result.summary(), result.ok);
 		assertEquals(0, result.imported);
-		assertTrue(result.summary(), result.problem.contains("file sizes overflow"));
+		assertTrue(result.summary(), result.problem.contains("file sizes add up to more than APD can handle"));
 		assertNothingWritten();
 	}
 

@@ -246,7 +246,7 @@ public final class ArchiveManifest {
 		long total = 0;
 		for (Entry e : m.files){
 			//A valid checksum must not let an impossible file-size sum wrap into a plausible total.
-			if (e.size > Long.MAX_VALUE - total) throw new IllegalArgumentException("the manifest's file sizes overflow");
+			if (e.size > Long.MAX_VALUE - total) throw new IllegalArgumentException("the manifest's file sizes add up to more than APD can handle");
 			total += e.size;
 		}
 		if (!counted || countFiles != m.files.size() || countBytes != total) throw new IllegalArgumentException("the manifest's totals don't match its file list");

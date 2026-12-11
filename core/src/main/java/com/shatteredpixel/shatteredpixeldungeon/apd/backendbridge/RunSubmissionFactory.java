@@ -66,7 +66,7 @@ public final class RunSubmissionFactory {
 		String[] needNum = { FactKeys.DIFFICULTY, FactKeys.DIFFICULTY_BALANCE, FactKeys.CHALLENGES, FactKeys.DEPTH, FactKeys.TURNS, FactKeys.SCORE };
 		for (String k : needNum) if (!recorded(f, k, true)) return refuse(Refusal.VALUE_NOT_RECORDED, k + " wasn't recorded for this run");
 		if (!recorded(f, FactKeys.HERO_CLASS, false) || !recorded(f, FactKeys.RULESET, false) || !recorded(f, FactKeys.RUN_ID, false)){
-			return refuse(Refusal.VALUE_NOT_RECORDED, "the run's class, rules or id were not recorded");
+			return refuse(Refusal.VALUE_NOT_RECORDED, "the run's class, rules or id weren't recorded");
 		}
 		String ruleset = f.textOr(FactKeys.RULESET, "");
 		if (ruleset.isEmpty() || ruleset.startsWith("unknown")) return refuse(Refusal.RULESET_UNKNOWN, "the rules this run was played under weren't recorded");
