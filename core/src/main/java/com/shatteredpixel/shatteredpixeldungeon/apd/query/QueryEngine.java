@@ -79,7 +79,7 @@ public final class QueryEngine {
 		List<Filter> filters = new ArrayList<>();
 		for (Filter f : q.filters){
 			String why = invalid(def, q, f);
-			if (why == null) filters.add(f); else problems.add("Filter " + f + " was not applied: " + why);
+			if (why == null) filters.add(f); else problems.add("Filter " + f + " wasn't applied: " + why);
 		}
 		List<ColumnDef> groupKeys = null;
 		List<Aggregate> aggregates = null;

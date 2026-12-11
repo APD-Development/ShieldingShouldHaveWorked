@@ -93,7 +93,7 @@ public final class PerUnit {
 		String p = prefixOf(q.dataset);
 		Dataset floors = cat == null ? null : cat.dataset(EventDatasets.FLOORS);
 		if (p == null || floors == null || floors.rows.isEmpty()) return new Result(unit, den, lower, "No floor history to measure against.");
-		if (unit == Unit.HOUR && floors.def.indexOf("floor.activeMillis") < 0) return new Result(unit, den, lower, "Time played is not recorded.");
+		if (unit == Unit.HOUR && floors.def.indexOf("floor.activeMillis") < 0) return new Result(unit, den, lower, "Time played isn't recorded.");
 
 		//the context keys of the answer, as columns of the Floors table
 		List<String> keys = new ArrayList<>();
