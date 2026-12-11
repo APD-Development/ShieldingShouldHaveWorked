@@ -103,9 +103,9 @@ public final class ArchiveImporter {
 			if (keptDifferentExisting > 0) b.append("\n").append(keptDifferentExisting).append(" differ from a log already here: yours was kept, nothing was replaced.");
 			if (redactedDifferentExisting > 0) b.append("\n").append(redactedDifferentExisting)
 					.append(" of those archived copies had hidden information removed because the runs weren't finished when exported. That's expected. Your original logs are safe.");
-			if (redactedImported > 0) b.append("\n").append(redactedImported).append(" belong to runs that were not finished when exported (hidden information left out).");
-			if (newerThanThisBuild > 0) b.append("\n").append(newerThanThisBuild).append(" were recorded by a newer telemetry version: kept, but this version may not show all of it.");
-			if (rejected > 0) b.append("\n").append(rejected).append(" were not imported (damaged, not matching the manifest, or not allowed).");
+			if (redactedImported > 0) b.append("\n").append(redactedImported).append(" belong to runs that weren't finished when exported, so their hidden information was left out.");
+			if (newerThanThisBuild > 0) b.append("\n").append(newerThanThisBuild).append(" came from a newer version of APD. They were kept, but this version may not show everything in them.");
+			if (rejected > 0) b.append("\n").append(rejected).append(" weren't imported because they were damaged, didn't match the manifest or weren't allowed.");
 			if (!ok) b.append("\nStopped early: ").append(problem);
 			for (String d : details) b.append("\n- ").append(d);
 			return b.toString();
