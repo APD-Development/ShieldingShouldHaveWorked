@@ -58,12 +58,12 @@ public class HeroModTest {
 		refused(hero(null).replace("\"hp\":22", "\"hp\":0"), "hp must be between");
 		refused(hero(null).replace("\"str\":11", "\"str\":1.5"), "str must be a whole number");
 		refused(hero(null).replace("weapon.melee.Sword", "weapon.melee.Lightsaber"), "no such item");
-		refused(hero(null).replace("weapon.melee.Sword", "weapon.Weapon"), "not an item that can be given");
+		refused(hero(null).replace("weapon.melee.Sword", "weapon.Weapon"), "isn't an item that can be given");
 		refused(hero(null).replace("weapon.melee.Sword", "../../Evil"), "bad item name");
 		refused(hero(null).replace("\"HEARTY_MEAL\"", "\"MADE_UP\""), "unknown talent");
 		refused(hero(null).replace("\"HEARTY_MEAL\"", "\"SCHOLARS_INTUITION\""), "listed twice");
 		refused(hero(null).replace("\"SUCKER_PUNCH\",", ""), "needs exactly 4 talents");
-		refused(hero(null).replace("\"NATURES_AID\"", "\"" + firstOf(HeroClass.ROGUE, 2) + "\""), "is not a tier 1 talent");
+		refused(hero(null).replace("\"NATURES_AID\"", "\"" + firstOf(HeroClass.ROGUE, 2) + "\""), "isn't a tier 1 talent");
 		refused(hero(null).replace("\"WarpBeacon\"", "\"Laser\""), "unknown armor ability");
 		refused(hero(null).replace("\"armorAbilities\":[\"HeroicLeap\",\"WarpBeacon\"]", "\"armorAbilities\":[]"), "at least one ability");
 	}

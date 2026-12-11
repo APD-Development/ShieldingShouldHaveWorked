@@ -71,7 +71,7 @@ public final class HeroMod {
 
 	private static HeroMod parseChecked(String json) throws Invalid {
 		JsonValue v;
-		try { v = new JsonReader().parse(json); } catch (RuntimeException e){ throw new Invalid("hero.json is not valid JSON"); }
+		try { v = new JsonReader().parse(json); } catch (RuntimeException e){ throw new Invalid("hero.json isn't valid JSON"); }
 		if (v == null || !v.isObject()) throw new Invalid("hero.json must be one JSON object");
 		if (v.getInt("format", -1) != FORMAT) throw new Invalid("unsupported format (this version reads format " + FORMAT + ")");
 
@@ -110,7 +110,7 @@ public final class HeroMod {
 			for (JsonValue n : list){
 				Talent tal;
 				try { tal = Talent.valueOf(n.asString()); } catch (RuntimeException e){ throw new Invalid("unknown talent: " + n); }
-				if (!allowed.get(tier - 1).contains(tal)) throw new Invalid(tal + " is not a tier " + tier + " talent");
+				if (!allowed.get(tier - 1).contains(tal)) throw new Invalid(tal + " isn't a tier " + tier + " talent");
 				if (!picked.add(tal)) throw new Invalid(tal + " is listed twice");
 			}
 			tiers.add(new ArrayList<>(picked));
@@ -180,7 +180,7 @@ public final class HeroMod {
 		try { c = Class.forName("com.shatteredpixel.shatteredpixeldungeon.items." + path); }
 		catch (ClassNotFoundException x){ throw new Invalid("no such item: " + path); }
 		if (!Item.class.isAssignableFrom(c) || java.lang.reflect.Modifier.isAbstract(c.getModifiers()))
-			throw new Invalid(path + " is not an item that can be given");
+			throw new Invalid(path + " isn't an item that can be given");
 		// generic base types (a raw "Potion" or "Ring" has no kind, picture or effect; potions/rings without a known
 		// kind can crash the identify tables). Only real items can be given (my call, revertable).
 		if (GENERIC_BASES.contains(path)) throw new Invalid(path + " is a general item type, name a specific item");
@@ -192,7 +192,7 @@ public final class HeroMod {
 		Item sample;
 		try { sample = com.watabou.utils.Reflection.newInstance(ic); }
 		catch (RuntimeException | LinkageError x){ sample = null; }
-		if (sample == null) throw new Invalid(path + " is not an item that can be given");
+		if (sample == null) throw new Invalid(path + " isn't an item that can be given");
 		if (level > 0 && !sample.isUpgradable()) throw new Invalid(path + " can't be upgraded, so its level must be 0");
 		return new StartingItem(ic, level, qty);
 	}

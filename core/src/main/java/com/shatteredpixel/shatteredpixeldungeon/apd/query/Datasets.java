@@ -140,7 +140,7 @@ public final class Datasets {
 		d.add(ColumnDef.num(FactKeys.XP_GAINED, "XP gained").merge(Merge.SUM).since(1, 3).group(c));
 		d.add(ColumnDef.num(FactKeys.LEVEL_UPS, "Level ups").merge(Merge.SUM).since(1, 3).group(c));
 		d.add(ColumnDef.num(FactKeys.HEALED, "Healed").merge(Merge.SUM).since(1, 3).group(c)
-				.describe("HP the hero healed. Exact for runs recorded with recording version 1.6 or later. A ~ means part of it was worked out from the hero's health changing between turns (older runs, or a heal the game doesn't report)."));
+				.describe("HP the hero healed. Exact for runs recorded on version 1.6 or later. A ~ means part of it was worked out from the hero's health changing between turns (older runs, or a heal the game doesn't report)."));
 		d.add(ColumnDef.num(FactKeys.HEALED_INFERRED, "Healed (worked-out part)").merge(Merge.SUM).since(1, 3).group(c)
 				.describe("The part of the healing that was worked out from changes in the hero's health between turns, not recorded exactly."));
 		d.add(ColumnDef.num(FactKeys.HERO_DEATHS, "Hero deaths").merge(Merge.SUM).since(1, 3).group(c));
