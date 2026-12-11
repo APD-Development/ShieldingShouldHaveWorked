@@ -69,7 +69,7 @@ public final class WndRunTurnBrowser extends Window {
     }
     private void chooseTurn(){numberPrompt(false);}
     private void numberPrompt(boolean forStep){
-        ShatteredPixelDungeon.scene().addToFront(new WndTextInput(forStep?"Custom step":"Go to turn",
+        ShatteredPixelDungeon.scene().addToFront(new WndTextInput(forStep?"Turns per press":"Go to turn",
                 "A whole number above 0",forStep?Long.toString(model.step()):Long.toString(model.turn()),19,false,"OK","Cancel"){
             @Override public void onSelect(boolean confirmed,String value){
                 if(!confirmed)return;

@@ -95,7 +95,7 @@ public final class QueryEngine {
 			}
 			aggregates = new ArrayList<>();
 			for (Aggregate a : q.group.aggregates){
-				if (aggregateOk(def, q, a)) aggregates.add(a); else problems.add("Aggregate " + a.id() + " was left out.");
+				if (aggregateOk(def, q, a)) aggregates.add(a); else problems.add("The total " + a.id() + " was left out.");
 			}
 			if (groupKeys.isEmpty() && aggregates.isEmpty()){
 				groupKeys = null;

@@ -696,7 +696,7 @@ public class Armor extends EquipableItem {
 		if (missing <= 0) return "";
 		int evasion = Math.round(100f * (1f - (float)Math.pow(1.5, -missing)));
 		int speed = Math.round(100f * (1f - (float)Math.pow(1.2, -missing)));
-		return "You are _" + missing + " strength_ short: _-" + evasion + "% evasion_, _-" + speed
+		return "You're _" + missing + " strength_ short: _-" + evasion + "% evasion_, _-" + speed
 				+ "% movement speed_ and _-" + (2*missing) + " armor blocking_ per hit.";
 	}
 

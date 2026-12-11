@@ -565,7 +565,7 @@ public class APDSettingsPane extends Component {
                 SPDSettings.apdHotbarMode(index);btnHotbarLayout.text("Hotbar: "+com.shatteredpixel.shatteredpixeldungeon.apd.hotbar.CategoryHotbar.MODES[index]);com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.cancel();com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar.updateLayout();com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.refresh();
             }));
         }};add(btnHotbarLayout);
-        btnHotbarCustom=new SettingButton("Configure custom hotbar"){ @Override protected void onClick(){WndCategoryHotbar.slots();}};add(btnHotbarCustom);
+        btnHotbarCustom=new SettingButton("Set up custom hotbar"){ @Override protected void onClick(){WndCategoryHotbar.slots();}};add(btnHotbarCustom);
         chkFoodInHealing=new SettingCheckBox("Food in Healing"){@Override protected void onClick(){super.onClick();SPDSettings.apdFoodInHealing(checked());com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton.refresh();}};
         chkFoodInHealing.checked(SPDSettings.apdFoodInHealing());add(chkFoodInHealing);
         chkRatKingSearch=new SettingCheckBox("Rat King Quick Search"){@Override protected void onClick(){super.onClick();SPDSettings.ratKingQuickSearch(checked());}};

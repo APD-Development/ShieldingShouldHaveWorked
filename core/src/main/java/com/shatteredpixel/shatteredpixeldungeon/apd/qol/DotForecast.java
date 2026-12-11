@@ -29,12 +29,12 @@ public final class DotForecast {
         } else if (buff instanceof Corrosion) {
             Corrosion c=(Corrosion)buff;
             duration=approx(c.apdRemaining());
-            next=c.apdNextRaw()+" raw, rising each turn";
+            next=c.apdNextRaw()+" before defenses, rising each turn";
             rem=c.totalIncomingDMG()+" before target defense (if unchanged)";
         } else if (buff instanceof Ooze) {
             Ooze o=(Ooze)buff;
             duration=approx(o.apdRemaining());
-            next=o.apdNextRaw()+" raw (water can remove Ooze)";
+            next=o.apdNextRaw()+" before defenses (water washes Ooze off)";
             rem=o.totalIncomingDMG()+" before target defense (if unchanged)";
         } else if (buff instanceof Burning) {
             Burning fire=(Burning)buff;
@@ -42,15 +42,15 @@ public final class DotForecast {
             int ticks=Math.max(0,(int)Math.ceil(fire.apdRemaining()));
             int first=fire.apdNextRaw();
             duration=approx(fire.apdRemaining());
-            next=first>0 ? first+" raw (pre-rolled)" : "1-"+max+" raw (random)";
+            next=first>0 ? first+" before defenses (already rolled)" : "1-"+max+" before defenses (random)";
             double estimated=(first>0?first:(max+1)/2d)+Math.max(0,ticks-1)*(max+1)/2d;
-            rem="~"+Math.round(estimated)+" raw expected over "+ticks+(ticks==1?" tick":" ticks");
+            rem="~"+Math.round(estimated)+" before defenses expected over "+ticks+(ticks==1?" turn":" turns");
             caveat="Future turns are random, and water or immunity can end it early. This is a guess.";
         } else if (buff instanceof Bleeding) {
             Bleeding bleed=(Bleeding)buff;
-            next=bleed.apdNextRaw()+" raw (current strength)";
+            next=bleed.apdNextRaw()+" before defenses (current strength)";
             rem="~"+bleed.totalIncomingDMG()+" before target defense";
-            duration="fades by a random amount; no set end turn";
+            duration="fades by a random amount, with no set end";
             caveat="Bleeding weakens by a random amount each turn, so the total and when it ends are estimates.";
         } else {
             rem="not recorded precisely";
@@ -59,10 +59,10 @@ public final class DotForecast {
         if (target != null && target.isImmune(buff.getClass())) {
             caveat="The target is immune right now. That can change.";
         }
-        String spent="Applied so far: "+buff.apdDotRaw()+" input, "+
-                buff.apdDotShield()+" shielding consumed, "+buff.apdDotHp()+" HP lost";
+        String spent="So far: "+buff.apdDotRaw()+" damage, "+
+                buff.apdDotShield()+" absorbed by shields, "+buff.apdDotHp()+" HP lost";
         float ready=buff.visualcooldown();
-        String when="Next scheduled action: "+(Float.isFinite(ready)?approx(Math.max(0,ready)):"unknown");
+        String when="Next damage in: "+(Float.isFinite(ready)?approx(Math.max(0,ready)):"unknown");
         return new DotForecast(buff.name(),next,rem,duration+" | "+when,spent,caveat);
     }
 

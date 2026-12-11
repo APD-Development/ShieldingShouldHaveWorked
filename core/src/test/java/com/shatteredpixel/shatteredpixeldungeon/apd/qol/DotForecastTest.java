@@ -16,20 +16,20 @@ public class DotForecastTest {
         assertNotNull(f);
         assertTrue(f.next.contains("before target defense"));
         assertTrue(f.duration.contains("6.0"));
-        assertTrue(f.details().contains("Applied so far"));
+        assertTrue(f.details().contains("So far: "));
     }
     @Test public void corrosionIncreasesNextTickAsMechanicsChange(){
         Corrosion c=new Corrosion();
         c.set(5f,4);
         DotForecast f=DotForecast.of(c);
-        assertTrue(f.next.startsWith("4 raw"));
+        assertTrue(f.next.startsWith("4 before defenses"));
         assertTrue(f.remaining.contains("before target defense"));
     }
     @Test public void oozeReflectsDepthAndDuration(){
         Ooze o=new Ooze();
         o.set(4f);
         assertTrue(DotForecast.of(o).duration.contains("4.0"));
-        assertTrue(DotForecast.of(o).next.contains("raw"));
+        assertTrue(DotForecast.of(o).next.contains("before defenses"));
     }
     @Test public void bleedingExplainsRandomDecayAndNeverClaimsExactTotal(){
         Bleeding b=new Bleeding();
@@ -45,7 +45,7 @@ public class DotForecastTest {
         assertEquals(20,p.apdDotRaw());
         assertEquals(7,p.apdDotShield());
         assertEquals(5,p.apdDotHp());
-        assertTrue(DotForecast.of(p).spent.contains("7 shielding"));
+        assertTrue(DotForecast.of(p).spent.contains("7 absorbed by shields"));
     }
     @Test public void buffWithoutDamageEffectDoesNotGenerateForecast(){
         assertNull(DotForecast.of(new Haste()));

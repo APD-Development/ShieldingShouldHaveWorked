@@ -21,8 +21,8 @@ public final class HungerDisplay {
 
 	/** Status tab line, e.g. "Hunger: _180/450_. Hungry in _120 turns_." */
 	public static String status(int value, boolean starving, int turnsUntilHungry){
-		String when = starving ? "You are _Starving_."
-				: turnsUntilHungry == 0 ? "You are _Hungry_."
+		String when = starving ? "You're _Starving_."
+				: turnsUntilHungry == 0 ? "You're _Hungry_."
 				: turnsUntilHungry < 0 ? "Your hunger isn't rising."
 				: "Hungry in _" + turnsUntilHungry + (turnsUntilHungry == 1 ? " turn_." : " turns_.");
 		return "Hunger: _" + value + "/" + (int) Hunger.STARVING + "_. " + when;
